@@ -4,6 +4,9 @@ internal object FeedSourceListE2eIds {
     const val SETTINGS_ROW = "feed_source_list_settings_row"
     const val SCREEN = "feed_source_list_screen"
     const val EDIT_TOGGLE = "feed_source_list_edit_toggle"
+    const val CATEGORY_MENU_RENAME = "feed_source_list_category_menu_rename"
+    const val CATEGORY_MENU_DELETE_CATEGORY = "feed_source_list_category_menu_delete_category"
+    const val CATEGORY_MENU_DELETE_ALL_FEEDS = "feed_source_list_category_menu_delete_all_feeds"
 
     fun category(categoryId: String?): String =
         "feed_source_list_category_${categoryId.toE2eIdSuffix()}"

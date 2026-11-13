@@ -3,6 +3,9 @@ import Foundation
 enum FeedSourceListAccessibilityIdentifiers {
     static let settingsRow = "feed_source_list_settings_row"
     static let screen = "feed_source_list_screen"
+    static let categoryMenuRename = "feed_source_list_category_menu_rename"
+    static let categoryMenuDeleteCategory = "feed_source_list_category_menu_delete_category"
+    static let categoryMenuDeleteAllFeeds = "feed_source_list_category_menu_delete_all_feeds"
 
     static func category(_ categoryId: String?) -> String {
         "feed_source_list_category_\(categoryId.e2eIdSuffix)"

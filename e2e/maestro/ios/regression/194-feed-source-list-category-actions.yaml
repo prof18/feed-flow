@@ -1,0 +1,56 @@
+appId: com.prof18.feedflow.dev
+---
+- launchApp
+- openLink: feedflow://e2e/reset-and-seed?profile=content-rich
+- tapOn:
+    text: "^Open$"
+    optional: true
+- extendedWaitUntil:
+    visible:
+      id: e2e_seed_complete
+    timeout: 15000
+- tapOn:
+    id: drawer_menu_button
+- tapOn:
+    id: drawer_settings_button
+- scrollUntilVisible:
+    element:
+      id: feed_source_list_settings_row
+    direction: DOWN
+    timeout: 10000
+- tapOn:
+    id: feed_source_list_settings_row
+- assertVisible:
+    id: feed_source_list_screen
+
+# Rename the Technology category from its header context menu.
+- longPressOn:
+    id: feed_source_list_category_e2e_category_technology
+- tapOn:
+    id: feed_source_list_category_menu_rename
+- tapOn:
+    id: edit_feed_category_rename_input
+- eraseText: 100
+- inputText: "E2E Renamed Category"
+# The keyboard moves the rename sheet to its large detent and its content shifts after typing,
+# so repeat the Save tap until the sheet is gone (same as REG-105).
+- retry:
+    maxRetries: 3
+    commands:
+      - waitForAnimationToEnd
+      - tapOn:
+          id: edit_feed_category_rename_save
+      - assertNotVisible:
+          id: edit_feed_category_rename_input
+- assertVisible: "E2E Renamed Category"
+
+# Delete the category: the header goes away and its feeds move to Uncategorized.
+- longPressOn:
+    id: feed_source_list_category_e2e_category_technology
+- tapOn:
+    id: feed_source_list_category_menu_delete_category
+- assertVisible: "Delete .*E2E Renamed Category.*\\?"
+- tapOn:
+    text: "Delete"
+- assertNotVisible:
+    id: feed_source_list_category_e2e_category_technology

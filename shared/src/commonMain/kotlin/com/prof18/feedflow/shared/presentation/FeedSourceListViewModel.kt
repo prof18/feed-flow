@@ -3,12 +3,17 @@ package com.prof18.feedflow.shared.presentation
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.prof18.feedflow.core.model.CategoryId
+import com.prof18.feedflow.core.model.CategoryName
+import com.prof18.feedflow.core.model.CategoryNameValidationResult
 import com.prof18.feedflow.core.model.FeedOperation
 import com.prof18.feedflow.core.model.FeedSource
 import com.prof18.feedflow.core.model.FeedSourceCategory
 import com.prof18.feedflow.core.model.FeedSourceListState
 import com.prof18.feedflow.core.model.FeedSourceState
 import com.prof18.feedflow.core.model.RecoveryMode
+import com.prof18.feedflow.core.model.canonical
+import com.prof18.feedflow.core.model.canonicalCategoryName
+import com.prof18.feedflow.core.model.trimmed
 import com.prof18.feedflow.shared.data.SettingsRepository
 import com.prof18.feedflow.shared.domain.feed.FeedSourcesRepository
 import com.prof18.feedflow.shared.domain.feed.FeedStateRepository
@@ -119,6 +124,9 @@ class FeedSourceListViewModel internal constructor(
 
     private val expandedCategories = mutableSetOf<CategoryId?>()
 
+    private val allCategories: StateFlow<List<FeedSourceCategory>> = feedCategoryRepository.observeCategories()
+        .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+
     init {
         observeErrorState()
         viewModelScope.launch {
@@ -227,6 +235,39 @@ class FeedSourceListViewModel internal constructor(
             for (feedSource in feedSources) {
                 feedSourcesRepository.deleteFeed(feedSource)
             }
+            feedStateRepository.getFeeds()
+            feedOperationMutableState.update { FeedOperation.None }
+        }
+    }
+
+    fun updateCategoryName(categoryId: CategoryId, newName: CategoryName) {
+        viewModelScope.launch {
+            feedCategoryRepository.updateCategoryName(categoryId, newName)
+        }
+    }
+
+    fun validateCategoryName(categoryId: CategoryId?, newName: CategoryName): CategoryNameValidationResult {
+        if (newName.trimmed().name.isBlank()) {
+            return CategoryNameValidationResult.BLANK
+        }
+
+        // Checks every category, including those without feeds, which the feed list doesn't show.
+        val isDuplicate = allCategories.value.any { category ->
+            category.id != categoryId?.value &&
+                category.title.canonicalCategoryName() == newName.canonical()
+        }
+
+        return if (isDuplicate) {
+            CategoryNameValidationResult.DUPLICATE
+        } else {
+            CategoryNameValidationResult.VALID
+        }
+    }
+
+    fun deleteCategory(categoryId: CategoryId) {
+        viewModelScope.launch {
+            feedOperationMutableState.update { FeedOperation.Deleting }
+            feedCategoryRepository.deleteCategory(categoryId.value)
             feedStateRepository.getFeeds()
             feedOperationMutableState.update { FeedOperation.None }
         }

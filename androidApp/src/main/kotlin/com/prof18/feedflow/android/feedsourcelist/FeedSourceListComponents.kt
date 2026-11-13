@@ -95,7 +95,7 @@ internal fun FeedSourcesWithCategoryList(
     onPinFeedClick: (FeedSource) -> Unit,
     onChangeFeedCategoryClick: (FeedSource) -> Unit,
     onOpenWebsite: (String) -> Unit,
-    onDeleteAllFeedsInCategory: (List<FeedSource>) -> Unit,
+    categoryActions: FeedSourceListCategoryActions,
     isEditMode: Boolean,
     modifier: Modifier = Modifier,
     onReorderCategories: (List<FeedSourceState>) -> Unit = {},
@@ -249,10 +249,11 @@ internal fun FeedSourcesWithCategoryList(
 
                         CategoryHeaderContextMenu(
                             showMenu = showCategoryMenu,
+                            categoryId = feedSourceState.categoryId,
                             feedSources = feedSourceState.feedSources,
-                            categoryName = headerText,
+                            headerText = headerText,
                             hideMenu = { showCategoryMenu = false },
-                            onDeleteAllFeedsClick = onDeleteAllFeedsInCategory,
+                            categoryActions = categoryActions,
                         )
                     }
                 }

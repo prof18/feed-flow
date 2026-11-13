@@ -1,0 +1,53 @@
+appId: com.prof18.feedflow.debug
+---
+- launchApp
+- openLink: feedflow://e2e/reset-and-seed?profile=content-rich
+- extendedWaitUntil:
+    visible:
+      id: e2e_seed_complete
+    timeout: 15000
+- tapOn:
+    id: e2e_open_app
+- tapOn:
+    id: drawer_menu_button
+- tapOn:
+    id: drawer_settings_button
+- scrollUntilVisible:
+    element:
+      id: feed_source_list_settings_row
+    direction: DOWN
+    timeout: 10000
+    centerElement: true
+- tapOn:
+    id: feed_source_list_settings_row
+- assertVisible:
+    id: feed_source_list_screen
+
+# Rename the Technology category from its header menu. The dropdown opens in its own popup
+# window, where test tags are not exposed as resource ids, so menu items are matched by text.
+- longPressOn:
+    id: feed_source_list_category_e2e_category_technology
+- tapOn:
+    text: "Rename category"
+- tapOn:
+    text: "Category name"
+- eraseText: 100
+- inputText: "E2E Renamed Category"
+- runFlow: ../../shared/android-hide-keyboard.yaml
+- tapOn:
+    text: "Save"
+# eraseText can leave the end of the old name behind the cursor, as in REG-105.
+- assertVisible:
+    text: "E2E Renamed Category.*"
+
+# Delete the category: the header goes away and its feeds move to Uncategorized.
+- longPressOn:
+    id: feed_source_list_category_e2e_category_technology
+- tapOn:
+    text: "Delete category"
+- assertVisible: "Delete .*E2E Renamed Category.*\\?"
+- tapOn: "Delete"
+- assertNotVisible:
+    id: feed_source_list_category_e2e_category_technology
+- assertVisible:
+    id: feed_source_list_category_no_category

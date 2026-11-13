@@ -447,6 +447,27 @@ class LibraryFlowsTest {
         flow.awaitSidebarGone(ANDROID_POLICE)
     }
 
+    // category menu Rename and Delete category: desktop home/drawer/DesktopDrawerFeedSourcesByCategories.kt
+    @Test
+    fun `REG-194 feed source list category actions`() {
+        val flow = e2e.start(Seed.ContentRich)
+        flow.awaitText(SEED_NEWEST_TITLE)
+
+        flow.openSidebarMenu(TECHNOLOGY)
+        flow.clickMenuItem(flow.strings.renameCategory)
+        val renameWindow = flow.strings.editCategory
+        flow.replaceText(flow.awaitTagIn(renameWindow, FeedFormE2eIds.CATEGORY_RENAME_INPUT), RENAMED_CATEGORY)
+        flow.click(flow.awaitTagIn(renameWindow, FeedFormE2eIds.CATEGORY_RENAME_SAVE))
+        flow.awaitWindowGone(renameWindow)
+        flow.sidebarRow(RENAMED_CATEGORY)
+
+        flow.openSidebarMenu(RENAMED_CATEGORY)
+        flow.clickMenuItem(flow.strings.deleteCategory)
+        flow.confirmDialog()
+        flow.awaitSidebarGone(RENAMED_CATEGORY)
+        flow.sidebarRow(ANDROID_CENTRAL)
+    }
+
     // sidebar add menu: desktop home/drawer/DesktopDrawerFeedSourcesByCategories.kt:115
     @Test
     fun `REG-153 drawer add import feed entries`() {

@@ -52,6 +52,21 @@ struct FeedSourceListScreen: View {
             deleteAllFeedsInCategory: { feedSources in
                 vmStoreOwner.instance.deleteAllFeedsInCategory(feedSources: feedSources)
             },
+            renameCategory: { categoryId, newName in
+                vmStoreOwner.instance.updateCategoryName(
+                    categoryId: CategoryId(value: categoryId),
+                    newName: CategoryName(name: newName)
+                )
+            },
+            validateCategoryName: { categoryId, newName in
+                vmStoreOwner.instance.validateCategoryName(
+                    categoryId: CategoryId(value: categoryId),
+                    newName: newName
+                )
+            },
+            deleteCategory: { categoryId in
+                vmStoreOwner.instance.deleteCategory(categoryId: CategoryId(value: categoryId))
+            },
             onReorderCategories: { categories in
                 vmStoreOwner.instance.reorderCategories(categories: categories)
             },

@@ -25,8 +25,8 @@ appId: com.prof18.feedflow.debug
 - assertVisible:
     id: feed_source_list_category_e2e_category_technology
 
-# Long-press the Technology category header. The dropdown menu shows the
-# single Delete all feeds action which opens a confirmation dialog.
+# Long-press the Technology category header. Delete all feeds is the last
+# entry of the dropdown menu and opens a confirmation dialog.
 - longPressOn:
     id: feed_source_list_category_e2e_category_technology
 - tapOn: "Delete all feeds"

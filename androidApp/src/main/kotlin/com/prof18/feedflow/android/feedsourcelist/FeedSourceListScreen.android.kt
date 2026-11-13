@@ -113,8 +113,13 @@ fun FeedSourceListScreen(
             SnackbarHost(snackbarHostState)
         },
         onOpenWebsite = { url -> browserManager.openUrlWithFavoriteBrowser(url, context) },
-        onDeleteAllFeedsInCategory = { feedSources ->
-            viewModel.deleteAllFeedsInCategory(feedSources)
+        categoryActions = remember(viewModel) {
+            FeedSourceListCategoryActions(
+                onRenameCategory = viewModel::updateCategoryName,
+                validateCategoryName = viewModel::validateCategoryName,
+                onDeleteCategory = viewModel::deleteCategory,
+                onDeleteAllFeeds = viewModel::deleteAllFeedsInCategory,
+            )
         },
         onReorderCategories = { categories ->
             viewModel.reorderCategories(categories)

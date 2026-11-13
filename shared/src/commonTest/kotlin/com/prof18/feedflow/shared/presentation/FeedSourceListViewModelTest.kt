@@ -2,6 +2,8 @@ package com.prof18.feedflow.shared.presentation
 
 import app.cash.turbine.test
 import com.prof18.feedflow.core.model.CategoryId
+import com.prof18.feedflow.core.model.CategoryName
+import com.prof18.feedflow.core.model.CategoryNameValidationResult
 import com.prof18.feedflow.core.model.FeedOperation
 import com.prof18.feedflow.core.model.FeedSource
 import com.prof18.feedflow.core.model.FeedSourceCategory
@@ -423,6 +425,84 @@ class FeedSourceListViewModelTest : KoinTestBase() {
         val stateAfter = viewModel.feedSourcesState.value
         val remainingIds = stateAfter.feedSourcesWithCategory.flatMap { it.feedSources.map { fs -> fs.id } }
         assertEquals(listOf("news-1"), remainingIds)
+    }
+
+    @Test
+    fun `updateCategoryName renames the category`() = runTest(testDispatcher) {
+        val techCategory = FeedSourceCategory(id = "tech", title = "Tech")
+        val techSource = createFeedSource(id = "tech-1", title = "Tech Source", category = techCategory)
+        insertFeedSources(databaseHelper, techSource)
+        advanceUntilIdle()
+
+        viewModel.updateCategoryName(CategoryId("tech"), CategoryName("Technology"))
+        advanceUntilIdle()
+
+        assertEquals(listOf("Technology"), databaseHelper.getFeedSourceCategories().map { it.title })
+        assertEquals(
+            listOf("Technology"),
+            viewModel.feedSourcesState.value.feedSourcesWithCategory.map { it.categoryName },
+        )
+    }
+
+    @Test
+    fun `deleteCategory moves its feeds to uncategorized`() = runTest(testDispatcher) {
+        val techCategory = FeedSourceCategory(id = "tech", title = "Tech")
+        val techSource = createFeedSource(id = "tech-1", title = "Tech Source", category = techCategory)
+        insertFeedSources(databaseHelper, techSource)
+        advanceUntilIdle()
+
+        viewModel.deleteCategory(CategoryId("tech"))
+        advanceUntilIdle()
+
+        assertTrue(databaseHelper.getFeedSourceCategories().isEmpty())
+        val state = viewModel.feedSourcesState.value
+        assertEquals(listOf("tech-1"), state.feedSourcesWithoutCategory.map { it.id })
+        assertTrue(state.feedSourcesWithCategory.isEmpty())
+    }
+
+    @Test
+    fun `validateCategoryName rejects blank and duplicate names`() = runTest(testDispatcher) {
+        val techCategory = FeedSourceCategory(id = "tech", title = "Tech")
+        val newsCategory = FeedSourceCategory(id = "news", title = "News")
+        insertFeedSources(
+            databaseHelper,
+            createFeedSource(id = "tech-1", title = "Tech Source", category = techCategory),
+            createFeedSource(id = "news-1", title = "News Source", category = newsCategory),
+        )
+        advanceUntilIdle()
+
+        assertEquals(
+            CategoryNameValidationResult.BLANK,
+            viewModel.validateCategoryName(CategoryId("tech"), CategoryName("  ")),
+        )
+        assertEquals(
+            CategoryNameValidationResult.DUPLICATE,
+            viewModel.validateCategoryName(CategoryId("tech"), CategoryName(" news ")),
+        )
+        assertEquals(
+            CategoryNameValidationResult.VALID,
+            viewModel.validateCategoryName(CategoryId("tech"), CategoryName("tech")),
+        )
+        assertEquals(
+            CategoryNameValidationResult.VALID,
+            viewModel.validateCategoryName(CategoryId("tech"), CategoryName("Science")),
+        )
+    }
+
+    @Test
+    fun `validateCategoryName rejects the name of a category without feeds`() = runTest(testDispatcher) {
+        val techCategory = FeedSourceCategory(id = "tech", title = "Tech")
+        insertFeedSources(
+            databaseHelper,
+            createFeedSource(id = "tech-1", title = "Tech Source", category = techCategory),
+        )
+        databaseHelper.insertCategories(listOf(FeedSourceCategory(id = "empty", title = "Empty")))
+        advanceUntilIdle()
+
+        assertEquals(
+            CategoryNameValidationResult.DUPLICATE,
+            viewModel.validateCategoryName(CategoryId("tech"), CategoryName("empty")),
+        )
     }
 
     @Test

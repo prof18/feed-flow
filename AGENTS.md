@@ -266,6 +266,7 @@ For Miniflux/GReader sync failures, compare FeedFlow's exact requests and header
 - `UnnecessaryLaunchedEffect`: use a keyed `SideEffect(key) { }` for effects that only make synchronous calls; keep `LaunchedEffect` for suspending work and for `FocusRequester.requestFocus` (allowed in the config).
 - Detekt's `MagicNumber` rule has `ignoreNamedArgument: true`, so don't extract a literal into a private constant when it is passed as a named argument (e.g. `Modifier.widthIn(max = 180.dp)`, `shadowElevation = 3.dp`, `.copy(alpha = 0.8f)`) — inline it. Only extract a named constant when the literal is a positional argument that Detekt would flag (e.g. `.zIndex(0.5f)`, `.height(28.dp)`); values in `ignoreNumbers` (`-1, 0, 1, 2`) never need one.
 - Every Android Material `DropdownMenu` must pass `shape = MaterialTheme.shapes.large`. Desktop menus use Jewel component styling.
+- A memo or cache inside a Koin `single`, or inside an object a ViewModel keeps, lives as long as the process: clear it at the start of each operation (refresh, sweep, add), and when you add one, check every consumer. `FeedSourceLogoRetriever.invalidateLookupCaches()` is the pattern.
 
 ### Desktop screens/windows
 - Desktop preferences live in the single Settings window (`desktopApp/src/jvmMain/kotlin/com/prof18/feedflow/desktop/settings/SettingsWindow.kt`), one pane per `DesktopSettingsCategory`. Add a preference as a pane or a section there, not as a new window.
@@ -310,6 +311,7 @@ When creating commits:
 - Klead is the sole reader-content engine on Android, Desktop, and iOS; keep parsing in the shared pipeline rather than adding a platform HTML parser. Shared HTML parsing uses `KsoupHtmlParser`.
 - Use `ReaderModeEligibility.canOpenReaderMode` / `FeedItemUrlInfo.canOpenWebReaderMode()` as the shared gate before opening reader mode on Android, Desktop, and iOS. Ineligible links such as blank, non-http(s), media/PDF/download URLs, YouTube, and Telegram should fall back to the configured browser or `ContentNotAvailable` behavior instead of attempting reader parsing.
 - URL-less items are a separate case: they are never web-reader eligible, but they still open in the reader from their feed content. Check `FeedItemUrlInfo.hasNoUrl()` first (it must bypass the whole `linkOpeningPreference` branch, since there is no URL any browser could open).
+- When reader content is unavailable or fails to load, show no error message or snackbar: hide the reader/website switch when there is no content, and fall back to the website.
 
 ### HTTP clients
 - Every Ktor client that can reach the Darwin engine must install `rejectUnsafeHosts()` after its plugins are configured. Its `HttpSend` interceptor validates every request and redirect hop, preventing malformed percent escapes or bare colons in hosts from terminating iOS.

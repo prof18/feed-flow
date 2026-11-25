@@ -182,7 +182,7 @@ Android search (REG-171) dismisses the keyboard with `hideKeyboard`, never `pres
 1. Pick the smallest seed profile that covers the scenario.
 2. Put the flow under the right platform and suite folder, for example `e2e/maestro/android/smoke/003-library-filters.yaml`.
 3. Start with `launchApp`, then reset and seed through the E2E deep link.
-4. Prefer stable accessibility ids over visible text when ids exist.
+4. Tap by accessibility id whenever the element has one. Never replace an existing `id:` selector with `text:`, which is flakier and breaks when copy changes.
 5. Use visible text for seeded article/feed assertions only when the text is intentionally stable.
 6. Use regex text assertions for seeded titles that include real headline details, for example:
 

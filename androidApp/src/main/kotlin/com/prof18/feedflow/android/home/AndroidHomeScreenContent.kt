@@ -65,6 +65,7 @@ import com.prof18.feedflow.android.ui.home.components.list.FeedListMaxContentWid
 import com.prof18.feedflow.android.ui.style.Spacing
 import com.prof18.feedflow.android.ui.utils.LocalFeedFlowStrings
 import com.prof18.feedflow.android.ui.utils.LocalReduceMotion
+import com.prof18.feedflow.android.ui.utils.easedVerticalGradient
 import com.prof18.feedflow.android.ui.utils.scrollToItemConditionally
 import com.prof18.feedflow.core.model.FeedFilter
 import com.prof18.feedflow.core.model.FeedItemId
@@ -329,10 +330,9 @@ fun AndroidHomeScreenContent(
                     .height(topInset + scrimFeather)
                     .zIndex(zIndex = 0.5f)
                     .background(
-                        Brush.verticalGradient(
+                        Brush.easedVerticalGradient(
                             colors = listOf(
                                 contentContainerColor,
-                                contentContainerColor.copy(alpha = 0.8f),
                                 Color.Transparent,
                             ),
                         ),

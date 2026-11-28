@@ -21,6 +21,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
+import com.prof18.feedflow.android.ui.utils.easedVerticalGradient
 
 @Composable
 internal fun ReaderModeToolbar(
@@ -39,10 +40,9 @@ internal fun ReaderModeToolbar(
                 .fillMaxWidth()
                 .height(120.dp)
                 .background(
-                    Brush.verticalGradient(
+                    Brush.easedVerticalGradient(
                         colors = listOf(
                             MaterialTheme.colorScheme.surface,
-                            MaterialTheme.colorScheme.surface.copy(alpha = 0.8f),
                             Color.Transparent,
                         ),
                     ),

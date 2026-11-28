@@ -99,7 +99,7 @@ When you need to run the Desktop app for testing, UI iteration, or user-visible 
 ./gradlew --quiet --console=plain :desktopApp:hotRunJvm
 ```
 
-The Compose Hot Reload MCP server (`:desktopApp:hotMcpServerJvm`) is deliberately **not** configured any more. It used to sit in `.mcp.json`, so every session opened in this folder started it: a cold `--no-daemon` Gradle JVM that never exits, paid for even by sessions that never touch the desktop app, and left behind when the session ended. Drive the app with `.scripts/desktop-ax.sh` and sigillum instead (below), or fall back to `./gradlew --quiet --console=plain desktopApp:run`.
+Keep the Compose Hot Reload MCP server (`:desktopApp:hotMcpServerJvm`) out of `.mcp.json`: an entry there starts it in every session opened in this folder, as a cold `--no-daemon` Gradle JVM that never exits, paid for even by sessions that never touch the desktop app and left behind when the session ends. Drive the app with `.scripts/desktop-ax.sh` and sigillum instead (below), or fall back to `./gradlew --quiet --console=plain desktopApp:run`.
 
 If a piece of desktop work really needs the MCP tools (status, reload, list windows, semantic tree, click/type/scroll, resize), add the server back to `.mcp.json` for that session and revert it afterwards. It only attaches to an app launched with hot reload, reports `connected: true` once the app writes `desktopApp/build/run/jvmMain/jvmMain.pid`, and never sees dialog windows (Add feed, Settings, Feed suggestions), because Compose Hot Reload skips a dialog's entry point as nested in the main window's. Starting `hotMcpServerJvm` by hand launches no app and leaves `status` at `connected: false`.
 
@@ -175,7 +175,7 @@ Do not set `derivedDataPath` in `.xcodebuildmcp/config.yaml` by default. Leaving
 
 ### Running Specific Tests
 - `./gradlew --quiet --console=plain :shared:allTests` -> Run all shared module tests across supported targets
-- `./gradlew --quiet --console=plain :shared:jvmTest --tests "com.prof18.feedflow.shared.presentation.SomeTest"` -> Run a specific test class on JVM
+- `./gradlew --quiet --console=plain :shared:jvmTest --tests "com.prof18.feedflow.shared.presentation.SomeTest"` -> Run a specific test class on JVM. ATC's Gradle `tasks` operation accepts only task names and its own listed options and rejects `--tests`: through ATC, run the whole test task, or ask before running Gradle outside ATC
 - `./gradlew --quiet --console=plain :shared:iosSimulatorArm64Test` -> Run shared tests on iOS simulator
 - `xcodebuild -project iosApp/FeedFlow.xcodeproj -scheme WidgetTests -destination 'platform=iOS Simulator,name=iPhone 18 Pro' test -quiet` -> Run one Swift test target (each has a scheme of its own)
 

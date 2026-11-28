@@ -152,4 +152,4 @@ Plain `:desktopApp:jvmTest` runs the desktop suite. Desktop compilation, tests a
 
 Compose's default desktop bundle includes the obsolete Material runtime. Desktop excludes that dependency in both main and test configurations; Jewel supplies the controls and retained icon vectors remain available. Do not use the deprecated `androidx.compose.desktop.DesktopTheme` or `DesktopMaterialTheme` helpers: they depend on that retired runtime.
 
-Use the configured Compose Hot Reload MCP, or `./gradlew desktopApp:run`, for UI checks. Desktop ProGuard is disabled; Android R8 remains enabled.
+For UI checks, run the app with `./gradlew :desktopApp:hotRunJvm` (or `desktopApp:run`) and drive it with `.scripts/desktop-ax.sh` and sigillum, as `AGENTS.md` → Running & validating the Desktop app describes. Desktop ProGuard is disabled; Android R8 remains enabled.

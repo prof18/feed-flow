@@ -12,7 +12,7 @@
     <string name="refresh_feeds">Actualizează fluxurile</string>
     <string name="no_feeds_found_message">Nu s-au găsit fluxuri. Te rog să adaugi un flux nou!</string>
     <string name="loading_feed_message">Se încarcă fluxurile %s</string>
-    <string name="mark_all_read_button">Marchează tot ca citit</string>
+    <string name="mark_all_read_button">Marchează tot drept citit</string>
     <string name="clear_old_articles_button">Șterge articolele vechi de o săptămână</string>
     <string name="settings_button">Setări</string>
     <string name="feeds_importing_message">Se importă fluxul</string>
@@ -67,7 +67,7 @@
     <string name="reorder_mode_enter">Reordonare</string>
     <string name="reorder_mode_done">Gata</string>
     <string name="drawer_title_library">Bibliotecă</string>
-    <string name="toggle_mark_read_when_scrolling">Marchează ca citit la derulare</string>
+    <string name="toggle_mark_read_when_scrolling">Marchează drept citit la derulare</string>
     <string name="action_done">Gata</string>
     <string name="settings_app_title">General</string>
     <string name="about_app_version">Versiunea aplicației: %s</string>
@@ -100,14 +100,14 @@
     <string name="menu_add_to_bookmark">Adaugă la marcaje</string>
     <string name="menu_remove_from_bookmark">Elimină din marcaje</string>
     <string name="drawer_title_bookmarks">Marcaje</string>
-    <string name="menu_mark_as_read">Marchează ca citit</string>
+    <string name="menu_mark_as_read">Marchează drept citit</string>
     <string name="menu_mark_as_unread">Marchează ca necitit</string>
-    <string name="menu_mark_all_above_as_read">Marchează toate de mai sus ca fiind citite</string>
-    <string name="menu_mark_all_below_as_read">Marchează toate de mai jos ca fiind citite</string>
-    <string name="mark_all_above_as_read_confirmation_title">Sigur le marchezi pe toate cele de mai sus ca fiind citite?</string>
-    <string name="mark_all_above_as_read_confirmation_message">Toate articolele situate deasupra acestui articol vor fi marcate ca fiind citite.</string>
-    <string name="mark_all_below_as_read_confirmation_title">Sigur le marchezi pe toate cele de mai jos ca fiind citite?</string>
-    <string name="mark_all_below_as_read_confirmation_message">Toate articolele de mai jos vor fi marcate ca fiind citite.</string>
+    <string name="menu_mark_all_above_as_read">Marchează tot de mai sus drept citit</string>
+    <string name="menu_mark_all_below_as_read">Marchează tot de mai jos drept citit</string>
+    <string name="mark_all_above_as_read_confirmation_title">Marchezi tot de mai sus drept citit?</string>
+    <string name="mark_all_above_as_read_confirmation_message">Toate articolele de deasupra acestuia vor fi marcate drept citite.</string>
+    <string name="mark_all_below_as_read_confirmation_title">Marchezi tot de mai jos drept citit?</string>
+    <string name="mark_all_below_as_read_confirmation_message">Toate articolele de sub acesta vor fi marcate drept citite.</string>
     <string name="menu_open_comments">Deschide comentariile</string>
     <string name="audio_episode_badge_content_description">Episod audio</string>
     <string name="audio_episode_label">Audio</string>
@@ -355,7 +355,7 @@
     <string name="notification_channel_name">Articole noi</string>
     <string name="settings_notifications_title">Notificări</string>
     <string name="settings_notifications_warning_reliability">Notificările sunt verificate pe dispozitivul tău, însă livrarea acestora depinde de activitatea în fundal permisă de sistem și de modul de utilizare al aplicației, aspecte pe care FeedFlow nu le poate controla.</string>
-    <string name="marking_all_read_dialog_title">Marcarea tuturor ca citite...</string>
+    <string name="marking_all_read_dialog_title">Se marchează tot drept citit...</string>
     <string name="date_format_title">Formatul datei</string>
     <string name="date_format_normal">Zi/Lună</string>
     <string name="date_format_american">Lună/Zi</string>
@@ -412,8 +412,8 @@
     <string name="blocked_words_description">Articolele care conțin aceste cuvinte în titlu sau în descriere vor fi ascunse.</string>
     <string name="feed_suggestions_title">Sugestii de fluxuri</string>
     <string name="feed_suggestions_description">Răsfoiește și adaugă fluxuri în colecția ta</string>
-    <string name="mark_all_read_dialog_message">Ești sigur că vrei să marchezi toate articolele ca fiind citite?</string>
-    <string name="mark_all_bookmarks_read_dialog_message">Ești sigur că vrei să marchezi toate articolele salvate în marcaje ca fiind citite?</string>
+    <string name="mark_all_read_dialog_message">Sigur vrei să marchezi toate articolele drept citite?</string>
+    <string name="mark_all_bookmarks_read_dialog_message">Sigur vrei să marchezi toate articolele salvate drept citite?</string>
     <string name="remove_bookmark_dialog_message">Ești sigur că vrei să elimini acest articol din Marcaje?</string>
     <string name="clear_old_articles_dialog_message">Ești sigur că vrei să ștergi articolele vechi?</string>
     <string name="confirm_button">Confirmă</string>
@@ -568,7 +568,7 @@
     <string name="settings_desktop_refresh_while_open_description">Verifică dacă au apărut articole noi fără a-ți schimba poziția în listă.</string>
     <string name="keep_unread_when_scrolling_for_feed">Păstrează articolele necitite când derulezi fluxul</string>
     <string name="keep_unread_when_scrolling_for_feed_description">Articolele din acest flux nu vor fi marcate ca find citite când derulezi mai departe de ele.</string>
-    <string name="keep_unread_when_scrolling_for_feed_disabled">Disponibilă când „Marchează ca fiind citit la derulare” este activată.</string>
+    <string name="keep_unread_when_scrolling_for_feed_disabled">Disponibilă cât timp este activată opțiunea „Marchează drept citit la derulare”.</string>
     <string name="share_no_feed_link_found">Nu s-a găsit niciun link către un flux în conținutul partajat.</string>
     <string name="share_open_in_feedflow">Deschide în FeedFlow</string>
     <string name="new_category_button">Categorie nouă</string>
@@ -646,7 +646,7 @@
     <string name="settings_read_articles_hide_on_refresh">Ascunse la următoarea actualizare</string>
     <string name="settings_read_articles_hide_right_away">Ascunse imediat</string>
     <string name="settings_read_articles_footer">Când articolele pe care le-ai citit părăsesc Cronologia</string>
-    <string name="settings_read_articles_right_away_disabled">Indisponibil cât timp „Marchează ca fiind citit la derulare” este activat, astfel încât articolele rămân pe loc când derulezi.</string>
-    <string name="settings_read_articles_right_away_disabled_note">Ascunderea imediată este indisponibilă cât timp „Marchează ca fiind citit la derulare” este activat, astfel încât articolele rămân pe loc când derulezi.</string>
+    <string name="settings_read_articles_right_away_disabled">Indisponibil cât timp este activată opțiunea „Marchează drept citit la derulare”, astfel încât articolele rămân pe loc la derulare.</string>
+    <string name="settings_read_articles_right_away_disabled_note">Ascunde imediat este indisponibilă cât timp este activată opțiunea „Marchează drept citit la derulare”, astfel încât articolele rămân pe loc la derulare.</string>
     <string name="settings_notification_mode_article_desc">Afișează o notificare pentru fiecare articol nou, cu titlul și imaginea sa când sunt disponibile.</string>
 </resources>

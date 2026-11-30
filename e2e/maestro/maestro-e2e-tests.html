@@ -353,6 +353,7 @@
       "android/regression/185-back-closes-drawer-and-filter.yaml",
       "android/regression/186-server-feed-url-and-urlless-share-guards.yaml",
       "android/regression/189-add-feed-deep-link.yaml",
+      "android/regression/191-mark-read-filter-above-boundary.yaml",
       "android/smoke/001-first-launch-empty.yaml",
       "android/smoke/002-seeded-timeline-loads.yaml",
       "android/smoke/003-library-filters.yaml",
@@ -443,6 +444,7 @@
       "ios/regression/183-edit-feed-youtube-hide-shorts.yaml",
       "ios/regression/186-server-feed-url-and-urlless-share-guards.yaml",
       "ios/regression/189-add-feed-deep-link.yaml",
+      "ios/regression/191-mark-read-filter-above-boundary.yaml",
       "ios/smoke/001-first-launch-empty.yaml",
       "ios/smoke/002-seeded-timeline-loads.yaml",
       "ios/smoke/003-library-filters.yaml",
@@ -555,7 +557,7 @@
       "regression/164": "A drag over the timeline neither opens the drawer nor falls through to the article, and drag-to-close still works once it is open.",
       "regression/165": "iOS reader retains its tail position and Listen action after backgrounding and returning to the foreground.",
       "regression/167": "With scroll marking and saved auto-hide on, earlier articles remain reachable in the current list while the next page still loads.",
-      "regression/168": "Mark-all-above/below from Bookmarks moves the bookmarked unread item to Read and keeps unbookmarked boundary articles unread on Timeline.",
+      "regression/168": "Mark-all-below from Bookmarks moves the bookmarked unread item to Read and keeps unbookmarked boundary articles unread on Timeline.",
       "regression/169": "Toolbar and footer confirm before marking saved articles read; cancellation preserves state and unbookmarked articles stay unread.",
       "regression/170": "Force English on Android updates labels, persists across a restart, and can be disabled. iOS uses the system per-app language setting.",
       "regression/171": "Cached search reader follows result order and boundaries, preserves results on return, and restores Home timeline navigation after leaving Search.",
@@ -572,7 +574,8 @@
       "regression/183": "Edit-feed: a YouTube channel RSS URL reveals Hide Shorts OFF; toggling rewrites the URL to the no-Shorts playlist and back. Saving is not exercised (needs live YouTube); repository tests cover the swap, Shorts cleanup and fallback.",
       "regression/184": "After ten Next taps in the reader, Back returns to a timeline scrolled to the last article read. Android only; the iOS reader cannot step through the offline seed.",
       "regression/185": "Back closes an open drawer first, then returns from a category filter to Timeline instead of leaving the app. Android only.",
-      "regression/186": "With FreshRSS linked, Feed settings hides the server-owned feed URL field; a URL-less article's context menu omits Share."
+      "regression/186": "With FreshRSS linked, Feed settings hides the server-owned feed URL field; a URL-less article's context menu omits Share.",
+      "regression/191": "Mark-all-above from Bookmarks leaves the long-pressed unread item unread and keeps the unbookmarked old article unread on Timeline."
     };
 
     const sections = document.querySelector("#sections");

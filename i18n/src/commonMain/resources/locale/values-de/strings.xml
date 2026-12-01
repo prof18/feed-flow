@@ -571,7 +571,7 @@
     <string name="account_disconnect_title">Konto trennen?</string>
     <string name="account_disconnect_server_message">Feeds, Artikel, Lesezeichen und Lesestatus werden von diesem Gerät entfernt. Ihr Konto am Server wird nicht geändert, und eine neue Verbindung wird die Daten neu herunterladen. Feeds, die während der Verbindung ersetzt wurden, werden nicht wieder hergestellt.</string>
     <string name="account_disconnect_backup_message">FeedFlow beendet das Backup zu diesem Konto. Ihre Feeds und Artikel bleiben auf diesem Gerät, und das bestehende Backup wird nicht gelöscht.</string>
-    <string name="settings_desktop_refresh_while_open">Aktualisieren, solange geöffnet</string>
+    <string name="settings_desktop_refresh_while_open">Aktualisieren, während geöffnet ist</string>
     <string name="settings_desktop_refresh_while_open_description">Prüft auf neue Artikel ohne ihren Platz in der Liste zu verschieben.</string>
     <string name="new_category_button">Neue Kategorie</string>
     <string name="desktop_settings_search_placeholder">Einstellungen durchsuchen</string>

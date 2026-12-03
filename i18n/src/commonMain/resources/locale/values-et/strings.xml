@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="feed_url">Uudisvoo võrguaadress</string>
+    <string name="feed_url">Uudisvoo link</string>
     <string name="feed_url_placeholder">https://minulemmikblogi.ee/feed</string>
     <string name="no_feeds_add_one_message">Uudisvoogusid pole, palun lisa mõni</string>
     <string name="delete_feed">Kustuta</string>
@@ -70,12 +70,12 @@
     <string name="export_feeds_button">Ekspordi uudisvoog OPML-faili</string>
     <string name="export_dialog_title">Salvesta OPML-fail</string>
     <string name="open_source_nav_bar">Avatud lähtekoodiga tarkvara litsentsid</string>
-    <string name="no_category_selected_header">Kategooriaid pole</string>
+    <string name="no_category_selected_header">Kategooriseerimata</string>
     <string name="issue_content_template">Palun kirjelda viga või probleemi, täpsusta kasutatud platvormi ja rakenduse versioon ning lisa link RSS-uudivoole, kus see viga tekib. Kui sul on võimalik, siis palun lisa ka ekraanitõmmis ja OPML-fail</string>
     <string name="add_feed_category_title">Kategooria</string>
     <string name="drawer_title_timeline">Ajajoon</string>
     <string name="drawer_title_categories">Kategooriad</string>
-    <string name="drawer_title_feed_sources">Uudisvoogude allikad</string>
+    <string name="drawer_title_feed_sources">Uudisvood</string>
     <string name="add_feed_categories_title">Kategooriad</string>
     <string name="import_export_description">Selleks, et andmeid saaks mugavamalt tõsta erinevate uudisvoogude lugejate vahel, toetab ka FeedFlow sinu tellimuste importimist OPML-failidest ning ka eksportimist sinna.</string>
     <string name="no_feed_modal_message">Sa võid uudisvoo lisada käsitsi, importida oma tellimused mõnest teisest RSS-uudisvoogude lugejast või sünkroonimaks andmed mõnest muust nutiseadmest saad lisada oma kasutajakonto (viimane on hetkel beetafunktsionaalsuses).</string>
@@ -92,7 +92,7 @@
     <string name="settings_help_title">Abiteave</string>
     <string name="account_disconnect_button">Katkesta ühendus</string>
     <string name="account_connect_button">Ühenda</string>
-    <string name="backup_button">Varundus</string>
+    <string name="backup_button">Varunda kohe</string>
     <string name="dropbox_sync_common_description">Lisa oma Dropboxi kasutajakonto ning sünkrooni uudisvoogusid, kategooriaid, lugemise olekuid ja järjehoidjatesse salvestatud artikleid oma Androidi, iOSi, iPadOSi seadmete ning lauaarvutite vahel. Andmed salvestuvad rakendustekohasesse kausta ning FeedFlowl puudub igasugune ligipääs sinu muudele failidele ja andmetele</string>
     <string name="dropbox_sync_mobile_description">Vajutades nuppu „Ühenda“ suuname sind Dropboxi rakendusse või veebisaiti. Peale ühenduse loomist palun naase FeedFlow juurde</string>
     <string name="account_refresh_progress">Andmete uuendamine on pooleli</string>
@@ -174,8 +174,8 @@
     <string name="settings_sync_period_fifteen_minutes">Iga 15 minuti järel</string>
     <string name="settings_left_swipe_action">Vasakule viipamine</string>
     <string name="settings_right_swipe_action">Paremale viipamine</string>
-    <string name="settings_swipe_action_toggle_read">Lülita loetuks märkimine sisse/välja</string>
-    <string name="settings_swipe_action_toggle_bookmark">Lülita järjehoidjaks märkimine sisse/välja</string>
+    <string name="settings_swipe_action_toggle_read">Märgi loetuks või eemalda märge</string>
+    <string name="settings_swipe_action_toggle_bookmark">Lisa või eemalda järjehoidja</string>
     <string name="settings_swipe_action_none">Pole kasutusel</string>
     <string name="settings_notifications_enable_all_title">Võta kõik teavitused kasutusele</string>
     <string name="settings_notification_no_feed">Tundub, et sa pole veel ühtegi uudisvoogu lisanud. Teavituste saamiseks palun lisa mõni!</string>
@@ -247,7 +247,7 @@
     <string name="decrease_font_size_button_content_description">Vähenda teksti suurust</string>
     <string name="scroll_to_top_button_content_description">Keri loendi algusesse</string>
     <string name="dropbox_auth_code_expired">Autentimiskood pole enam kehtiv. Palun kontrolli koodi ja proovi siis uuesti.</string>
-    <string name="trigger_feed_sync">Laadi muudatused üles</string>
+    <string name="trigger_feed_sync">Varunda kohe</string>
     <string name="menu_mark_all_above_as_read">Märgi kõik ülaltoodu loetuks</string>
     <string name="menu_mark_all_below_as_read">Märgi kõik alltoodu loetuks</string>
     <string name="google_drive_sync_error">Ühendamisel Google Drive\'iga tekkis viga. Palun proovi uuesti</string>
@@ -313,16 +313,16 @@
     <string name="settings_refresh_feeds_on_launch">Värskenda uudisvood rakenduse käivitamisel</string>
     <string name="notification_category_body">Sul on uusi artikleid: %s</string>
     <string name="notification_grouped_body">Sul on uusi artikleid lugemise ootel!</string>
-    <string name="settings_notification_mode">Teavituste rühmitamine</string>
+    <string name="settings_notification_mode">Teavituste stiil</string>
     <string name="settings_notification_mode_desc">Näita teavitusi artikli, uudisvoo, kategooria või kombineerituna kõigi alusel.</string>
     <string name="settings_notification_mode_feed_source">Uudisvoo alusel</string>
     <string name="settings_notification_mode_category">Kategooria alusel</string>
     <string name="settings_notification_mode_grouped">Kõik kombineerituna</string>
     <string name="settings_theme_oled">Süsimust kujundus</string>
-    <string name="open_feed_website_button">Ava uudisvoo veebisait</string>
+    <string name="open_feed_website_button">Ava veebisait</string>
     <string name="exit_menu">Välju</string>
     <string name="delete_category">Kustuta kategooria</string>
-    <string name="settings_sync_period">Sünkroonimine taustal</string>
+    <string name="settings_sync_period">Uuendamine taustal</string>
     <string name="settings_appearance">Välimus</string>
     <string name="delete_all_feeds_in_category">Kustuta kõik uudisvood</string>
     <string name="delete_all_feeds_confirmation_title">Kas kustutad kõik selle kategooria uudisvood?</string>
@@ -345,7 +345,7 @@
     <string name="settings_description_lines_five">5 rida</string>
     <string name="settings_description_lines_no_limit">Piiranguta</string>
     <string name="close_button_content_description">Sulge</string>
-    <string name="settings_background_sync_restrictions_title">Taustal sünkroonimise tingimused</string>
+    <string name="settings_background_sync_restrictions_title">Taustal uuendamise tingimused</string>
     <string name="settings_background_sync_charging_only">Sünkrooni taustal vaid aku laadimise ajal</string>
     <string name="settings_background_sync_wifi_only">Sünkrooni taustal vaid WiFi võrgus</string>
     <string name="settings_background_sync_restrictions_description">Võid kasutada ühte või mõlemat piirangut taustal sünkroonimise tingimusena.</string>
@@ -361,7 +361,7 @@
     <string name="widget_text_color_dark">Tume kujundus</string>
     <string name="widget_preview_note">Eelvaate värvid võivad sinu nutiseadme tegelikul avalehel näha teistsugused välja - taustapilt, üldkujundus ja käivitaja taust võivad lõpptulemust mõjutada.</string>
     <string name="widget_preview_toggle_background">Lülita eelvaate taust sisse/välja</string>
-    <string name="settings_swipe_action_open_in_browser">Ava eelistatud veebibrauseris</string>
+    <string name="settings_swipe_action_open_in_browser">Ava veebibrauseris</string>
     <string name="settings_notifications_permission_description">Saatmaks uudisvoogudes leiduvate uute artiklite kohta teavitusi, vajab FeedFlow vastavaid õigusi.</string>
     <string name="settings_notifications_open_settings_button">Ava seadistused</string>
     <string name="date_format_iso">Aasta-Kuu-Päev</string>
@@ -424,7 +424,7 @@
     <string name="widget_content_bookmarks_description">Sinu salvestatud artiklid</string>
     <string name="widget_content_no_categories">Kategooriaid veel pole. Siin kasutamiseks lisa FeedFlows mõni kategooria.</string>
     <string name="widget_content_category">Kategooria</string>
-    <string name="widget_content_feed_source">Uudisvoo allikas</string>
+    <string name="widget_content_feed_source">Uudisvoog</string>
     <string name="widget_list_item_title">„%s“ vidin</string>
     <string name="widget_list_item_description">Vidin %s · %s</string>
     <string name="widget_list_empty">Ühtegi vidinat veel pole. Lisa FeedFlow vidin oma käivitajast.</string>
@@ -512,4 +512,7 @@
     <string name="desktop_accounts_backup_description">Varundab tellimused, loetud artiklid ja järjehoidjad.</string>
     <string name="desktop_accounts_reader_description">Sünkroonib tellimuste ja artiklite olekud sinu lugejakontoga.</string>
     <string name="feed_verification_open_website">Ava veebisait</string>
+    <string name="database_open_data_folder">Ava andmekaust</string>
+    <string name="database_quit">Välju</string>
+    <string name="desktop_already_running">FeedFlow juba töötab.</string>
 </resources>

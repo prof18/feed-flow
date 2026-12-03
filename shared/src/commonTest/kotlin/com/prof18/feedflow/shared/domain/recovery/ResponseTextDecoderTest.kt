@@ -33,4 +33,27 @@ class ResponseTextDecoderTest {
 
         assertEquals(true, text.contains("<rss>é</rss>"))
     }
+
+    @Test
+    fun `gb2312 meta charset decodes chinese text`() {
+        val bytes = "<html><head><meta http-equiv='Content-Type' content='text/html; charset=gb2312'></head><h1>"
+            .encodeToByteArray() +
+            bytesOf(176, 178, 205, 223, 182, 251, 161, 164, 208, 187, 191, 203) +
+            "</h1></html>".encodeToByteArray()
+
+        val text = ResponseTextDecoder.decode(bytes, contentType = "text/html")
+
+        assertEquals(true, text.contains("<h1>安瓦尔·谢克</h1>"), text)
+    }
+
+    @Test
+    fun `big5 content type charset decodes chinese text`() {
+        val bytes = "<p>".encodeToByteArray() + bytesOf(193, 194, 167, 74) + "</p>".encodeToByteArray()
+
+        val text = ResponseTextDecoder.decode(bytes, contentType = "text/html; charset=big5")
+
+        assertEquals("<p>謝克</p>", text)
+    }
+
+    private fun bytesOf(vararg values: Int): ByteArray = ByteArray(values.size) { values[it].toByte() }
 }

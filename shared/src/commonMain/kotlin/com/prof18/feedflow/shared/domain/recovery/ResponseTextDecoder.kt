@@ -10,25 +10,31 @@ import kotlinx.io.Buffer
 
 internal object ResponseTextDecoder {
 
-    fun decode(bytes: ByteArray, contentType: String?): String =
-        decodeBytes(bytes, resolveCharset(contentType, bytes))
+    fun decode(bytes: ByteArray, contentType: String?): String {
+        parseCharsetFromContentType(contentType)?.let { name ->
+            decodeWithDeclaredCharset(bytes, name)?.let { return it }
+        }
 
-    private fun resolveCharset(contentTypeHeader: String?, bodyBytes: ByteArray): Charset {
-        val headerCharset = parseCharsetFromContentType(contentTypeHeader)?.let { charsetFromName(it) }
-        if (headerCharset != null) return headerCharset
+        val bomCharset = detectBomCharset(bytes)
+        if (bomCharset != null) return decodeBytes(bytes, bomCharset)
 
-        val bomCharset = detectBomCharset(bodyBytes)
-        if (bomCharset != null) return bomCharset
-
-        val sniffWindow = bodyBytes.copyOf(minOf(bodyBytes.size, META_SNIFF_LIMIT))
+        val sniffWindow = bytes.copyOf(minOf(bytes.size, META_SNIFF_LIMIT))
         val sniffedText = decodeBytes(sniffWindow, Charsets.ISO_8859_1)
-        val xmlCharset = parseXmlDeclarationCharset(sniffedText)?.let { charsetFromName(it) }
-        if (xmlCharset != null) return xmlCharset
+        listOfNotNull(parseXmlDeclarationCharset(sniffedText), parseMetaCharset(sniffedText)).forEach { name ->
+            decodeWithDeclaredCharset(bytes, name)?.let { return it }
+        }
 
-        val metaCharset = parseMetaCharset(sniffedText)?.let { charsetFromName(it) }
-        if (metaCharset != null) return metaCharset
+        return decodeBytes(bytes, if (isValidUtf8(bytes)) Charsets.UTF_8 else Charsets.ISO_8859_1)
+    }
 
-        return if (isValidUtf8(bodyBytes)) Charsets.UTF_8 else Charsets.ISO_8859_1
+    // Ktor's Darwin charsets lack most CJK encodings (GB2312, Big5, EUC-KR…), so those go
+    // through the platform decoder.
+    private fun decodeWithDeclaredCharset(bytes: ByteArray, name: String): String? {
+        val trimmed = name.trim().trimEnd(';')
+        if (trimmed.isBlank()) return null
+        val canonicalName = if (trimmed.lowercase() in GBK_LABELS) GB18030 else trimmed
+        return charsetFromName(canonicalName)?.let { decodeBytes(bytes, it) }
+            ?: decodeWithPlatformCharset(bytes, canonicalName)
     }
 
     private fun parseCharsetFromContentType(contentTypeHeader: String?): String? {
@@ -49,9 +55,7 @@ internal object ResponseTextDecoder {
         return XML_DECLARATION_REGEX.find(snippet)?.groupValues?.get(1)
     }
 
-    private fun charsetFromName(name: String): Charset? {
-        val trimmed = name.trim().trimEnd(';')
-        if (trimmed.isBlank()) return null
+    private fun charsetFromName(trimmed: String): Charset? {
         val lower = trimmed.lowercase()
         if (lower == "utf8") return Charsets.UTF_8
         if (lower == "utf-8") return Charsets.UTF_8
@@ -144,6 +148,13 @@ internal object ResponseTextDecoder {
         }
         return true
     }
+
+    private const val GB18030 = "GB18030"
+
+    // Labels the WHATWG Encoding Standard decodes as GBK; GB18030 is its superset.
+    private val GBK_LABELS = setOf(
+        "chinese", "csgb2312", "csiso58gb231280", "gb2312", "gb_2312", "gb_2312-80", "gbk", "iso-ir-58", "x-gbk",
+    )
 
     private const val META_SNIFF_LIMIT = 4096 // 4 KB
     private const val XML_DECLARATION_SNIFF_LIMIT = 256 // 256 B

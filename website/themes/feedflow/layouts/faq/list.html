@@ -31,35 +31,20 @@
 
     <div role="list">
       {{ range $faq.items }}
-      <details class="faq-item-page" role="listitem">
+      <details class="faq-item-page" role="listitem" id="{{ .File.ContentBaseName }}">
         <summary>
           {{ .Title }}
           <svg class="faq-arrow" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
         </summary>
         <div class="faq-answer-page">
           {{ .Content }}
+          {{ partial "faq/copy-link.html" . }}
         </div>
       </details>
       {{ end }}
     </div>
 
-    <div class="faq-support-card">
-      <div>
-        <strong>Still have a question?</strong>
-        <p>Send an email describing the problem, or open an issue on GitHub.</p>
-      </div>
-      <div class="faq-support-actions">
-        {{- with .Site.Params.supportEmail }}
-        <a href="#" class="btn btn-primary btn-sm js-support-email" hidden
-           data-e="{{ . | base64Encode }}">
-          Send an email
-        </a>
-        {{- end }}
-        <a href="{{ .Site.Params.reportIssue }}" class="btn btn-ghost btn-sm" target="_blank" rel="noopener">
-          Open an issue →
-        </a>
-      </div>
-    </div>
+    {{ partial "faq/support-card.html" . }}
 
   </div>
 </section>

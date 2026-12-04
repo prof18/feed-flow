@@ -1,0 +1,17 @@
+<div class="faq-support-card">
+  <div>
+    <strong>Still have a question?</strong>
+    <p>Send an email describing the problem, or open an issue on GitHub.</p>
+  </div>
+  <div class="faq-support-actions">
+    {{- with site.Params.supportEmail }}
+    <a href="#" class="btn btn-primary btn-sm js-support-email" hidden
+       data-e="{{ . | base64Encode }}">
+      Send an email
+    </a>
+    {{- end }}
+    <a href="{{ site.Params.reportIssue }}" class="btn btn-ghost btn-sm" target="_blank" rel="noopener">
+      Open an issue →
+    </a>
+  </div>
+</div>

@@ -1,0 +1,21 @@
+{{ define "main" }}
+{{- $faqURL := "/faq/" -}}
+{{- with site.GetPage "/faq" }}{{ $faqURL = .RelPermalink }}{{ end -}}
+
+<div class="page-header faq-single-header">
+  <div class="container container-sm">
+    <a href="{{ $faqURL }}" class="faq-back-link">← All questions</a>
+    <h1>{{ .Title }}</h1>
+  </div>
+</div>
+
+<section class="section faq-page-section">
+  <div class="container container-sm">
+    <div class="faq-answer-page faq-answer-single">
+      {{ .Content }}
+    </div>
+
+    {{ partial "faq/support-card.html" . }}
+  </div>
+</section>
+{{ end }}

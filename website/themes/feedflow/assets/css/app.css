@@ -1195,6 +1195,42 @@ hr {
 .faq-support-actions [hidden] { display: none; }
 .faq-support-card strong { display: block; font-size: var(--fs-md); color: var(--ink); margin-bottom: var(--s-1); }
 
+.faq-item-page { scroll-margin-top: calc(64px + var(--s-4)); }
+
+.faq-copy-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: var(--s-3);
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  color: var(--ink-subtle);
+  text-decoration: none;
+  transition: color var(--dur-fast);
+}
+.faq-copy-link svg { width: 15px; height: 15px; flex-shrink: 0; }
+.faq-copy-link:hover,
+.faq-copy-link.is-copied {
+  color: var(--brand-primary);
+  text-decoration: none;
+}
+
+.faq-back-link {
+  display: inline-block;
+  margin-bottom: var(--s-4);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--ink-muted);
+  text-decoration: none;
+}
+.faq-back-link:hover { color: var(--brand-primary); }
+.faq-single-header h1 { font-size: var(--fs-2xl); max-width: 26ch; }
+
+.faq-answer-single {
+  font-size: var(--fs-md);
+  padding-bottom: 0;
+}
+
 /* ── 16. UPDATES (CHANGELOG) ────────────────────────────────── */
 .updates-list { padding-block: var(--s-8); }
 

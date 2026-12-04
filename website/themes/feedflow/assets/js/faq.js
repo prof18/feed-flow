@@ -83,3 +83,39 @@
     });
   });
 })();
+
+/* FAQ: copy a question's link, and open the question a #hash points to */
+(function () {
+  document.querySelectorAll('.js-faq-copy-link').forEach((link) => {
+    const label = link.querySelector('.faq-copy-link-label');
+    const original = label.textContent;
+    let timer;
+    link.addEventListener('click', async (event) => {
+      if (!navigator.clipboard) return; /* fall back to opening the question's page */
+      event.preventDefault();
+      try {
+        await navigator.clipboard.writeText(link.dataset.url);
+        label.textContent = 'Link copied';
+        link.classList.add('is-copied');
+        clearTimeout(timer);
+        timer = setTimeout(() => {
+          label.textContent = original;
+          link.classList.remove('is-copied');
+        }, 2000);
+      } catch {
+        window.location.href = link.dataset.url;
+      }
+    });
+  });
+
+  const openFromHash = () => {
+    const id = decodeURIComponent(window.location.hash.slice(1));
+    const item = id && document.getElementById(id);
+    if (item && item.matches('.faq-item-page')) {
+      item.open = true;
+      item.scrollIntoView({ block: 'start' });
+    }
+  };
+  openFromHash();
+  window.addEventListener('hashchange', openFromHash);
+})();

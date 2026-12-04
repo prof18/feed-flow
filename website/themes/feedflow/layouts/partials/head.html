@@ -4,6 +4,9 @@
 
 {{- $title := .Title -}}
 {{- $desc  := cond (ne .Description "") .Description (.Site.Params.description | default .Site.Title) -}}
+{{- if and (eq .Type "faq") .IsPage (eq .Description "") -}}
+  {{- $desc = .Plain | htmlUnescape | replaceRE `\s+` " " | truncate 160 -}}
+{{- end -}}
 
 <title>{{ $title }}</title>
 <meta name="description" content="{{ $desc }}">

@@ -266,9 +266,9 @@ deleteAllWithFeedSource:
 DELETE FROM feed_item
 WHERE feed_source_id = :feedSourceId;
 
-deleteAllExcept:
+deleteAllWithFeedSources:
 DELETE FROM feed_item
-WHERE feed_source_id NOT IN :feedSourceId;
+WHERE feed_source_id IN :feedSourceIds;
 
 selectYouTubeShortsForFeedSource:
 SELECT url_hash FROM feed_item

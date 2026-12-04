@@ -35,6 +35,9 @@ WHERE url_hash = :urlHash;
 deleteAllExcept:
 DELETE FROM feed_source WHERE url_hash NOT IN :urlHashes;
 
+selectIdsExcept:
+SELECT url_hash FROM feed_source WHERE url_hash NOT IN :urlHashes;
+
 selectFeedUrls:
 SELECT feed_source.url, feed_source.url_hash, feed_source.title AS feed_source_title, feed_source.position AS feed_source_position, feed_source.last_sync_timestamp, feed_source_category.id AS category_id, feed_source_category.title AS category_title, feed_source_category.position AS category_position, feed_source.logo_url AS feed_source_logo_url, feed_source.website_url AS feed_source_website_url, feed_source.fetch_failed AS fetch_failed, feed_source_preferences.article_open_mode, feed_source_preferences.is_hidden, feed_source_preferences.is_pinned, feed_source_preferences.pinned_position, feed_source_preferences.notifications_enabled, feed_source_preferences.hide_images FROM feed_source
 LEFT JOIN feed_source_category

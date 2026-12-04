@@ -36,10 +36,10 @@ WHERE feed_item_id IN (
     SELECT url_hash FROM feed_item WHERE feed_source_id = :feedSourceId
 );
 
-deleteReadStatusPendingActionsForFeedSourcesExcept:
+deleteReadStatusPendingActionsForFeedSources:
 DELETE FROM read_status_pending_action
 WHERE feed_item_id IN (
-    SELECT url_hash FROM feed_item WHERE feed_source_id NOT IN :feedSourceIds
+    SELECT url_hash FROM feed_item WHERE feed_source_id IN :feedSourceIds
 );
 
 deleteAllReadStatusPendingActions:

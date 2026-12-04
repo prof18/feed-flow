@@ -82,7 +82,7 @@ adb emu resize-display 2 # tablet
 
 Validate a UI change end to end:
 1. Build + deploy: `./gradlew --quiet --console=plain :androidApp:assembleGooglePlayDebug`, then `android run --apks=androidApp/build/outputs/apk/googlePlay/debug/androidApp-googlePlay-debug.apk` (`--device=<serial>` to pick a device; `.scripts/run-android.sh` covers the routine install+launch loop).
-2. Inspect structure/text/state with `android layout --pretty`. To confirm a specific change, capture the layout before and after the change, then use `android layout --diff` to see only what moved.
+2. Inspect structure/text/state with `android layout --pretty`. To confirm a specific change, save the layout before and after the change with `android layout --pretty --output=<file>.json` and compare the two files (`--diff` is a deprecated no-op).
 3. For purely visual changes the layout tree can't show (color, spacing, fonts), use `android screen capture --output=ui.png --annotate`. Use `android screen resolve --screenshot=ui.png --string="input tap #<n>"` to turn a labeled element into tap coordinates when you need to drive the UI to the screen under test.
 
 When the user asks to deploy "with my usual feeds" (or "classic set of feeds"), install the build and then run `feedflow-restore-dev-feeds --platform android` (or `--platform ios`). It loads the development subscriptions, categories included, through the debug seeder; `.scripts/add-android-feed.sh` is only for adding individual URLs.

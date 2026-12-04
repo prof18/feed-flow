@@ -548,11 +548,7 @@ class DatabaseHelper(
     }
 
     private fun reconcileSources(sources: List<ParsedFeedSource>) {
-        val sourceIds = sources.map { it.id }
-        dbRef.readStatusPendingActionQueries.deleteReadStatusPendingActionsForFeedSourcesExcept(sourceIds)
-        dbRef.feedSourceCacheInfoQueries.deleteAllExcept(sourceIds)
-        dbRef.feedSourceQueries.deleteAllExcept(sourceIds)
-        dbRef.feedItemQueries.deleteAllExcept(sourceIds)
+        deleteFeedSourcesNotIn(sources.map { it.id })
         sources.forEach { source ->
             val existing = dbRef.feedSourceQueries.selectCloudFieldsById(source.id).executeAsOneOrNull()
             if (existing != null && existing.url != source.url) {
@@ -902,12 +898,25 @@ class DatabaseHelper(
 
     suspend fun deleteFeedSourceExcept(feedSourceIds: List<String>) =
         dbRef.transactionWithContext(backgroundDispatcher, suspensionGuardReason = "Removing unsubscribed feeds") {
-            dbRef.readStatusPendingActionQueries.deleteReadStatusPendingActionsForFeedSourcesExcept(feedSourceIds)
-            dbRef.feedSourceCacheInfoQueries.deleteAllExcept(feedSourceIds)
-            dbRef.feedSourceQueries.deleteAllExcept(feedSourceIds)
-            dbRef.feedItemQueries.deleteAllExcept(feedSourceIds)
+            deleteFeedSourcesNotIn(feedSourceIds)
             dbRef.feedRecoveryQueries.deleteStaleRecords()
         }
+
+    // Articles are deleted by the ids of the removed feeds, through the feed_source_id index. A
+    // `feed_source_id NOT IN (kept)` delete reads every page of feed_item on every sync, and on iOS
+    // that kept the database locked long enough for the app to be suspended with it (0xdead10cc).
+    private fun deleteFeedSourcesNotIn(keptFeedSourceIds: List<String>) {
+        // Write before reading: a deferred WAL transaction that reads first fails with
+        // SQLITE_BUSY_SNAPSHOT if the share extension commits before its first write.
+        dbRef.feedSourceCacheInfoQueries.deleteAllExcept(keptFeedSourceIds)
+        val removedFeedSourceIds = dbRef.feedSourceQueries.selectIdsExcept(keptFeedSourceIds).executeAsList()
+        // Android 8-11 SQLite binds at most 999 variables per statement.
+        removedFeedSourceIds.chunked(REMOVED_FEED_SOURCES_BATCH_SIZE).forEach { batch ->
+            dbRef.readStatusPendingActionQueries.deleteReadStatusPendingActionsForFeedSources(batch)
+            dbRef.feedItemQueries.deleteAllWithFeedSources(batch)
+        }
+        dbRef.feedSourceQueries.deleteAllExcept(keptFeedSourceIds)
+    }
 
     suspend fun selectAllUrlsForFilter(feedFilter: FeedFilter): List<String> = withContext(backgroundDispatcher) {
         dbRef.feedItemQueries
@@ -2431,5 +2440,6 @@ class DatabaseHelper(
         const val APP_DATABASE_NAME_PROD = "FeedFlowDB"
         const val APP_DATABASE_NAME_DEBUG = "FeedFlowDB-debug"
         private val SLOW_TRANSACTION = 5.seconds
+        private const val REMOVED_FEED_SOURCES_BATCH_SIZE = 500
     }
 }

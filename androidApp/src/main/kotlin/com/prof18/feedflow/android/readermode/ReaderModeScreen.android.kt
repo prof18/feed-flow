@@ -79,6 +79,7 @@ import com.prof18.feedflow.android.feedverification.WebsiteVerificationExplanati
 import com.prof18.feedflow.android.openShareSheet
 import com.prof18.feedflow.android.ui.readermode.ArticleReportDisclosure
 import com.prof18.feedflow.android.ui.utils.LocalFeedFlowStrings
+import com.prof18.feedflow.android.ui.utils.easedVerticalGradient
 import com.prof18.feedflow.core.model.AudioEnclosure
 import com.prof18.feedflow.core.model.FeedItemId
 import com.prof18.feedflow.core.model.ReaderFontFamily
@@ -101,7 +102,6 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
@@ -201,10 +201,9 @@ internal fun ReaderModeScreen(
                         .height(readerScrimHeight(audioState))
                         .zIndex(zIndex = 0.5f)
                         .background(
-                            Brush.verticalGradient(
+                            Brush.easedVerticalGradient(
                                 colors = listOf(
                                     Color.Transparent,
-                                    MaterialTheme.colorScheme.surface.copy(alpha = 0.8f),
                                     MaterialTheme.colorScheme.surface,
                                 ),
                             ),

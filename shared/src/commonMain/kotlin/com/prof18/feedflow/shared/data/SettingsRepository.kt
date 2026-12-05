@@ -135,6 +135,16 @@ class SettingsRepository(
         }
     }
 
+    // A legacy favourite stays the browser for Open in browser and per-feed Browser overrides.
+    private fun keepArticleBrowserBeforeLeavingBrowserMode() {
+        if (getArticleBrowserId() != null) return
+        if (getArticleOpenMode() != ArticleOpenMode.PREFERRED_BROWSER) return
+        val oldFavourite = getFavouriteBrowserId()
+        if (oldFavourite != null && oldFavourite != BrowserIds.IN_APP_BROWSER) {
+            settings[SettingsFields.ARTICLE_BROWSER_ID.name] = oldFavourite
+        }
+    }
+
     internal fun getMarkFeedAsReadWhenScrolling(): Boolean =
         settings.getBoolean(SettingsFields.MARK_FEED_AS_READ_WHEN_SCROLLING.name, true)
 
@@ -314,6 +324,7 @@ class SettingsRepository(
 
     fun setArticleOpenMode(mode: ArticleOpenMode) {
         val value = mode.resolveWith(appDefaultArticleOpenMode)
+        if (value != ArticleOpenMode.PREFERRED_BROWSER) keepArticleBrowserBeforeLeavingBrowserMode()
         articleOpenMode = value
         settings[SettingsFields.ARTICLE_OPEN_MODE.name] = value.name
     }

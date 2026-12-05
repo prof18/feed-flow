@@ -80,6 +80,29 @@ class SettingsRepositoryArticleBrowserTest : KoinTestBase() {
     }
 
     @Test
+    fun `switching articles to the reader keeps the old favourite as the article browser`() = runTest {
+        repository.saveFavouriteBrowserId(CHROME)
+        repository.setArticleOpenMode(ArticleOpenMode.PREFERRED_BROWSER)
+
+        repository.setArticleOpenMode(ArticleOpenMode.FULL_ARTICLE)
+        repository.saveFavouriteBrowserId(FIREFOX)
+
+        assertEquals(CHROME, repository.getArticleBrowserId())
+        assertEquals(ArticleOpenMode.FULL_ARTICLE, repository.getArticleOpenMode())
+    }
+
+    @Test
+    fun `switching articles to the reader from the in-app favourite stores no article browser`() = runTest {
+        repository.saveFavouriteBrowserId(BrowserIds.IN_APP_BROWSER)
+        repository.setArticleOpenMode(ArticleOpenMode.PREFERRED_BROWSER)
+
+        repository.setArticleOpenMode(ArticleOpenMode.FULL_ARTICLE)
+
+        assertNull(repository.getArticleBrowserId())
+        assertEquals(ArticleOpenMode.FULL_ARTICLE, repository.getArticleOpenMode())
+    }
+
+    @Test
     fun `only the first links browser change is copied`() = runTest {
         repository.saveFavouriteBrowserId(CHROME)
         repository.setArticleOpenMode(ArticleOpenMode.PREFERRED_BROWSER)

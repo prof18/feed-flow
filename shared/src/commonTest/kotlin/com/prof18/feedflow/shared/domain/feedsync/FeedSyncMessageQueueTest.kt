@@ -70,6 +70,23 @@ class FeedSyncMessageQueueTest : KoinTestBase() {
     }
 
     @Test
+    fun `Dropbox reauthentication is shown once until success`() = runTest(testDispatcher) {
+        messageQueue.userMessages.test {
+            val reauth = SyncResult.DropboxNeedReAuth()
+            messageQueue.emitResult(reauth)
+            assertEquals(reauth, awaitItem())
+
+            messageQueue.emitResult(SyncResult.General(SyncUploadError.DropboxUploadFailed))
+            messageQueue.emitResult(reauth)
+            expectNoEvents()
+
+            messageQueue.emitResult(SyncResult.Success)
+            messageQueue.emitResult(reauth)
+            assertEquals(reauth, awaitItem())
+        }
+    }
+
+    @Test
     fun `iCloud setup unavailable is reported for every attempt but URL unavailable is quiet`() =
         runTest(testDispatcher) {
             messageQueue.userMessages.test {

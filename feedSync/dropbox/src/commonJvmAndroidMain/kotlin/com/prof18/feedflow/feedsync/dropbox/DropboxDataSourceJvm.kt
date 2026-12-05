@@ -3,10 +3,14 @@ package com.prof18.feedflow.feedsync.dropbox
 import co.touchlab.kermit.Logger
 import com.dropbox.core.DbxException
 import com.dropbox.core.DbxRequestConfig
+import com.dropbox.core.InvalidAccessTokenException
 import com.dropbox.core.NetworkIOException
 import com.dropbox.core.http.HttpRequestor
 import com.dropbox.core.oauth.DbxCredential
+import com.dropbox.core.oauth.DbxOAuthError
+import com.dropbox.core.oauth.DbxOAuthException
 import com.dropbox.core.v2.DbxClientV2
+import com.dropbox.core.v2.auth.AuthError
 import com.dropbox.core.v2.files.DownloadErrorException
 import com.dropbox.core.v2.files.UploadErrorException
 import com.dropbox.core.v2.files.WriteMode
@@ -77,9 +81,15 @@ internal class DropboxDataSourceJvm(
             client.auth().tokenRevoke()
             dropboxClient = null
         } catch (e: DbxException) {
-            val message = "Error during revoking dropbox access"
-            logger.e(e) { message }
-            throw DropboxException(e, e.message ?: message)
+            if (e.isRejectedAuthorization()) {
+                // Dropbox already dropped this authorization, so there is nothing left to revoke.
+                logger.d(e) { "Dropbox authorization was already rejected while revoking access" }
+                dropboxClient = null
+            } else {
+                val message = "Error during revoking dropbox access"
+                logger.e(e) { message }
+                throw DropboxException(e, e.message ?: message)
+            }
         }
     }
 
@@ -148,6 +158,11 @@ internal class DropboxDataSourceJvm(
                     continuation.resumeWithException(DropboxUploadException(exceptionCause = e))
                 }
             } catch (e: Exception) {
+                if (e.isRejectedAuthorization()) {
+                    logger.d(e) { "Dropbox rejected the authorization during upload" }
+                    continuation.resumeWithException(DropboxNeedsReAuthException(e))
+                    return@suspendCancellableCoroutine
+                }
                 if (!isTemporaryNetworkError(e)) {
                     logger.e(e) { "Error while uploading data on Dropbox" }
                 }
@@ -188,10 +203,29 @@ internal class DropboxDataSourceJvm(
                 }
                 continuation.resumeWithException(error)
             } catch (e: Exception) {
+                if (e.isRejectedAuthorization()) {
+                    logger.d(e) { "Dropbox rejected the authorization during download" }
+                    continuation.resumeWithException(DropboxNeedsReAuthException(e))
+                    return@suspendCancellableCoroutine
+                }
                 if (!isTemporaryNetworkError(e)) {
                     logger.e(e) { "Error while downloading data from Dropbox" }
                 }
                 continuation.resumeWithException(DropboxDownloadException(exceptionCause = e))
             }
         }
+}
+
+// Only a token or grant Dropbox no longer accepts can be fixed by linking the account again;
+// suspended accounts or denied routes keep the generic transfer error.
+internal fun Exception.isRejectedAuthorization(): Boolean = when (this) {
+    is InvalidAccessTokenException -> when (authError?.tag()) {
+        AuthError.Tag.INVALID_ACCESS_TOKEN,
+        AuthError.Tag.EXPIRED_ACCESS_TOKEN,
+        -> true
+        AuthError.Tag.OTHER -> message.orEmpty().contains("invalid_access_token")
+        else -> false
+    }
+    is DbxOAuthException -> dbxOAuthError?.error == DbxOAuthError.INVALID_GRANT
+    else -> false
 }

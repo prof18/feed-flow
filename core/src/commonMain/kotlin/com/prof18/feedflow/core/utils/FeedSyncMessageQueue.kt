@@ -19,7 +19,9 @@ class FeedSyncMessageQueue {
         messageQueue.collect { result ->
             when (result) {
                 SyncResult.Success -> reauthAlreadyReported = false
-                is SyncResult.GoogleDriveNeedReAuth -> {
+                is SyncResult.GoogleDriveNeedReAuth,
+                is SyncResult.DropboxNeedReAuth,
+                -> {
                     if (!reauthAlreadyReported) {
                         reauthAlreadyReported = true
                         emit(result)

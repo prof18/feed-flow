@@ -23,6 +23,7 @@ class DesktopCloudSyncSuccessTest : KoinTestBase() {
         runCloudFeedAndCategoryStaleBackupRegressions(CloudProvider.DROPBOX)
         runCloudSnapshotRegression(CloudProvider.DROPBOX)
         runDropboxConflictRegressions()
+        runDropboxReAuthRegression()
     }
 
     @Test

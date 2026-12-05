@@ -43,6 +43,13 @@ internal fun GReaderMockEngineBuilder.configureDefaultGReaderMocks() {
         responseContent = """{"items":[],"continuation":null}""",
     )
 
+    // Item contents by ID (back-fill of items older than the last sync): nothing to add
+    addMockResponse(
+        urlPattern = "/reader/api/0/stream/items/contents",
+        method = "POST",
+        responseContent = """{"items":[]}""",
+    )
+
     // Edit tag success
     addMockResponse(
         urlPattern = "/reader/api/0/edit-tag",

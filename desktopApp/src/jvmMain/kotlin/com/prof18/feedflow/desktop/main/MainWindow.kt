@@ -190,6 +190,11 @@ private fun MainWindowEffects(
                     message = flowStrings.googleDriveAuthRetry,
                     duration = DesktopFeedbackDuration.Long,
                 )
+            } else if (message is SyncResult.DropboxNeedReAuth) {
+                snackbarHostState.showFeedback(
+                    message = flowStrings.dropboxAuthRetry,
+                    duration = DesktopFeedbackDuration.Long,
+                )
             } else if (message is SyncResult.Error) {
                 snackbarHostState.showFeedback(
                     message = flowStrings.errorAccountSync(message.errorCode.code),

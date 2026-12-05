@@ -208,6 +208,10 @@ class MainActivity : BaseThemeActivity() {
                     snackbarHostState.showSnackbar(
                         message = flowStrings.googleDriveAuthRetry,
                     )
+                } else if (message is SyncResult.DropboxNeedReAuth) {
+                    snackbarHostState.showSnackbar(
+                        message = flowStrings.dropboxAuthRetry,
+                    )
                 } else if (message is SyncResult.Error) {
                     snackbarHostState.showSnackbar(
                         message = flowStrings.errorAccountSync(message.errorCode.code),

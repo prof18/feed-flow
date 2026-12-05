@@ -617,6 +617,7 @@
     <string name="reader_mode_open_again_in_browser">Open in browser</string>
     <string name="dropbox_auth_code_expired">The authentication code is not valid anymore. Please try again.</string>
     <string name="google_drive_auth_retry">You need to re-authenticate to continue using Google Drive sync. Go to Accounts and unlink and link again.</string>
+    <string name="dropbox_auth_retry">Dropbox no longer accepts FeedFlow\'s access. To keep syncing, go to Accounts, unlink Dropbox and link it again.</string>
     <string name="notification_category_body">You have new articles in "%s"</string>
     <string name="notification_grouped_body">You have new articles ready to be read!</string>
     <string name="settings_notification_mode">Notification style</string>

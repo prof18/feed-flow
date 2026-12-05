@@ -18,3 +18,7 @@ data class DropboxException(
     val causeException: Exception,
     val errorMessage: String,
 ) : Exception(errorMessage, causeException)
+
+class DropboxNeedsReAuthException(
+    exceptionCause: Throwable? = null,
+) : Exception("Dropbox rejected the access token; the account must be linked again", exceptionCause)

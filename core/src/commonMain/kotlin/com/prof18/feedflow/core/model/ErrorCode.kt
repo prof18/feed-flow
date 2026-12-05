@@ -26,6 +26,7 @@ sealed class SyncDownloadError(override val code: String) : ErrorCode {
     data object ICloudDownloadFailed : SyncDownloadError("SD2")
     data object GoogleDriveDownloadFailed : SyncDownloadError("SD3")
     data object GoogleDriveNeedsReAuth : SyncDownloadError("SD4")
+    data object DropboxNeedsReAuth : SyncDownloadError("SD5")
 }
 
 // Sync Feed Errors (SF)

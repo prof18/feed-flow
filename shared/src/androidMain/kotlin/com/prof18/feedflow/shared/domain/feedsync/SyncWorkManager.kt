@@ -12,10 +12,13 @@ class SyncWorkManager internal constructor(
 ) : CoroutineWorker(appContext, workerParams) {
     override suspend fun doWork(): Result {
         val result = syncWorker.performUpload()
-        return if (result is SyncResult.Success) {
-            Result.success()
-        } else {
-            Result.retry()
+        return when (result) {
+            SyncResult.Success -> Result.success()
+            // Retrying cannot succeed until the user links the account again.
+            is SyncResult.DropboxNeedReAuth,
+            is SyncResult.GoogleDriveNeedReAuth,
+            -> Result.failure()
+            else -> Result.retry()
         }
     }
 }

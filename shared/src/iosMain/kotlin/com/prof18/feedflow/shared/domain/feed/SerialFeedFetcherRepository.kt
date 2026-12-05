@@ -26,6 +26,7 @@ import com.prof18.feedflow.shared.domain.recovery.FeedOutcome
 import com.prof18.feedflow.shared.domain.recovery.FeedRecoveryRepository
 import com.prof18.feedflow.shared.domain.recovery.RecoveryTicket
 import com.prof18.feedflow.shared.domain.recovery.RecoveryUpdate
+import com.prof18.feedflow.shared.domain.recovery.staleChallengeUpdate
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.withContext
 import kotlin.time.Duration.Companion.milliseconds
@@ -270,7 +271,10 @@ class SerialFeedFetcherRepository internal constructor(
                         recoveryUpdate = RecoveryUpdate.RecordChallenge(feedSource, outcome.challenge, record)
                     }
 
-                    is FeedOutcome.Failed -> logger.d { "Error, skip: ${feedSource.url}. Error: ${outcome.error}" }
+                    is FeedOutcome.Failed -> {
+                        logger.d { "Error, skip: ${feedSource.url}. Error: ${outcome.error}" }
+                        recoveryUpdate = outcome.staleChallengeUpdate(feedSource, record)
+                    }
                 }
             } catch (e: CancellationException) {
                 throw e

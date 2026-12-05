@@ -5,6 +5,7 @@ import co.touchlab.stately.concurrency.Lock
 import co.touchlab.stately.concurrency.withLock
 import com.prof18.feedflow.core.model.FeedFetchTier
 import com.prof18.feedflow.shared.domain.recovery.FeedChallenge
+import com.prof18.feedflow.shared.domain.recovery.RecoveryPolicy
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 
@@ -100,6 +101,10 @@ class FeedHttpCacheStore(
     }
 
     fun markChallenge(url: String, effectiveUrl: String): Unit = lock.withLock {
+        if (!RecoveryPolicy.isFeedChallenge(url, effectiveUrl)) {
+            logger.d { "Ignoring challenge for $url: redirected to another page" }
+            return@withLock
+        }
         challenges[url] = effectiveUrl
     }
 

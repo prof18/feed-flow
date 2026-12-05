@@ -183,12 +183,12 @@ class FeedHttpCacheStoreTest {
     @Test
     fun `marked challenge is exposed with the recorded status`() {
         recordForbidden(retryAfter = "120")
-        store.markChallenge(feedUrl, "https://e.test/feed")
+        store.markChallenge(feedUrl, "https://e.test/feed.xml")
 
         assertEquals(
             FeedChallenge(
                 requestedUrl = feedUrl,
-                effectiveUrl = "https://e.test/feed",
+                effectiveUrl = "https://e.test/feed.xml",
                 statusCode = 403,
                 retryAfter = "120",
             ),
@@ -197,9 +197,26 @@ class FeedHttpCacheStoreTest {
     }
 
     @Test
+    fun `a challenge after a redirect that keeps the feed path still counts`() {
+        recordForbidden(retryAfter = null)
+        store.markChallenge(feedUrl, "https://www.example.com/feed.xml/")
+
+        assertEquals("https://www.example.com/feed.xml/", store.challengeFor(feedUrl)?.effectiveUrl)
+    }
+
+    @Test
+    fun `a challenge on the page a redirect lands on is not a feed challenge`() {
+        val gitLabFeed = "https://gitlab.com/group/private-project.atom"
+        store.recordResponse(gitLabFeed, 403, null, null, null, null, null, null)
+        store.markChallenge(gitLabFeed, "https://gitlab.com/users/sign_in")
+
+        assertNull(store.challengeFor(gitLabFeed))
+    }
+
+    @Test
     fun `a later response clears the challenge mark`() {
         recordForbidden(retryAfter = null)
-        store.markChallenge(feedUrl, "https://e.test/feed")
+        store.markChallenge(feedUrl, "https://e.test/feed.xml")
 
         recordForbidden(retryAfter = null)
 
@@ -209,7 +226,7 @@ class FeedHttpCacheStoreTest {
     @Test
     fun `seeding validators clears the challenge mark`() {
         recordForbidden(retryAfter = null)
-        store.markChallenge(feedUrl, "https://e.test/feed")
+        store.markChallenge(feedUrl, "https://e.test/feed.xml")
 
         store.seedValidators(emptyMap())
 

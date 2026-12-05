@@ -18,6 +18,9 @@ widget) have no recovery binding, so they never record a challenge and never sho
   permitted tier. Verification is required only when no tier succeeded and the last
   attempted tier was challenged. A challenge means a `cf-mitigated: challenge` response
   header. A plain 403/429, an HTML page or a Cloudflare `server` header alone is not one.
+  For a feed, the challenge must be on the feed's own path: a redirect that changes only
+  the scheme, host or a trailing slash keeps it, but a challenged page that a redirect leads
+  to (GitLab sends feeds of private or missing projects to its sign-in page) is a plain 403.
 - **Session first for approved feeds (D3).** A feed whose website was verified fetches
   through its saved website session first. A new challenge on that request asks for
   verification again. Any other session failure (no identity, redirect, HTTP error, I/O,
@@ -75,7 +78,9 @@ widget) have no recovery binding, so they never record a challenge and never sho
 A challenge found during regular refresh records the feed as waiting for verification. The
 app root shows the explanation when the app is in the foreground; background refresh never
 opens UI. Cancel hides the prompt for that feed until the app returns from the background.
-A server `Retry-After` delay postpones the prompt. Confirming retries the feed.
+A server `Retry-After` delay postpones the prompt. Confirming retries the feed. A later
+refresh that gets an HTTP error without a challenge removes the waiting record, so the
+prompt stops.
 
 The feed source list shows **Verify website** for feeds waiting for verification and
 **Clear website verification** for feeds with a saved session.

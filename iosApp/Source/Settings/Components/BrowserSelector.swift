@@ -53,13 +53,7 @@ class BrowserSelector {
     private let settingsRepository = Deps.shared.getSettingsRepository()
 
     var browsers: [Browser] = []
-    var selectedBrowser: Browser? {
-        didSet {
-            if let browserId = selectedBrowser?.id {
-                settingsRepository.saveFavouriteBrowserId(browserId: browserId)
-            }
-        }
-    }
+    private(set) var selectedBrowser: Browser?
 
     init() {
         let favouriteBrowser = settingsRepository.getFavouriteBrowserId()
@@ -95,6 +89,13 @@ class BrowserSelector {
             Browser(id: browser.id, name: browser.name, isFavourite: browser.id == resolvedId)
         }
         selectedBrowser = browsers.first { $0.id == resolvedId }
+    }
+
+    /// Saves only on a user choice: init runs at launch, where a failed Keychain write
+    /// throws through the Kotlin export and aborts the app.
+    func selectBrowser(_ browser: Browser) {
+        settingsRepository.saveFavouriteBrowserId(browserId: browser.id)
+        selectedBrowser = browser
     }
 
     func openInAppBrowser() -> Bool {

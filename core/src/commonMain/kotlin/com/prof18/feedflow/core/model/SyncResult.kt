@@ -13,6 +13,9 @@ sealed interface SyncResult {
     data class GoogleDriveNeedReAuth(
         override val errorCode: ErrorCode = SyncDownloadError.GoogleDriveNeedsReAuth,
     ) : Error
+    data class DropboxNeedReAuth(
+        override val errorCode: ErrorCode = SyncDownloadError.DropboxNeedsReAuth,
+    ) : Error
 
     fun isError(): Boolean = this is Error
     fun isSuccess(): Boolean = this is Success

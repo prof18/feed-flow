@@ -19,6 +19,7 @@ import com.prof18.feedflow.core.utils.FeedSyncMessageQueue
 import com.prof18.feedflow.feedsync.database.data.prepareSyncDatabaseFile
 import com.prof18.feedflow.feedsync.dropbox.DropboxDataSource
 import com.prof18.feedflow.feedsync.dropbox.DropboxDownloadParam
+import com.prof18.feedflow.feedsync.dropbox.DropboxNeedsReAuthException
 import com.prof18.feedflow.feedsync.dropbox.DropboxSettings
 import com.prof18.feedflow.feedsync.dropbox.DropboxStringCredentials
 import com.prof18.feedflow.feedsync.dropbox.DropboxUploadConflictException
@@ -118,6 +119,10 @@ internal class FeedSyncAndroidWorker(
             } catch (e: GoogleDriveNeedsReAuthException) {
                 logger.e("Google Drive needs re-authorization", e)
                 SyncResult.GoogleDriveNeedReAuth()
+            } catch (e: DropboxNeedsReAuthException) {
+                logger.d("Dropbox needs re-authorization", e)
+                feedSyncMessageQueue.emitResult(SyncResult.DropboxNeedReAuth())
+                SyncResult.DropboxNeedReAuth()
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -187,6 +192,9 @@ internal class FeedSyncAndroidWorker(
         } catch (e: GoogleDriveNeedsReAuthException) {
             logger.e("Google Drive needs re-authorization", e)
             SyncResult.GoogleDriveNeedReAuth()
+        } catch (e: DropboxNeedsReAuthException) {
+            logger.d("Dropbox needs re-authorization", e)
+            SyncResult.DropboxNeedReAuth()
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {

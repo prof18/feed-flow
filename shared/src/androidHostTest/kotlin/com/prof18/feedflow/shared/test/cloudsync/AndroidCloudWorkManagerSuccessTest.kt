@@ -12,6 +12,7 @@ import androidx.work.WorkerFactory
 import androidx.work.WorkerParameters
 import androidx.work.testing.WorkManagerTestInitHelper
 import com.prof18.feedflow.core.model.FeedItemId
+import com.prof18.feedflow.feedsync.dropbox.DropboxNeedsReAuthException
 import com.prof18.feedflow.shared.domain.feedsync.FeedSyncWorker
 import com.prof18.feedflow.shared.domain.feedsync.SyncWorkManager
 import com.prof18.feedflow.shared.test.KoinTestBase
@@ -25,6 +26,7 @@ import java.util.concurrent.Executor
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35])
@@ -42,6 +44,43 @@ class AndroidCloudWorkManagerSuccessTest : KoinTestBase() {
     @Test
     fun `queued Drive backup preserves existing cloud state during upgrade`() =
         verifyUpgradeQueue(CloudProvider.GOOGLE_DRIVE)
+
+    @Test
+    fun `queued Dropbox backup with a rejected authorization fails instead of retrying`() = runTest(testDispatcher) {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val store = CloudStore()
+        val device = createCloudDevice(CloudProvider.DROPBOX, store, "rejected-work-manager")
+        WorkManagerTestInitHelper.initializeTestWorkManager(
+            context,
+            Configuration.Builder()
+                .setExecutor(Executor { it.run() })
+                .setWorkerCoroutineContext(testDispatcher)
+                .setWorkerFactory(DeviceWorkerFactory(device))
+                .build(),
+        )
+        val manager = WorkManager.getInstance(context)
+        try {
+            device.seed()
+            device.bookmark("article-two", true)
+            store.downloadFailure = DropboxNeedsReAuthException()
+            device.application.koin.get<FeedSyncWorker>().upload()
+            val query = WorkQuery.Builder.fromTags(listOf(SyncWorkManager::class.java.name)).build()
+            val work = manager.getWorkInfos(query).get().single()
+            if (work.state == WorkInfo.State.ENQUEUED) {
+                requireNotNull(WorkManagerTestInitHelper.getTestDriver(context)).setAllConstraintsMet(work.id)
+            }
+            testDispatcher.scheduler.advanceUntilIdle()
+            shadowOf(Looper.getMainLooper()).idle()
+            val completed = requireNotNull(manager.getWorkInfoById(work.id).get())
+            assertEquals(WorkInfo.State.FAILED, completed.state)
+            assertTrue(device.settings.getIsSyncUploadRequired())
+        } finally {
+            manager.cancelAllWork().result.get()
+            shadowOf(Looper.getMainLooper()).idle()
+            WorkManagerTestInitHelper.closeWorkDatabase()
+            device.close()
+        }
+    }
 
     private fun verifyQueue(provider: CloudProvider) = runTest(testDispatcher) {
         val context = ApplicationProvider.getApplicationContext<Context>()

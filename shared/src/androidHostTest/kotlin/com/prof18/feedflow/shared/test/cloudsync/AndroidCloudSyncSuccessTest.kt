@@ -27,6 +27,7 @@ class AndroidCloudSyncSuccessTest : KoinTestBase() {
             runCloudFeedAndCategoryStaleBackupRegressions(CloudProvider.DROPBOX)
             runCloudSnapshotRegression(CloudProvider.DROPBOX)
             runDropboxConflictRegressions()
+            runDropboxReAuthRegression()
         }
 
     @Test

@@ -5,6 +5,8 @@ package com.prof18.feedflow.feedsync.dropbox
 import co.touchlab.kermit.Logger
 import com.dropbox.core.http.HttpRequestor
 import com.dropbox.core.oauth.DbxCredential
+import com.dropbox.core.oauth.DbxOAuthError
+import com.dropbox.core.oauth.DbxOAuthException
 import com.prof18.feedflow.core.model.CloudBackupNotFoundException
 import com.prof18.feedflow.core.utils.DispatcherProvider
 import kotlinx.coroutines.CoroutineDispatcher
@@ -19,6 +21,7 @@ import kotlin.test.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 class DropboxDataSourceJvmTest {
@@ -151,6 +154,72 @@ class DropboxDataSourceJvmTest {
     }
 
     @Test
+    fun `upload with an invalid access token asks to link the account again`() = runTest {
+        for (body in invalidTokenBodies) {
+            val requestor = RecordingDropboxHttpRequestor(invalidTokenResponse(body))
+            val dataSource = createDataSource(requestor)
+            val file = Files.createTempFile("feedflow-dropbox-invalid-token", ".db").toFile().apply {
+                writeBytes(byteArrayOf(1))
+                deleteOnExit()
+            }
+
+            dataSource.restoreAuth(credentials())
+
+            assertFailsWith<DropboxNeedsReAuthException> {
+                dataSource.performUpload(DropboxUploadParam("/FeedFlow.db", file))
+            }
+        }
+    }
+
+    @Test
+    fun `download with an invalid access token asks to link the account again`() = runTest {
+        for (body in invalidTokenBodies) {
+            val requestor = RecordingDropboxHttpRequestor(invalidTokenResponse(body))
+            val dataSource = createDataSource(requestor)
+
+            dataSource.restoreAuth(credentials())
+
+            assertFailsWith<DropboxNeedsReAuthException> {
+                dataSource.performDownload(DropboxDownloadParam("/FeedFlow.db", ByteArrayOutputStream()))
+            }
+        }
+    }
+
+    @Test
+    fun `suspended account keeps the generic transfer error`() = runTest {
+        val requestor = RecordingDropboxHttpRequestor(
+            invalidTokenResponse("""{"error_summary":"user_suspended/","error":{".tag":"user_suspended"}}"""),
+        )
+        val dataSource = createDataSource(requestor)
+
+        dataSource.restoreAuth(credentials())
+
+        assertFailsWith<DropboxDownloadException> {
+            dataSource.performDownload(DropboxDownloadParam("/FeedFlow.db", ByteArrayOutputStream()))
+        }
+    }
+
+    @Test
+    fun `revoked refresh grant asks to link the account again`() {
+        val revokedGrant = DbxOAuthException(null, DbxOAuthError(DbxOAuthError.INVALID_GRANT, "revoked"))
+        val badRequest = DbxOAuthException(null, DbxOAuthError(DbxOAuthError.INVALID_REQUEST, "bad"))
+
+        assertTrue(revokedGrant.isRejectedAuthorization())
+        assertFalse(badRequest.isRejectedAuthorization())
+    }
+
+    @Test
+    fun `revoking an already rejected token clears the client without an error`() = runTest {
+        val requestor = RecordingDropboxHttpRequestor(invalidTokenResponse(invalidTokenBodies.first()))
+        val dataSource = createDataSource(requestor)
+        dataSource.restoreAuth(credentials())
+
+        dataSource.revokeAccess()
+
+        assertFalse(dataSource.isClientSet())
+    }
+
+    @Test
     fun `download sends SDK request and preserves response bytes and metadata`() = runTest {
         val payload = byteArrayOf(0, 1, 2, 3, 127, -1)
         val requestor = RecordingDropboxHttpRequestor(
@@ -180,6 +249,18 @@ class DropboxDataSourceJvmTest {
         assertTrue(request.url.endsWith("/2/files/download"))
         assertTrue(request.headers["Dropbox-API-Arg"].orEmpty().contains("\"path\":\"/FeedFlow.db\""))
     }
+
+    private val invalidTokenBodies = listOf(
+        """{"error_summary":"invalid_access_token/","error":{".tag":"invalid_access_token"}}""",
+        """{"error":{".tag":"other"},"error_summary":"other/...","user_message":{"locale":"en",""" +
+            """"text":"{\"error\":{\".tag\":\"invalid_access_token\"}}"}}""",
+    )
+
+    private fun invalidTokenResponse(body: String) = ResponseSpec(
+        statusCode = 401,
+        headers = mapOf("Content-Type" to "application/json"),
+        body = body.encodeToByteArray(),
+    )
 
     private fun createDataSource(requestor: HttpRequestor) = DropboxDataSourceJvm(
         logger = Logger.withTag("DropboxDataSourceJvmTest"),

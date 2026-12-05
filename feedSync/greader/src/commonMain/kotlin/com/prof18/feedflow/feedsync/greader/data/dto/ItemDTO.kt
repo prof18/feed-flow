@@ -6,6 +6,8 @@ import kotlinx.serialization.Serializable
 internal data class ItemContentDTO(
     val id: String,
     val published: Long,
+    // When the server fetched the article (FreshRSS: dateAdded), as a string of milliseconds.
+    val crawlTimeMsec: String? = null,
     val title: String? = null,
     val canonical: List<Link>? = null,
     val summary: Summary? = null,

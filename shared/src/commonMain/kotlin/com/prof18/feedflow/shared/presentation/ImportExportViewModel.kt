@@ -19,6 +19,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.io.IOException
 
 class ImportExportViewModel internal constructor(
     private val logger: Logger,
@@ -86,6 +87,10 @@ class ImportExportViewModel internal constructor(
                 importerMutableState.update { FeedImportExportState.Error }
             } catch (e: IllegalStateException) {
                 logger.d(e) { "Invalid article CSV import file" }
+                importerMutableState.update { FeedImportExportState.Error }
+            } catch (e: IOException) {
+                // The picked path can be missing, a folder or unreadable: the user chose it, the app didn't fail.
+                logger.d(e) { "Unreadable article CSV import file" }
                 importerMutableState.update { FeedImportExportState.Error }
             } catch (e: Throwable) {
                 logger.e(e) { "Error while importing articles" }

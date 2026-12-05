@@ -5,7 +5,7 @@ struct LinksBrowserSelectionScreen: View {
     @Environment(\.dismiss)
     private var dismiss
 
-    @Bindable var browserSelector: BrowserSelector
+    let browserSelector: BrowserSelector
 
     private let feedFlowStrings = Deps.shared.getStrings()
 
@@ -28,7 +28,7 @@ struct LinksBrowserSelectionScreen: View {
     private func browserRow(_ browser: Browser) -> some View {
         let isSelected = browserSelector.selectedBrowser?.id == browser.id
         return Button {
-            browserSelector.selectedBrowser = browser
+            browserSelector.selectBrowser(browser)
             dismiss()
         } label: {
             HStack {

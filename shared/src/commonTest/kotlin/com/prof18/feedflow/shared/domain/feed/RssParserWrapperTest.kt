@@ -224,7 +224,7 @@ class RssParserWrapperTest {
         val wrapper = RssParserWrapperImpl(
             feedHttpCacheStore = store,
             parsers = mapOf(
-                FeedFetchTier.PRIMARY to { url -> challenge(url, "https://e.test/primary") },
+                FeedFetchTier.PRIMARY to { url -> challenge(url, "https://e.test/feed.xml?tier=primary") },
                 FeedFetchTier.LINK_FREE to { expected },
                 FeedFetchTier.BROWSER to { error("Browser must not run") },
             ),
@@ -240,14 +240,14 @@ class RssParserWrapperTest {
             feedHttpCacheStore = store,
             parsers = FeedFetchTier.entries.associateWith { tier ->
                 { url: String ->
-                    challenge(url, "https://e.test/${tier.name}")
+                    challenge(url, "https://e.test/feed.xml?tier=${tier.name}")
                 }
             },
         )
 
         val error = assertFailsWith<FeedVerificationRequired> { wrapper.getRssChannel(feedUrl) }
 
-        assertEquals("https://e.test/BROWSER", error.challenge.effectiveUrl)
+        assertEquals("https://e.test/feed.xml?tier=BROWSER", error.challenge.effectiveUrl)
         assertEquals(feedUrl, error.challenge.requestedUrl)
         assertEquals(403, error.challenge.statusCode)
     }
@@ -258,7 +258,7 @@ class RssParserWrapperTest {
         val wrapper = RssParserWrapperImpl(
             feedHttpCacheStore = store,
             parsers = mapOf(
-                FeedFetchTier.PRIMARY to { url -> challenge(url, "https://e.test/primary") },
+                FeedFetchTier.PRIMARY to { url -> challenge(url, "https://e.test/feed.xml?tier=primary") },
                 FeedFetchTier.LINK_FREE to { url ->
                     recordStatus(url, 500)
                     throw expected
@@ -285,12 +285,27 @@ class RssParserWrapperTest {
     }
 
     @Test
+    fun `challenged sign-in page behind a redirect fails as forbidden instead of asking for verification`() =
+        runTest {
+            val wrapper = RssParserWrapperImpl(
+                feedHttpCacheStore = store,
+                parsers = FeedFetchTier.entries.associateWith {
+                    { url: String ->
+                        challenge(url, "https://example.com/users/sign_in")
+                    }
+                },
+            )
+
+            assertEquals(403, assertFailsWith<HttpException> { wrapper.getRssChannel(feedUrl) }.code)
+        }
+
+    @Test
     fun `challenge without browser tier requires verification`() = runTest {
         val wrapper = RssParserWrapperImpl(
             feedHttpCacheStore = store,
             parsers = mapOf(
-                FeedFetchTier.PRIMARY to { url -> challenge(url, "https://e.test/primary") },
-                FeedFetchTier.LINK_FREE to { url -> challenge(url, "https://e.test/link-free") },
+                FeedFetchTier.PRIMARY to { url -> challenge(url, "https://e.test/feed.xml?tier=primary") },
+                FeedFetchTier.LINK_FREE to { url -> challenge(url, "https://e.test/feed.xml?tier=link-free") },
                 FeedFetchTier.BROWSER to { error("Browser must not run") },
             ),
         )
@@ -298,7 +313,7 @@ class RssParserWrapperTest {
         val error = assertFailsWith<FeedVerificationRequired> {
             wrapper.getRssChannel(feedUrl, allowBrowserTier = false)
         }
-        assertEquals("https://e.test/link-free", error.challenge.effectiveUrl)
+        assertEquals("https://e.test/feed.xml?tier=link-free", error.challenge.effectiveUrl)
     }
 
     private fun recordStatus(url: String, statusCode: Int) {

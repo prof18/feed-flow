@@ -33,6 +33,7 @@ internal class FeedAttempt(
     @Suppress("SwallowedException")
     private suspend fun sessionOutcome(source: FeedSource, record: FeedRecoveryRecord?): FeedOutcome? {
         if (record?.mode != RecoveryMode.SessionApproved) return null
+        if (!RecoveryPolicy.isFeedChallenge(source.url, record.effectiveUrl)) return null
         val http = sessionHttp ?: return null
         val parser = capturedFeedParser ?: return null
         val profileId = record.profileId ?: return null
@@ -85,3 +86,24 @@ sealed interface FeedOutcome {
     data class Challenged(val challenge: FeedChallenge) : FeedOutcome
     data class Failed(val error: Throwable) : FeedOutcome
 }
+
+/**
+ * A verification record is dropped once the website answers with a client error that is not a
+ * challenge, when it is still waiting or was saved for another page than the feed (see
+ * [RecoveryPolicy.isFeedChallenge]): verifying could no longer return the feed, so the prompt
+ * would only come back.
+ */
+internal fun FeedOutcome.Failed.staleChallengeUpdate(
+    source: FeedSource,
+    record: FeedRecoveryRecord?,
+): RecoveryUpdate? {
+    // Rate limits and server errors are transient and say nothing about the challenge.
+    val code = (error as? HttpException)?.code
+    if (record == null || code !in CLIENT_ERRORS || code == TOO_MANY_REQUESTS) return null
+    val stale = record.mode == RecoveryMode.VerificationRequired ||
+        !RecoveryPolicy.isFeedChallenge(source.url, record.effectiveUrl)
+    return if (stale) RecoveryUpdate.ClearRecord(source, record) else null
+}
+
+private val CLIENT_ERRORS = 400..499
+private const val TOO_MANY_REQUESTS = 429

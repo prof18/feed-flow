@@ -15,6 +15,7 @@ import com.prof18.feedflow.shared.domain.recovery.FeedChallenge
 import com.prof18.feedflow.shared.domain.recovery.FeedRecoveryRepository
 import com.prof18.feedflow.shared.domain.recovery.FeedVerificationRequired
 import com.prof18.feedflow.shared.domain.recovery.RecoveryOrigin
+import com.prof18.feedflow.shared.domain.recovery.WebsiteSessionFailure
 import com.prof18.feedflow.shared.domain.recovery.WebsiteSessionResponse
 import com.prof18.feedflow.shared.test.fakes.FakeWebsiteSessionHttp
 import com.prof18.feedflow.shared.test.generators.FeedSourceGenerator
@@ -22,6 +23,7 @@ import com.prof18.feedflow.shared.test.generators.RssChannelGenerator
 import com.prof18.feedflow.shared.test.generators.RssItemGenerator
 import com.prof18.feedflow.shared.test.koin.RecoveryTestModules
 import com.prof18.feedflow.shared.test.toParsedFeedSource
+import com.prof18.rssparser.exception.HttpException
 import com.prof18.rssparser.model.RssChannel
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
@@ -127,6 +129,73 @@ class FeedFetcherRepositoryRecoveryTest : FeedFetcherRepositoryTestBase() {
     }
 
     @Test
+    fun `a pending record is cleared when the website answers with a plain http error`() = runTest(testDispatcher) {
+        setupLocalAccount()
+        insert(challenged)
+        storeRecord(approvedRecord(challenged).copy(mode = RecoveryMode.VerificationRequired, profileId = null))
+        wrapper.forbidden += challenged.url
+
+        feedFetcherRepository.fetchFeeds(forceRefresh = true)
+        advanceUntilIdle()
+
+        assertTrue(recoveryRepository.records(epoch).isEmpty())
+        assertTrue(storedSource(challenged.id).fetchFailed)
+    }
+
+    @Test
+    fun `a pending record is kept when the fetch fails without an http response`() = runTest(testDispatcher) {
+        setupLocalAccount()
+        insert(challenged)
+        storeRecord(approvedRecord(challenged).copy(mode = RecoveryMode.VerificationRequired, profileId = null))
+
+        feedFetcherRepository.fetchFeeds(forceRefresh = true)
+        advanceUntilIdle()
+
+        assertEquals(RecoveryMode.VerificationRequired, recoveryRepository.records(epoch).getValue(challenged.id).mode)
+    }
+
+    @Test
+    fun `a pending record is kept when the website answers with a server error`() = runTest(testDispatcher) {
+        setupLocalAccount()
+        insert(challenged)
+        storeRecord(approvedRecord(challenged).copy(mode = RecoveryMode.VerificationRequired, profileId = null))
+        wrapper.serverError += challenged.url
+
+        feedFetcherRepository.fetchFeeds(forceRefresh = true)
+        advanceUntilIdle()
+
+        assertEquals(RecoveryMode.VerificationRequired, recoveryRepository.records(epoch).getValue(challenged.id).mode)
+    }
+
+    @Test
+    fun `an approved record is kept when the fallback fetch gets a plain http error`() = runTest(testDispatcher) {
+        setupLocalAccount()
+        insert(challenged)
+        storeRecord(approvedRecord(challenged))
+        sessionHttp.enqueue(WebsiteSessionResponse.Failure(WebsiteSessionFailure.Http))
+        wrapper.forbidden += challenged.url
+
+        feedFetcherRepository.fetchFeeds(forceRefresh = true)
+        advanceUntilIdle()
+
+        assertEquals(RecoveryMode.SessionApproved, recoveryRepository.records(epoch).getValue(challenged.id).mode)
+    }
+
+    @Test
+    fun `an approved record saved for another page is not replayed and is cleared`() = runTest(testDispatcher) {
+        setupLocalAccount()
+        insert(challenged)
+        storeRecord(approvedRecord(challenged).copy(effectiveUrl = "https://challenged.test/users/sign_in"))
+        wrapper.forbidden += challenged.url
+
+        feedFetcherRepository.fetchFeeds(forceRefresh = true)
+        advanceUntilIdle()
+
+        assertTrue(sessionHttp.requests.isEmpty())
+        assertTrue(recoveryRepository.records(epoch).isEmpty())
+    }
+
+    @Test
     fun `an account change during the fetch leaves recovery untouched`() = runTest(testDispatcher) {
         setupLocalAccount()
         insert(challenged)
@@ -214,6 +283,8 @@ class FeedFetcherRepositoryRecoveryTest : FeedFetcherRepositoryTestBase() {
     private class UrlRssParserWrapper : RssParserWrapper {
         val channels = mutableMapOf<String, RssChannel>()
         val challenged = mutableSetOf<String>()
+        val forbidden = mutableSetOf<String>()
+        val serverError = mutableSetOf<String>()
         var onRequest: () -> Unit = {}
         var calls = 0
             private set
@@ -221,9 +292,13 @@ class FeedFetcherRepositoryRecoveryTest : FeedFetcherRepositoryTestBase() {
         override suspend fun getRssChannel(url: String, allowBrowserTier: Boolean): RssChannel {
             calls++
             onRequest()
-            if (url in challenged) {
-                throw FeedVerificationRequired(FeedChallenge(url, url, 403, null))
+            val failure = when (url) {
+                in challenged -> FeedVerificationRequired(FeedChallenge(url, url, 403, null))
+                in forbidden -> HttpException(code = 403, message = "Forbidden")
+                in serverError -> HttpException(code = 500, message = "Server error")
+                else -> null
             }
+            if (failure != null) throw failure
             return channels[url] ?: error("No channel for $url")
         }
     }

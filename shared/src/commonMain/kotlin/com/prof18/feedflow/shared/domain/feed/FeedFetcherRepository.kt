@@ -37,6 +37,7 @@ import com.prof18.feedflow.shared.domain.recovery.FeedRecoveryRepository
 import com.prof18.feedflow.shared.domain.recovery.FeedVerificationRequired
 import com.prof18.feedflow.shared.domain.recovery.RecoveryTicket
 import com.prof18.feedflow.shared.domain.recovery.RecoveryUpdate
+import com.prof18.feedflow.shared.domain.recovery.staleChallengeUpdate
 import com.prof18.feedflow.shared.logging.reportDatabaseFailure
 import com.prof18.feedflow.shared.presentation.model.DatabaseError
 import com.prof18.feedflow.shared.presentation.model.SyncError
@@ -489,6 +490,7 @@ class FeedFetcherRepository internal constructor(
                 is FeedOutcome.Failed -> return handleFetchError(
                     feedSource = feedSource,
                     error = outcome.error,
+                    recoveryUpdate = outcome.staleChallengeUpdate(feedSource, record),
                 )
             }
             val rssChannel = fetched.channel

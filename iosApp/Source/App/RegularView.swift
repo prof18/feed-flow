@@ -310,6 +310,8 @@ struct RegularView: View {
                 SFSafariView(url: url)
                     .ignoresSafeArea()
                     .navigationBarBackButtonHidden(true)
+                    // The sidebar button would cover the close button of Safari.
+                    .toolbar(.hidden, for: .navigationBar)
             }
         }
         .modifier(NowPlayingAccessoryModifier(route: route, onOpenEpisode: onOpenAudioEpisode))

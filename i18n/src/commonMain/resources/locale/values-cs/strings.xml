@@ -38,7 +38,7 @@
     <string name="invalid_rss_url">Odkaz, který jste uvedli, není platný RSS kanál</string>
     <string name="import_export_opml_title">Import a export</string>
     <string name="retry_button">Znovu</string>
-    <string name="done_button">Ok</string>
+    <string name="ok_button">Ok</string>
     <string name="issue_content_title">Problém s FeedFlow</string>
     <string name="missing_title_and_link">Při získávání názvu zdroje došlo k chybě</string>
     <string name="no_category_selected_header">Nezařazené</string>
@@ -112,7 +112,6 @@
     <string name="fresh_rss_last_sync">Poslední synchronizace: %s</string>
     <string name="fresh_rss_password_hint">Heslo FreshRSS API (Nastavení &gt; Profil)</string>
     <string name="fresh_rss_url_hint">Koncový bod API FreshRSS, například %s</string>
-    <string name="delete_category_close_button">Zavřít</string>
     <string name="settings_auto_delete_period_disabled">Deaktivováno</string>
     <string name="settings_auto_delete_period_two_weeks">Automatické mazání 2 týdny starých článků</string>
     <string name="settings_auto_delete_period_one_month">Automatické mazání měsíc starých článků</string>
@@ -154,7 +153,6 @@
     <string name="settings_font_scale_title_example">Název článku</string>
     <string name="account_text_field_password">Heslo</string>
     <string name="wrong_url_error_message">Poskytovaný odkaz není správný. Prosím, zkuste to znovu.</string>
-    <string name="delete_category_confirmation_title">Smazat kategorii?</string>
     <string name="settings_auto_delete_period_one_week">Automatické mazání článků starých jeden týden</string>
     <string name="feed_url_help_text">Přidejte libovolný přímý kanál, webovou stránku nebo odkaz na kanál YouTube. Pokud je to možné, zdroj se rozpozná automaticky</string>
     <string name="import_export_description">FeedFlow podporuje import a export vašich odběrů pomocí souboru OPML pro lepší interoperabilitu s ostatními čtečkami.</string>
@@ -202,7 +200,6 @@
     <string name="open_feed_settings">Nastavení zdroje</string>
     <string name="reader_mode_browser_button_content_description">Otevřít v prohlížeči</string>
     <string name="icloud_connection_error">Omlouváme se, ale nejsme schopni se připojit k iCloudu. Zkontrolujte, zda jste přihlášeni, iCloud Drive je zapnuto a máte k dispozici úložný prostor - kód chyby: %s.</string>
-    <string name="delete_feed_confirmation_title">Smazat kanál?</string>
     <string name="delete_feed_confirmation_message">Přejete si skutečně odstranit tento zdroj? Tuto akci nelze zrušit.</string>
     <string name="delete_feed_button">Odstranit zdroj</string>
     <string name="feed_fetch_failed_tooltip">Aktualizace kanálu selhala. Zkontrolujte, zda stránky fungují</string>
@@ -354,7 +351,6 @@
     <string name="widget_preview_toggle_background">Přepnout náhled pozadí</string>
     <string name="settings_swipe_action_open_in_browser">Otevřete v preferovaném prohlížeči</string>
     <string name="delete_all_feeds_in_category">Smazat všechny krmiva</string>
-    <string name="delete_all_feeds_confirmation_title">Smazat všechny zdroje v kategorii?</string>
     <string name="delete_all_feeds_confirmation_message">Přejete si skutečně odstranit všechny zdroje v této kategorii? Tuto akci nelze zrušit.</string>
     <string name="about_the_app">FeedFlow je minimalistická čtečka RSS pro čistou, chronologicky řazenou časovou osu - žádný algoritmus, žádný balast. Otevírejte články v oblíbeném prohlížeči, nebo je čtěte bez jakéhokoli rozptylování v módu čtenářově. Uchovejte si celé články pro čtení bez připojení, a to odkudkoliv. \nSynchronizujte své kanály, stav přečtení a záložky přes Android, iOS, macOS, Windows a Linux pomocí iCloud, Dropbox, Disk Google, FreshRSS, Miniflux, Feedbin nebo BazQux. Organizujte zdroje do kategorií, blokujte klíčová slova a importujte nebo exportujte vše pomocí souborů OPML.</string>
     <string name="settings_appearance">Vzhled</string>
@@ -500,7 +496,6 @@
     <string name="keep_unread_when_scrolling_for_feed">Uchovávejte nepřečtené při posouvání</string>
     <string name="keep_unread_when_scrolling_for_feed_description">Články z tohoto zdroje nebudou označeny jako přečtené, když se budete přesouvat k dalším.</string>
     <string name="keep_unread_when_scrolling_for_feed_disabled">K dispozici, když je zapnuto \"Označ jako přečtené při posouvání\".</string>
-    <string name="desktop_feed_selection_count">Vybráno: %d</string>
     <string name="desktop_clear_feed_selection">Vyčistit výběr</string>
     <string name="desktop_expand_all_feeds">Rozbalit vše</string>
     <string name="desktop_collapse_all_feeds">Sbalit vše</string>

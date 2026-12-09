@@ -41,7 +41,7 @@
     <string name="import_export_opml_title">Importe e exporte</string>
     <string name="retry_button">Tentar novamente</string>
     <string name="choose_another_file_button">Escolha outro ficheiro</string>
-    <string name="done_button">OK</string>
+    <string name="ok_button">OK</string>
     <string name="invalid_opml_import_title">Não foi possível importar este ficheiro</string>
     <string name="wrong_link_report_title">Os seguintes feeds não foram adicionados porque são inválidos</string>
     <string name="issue_content_title">Problema com FeedFlow</string>

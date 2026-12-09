@@ -39,7 +39,7 @@
     <string name="invalid_rss_url">Podany link nie jest prawidłowym kanałem RSS</string>
     <string name="import_export_opml_title">Importuj i eksportuj</string>
     <string name="retry_button">Spróbuj ponownie</string>
-    <string name="done_button">OK</string>
+    <string name="ok_button">OK</string>
     <string name="wrong_link_report_title">Następujące kanały nie zostały dodane, ponieważ są nieprawidłowe</string>
     <string name="issue_content_title">Problem z FeedFlow</string>
     <string name="issue_content_template">Opisz problem, podaj platformę, z której korzystasz, wersję aplikacji oraz link do kanału RSS, który powoduje ten błąd. Jeśli to możliwe, dołącz zrzut ekranu i plik OPML</string>
@@ -140,9 +140,7 @@
     <string name="link_opening_preference_default">Tak samo jak w ustawieniach aplikacji</string>
     <string name="link_opening_preference_internal_browser">Przeglądarka w aplikacji</string>
     <string name="link_opening_preference_preferred_browser">Ulubiona przeglądarka</string>
-    <string name="delete_category_confirmation_title">Usunąć kategorię?</string>
     <string name="delete_category_confirmation_message">Czy na pewno chcesz usunąć tę kategorię? Kanały w tej kategorii zostaną przeniesione do sekcji Nieskategoryzowane.</string>
-    <string name="delete_category_close_button">Zamknij</string>
     <string name="settings_auto_delete">Automatyczne usuwanie starych artykułów</string>
     <string name="settings_auto_delete_period_disabled">Wyłączone</string>
     <string name="settings_auto_delete_period_one_week">Sprzed jednego tygodnia</string>
@@ -325,11 +323,9 @@
     <string name="next">Dalej</string>
     <string name="settings_theme_oled">Czarny</string>
     <string name="icloud_connection_error">Przepraszamy, ale nie możemy połączyć się z iCloud. Sprawdź, czy jesteś zalogowany, czy usługa iCloud Drive jest włączona i czy masz wystarczającą ilość wolnego miejsca – kod błędu: %s.</string>
-    <string name="delete_feed_confirmation_title">Usunąć kanał?</string>
     <string name="delete_feed_confirmation_message">Czy na pewno chcesz usunąć ten kanał? Tego działania nie można cofnąć.</string>
     <string name="delete_feed_button">Usuń kanał</string>
     <string name="delete_all_feeds_in_category">Usuń wszystkie kanały</string>
-    <string name="delete_all_feeds_confirmation_title">Usunąć wszystkie kanały w tej kategorii?</string>
     <string name="delete_all_feeds_confirmation_message">Czy na pewno chcesz usunąć wszystkie kanały z tej kategorii? Tego działania nie można cofnąć.</string>
     <string name="feed_fetch_failed_tooltip">Nie udało się zaktualizować kanału. Sprawdź, czy strona działa</string>
     <string name="feed_fetch_failed_tooltip_short">Nie udało się zaktualizować kanału</string>

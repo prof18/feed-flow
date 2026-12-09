@@ -404,7 +404,7 @@ private fun ExportDoneView(
                 .padding(top = Spacing.regular),
             onClick = onDoneClick,
         ) {
-            Text(LocalFeedFlowStrings.current.doneButton)
+            Text(LocalFeedFlowStrings.current.okButton)
         }
     }
 }
@@ -431,7 +431,7 @@ private fun ArticleExportDoneView(
                 .padding(top = Spacing.regular),
             onClick = onDoneClick,
         ) {
-            Text(LocalFeedFlowStrings.current.doneButton)
+            Text(LocalFeedFlowStrings.current.okButton)
         }
     }
 }
@@ -459,7 +459,7 @@ private fun ArticleImportDoneView(
                 .padding(top = Spacing.regular),
             onClick = onDoneClick,
         ) {
-            Text(LocalFeedFlowStrings.current.doneButton)
+            Text(LocalFeedFlowStrings.current.okButton)
         }
     }
 }
@@ -542,7 +542,7 @@ private fun ImportDoneView(
                         .padding(top = Spacing.regular),
                     onClick = onDoneClick,
                 ) {
-                    Text(LocalFeedFlowStrings.current.doneButton)
+                    Text(LocalFeedFlowStrings.current.okButton)
                 }
             }
         } else {
@@ -568,7 +568,7 @@ private fun ImportDoneView(
                     .padding(Spacing.regular),
                 onClick = onDoneClick,
             ) {
-                Text(LocalFeedFlowStrings.current.doneButton)
+                Text(LocalFeedFlowStrings.current.okButton)
             }
         }
     }

@@ -39,7 +39,7 @@
     <string name="invalid_rss_url">このリンクは正しいRSSフィードのものではありません</string>
     <string name="import_export_opml_title">インポートとエクスポート</string>
     <string name="retry_button">再試行</string>
-    <string name="done_button">了解</string>
+    <string name="ok_button">了解</string>
     <string name="wrong_link_report_title">以下のフィードは正しくないため追加されませんでした</string>
     <string name="issue_content_title">FeedFlowの問題</string>
     <string name="issue_content_template">問題を説明し、問題が発生したRSSフィードのリンクを提供してください。可能であれば、スクリーンショットとOPMLファイルを添付してください。</string>
@@ -140,9 +140,7 @@
     <string name="link_opening_preference_default">デフォルト</string>
     <string name="link_opening_preference_internal_browser">アプリ内蔵ブラウザ</string>
     <string name="link_opening_preference_preferred_browser">お好みのブラウザ</string>
-    <string name="delete_category_confirmation_title">カテゴリを削除しますか？</string>
     <string name="delete_category_confirmation_message">このカテゴリを削除してもよろしいですか？このカテゴリ内のフィードは 未分類 に移動されます。</string>
-    <string name="delete_category_close_button">閉じる</string>
     <string name="settings_auto_delete">古い記事を自動的に削除</string>
     <string name="settings_auto_delete_period_disabled">無効</string>
     <string name="settings_auto_delete_period_one_week">1週間前</string>

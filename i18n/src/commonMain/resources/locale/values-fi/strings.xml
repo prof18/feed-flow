@@ -65,7 +65,7 @@
     <string name="import_export_opml_title">Tuonti ja vienti</string>
     <string name="retry_button">Yritä uudelleen</string>
     <string name="choose_another_file_button">Valitse toinen tiedosto</string>
-    <string name="done_button">OK</string>
+    <string name="ok_button">OK</string>
     <string name="invalid_opml_import_title">Tätä tiedostoa ei voida tuoda</string>
     <string name="invalid_opml_import_description">Tämä ei näytä kelvolliselta OPML-tiedostolta. Kokeile viedä syötteesi OPML-muodossa RSS-sovelluksestasi ja tuoda ne uudelleen.</string>
     <string name="wrong_link_report_title">Seuraavia syötteitä ei lisätty, koska ne eivät ole kelvollisia</string>

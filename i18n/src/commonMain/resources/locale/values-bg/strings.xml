@@ -20,7 +20,7 @@
     <string name="report_issue_button">Докладване на проблем</string>
     <string name="open_website_button">Отворете уебсайта</string>
     <string name="import_export_opml_title">Внасяне и Изнасяне</string>
-    <string name="done_button">Добре</string>
+    <string name="ok_button">Добре</string>
     <string name="new_category_hint">Ново име на категория</string>
     <string name="no_category">Некатегоризирани</string>
     <string name="drawer_title_timeline">Хронология</string>
@@ -134,9 +134,7 @@
     <string name="link_opening_preference_default">Същото като настройката на приложението</string>
     <string name="link_opening_preference_internal_browser">Вграден браузър</string>
     <string name="link_opening_preference_preferred_browser">Любим браузър</string>
-    <string name="delete_category_confirmation_title">Изтриване на категория?</string>
     <string name="delete_category_confirmation_message">Сигурни ли сте, че искате да изтриете тази категория? Емисиите в тази категория ще бъдат преместени в Без категория.</string>
-    <string name="delete_category_close_button">Затваряне</string>
     <string name="settings_auto_delete_period_disabled">Деактивирано</string>
     <string name="settings_auto_delete_period_two_weeks">На две седмици</string>
     <string name="settings_auto_delete_period_one_week">На една седмица</string>
@@ -202,7 +200,6 @@
     <string name="icloud_connection_error">За съжаление не можем да се свържем с iCloud. Моля, проверете дали сте влезли в профила си, iCloud Drive е включен и имате свободно място - error code: %s.</string>
     <string name="open_feed_settings">Настройки на емисията</string>
     <string name="reader_mode_browser_button_content_description">Отваряне в браузър</string>
-    <string name="delete_feed_confirmation_title">Изтриване на емисия?</string>
     <string name="delete_feed_confirmation_message">Сигурни ли сте, че искате да изтриете тази емисия? Това действие не може да бъде отменено.</string>
     <string name="delete_feed_button">Изтриване на емисия</string>
     <string name="feed_fetch_failed_tooltip">Актуализирането на емисията не бе успешно. Моля, проверете дали сайтът работи</string>
@@ -341,7 +338,6 @@
     <string name="date_format_iso">Година-Месец-Ден</string>
     <string name="next">Следващо</string>
     <string name="delete_all_feeds_in_category">Изтриване на всички емисии</string>
-    <string name="delete_all_feeds_confirmation_title">Изтриване на всички емисии в категорията?</string>
     <string name="delete_all_feeds_confirmation_message">Сигурни ли сте, че искате да изтриете всички емисии в тази категория? Това действие не може да бъде отменено.</string>
     <string name="settings_swipe_action_open_in_browser">Отвори в предпочитан браузър</string>
     <string name="delete_category">Изтриване на категория</string>
@@ -518,7 +514,6 @@
     <string name="keep_unread_when_scrolling_for_feed">Запази непрочетено при превъртане</string>
     <string name="keep_unread_when_scrolling_for_feed_description">Статиите от тази емисия няма да бъдат маркирани като прочетени, когато ги превъртите.</string>
     <string name="keep_unread_when_scrolling_for_feed_disabled">Налично е, когато е включено „Маркирай като прочетено при превъртане“.</string>
-    <string name="desktop_feed_selection_count">%d избрани</string>
     <string name="desktop_clear_feed_selection">Изчистване на избора</string>
     <string name="desktop_expand_all_feeds">Разгъване на всички</string>
     <string name="desktop_collapse_all_feeds">Свиване на всички</string>

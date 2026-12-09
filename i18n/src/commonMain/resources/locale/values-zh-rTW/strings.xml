@@ -38,7 +38,7 @@
     <string name="invalid_rss_url">你所提供的網址並非有效的消息來源</string>
     <string name="import_export_opml_title">匯入與匯出</string>
     <string name="retry_button">重試</string>
-    <string name="done_button">確定</string>
+    <string name="ok_button">確定</string>
     <string name="wrong_link_report_title">下列消息來源無效，因此無法新增</string>
     <string name="feed_add_in_progress_message">正在匯入消息來源…</string>
     <string name="issue_content_title">有關 FeedFlow 的問題</string>
@@ -145,9 +145,7 @@
     <string name="link_opening_preference_default">沿用應用程式設定</string>
     <string name="link_opening_preference_internal_browser">內建瀏覽器</string>
     <string name="link_opening_preference_preferred_browser">偏好的瀏覽器</string>
-    <string name="delete_category_confirmation_title">刪除分類？</string>
     <string name="delete_category_confirmation_message">是否確定要刪除此分類？此分類中的訂閱源將移至未分類。</string>
-    <string name="delete_category_close_button">關閉</string>
     <string name="settings_auto_delete">自動刪除舊文</string>
     <string name="settings_auto_delete_period_disabled">已停用</string>
     <string name="settings_auto_delete_period_one_day">1 天前</string>
@@ -214,7 +212,6 @@
     <string name="settings_theme_light">淺色</string>
     <string name="settings_theme_dark">深色</string>
     <string name="icloud_connection_error">抱歉，我們無法連接到iCloud。請檢查您是否已登入、iCloud雲端碟是否已開啟以及是否有可用空間。錯誤代碼：%s。</string>
-    <string name="delete_feed_confirmation_title">刪除訂閱源？</string>
     <string name="delete_feed_confirmation_message">是否確定要刪除此訂閱源？此操作無法復原。</string>
     <string name="delete_feed_button">刪除訂閱源</string>
     <string name="feed_fetch_failed_tooltip">訂閱源更新失敗。請檢查網站是否正常運行</string>
@@ -384,7 +381,6 @@
     <string name="collapse_category_button_content_description">收折 %s</string>
     <string name="next">下一篇</string>
     <string name="delete_all_feeds_in_category">刪除所有 feed</string>
-    <string name="delete_all_feeds_confirmation_title">要將整個類別內的 feed 全數刪除嗎？</string>
     <string name="delete_all_feeds_confirmation_message">是否確定要刪除此類別中的所有 feed 嗎？此操作無法復原。</string>
     <string name="settings_appearance">外觀</string>
     <string name="reader_mode_no_content_title">無可用內容</string>

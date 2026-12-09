@@ -248,7 +248,7 @@ private extension ImportExportContent {
                     dismiss()
                 },
                 label: {
-                    Text(feedFlowStrings.doneButton)
+                    Text(feedFlowStrings.okButton)
                         .frame(maxWidth: .infinity)
                 }
             )
@@ -276,7 +276,7 @@ private extension ImportExportContent {
                     dismiss()
                 },
                 label: {
-                    Text(feedFlowStrings.doneButton)
+                    Text(feedFlowStrings.okButton)
                         .frame(maxWidth: .infinity)
                 }
             )
@@ -318,7 +318,7 @@ private extension ImportExportContent {
                     dismiss()
                 },
                 label: {
-                    Text(feedFlowStrings.doneButton)
+                    Text(feedFlowStrings.okButton)
                         .frame(maxWidth: .infinity)
                 }
             )
@@ -345,7 +345,7 @@ private extension ImportExportContent {
                 dismiss()
             },
             label: {
-                Text(feedFlowStrings.doneButton)
+                Text(feedFlowStrings.okButton)
                     .frame(maxWidth: .infinity)
             }
         )
@@ -385,7 +385,7 @@ private extension ImportExportContent {
             onDoneClick()
             dismiss()
         } label: {
-            Text(feedFlowStrings.doneButton)
+            Text(feedFlowStrings.okButton)
                 .frame(maxWidth: .infinity)
         }
         .buttonStyle(.bordered)
@@ -421,7 +421,7 @@ private extension ImportExportContent {
             onDoneClick()
             dismiss()
         } label: {
-            Text(feedFlowStrings.doneButton)
+            Text(feedFlowStrings.okButton)
                 .frame(maxWidth: .infinity)
         }
         .buttonStyle(.bordered)

@@ -183,7 +183,7 @@ private fun ImportExportResultContent(
         )
         FeedImportExportState.ExportSuccess -> ResultView(
             message = strings.feedsExportDoneMessage,
-            action = strings.doneButton,
+            action = strings.okButton,
             onAction = onDoneClick,
             modifier = modifier,
             messageTestTag = ImportExportE2eIds.FEED_EXPORT_SUCCESS,
@@ -191,7 +191,7 @@ private fun ImportExportResultContent(
         )
         FeedImportExportState.ArticleExportSuccess -> ResultView(
             message = strings.articlesExportDoneMessage,
-            action = strings.doneButton,
+            action = strings.okButton,
             onAction = onDoneClick,
             modifier = modifier,
             messageTestTag = ImportExportE2eIds.ARTICLE_EXPORT_SUCCESS,
@@ -199,7 +199,7 @@ private fun ImportExportResultContent(
         )
         FeedImportExportState.ArticleImportSuccess -> ResultView(
             message = strings.articlesImportDoneMessage,
-            action = strings.doneButton,
+            action = strings.okButton,
             onAction = onDoneClick,
             modifier = modifier,
             messageTestTag = ImportExportE2eIds.ARTICLE_IMPORT_SUCCESS,
@@ -209,7 +209,7 @@ private fun ImportExportResultContent(
             if (state.notValidFeedSources.isEmpty() && state.feedSourceWithError.isEmpty()) {
                 ResultView(
                     message = strings.feedsImportDoneMessage,
-                    action = strings.doneButton,
+                    action = strings.okButton,
                     onAction = onDoneClick,
                     modifier = modifier,
                     messageTestTag = ImportExportE2eIds.FEED_IMPORT_SUCCESS,
@@ -454,7 +454,7 @@ private fun ImportReport(
                 enabled = !handled,
                 modifier = Modifier.heightIn(min = importExportActionHeight()).focusRequester(actionFocus)
                     .testTag(ImportExportE2eIds.DONE),
-            ) { Text(strings.doneButton) }
+            ) { Text(strings.okButton) }
         },
     ) {
         SelectionContainer {

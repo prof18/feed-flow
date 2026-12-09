@@ -78,7 +78,7 @@
     <string name="open_website_button">Открыть веб-сайт</string>
     <string name="open_source_nav_bar">Открытые лицензии</string>
     <string name="database_error">Что-то пошло не так при получении лент. Пожалуйста, попробуйте еще раз или перезапустите приложение - error code: %s :(</string>
-    <string name="done_button">ОК</string>
+    <string name="ok_button">ОК</string>
     <string name="wrong_link_report_title">Следующие ленты не были добавлены, так как они недействительны</string>
     <string name="issue_content_template">Пожалуйста, опишите проблему, укажите используемую платформу и версию приложения и дайте ссылку на ленту RSS, которая вызывает проблемы. Если возможно, пришлите снимок экрана и файл OPML</string>
     <string name="no_category_selected_header">Без категории</string>
@@ -132,8 +132,6 @@
     <string name="fresh_rss_password_hint">Пароль FreshRSS API (Настройки &gt; Профиль)</string>
     <string name="fresh_rss_url_hint">Конечная точка FreshRSS API, например %s</string>
     <string name="link_opening_preference_default">Как в настройках приложения</string>
-    <string name="delete_category_confirmation_title">Удалить категорию?</string>
-    <string name="delete_category_close_button">Закрыть</string>
     <string name="pin_feed_source_description">Закрепить эту ленту</string>
     <string name="drawer_title_pinned_feeds">Закреплённые ленты</string>
     <string name="menu_add_to_pinned">Закрепить</string>
@@ -203,7 +201,6 @@
     <string name="settings_theme_light">Светлая</string>
     <string name="settings_theme_dark">Тёмная</string>
     <string name="icloud_connection_error">Не удалось подключиться к iCloud. Пожалуйста, убедитесь, что вы вошли в аккаунт, iCloud Drive включен и есть доступное место. Код ошибки: %s.</string>
-    <string name="delete_feed_confirmation_title">Удалить ленту?</string>
     <string name="delete_feed_confirmation_message">Вы уверены, что хотите удалить эту ленту? Это действие нельзя отменить.</string>
     <string name="delete_feed_button">Удалить ленту</string>
     <string name="feed_fetch_failed_tooltip">Не удалось обновить ленту. Пожалуйста, проверьте, работает ли сайт</string>
@@ -335,7 +332,6 @@
     <string name="date_format_iso">Год-Месяц-День</string>
     <string name="next">Далее</string>
     <string name="delete_all_feeds_in_category">Удалить все ленты</string>
-    <string name="delete_all_feeds_confirmation_title">Удалить все ленты в категории?</string>
     <string name="delete_all_feeds_confirmation_message">Вы уверены, что хотите удалить все ленты в этой категории? Это действие нельзя отменить.</string>
     <string name="about_the_app">FeedFlow — это минималистичный RSS-ридер для чистой хронологической ленты: без алгоритмов и лишнего шума. Открывайте статьи в любимом браузере или читайте без отвлекающих факторов в режиме чтения. Сохраняйте статьи целиком, чтобы читать их офлайн где угодно.\nСинхронизируйте ленты, статус прочтения и закладки между Android, iOS, macOS, Windows и Linux через iCloud, Dropbox, Google Диск, FreshRSS, Miniflux, Feedbin или BazQux. Распределяйте ленты по категориям, блокируйте нежелательные ключевые слова и импортируйте или экспортируйте все данные с помощью OPML.</string>
     <string name="delete_category">Удалить категорию</string>
@@ -531,7 +527,6 @@
     <string name="keep_unread_when_scrolling_for_feed">Оставлять непрочитанным при прокрутке</string>
     <string name="keep_unread_when_scrolling_for_feed_description">Статьи из этой ленты не будут отмечаться как прочитанные при прокрутке.</string>
     <string name="keep_unread_when_scrolling_for_feed_disabled">Доступно, когда включена опция «Отмечать как прочитанное при прокрутке».</string>
-    <string name="desktop_feed_selection_count">Выбрано: %d</string>
     <string name="desktop_clear_feed_selection">Снять выделение</string>
     <string name="desktop_expand_all_feeds">Развернуть все</string>
     <string name="desktop_collapse_all_feeds">Свернуть все</string>

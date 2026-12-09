@@ -71,7 +71,7 @@
     <string name="dropbox_sync_common_description">Kết nối tài khoản Dropbox của bạn để đồng bộ các nguồn tin, danh mục, bài viết đã đọc và đã lưu giữa các thiết bị Android, iOS, iPadOS và máy tính để bàn. Dữ liệu sẽ được lưu trong một thư mục dành riêng cho ứng dụng; FeedFlow không có quyền truy cập vào bất kỳ file nào của bạn.</string>
     <string name="last_download">Tải xuống lần cuối: %s</string>
     <string name="wrong_link_report_title">Các nguồn tin sau đây không được thêm vào vì chúng không hợp lệ</string>
-    <string name="done_button">OK</string>
+    <string name="ok_button">OK</string>
     <string name="settings_title_feed">Nguồn tin</string>
     <string name="browser_selection_button">Trình duyệt</string>
     <string name="delete_feed">Xóa</string>
@@ -134,10 +134,8 @@
     <string name="link_opening_preference_preferred_browser">Mở bằng trình duyệt</string>
     <string name="link_opening_preference_default">Giống cài đặt ứng dụng</string>
     <string name="fresh_rss_password_hint">Mật khẩu FreshRSS API (Cài đặt &gt; Hồ sơ)</string>
-    <string name="delete_category_close_button">Đóng</string>
     <string name="settings_auto_delete">Tự động xóa bài viết cũ</string>
     <string name="settings_auto_delete_period_disabled">Không</string>
-    <string name="delete_category_confirmation_title">Xóa danh mục?</string>
     <string name="delete_category_confirmation_message">Bạn có chắc muốn xóa danh mục này? Các nguồn tin trong danh mục này sẽ được chuyển đến Chưa phân loại.</string>
     <string name="settings_auto_delete_period_two_weeks">Hai tuần</string>
     <string name="feed_url_help_text">Thêm nguồn tin, trang web hoặc liên kết kênh YouTube bất kỳ. Nguồn tin sẽ được tự động phát hiện khi có thể.</string>
@@ -202,7 +200,6 @@
     <string name="icloud_connection_error">Rất tiếc, chúng tôi không thể kết nối với iCloud. Vui lòng kiểm tra xem bạn đã đăng nhập chưa, iCloud Drive đã được bật chưa và bạn còn dung lượng trống không - error code: %s.</string>
     <string name="open_feed_settings">Thiết lập nguồn tin</string>
     <string name="reader_mode_browser_button_content_description">Mở trong trình duyệt</string>
-    <string name="delete_feed_confirmation_title">Xóa nguồn tin?</string>
     <string name="delete_feed_confirmation_message">Bạn có chắc muốn xóa nguồn tin này? Thao tác này không thể hoàn tác.</string>
     <string name="delete_feed_button">Xóa nguồn tin</string>
     <string name="feed_fetch_failed_tooltip">Cập nhật nguồn tin thất bại. Vui lòng kiểm tra trạng thái trang web</string>
@@ -355,7 +352,6 @@
     <string name="date_format_iso">Năm-Tháng-Ngày</string>
     <string name="next">Kế tiếp</string>
     <string name="delete_all_feeds_in_category">Xóa tất cả nguồn tin</string>
-    <string name="delete_all_feeds_confirmation_title">Xóa tất cả nguồn tin trong danh mục?</string>
     <string name="delete_all_feeds_confirmation_message">Bạn có chắc muốn xóa tất cả nguồn tin trong danh mục này? Thao tác này không thể hoàn tác.</string>
     <string name="settings_appearance">Giao diện</string>
     <string name="category_name_already_exists">Tên danh mục đã tồn tại</string>
@@ -491,7 +487,6 @@
     <string name="desktop_account_updating">Đang cập nhật tài khoản…</string>
     <string name="desktop_dropbox_restart_authorization">Bắt đầu lại</string>
     <string name="desktop_dropbox_code_required">Nhập mã xác thực từ Dropbox.</string>
-    <string name="desktop_feed_selection_count">%d đã chọn</string>
     <string name="desktop_clear_feed_selection">Xóa mục đã chọn</string>
     <string name="desktop_expand_all_feeds">Mở rộng tất cả</string>
     <string name="desktop_collapse_all_feeds">Thu gọn tất cả</string>

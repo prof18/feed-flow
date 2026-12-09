@@ -40,7 +40,7 @@
     <string name="open_website_button">Otvoriť webovú stránku</string>
     <string name="database_error">Počas načítavania feedov sa vyskytla chyba. Skús to znova alebo reštartuj aplikáciu - error code: %s :(</string>
     <string name="invalid_rss_url">Zadaný odkaz nie je platným RSS feedom</string>
-    <string name="done_button">OK</string>
+    <string name="ok_button">OK</string>
     <string name="import_export_opml_title">Import a export</string>
     <string name="retry_button">Skúsiť znova</string>
     <string name="wrong_link_report_title">Nasledujúce feedy neboli pridané, pretože nie sú platné</string>

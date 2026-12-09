@@ -38,7 +38,7 @@
     <string name="invalid_rss_url">O link fornecido não é um feed RSS válido</string>
     <string name="import_export_opml_title">Importe e exporte</string>
     <string name="retry_button">Tentar novamente</string>
-    <string name="done_button">OK</string>
+    <string name="ok_button">OK</string>
     <string name="wrong_link_report_title">Os seguintes feeds não foram adicionados porque são inválidos</string>
     <string name="issue_content_title">Problema com FeedFlow</string>
     <string name="issue_content_template">Por favor, descreva o problema e forneça um link para o Feed RSS que está o causando. Se você puder, anexe uma captura de tela e o arquivo OPML</string>
@@ -219,9 +219,7 @@
     <string name="reader_content_source_feed">Conteúdo do feed</string>
     <string name="reader_content_source_feed_subtitle">Utilizar o texto incluso no feed RSS</string>
     <string name="delete_category">Apagar categoria</string>
-    <string name="delete_category_confirmation_title">Apagar categoria?</string>
     <string name="delete_category_confirmation_message">Você tem certeza que quer apagar essa categoria? Os feeds nessa categoria serão movidos para Não categorizados.</string>
-    <string name="delete_category_close_button">Fechar</string>
     <string name="close_button_content_description">Fechar</string>
     <string name="settings_auto_delete">Apagar automaticamente artigos antigos</string>
     <string name="settings_auto_delete_period_disabled">Desabilitado</string>
@@ -339,11 +337,9 @@
     <string name="settings_theme_dark">Escuro</string>
     <string name="settings_theme_oled">Preto</string>
     <string name="icloud_connection_error">Desculpe mas não conseguimos conectar ao iCloud. Por favor, verifique se você está conectado. iCloud Drive está ligado e você possui armazenamento livre. código de erro: %s.</string>
-    <string name="delete_feed_confirmation_title">Apagar feed?</string>
     <string name="delete_feed_confirmation_message">Tem certeza que quer apagar esse feed? Essa ação não pode ser desfeita.</string>
     <string name="delete_feed_button">Apagar feed</string>
     <string name="delete_all_feeds_in_category">Apagar todos os feeds</string>
-    <string name="delete_all_feeds_confirmation_title">Apagar todos os feeds nessa categoria?</string>
     <string name="delete_all_feeds_confirmation_message">Tem certeza que quer apagar todos os feeds nessa categoria? Essa ação não pode ser desfeita.</string>
     <string name="feed_fetch_failed_tooltip">Falha na atualização do feed. Por favor, verifique se o site está funcionando</string>
     <string name="feed_fetch_failed_tooltip_short">Falha na atualização do feed</string>

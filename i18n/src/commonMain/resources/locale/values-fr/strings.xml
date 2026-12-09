@@ -9,7 +9,7 @@
     <string name="no_feeds_found_message">Aucun flux trouvé. Veuillez ajouter un nouveau flux !</string>
     <string name="no_feeds_add_one_message">Aucun flux, ajoutez-en un</string>
     <string name="refresh_feeds">Actualiser le flux</string>
-    <string name="done_button">OK</string>
+    <string name="ok_button">OK</string>
     <string name="issue_content_template">Veuillez décrire le problème et fournir un lien vers le flux RSS à l\'origine du problème. Veuillez préciser la plateforme que vous utilisez ainsi que la version de l\'application. Si vous le pouvez, veuillez joindre une capture d\'écran et le fichier OPML</string>
     <string name="about_button">À propos</string>
     <string name="report_issue_button">Signaler un problème</string>
@@ -137,7 +137,6 @@
     <string name="hide_feed_from_timeline_description">Masquer les articles de ce flux dans le fil d\'actualités</string>
     <string name="adding_feed">Ajout du flux...</string>
     <string name="error_feed_add">Une erreur s\'est produite lors de l\'ajout du flux</string>
-    <string name="delete_category_close_button">Fermer</string>
     <string name="settings_sync_period_one_hour">Toutes les heures</string>
     <string name="delete_category_confirmation_message">Êtes-vous sûr de vouloir supprimer cette catégorie ? Les flux de cette catégorie seront déplacés vers Sans-catégorie.</string>
     <string name="settings_sync_period_never">Jamais</string>
@@ -162,7 +161,6 @@
     <string name="settings_font_scale_subtitle_example">Ceci est le sous-titre de l\'article</string>
     <string name="link_opening_preference_internal_browser">Navigateur de l\'application</string>
     <string name="link_opening_preference_preferred_browser">Navigateur préféré</string>
-    <string name="delete_category_confirmation_title">Supprimer la catégorie ?</string>
     <string name="feed_url_help_text">Ajoutez le lien direct d’un flux, d’un site web ou d’une chaîne YouTube. Le flux sera détecté automatiquement lorsque cela est possible</string>
     <string name="account_text_field_username">Nom d\'utilisateur</string>
     <string name="category_name">Nom de la catégorie</string>
@@ -204,7 +202,6 @@
     <string name="support_the_project">Soutenez le projet</string>
     <string name="open_feed_settings">Paramètres du flux</string>
     <string name="reader_mode_browser_button_content_description">Ouvrir dans le navigateur</string>
-    <string name="delete_feed_confirmation_title">Supprimer le flux ?</string>
     <string name="delete_feed_confirmation_message">Êtes-vous sûr.e de vouloir supprimer ce flux ? Cette action est irréversible.</string>
     <string name="delete_feed_button">Supprimer le flux</string>
     <string name="feed_fetch_failed_tooltip">L\'actualisation des flux a échoué. Veuillez vérifier si le site fonctionne</string>
@@ -280,7 +277,6 @@
     <string name="next">Suivant</string>
     <string name="settings_theme_oled">Noir profond</string>
     <string name="delete_all_feeds_in_category">Supprimer tous les flux</string>
-    <string name="delete_all_feeds_confirmation_title">Supprimer tous les flux de la catégorie ?</string>
     <string name="delete_all_feeds_confirmation_message">Êtes-vous sûr de vouloir supprimer tous les flux de cette catégorie ? Cette action est irréversible.</string>
     <string name="feed_suggestions_title">Suggestions de flux</string>
     <string name="feed_suggestions_description">Naviguer et ajouter des flux à votre collection</string>
@@ -488,7 +484,6 @@
     <string name="desktop_accounts_google_drive_title">Google Drive</string>
     <string name="desktop_clear_feed_selection">Effacer la sélection</string>
     <string name="desktop_expand_all_feeds">Tout développer</string>
-    <string name="desktop_feed_selection_count">%d sélectionnés</string>
     <string name="desktop_account_show_password">Afficher le mot de passe</string>
     <string name="desktop_accounts_connected_status">Connecté</string>
     <string name="desktop_accounts_back_to_services">Retour aux services</string>

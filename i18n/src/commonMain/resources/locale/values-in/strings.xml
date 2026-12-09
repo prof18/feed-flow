@@ -38,7 +38,7 @@
     <string name="invalid_rss_url">Tautan yang Anda berikan bukan umpan RSS yang valid</string>
     <string name="import_export_opml_title">Impor dan ekspor</string>
     <string name="retry_button">Coba lagi</string>
-    <string name="done_button">Oke</string>
+    <string name="ok_button">Oke</string>
     <string name="wrong_link_report_title">Umpan berikut tidak ditambahkan karena tidak valid</string>
     <string name="issue_content_title">Masalah dengan FeedFlow</string>
     <string name="issue_content_template">Harap jelaskan masalahnya, sebutkan platform yang Anda gunakan, versi aplikasi, dan berikan tautan ke Feed RSS yang menyebabkan masalah. Jika memungkinkan, lampirkan tangkapan layar dan file OPML</string>
@@ -194,9 +194,7 @@
     <string name="link_opening_preference_default">Sama dengan pengaturan aplikasi</string>
     <string name="link_opening_preference_internal_browser">Browser dalam aplikasi</string>
     <string name="link_opening_preference_preferred_browser">Browser favorit</string>
-    <string name="delete_category_confirmation_title">Hapus kategori?</string>
     <string name="delete_category_confirmation_message">Apakah Anda yakin ingin menghapus kategori ini? Feed dalam kategori ini akan dipindahkan ke Tanpa Kategori.</string>
-    <string name="delete_category_close_button">Tutup</string>
     <string name="settings_auto_delete">Hapus otomatis artikel lama</string>
     <string name="settings_auto_delete_period_disabled">Dinonaktifkan</string>
     <string name="settings_auto_delete_period_one_day">Lebih dari satu hari</string>
@@ -280,7 +278,6 @@
     <string name="settings_theme_dark">Gelap</string>
     <string name="settings_theme_oled">Hitam</string>
     <string name="icloud_connection_error">Maaf, kami tidak dapat terhubung ke iCloud. Silakan periksa apakah Anda sudah masuk, iCloud Drive sudah diaktifkan, dan Anda memiliki ruang yang tersedia - kode kesalahan: %s.</string>
-    <string name="delete_feed_confirmation_title">Hapus feed?</string>
     <string name="delete_feed_confirmation_message">Apakah Anda yakin ingin menghapus feed ini? Tindakan ini tidak dapat dibatalkan.</string>
     <string name="delete_feed_button">Hapus feed</string>
     <string name="feed_fetch_failed_tooltip">Pembaruan feed gagal. Silakan periksa apakah situsnya berfungsi</string>
@@ -354,7 +351,6 @@
     <string name="date_format_iso">Tahun-Bulan-Hari</string>
     <string name="next">Berikutnya</string>
     <string name="delete_all_feeds_in_category">Hapus semua feed</string>
-    <string name="delete_all_feeds_confirmation_title">Hapus semua feed dalam kategori?</string>
     <string name="delete_all_feeds_confirmation_message">Apakah Anda yakin ingin menghapus semua feed dalam kategori ini? Tindakan ini tidak dapat dibatalkan.</string>
     <string name="settings_appearance">Tampilan</string>
     <string name="add_feed_anyway_button">Tetap tambahkan</string>
@@ -496,7 +492,6 @@
     <string name="keep_unread_when_scrolling_for_feed">Tetap tandai belum dibaca saat menggulir</string>
     <string name="keep_unread_when_scrolling_for_feed_description">Artikel dari umpan ini tidak akan ditandai sudah dibaca saat Anda menggulir melewatinya.</string>
     <string name="keep_unread_when_scrolling_for_feed_disabled">Tersedia saat “Tandai sudah dibaca saat menggulir” aktif.</string>
-    <string name="desktop_feed_selection_count">%d dipilih</string>
     <string name="desktop_clear_feed_selection">Batalkan pilihan</string>
     <string name="desktop_expand_all_feeds">Perluas semua</string>
     <string name="desktop_collapse_all_feeds">Ciutkan semua</string>

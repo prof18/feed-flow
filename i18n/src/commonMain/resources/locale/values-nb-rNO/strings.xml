@@ -8,7 +8,7 @@
     <string name="no_feeds_found_message">Fant ingen informasjonskanaler. Legg til noe.</string>
     <string name="no_feeds_add_one_message">Ingen informasjonskanaler. Legg til noe.</string>
     <string name="refresh_feeds">Gjenoppfrisk informasjonskanaler</string>
-    <string name="done_button">OK</string>
+    <string name="ok_button">OK</string>
     <string name="about_button">Om</string>
     <string name="report_issue_button">Rapporter feil</string>
     <string name="export_started_message">Genererer eksport …</string>

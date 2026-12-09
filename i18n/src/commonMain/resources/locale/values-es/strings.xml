@@ -62,7 +62,7 @@
     <string name="invalid_rss_url">El enlace proporcionado no es una fuente RSS válida</string>
     <string name="import_export_opml_title">Importar y exportar</string>
     <string name="retry_button">Reintentar</string>
-    <string name="done_button">De acuerdo</string>
+    <string name="ok_button">De acuerdo</string>
     <string name="wrong_link_report_title">Los siguientes feeds no se agregaron porque no son válidos</string>
     <string name="action_done">Hecho</string>
     <string name="issue_content_template">Por favor describe el problema, especifique la plataforma que está usando, la versión de la app, y proporcione un enlace a la fuente RSS que causa los problemas. Si puede, adjunte una captura de pantalla y el archivo OPML</string>
@@ -181,9 +181,7 @@
     <string name="link_opening_preference_default">Por defecto</string>
     <string name="link_opening_preference_internal_browser">Navegador integrado en la app</string>
     <string name="link_opening_preference_preferred_browser">Navegador favorito</string>
-    <string name="delete_category_confirmation_title">¿Eliminar categoría?</string>
     <string name="delete_category_confirmation_message">¿Seguro que quieres eliminar esta categoría? Los feeds en esta categoría serán movidos a Sin Categoría.</string>
-    <string name="delete_category_close_button">Cerrar</string>
     <string name="feed_url_help_text">Añade cualquier dirección de feed, página web o enlace de un canal de YouTube. El feed será detectado automáticamente siempre que sea posible</string>
     <string name="hide_feed_from_timeline_description">Ocultar los artículos de este feed de la línea de tiempo</string>
     <string name="settings_notification_no_feed">Parece que no has añadido ningún feed todavía. ¡Añade alguno para empezar a recibir notificaciones!</string>
@@ -232,9 +230,7 @@
     <string name="settings_prefetch_article_content">Precargar contenido del artículo, para lecturas sin conexión</string>
     <string name="settings_prefetch_article_content_warning">Activar esta opción incrementará el tiempo de sincronizado y el uso de datos, ya que todo el contenido de los artículos se descargará durante actualizaciones del feed. Si tienes un gran número de artículos, esto puede afectar al rendimiento. Activa esto solo si necesitas acceso sin conexión al contenido de los artículos.</string>
     <string name="cancel_button">Cancelar</string>
-    <string name="delete_feed_confirmation_title">¿Eliminar feed?</string>
     <string name="delete_feed_confirmation_message">¿Seguro que quieres eliminar este feed? Esta acción no se puede deshacer.</string>
-    <string name="delete_all_feeds_confirmation_title">¿Eliminar todos los feeds en la categoría?</string>
     <string name="delete_all_feeds_confirmation_message">¿Seguro que quieres eliminar todos los feeds en esta categoría? Esta acción no se puede deshacer.</string>
     <string name="confirm_button">Confirmar</string>
     <string name="settings_refresh_feeds_on_launch">Refrescar feeds al iniciar la aplicación</string>

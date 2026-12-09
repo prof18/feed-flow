@@ -66,7 +66,7 @@
     <string name="load_file_error_message">无法加载文件</string>
     <string name="open_source_licenses">开放源代码许可</string>
     <string name="retry_button">重试</string>
-    <string name="done_button">确定</string>
+    <string name="ok_button">确定</string>
     <string name="database_error">检索订阅源时出了点问题，请重试或重启应用 - 错误代码：%s :(</string>
     <string name="invalid_rss_url">您提供的链接不是有效的 RSS 订阅源</string>
     <string name="no_category_selected_header">未分类</string>
@@ -139,9 +139,7 @@
     <string name="fresh_rss_url_hint">FreshRSS API 端点，例如 %s</string>
     <string name="link_opening_preference_internal_browser">应用内浏览器</string>
     <string name="link_opening_preference_default">与应用设置相同</string>
-    <string name="delete_category_close_button">关闭</string>
     <string name="link_opening_preference_preferred_browser">首选浏览器</string>
-    <string name="delete_category_confirmation_title">删除类别？</string>
     <string name="settings_auto_delete">自动删除旧文章</string>
     <string name="delete_category_confirmation_message">确定要删除此类别吗？此类别中的订阅源将移至未分类。</string>
     <string name="settings_auto_delete_period_disabled">已禁用</string>
@@ -202,7 +200,6 @@
     <string name="icloud_connection_error">抱歉，我们无法连接到 iCloud。请检查您是否已登录、iCloud 云盘是否已打开以及是否有可用空间 - 错误代码：%s。</string>
     <string name="open_feed_settings">订阅源设置</string>
     <string name="reader_mode_browser_button_content_description">在浏览器中打开</string>
-    <string name="delete_feed_confirmation_title">删除订阅源？</string>
     <string name="delete_feed_confirmation_message">确定要删除此订阅源吗？此操作无法撤销。</string>
     <string name="delete_feed_button">删除订阅源</string>
     <string name="feed_fetch_failed_tooltip">订阅源更新失败。请检查网站是否正常运行</string>
@@ -335,7 +332,6 @@
     <string name="date_format_iso">年-月-日</string>
     <string name="next">下一篇</string>
     <string name="delete_all_feeds_in_category">删除所有订阅源</string>
-    <string name="delete_all_feeds_confirmation_title">删除类别中的所有订阅源？</string>
     <string name="delete_all_feeds_confirmation_message">确定要删除此类别中的所有订阅源吗？此操作无法撤销。</string>
     <string name="widget_configuration_description">小组件更新遵循“同步和刷新”中的后台刷新设置。</string>
     <string name="settings_background_sync_wifi_only">仅在 Wi-Fi 连接时进行后台刷新</string>
@@ -536,7 +532,6 @@
     <string name="hide_youtube_shorts_edit_fallback">无法隐藏此频道的短视频。您的其他更改已保存。</string>
     <string name="keep_unread_when_scrolling_for_feed_description">当您滚动浏览此订阅源中的文章时，这些文章不会被标记为已读。</string>
     <string name="keep_unread_when_scrolling_for_feed_disabled">当“滚动时标记为已读”开启时可用。</string>
-    <string name="desktop_feed_selection_count">已选择 %d 项</string>
     <string name="desktop_clear_feed_selection">清除选择</string>
     <string name="desktop_expand_all_feeds">全部展开</string>
     <string name="desktop_collapse_all_feeds">全部收起</string>

@@ -26,7 +26,7 @@
     <string name="report_issue_button">Повідомити про проблему</string>
     <string name="open_website_button">Відкрити вебсайт</string>
     <string name="import_export_opml_title">Імпорт та експорт</string>
-    <string name="done_button">Гаразд</string>
+    <string name="ok_button">Гаразд</string>
     <string name="issue_content_title">Проблема з FeedFlow</string>
     <string name="no_category_selected_header">Без категорії</string>
     <string name="new_category_hint">Назва нової категорії</string>
@@ -135,8 +135,6 @@
     <string name="fresh_rss_url_hint">Адреса API FreshRSS, наприклад %s</string>
     <string name="fresh_rss_password_hint">Пароль API FreshRSS («Налаштування» &gt; «Профіль»)</string>
     <string name="settings_auto_delete_period_one_month">Старші за місяць</string>
-    <string name="delete_category_confirmation_title">Видалити категорію?</string>
-    <string name="delete_category_close_button">Закрити</string>
     <string name="settings_auto_delete">Автоматично видаляти старі статті</string>
     <string name="settings_auto_delete_period_disabled">Вимкнено</string>
     <string name="settings_auto_delete_period_one_week">Старші за тиждень</string>
@@ -202,7 +200,6 @@
     <string name="icloud_connection_error">Не вдалося підключитися до iCloud. Перевірте, чи ви ввійшли в обліковий запис, чи ввімкнено iCloud Drive та чи достатньо вільного місця. Код помилки: %s.</string>
     <string name="open_feed_settings">Налаштування стрічки</string>
     <string name="reader_mode_browser_button_content_description">Відкрити у браузері</string>
-    <string name="delete_feed_confirmation_title">Видалити стрічку?</string>
     <string name="delete_feed_confirmation_message">Ви впевнені, що бажаєте видалити цю стрічку? Цю дію не можна скасувати.</string>
     <string name="delete_feed_button">Видалити стрічку</string>
     <string name="feed_fetch_failed_tooltip">Не вдалося оновити стрічку. Перевірте, чи працює сайт</string>
@@ -353,7 +350,6 @@
     <string name="date_format_iso">Рік-місяць-день</string>
     <string name="next">Далі</string>
     <string name="delete_all_feeds_in_category">Видалити всі стрічки</string>
-    <string name="delete_all_feeds_confirmation_title">Видалити всі стрічки в категорії?</string>
     <string name="delete_all_feeds_confirmation_message">Видалити всі стрічки цієї категорії? Цю дію не можна скасувати.</string>
     <string name="about_the_app">FeedFlow — мінімалістичний RSS-читач зі стрічкою в хронологічному порядку: без алгоритмічного сортування й зайвих елементів. Відкривайте статті в улюбленому браузері або читайте їх без зайвих відволікань у режимі читання. Зберігайте повні статті для читання офлайн будь-де.\nСинхронізуйте стрічки, позначки про прочитання та закладки між пристроями з Android, iOS, macOS, Windows і Linux через iCloud, Dropbox, Google Диск, FreshRSS, Miniflux, Feedbin або BazQux. Упорядковуйте стрічки за категоріями, блокуйте небажані ключові слова та імпортуйте й експортуйте підписки у форматі OPML.</string>
     <string name="widget_configuration_description">Оновлення віджета залежить від параметрів фонового оновлення в розділі «Синхронізація й оновлення».</string>
@@ -553,7 +549,6 @@
     <string name="keep_unread_when_scrolling_for_feed">Не позначати прочитаним під час прокручування</string>
     <string name="keep_unread_when_scrolling_for_feed_description">Статті з цієї стрічки не позначатимуться прочитаними, коли ви прокручуватимете їх.</string>
     <string name="keep_unread_when_scrolling_for_feed_disabled">Доступно, коли ввімкнено «Позначати прочитаним під час прокручування».</string>
-    <string name="desktop_feed_selection_count">Вибрано: %d</string>
     <string name="desktop_clear_feed_selection">Зняти виділення</string>
     <string name="desktop_expand_all_feeds">Розгорнути все</string>
     <string name="desktop_collapse_all_feeds">Згорнути все</string>

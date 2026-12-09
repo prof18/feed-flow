@@ -10,7 +10,7 @@
     <string name="no_feeds_found_message">Nem találhatók hírforrások, adjon hozzá egyet!</string>
     <string name="no_feeds_add_one_message">Nem találhatók hírforrások, adjon hozzá egyet</string>
     <string name="refresh_feeds">Hírforrások frissítése</string>
-    <string name="done_button">OK</string>
+    <string name="ok_button">OK</string>
     <string name="issue_content_template">Írja le a problémát, adja meg a használt platformot, az alkalmazás verzióját, és küldjön egy hivatkozást ahhoz az RSS-hírforráshoz, amely a problémát okozza. Ha lehetséges, csatoljon egy képernyőképet és az OPML-fájlt is</string>
     <string name="about_button">Névjegy</string>
     <string name="report_issue_button">Hibajelentés</string>
@@ -107,7 +107,6 @@
     <string name="account_text_field_password">Jelszó</string>
     <string name="link_opening_preference_internal_browser">Beépített böngésző</string>
     <string name="delete_category_confirmation_message">Biztosan törölni szeretné ezt a kategóriát? A kategória összes hírforrása át lesz helyezve a kategorizálatlan részbe.</string>
-    <string name="delete_category_close_button">Bezárás</string>
     <string name="settings_auto_delete">Régi cikkek automatikus törlése</string>
     <string name="settings_auto_delete_period_disabled">Letiltva</string>
     <string name="settings_auto_delete_period_one_week">Egy hétnél régebbiek</string>
@@ -155,7 +154,6 @@
     <string name="fresh_rss_url_hint">A FreshRss API-végpont, például: %s</string>
     <string name="link_opening_preference_default">Megegyezik az alkalmazás beállításaival</string>
     <string name="link_opening_preference_preferred_browser">Kedvenc böngésző</string>
-    <string name="delete_category_confirmation_title">Biztosan törli a kategóriát?</string>
     <string name="account_refresh_progress">Frissítés folyamatban</string>
     <string name="dropbox_sync_desktop_description">Az összekapcsolás gombra kattintva/koppintva átirányítjuk a Dropbox weboldalára. A fiók összekapcsolása után másolja ki a hitelesítési kódot, és adja meg itt az alkalmazásban</string>
     <string name="dropbox_confirm_button">Megerősítés</string>
@@ -202,7 +200,6 @@
     <string name="settings_theme_light">Világos</string>
     <string name="settings_theme_dark">Sötét</string>
     <string name="icloud_connection_error">Nem sikerült csatlakozni az iCloudhoz. Ellenőrizze, hogy be van-e jelentkezve vagy az iCloud Drive be van-e kapcsolva, és van-e elegendő szabad hely az eszközön - hibakód: %s.</string>
-    <string name="delete_feed_confirmation_title">Biztosan törli a hírforrást?</string>
     <string name="delete_feed_confirmation_message">Biztosan törölni szeretné ezt a hírforrást? Ez a művelet nem vonható vissza.</string>
     <string name="delete_feed_button">Hírforrás törlése</string>
     <string name="feed_fetch_failed_tooltip">Nem sikerült frissíteni a hírforrást. Ellenőrizze, hogy az oldal működik-e</string>
@@ -415,7 +412,6 @@
     <string name="account_disconnect_server_message">A hírcsatornák, cikkek, könyvjelzők és olvasott státusz eltávolításra kerülnek erről az eszközről. A szerveren lévő fiókod nem változik, és ha újra csatlakozol, visszatölti azt. A csatlakozáskor kicserélt feedek nem kerülnek vissza.</string>
     <string name="account_disconnect_backup_message">A FeedFlow megszakítja a biztonsági mentést. A feedjeid és cikkeid ezen az eszközön maradnak, és a meglévő biztonsági mentés nem törlődik.</string>
     <string name="change_category">Csoport változtatása</string>
-    <string name="desktop_feed_selection_count">%d jelölve</string>
     <string name="desktop_clear_feed_selection">Jelölés törlése</string>
     <string name="desktop_expand_all_feeds">Összes mutatása</string>
     <string name="desktop_collapse_all_feeds">Összes bezárása</string>
@@ -495,7 +491,6 @@
     <string name="next">Következő</string>
     <string name="settings_theme_oled">Fekete</string>
     <string name="delete_all_feeds_in_category">Összes csatorna törlése</string>
-    <string name="delete_all_feeds_confirmation_title">A csoportból törüljem a hírcstornákat?</string>
     <string name="delete_all_feeds_confirmation_message">Biztos törülni akarod a csoport csatornáit? Nem lehet a műveletet visszaállítani.</string>
     <string name="support_paywall_title">Segítsd a FeedFlow-t gyarapodni💙</string>
     <string name="support_purchase_thank_you_title">Elképesztő vagy! 🎉</string>

@@ -48,7 +48,7 @@
     <string name="import_export_opml_title">Import și export</string>
     <string name="retry_button">Încearcă din nou</string>
     <string name="choose_another_file_button">Alege un alt fișier</string>
-    <string name="done_button">OK</string>
+    <string name="ok_button">OK</string>
     <string name="invalid_opml_import_title">Nu se poate importa acest fișier</string>
     <string name="invalid_opml_import_description">Acesta nu pare să fie un fișier OPML valid. Încearcă să exporți fluxurile ca OPML din aplicația ta RSS și să le imporți din nou.</string>
     <string name="wrong_link_report_title">Următoarele fluxuri nu au fost adăugate deoarece nu sunt valide</string>
@@ -258,9 +258,7 @@
     <string name="reader_content_source_feed">Conținutul din flux</string>
     <string name="reader_content_source_feed_subtitle">Folosește textul inclus în fluxul RSS</string>
     <string name="delete_category">Șterge categoria</string>
-    <string name="delete_category_confirmation_title">Sigur ștergi categoria?</string>
     <string name="delete_category_confirmation_message">Ești sigur că vrei să ștergi această categorie? Fluxurile din această categorie vor fi mutate în categoria „Fără categorie”.</string>
-    <string name="delete_category_close_button">Închide</string>
     <string name="close_button_content_description">Închide</string>
     <string name="settings_auto_delete">Șterge automat articolele vechi</string>
     <string name="settings_auto_delete_period_disabled">Dezactivat</string>
@@ -393,11 +391,9 @@
     <string name="settings_theme_dark">Întunecată</string>
     <string name="settings_theme_oled">Neagră</string>
     <string name="icloud_connection_error">Ne pare rău, dar nu putem stabili conexiunea cu iCloud. Te rog să verifici dacă eșți conectat, dacă iCloud Drive este activat și dacă ai spațiu disponibil – cod de eroare: %s.</string>
-    <string name="delete_feed_confirmation_title">Sigur ștergi fluxul?</string>
     <string name="delete_feed_confirmation_message">Eșți sigur că vrei să ștergi acest flux? Această acțiune nu poate fi anulată.</string>
     <string name="delete_feed_button">Șterge fluxul</string>
     <string name="delete_all_feeds_in_category">Șterge toate fluxurile</string>
-    <string name="delete_all_feeds_confirmation_title">Sigur ștergi toate fluxurile din această categorie?</string>
     <string name="delete_all_feeds_confirmation_message">Ești sigur că vrei să ștergi toate fluxurile din această categorie? Această acțiune nu poate fi anulată.</string>
     <string name="feed_fetch_failed_tooltip">Actualizarea fluxului a eșuat. Te rog să verifici dacă site-ul funcționează</string>
     <string name="feed_fetch_failed_tooltip_short">Actualizarea fluxului a eșuat</string>
@@ -491,7 +487,6 @@
     <string name="desktop_account_updating">Se actualizează contul…</string>
     <string name="desktop_dropbox_restart_authorization">Începe din nou</string>
     <string name="desktop_dropbox_code_required">Introdu codul de autorizare de la Dropbox.</string>
-    <string name="desktop_feed_selection_count">%d selectat</string>
     <string name="desktop_clear_feed_selection">Șterge selecția</string>
     <string name="desktop_expand_all_feeds">Extinde tot</string>
     <string name="desktop_collapse_all_feeds">Restrânge tot</string>

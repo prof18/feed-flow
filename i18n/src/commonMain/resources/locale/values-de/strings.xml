@@ -11,7 +11,7 @@
     <string name="no_feeds_found_message">Keine Feeds gefunden. Bitte einen neuen hinzufügen!</string>
     <string name="no_feeds_add_one_message">Keine Feeds gefunden, bitte füge einen hinzu</string>
     <string name="refresh_feeds">Feeds aktualisieren</string>
-    <string name="done_button">OK</string>
+    <string name="ok_button">OK</string>
     <string name="issue_content_template">Bitte beschreibe den Fehler, die benutzte Plattform, die Version der App und gib einen Link zu dem RSS-Feed an, der den Fehler verursacht. Wenn möglich, hänge bitte einen Screenshot und die OPML-Datei an</string>
     <string name="about_button">Über</string>
     <string name="report_issue_button">Fehler melden</string>
@@ -134,9 +134,7 @@
     <string name="link_opening_preference_default">Gleich wie die App-Einstellungen</string>
     <string name="link_opening_preference_internal_browser">In-App Browser</string>
     <string name="link_opening_preference_preferred_browser">Bevorzugter Browser</string>
-    <string name="delete_category_confirmation_title">Kategorie löschen?</string>
     <string name="delete_category_confirmation_message">Möchtest du diese Kategorie wirklich löschen? Die Feeds in dieser Kategorie werden zu \"Ohne Kategorie\" verschoben.</string>
-    <string name="delete_category_close_button">Schließen</string>
     <string name="settings_auto_delete">Alte Artikel automatisch löschen</string>
     <string name="settings_auto_delete_period_disabled">Deaktiviert</string>
     <string name="settings_auto_delete_period_one_week">Eine Woche alt</string>
@@ -202,7 +200,6 @@
     <string name="icloud_connection_error">Leider können wir uns nicht mit der iCloud verbinden. Bitte prüfe, ob du angemeldet bist, ob das iCloud-Laufwerk aktiviert ist und ob Speicherplatz zur Verfügung steht - Fehlercode: %s.</string>
     <string name="open_feed_settings">Feed-Einstellungen</string>
     <string name="reader_mode_browser_button_content_description">Im Browser öffnen</string>
-    <string name="delete_feed_confirmation_title">Feed löschen?</string>
     <string name="delete_feed_confirmation_message">Möchtest du diesen Feed wirklich löschen? Das kann nicht mehr rückgängig gemacht werden.</string>
     <string name="delete_feed_button">Feed löschen</string>
     <string name="feed_fetch_failed_tooltip">Feed-Aktualisierung fehlgeschlagen. Bitte überprüfe, ob die Webseite funktioniert</string>
@@ -343,7 +340,6 @@
     <string name="date_format_iso">Jahr-Monat-Tag</string>
     <string name="next">Nächster</string>
     <string name="delete_all_feeds_in_category">Alle Feeds löschen</string>
-    <string name="delete_all_feeds_confirmation_title">Alle Feeds in dieser Kategorie löschen?</string>
     <string name="settings_sync_period">Hintergrundaktualisierung</string>
     <string name="delete_category">Kategorie löschen</string>
     <string name="widget_text_color_light">Hell</string>
@@ -498,7 +494,6 @@
     <string name="desktop_account_updating">Konto wird upgedated…</string>
     <string name="desktop_dropbox_restart_authorization">Erneut beginnen</string>
     <string name="desktop_dropbox_code_required">Den Autorisationscode von Dropbox eingeben.</string>
-    <string name="desktop_feed_selection_count">%d gewählt</string>
     <string name="desktop_clear_feed_selection">Auswahl aufheben</string>
     <string name="desktop_expand_all_feeds">Alles erweitern</string>
     <string name="desktop_collapse_all_feeds">Alles reduzieren</string>

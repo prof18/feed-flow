@@ -184,7 +184,7 @@ class DesktopSecondaryJourneysTest {
         compact {
             ImportExport(FeedImportExportState.ImportSuccess(failed.toImmutableList(), persistentListOf()))
         }
-        assertReadableAction(EnFeedFlowStrings.doneButton)
+        assertReadableAction(EnFeedFlowStrings.okButton)
     }
 
     @Test

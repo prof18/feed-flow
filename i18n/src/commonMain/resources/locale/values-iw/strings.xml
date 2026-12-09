@@ -40,7 +40,7 @@
     <string name="open_source_nav_bar">רישיונות קוד פתוח</string>
     <string name="report_issue_button">דווח על בעיה</string>
     <string name="import_export_opml_title">ייבוא וייצוא</string>
-    <string name="done_button">בסדר</string>
+    <string name="ok_button">בסדר</string>
     <string name="wrong_link_report_title">העדכונים הבאים לא נוספו כי הם לא חוקיים</string>
     <string name="dropbox_sync_desktop_description">על ידי לחיצה על כפתור החיבור תופנה לאתר דרופבוקס. לאחר חיבור החשבון, העתק את קוד ההרשאה והזן אותו כאן באפליקציה</string>
     <string name="feed_name">שם העדכון</string>

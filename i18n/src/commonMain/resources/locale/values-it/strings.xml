@@ -13,7 +13,7 @@
     <string name="clear_old_articles_button">Elimina articoli vecchi di 7 giorni</string>
     <string name="no_feeds_add_one_message">Nessun feed, per favore aggiungine uno</string>
     <string name="refresh_feeds">Ricarica feed</string>
-    <string name="done_button">OK</string>
+    <string name="ok_button">OK</string>
     <string name="issue_content_template">Descrivi il problema, specifica la piattaforma che stai usando, la versione dell\'app, e fornisci un link al feed RSS che causa i problemi. Se puoi, allega uno screenshot e il file OPML</string>
     <string name="about_button">Informazioni</string>
     <string name="report_issue_button">Segnala problema</string>
@@ -130,7 +130,6 @@
     <string name="settings_font_scale_feed_source_example">Nome del feed</string>
     <string name="open_another_feed">Apri un altro feed</string>
     <string name="link_opening_preference_default">Uguale all\'impostazione dell\'app</string>
-    <string name="delete_category_close_button">Chiudi</string>
     <string name="settings_auto_delete_period_one_week">Di una settimana</string>
     <string name="settings_auto_delete_period_two_weeks">Di due settimane</string>
     <string name="drawer_title_pinned_feeds">Feed fissati</string>
@@ -138,7 +137,6 @@
     <string name="link_opening_preference_internal_browser">Browser interno</string>
     <string name="pin_feed_source_description">Fissa questo feed</string>
     <string name="menu_remove_from_pinned">Sblocca</string>
-    <string name="delete_category_confirmation_title">Eliminare la categoria?</string>
     <string name="delete_category_confirmation_message">Sei sicuro di voler eliminare questa categoria? I feed in questa categoria saranno spostati in \'Non categorizzato\'.</string>
     <string name="settings_auto_delete_period_disabled">Disabilitato</string>
     <string name="settings_auto_delete">Eliminazione automatica vecchi articoli</string>
@@ -274,7 +272,6 @@
     <string name="settings_theme_dark">Scuro</string>
     <string name="settings_theme_oled">Nero</string>
     <string name="icloud_connection_error">Spiacenti, non siamo in grado di connetterci a iCloud. Controlla se hai effettuato l\'accesso, se iCloud Drive è attivo e se hai spazio disponibile - codice errore: %s.</string>
-    <string name="delete_feed_confirmation_title">Eliminare il feed?</string>
     <string name="delete_feed_confirmation_message">Sei sicuro di voler eliminare questo feed? L\'azione non può essere annullata.</string>
     <string name="delete_feed_button">Elimina feed</string>
     <string name="feed_fetch_failed_tooltip">Aggiornamento feed fallito. Per favore controlla se il sito funziona</string>
@@ -368,7 +365,6 @@
     <string name="article_bookmarked_content_description">Salvato nei segnalibri</string>
     <string name="next">Successivo</string>
     <string name="delete_all_feeds_in_category">Elimina tutti i feed</string>
-    <string name="delete_all_feeds_confirmation_title">Eliminare tutti i feed in questa categoria?</string>
     <string name="delete_all_feeds_confirmation_message">Sei sicuro di voler eliminare tutti i feed in questa categoria? Questa azione non può essere annullata.</string>
     <string name="settings_appearance">Aspetto</string>
     <string name="sort_and_filter_button">Ordina e filtra</string>
@@ -498,7 +494,6 @@
     <string name="desktop_account_updating">Aggiornamento dell’account…</string>
     <string name="desktop_dropbox_restart_authorization">Ricomincia</string>
     <string name="desktop_dropbox_code_required">Inserisci il codice di autorizzazione di Dropbox.</string>
-    <string name="desktop_feed_selection_count">%d selezionati</string>
     <string name="desktop_clear_feed_selection">Deseleziona</string>
     <string name="desktop_expand_all_feeds">Espandi tutto</string>
     <string name="desktop_collapse_all_feeds">Comprimi tutto</string>

@@ -36,7 +36,7 @@
     <string name="open_source_licenses">Licenzas de código aberto</string>
     <string name="open_website_button">Abrir sitio web</string>
     <string name="retry_button">Volver a intentar</string>
-    <string name="done_button">OK</string>
+    <string name="ok_button">OK</string>
     <string name="new_category_hint">Novo nome da categoría</string>
     <string name="no_category">Sen categorizar</string>
     <string name="drawer_title_categories">Categorías</string>
@@ -134,8 +134,6 @@
     <string name="link_opening_preference_default">Igual que no axuste da app</string>
     <string name="link_opening_preference_internal_browser">Navegador da app</string>
     <string name="link_opening_preference_preferred_browser">Navegador favorito</string>
-    <string name="delete_category_confirmation_title">Eliminar categoría?</string>
-    <string name="delete_category_close_button">Pechar</string>
     <string name="settings_auto_delete">Borrado automático</string>
     <string name="settings_auto_delete_period_one_week">Anterior a 1 semana</string>
     <string name="settings_auto_delete_period_one_month">Anterior a 1 mes</string>
@@ -202,7 +200,6 @@
     <string name="icloud_connection_error">Lamentamos non poder conectar con iCloud. Comproba se iniciaches sesión, iCloud Drive está activada e tes espazo abondo - error code: %s.</string>
     <string name="open_feed_settings">Axustes da canle</string>
     <string name="reader_mode_browser_button_content_description">Abrir no navegador</string>
-    <string name="delete_feed_confirmation_title">Eliminar canle?</string>
     <string name="delete_feed_confirmation_message">Tes certeza de querer eliminar esta canle? Esta acción non se pode desfacer.</string>
     <string name="delete_feed_button">Eliminar canle</string>
     <string name="feed_fetch_failed_tooltip">Fallou a actualización da canle, comproba se esa web é accesible</string>
@@ -341,7 +338,6 @@
     <string name="next">Seguinte</string>
     <string name="settings_theme_oled">Negro</string>
     <string name="delete_all_feeds_in_category">Eliminar todas as canles</string>
-    <string name="delete_all_feeds_confirmation_title">Eliminar todas as canles desta categoría?</string>
     <string name="delete_all_feeds_confirmation_message">Tes certeza de querer eliminar todas as canles nesta categoría? A acción non é reversible.</string>
     <string name="feed_suggestions_title">Suxestión de canles</string>
     <string name="feed_suggestions_description">Busca e engade canles á túa colección</string>

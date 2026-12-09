@@ -362,14 +362,6 @@ public struct ReaderView<BottomAccessory: View, TextSettingsModifier: ViewModifi
                 }
                 .accessibilityIdentifier(ReaderAccessibilityIdentifiers.bookmarkButton)
 
-                if let onReportArticle = actions.onReportArticle {
-                    Button(action: onReportArticle) {
-                        Label(actions.strings.reportArticle, systemImage: "exclamationmark.bubble")
-                    }
-                    .disabled(actions.isSendingReport)
-                    .accessibilityIdentifier(ReaderReportAccessibilityIdentifiers.action)
-                }
-
                 if actions.hasUrl {
                     Button {
                         actions.onArchive()
@@ -414,6 +406,14 @@ public struct ReaderView<BottomAccessory: View, TextSettingsModifier: ViewModifi
                    let onToggleContentSource = actions.onToggleContentSource
                 {
                     contentSourceMenuToggle(onToggle: onToggleContentSource)
+                }
+
+                if let onReportArticle = actions.onReportArticle {
+                    Button(action: onReportArticle) {
+                        Label(actions.strings.reportArticle, systemImage: "exclamationmark.bubble")
+                    }
+                    .disabled(actions.isSendingReport)
+                    .accessibilityIdentifier(ReaderReportAccessibilityIdentifiers.action)
                 }
             } label: {
                 Label(actions.strings.moreOptions, systemImage: "ellipsis.circle")
@@ -451,14 +451,6 @@ public struct ReaderView<BottomAccessory: View, TextSettingsModifier: ViewModifi
                 }
                 .accessibilityIdentifier(ReaderAccessibilityIdentifiers.bookmarkButton)
 
-                if let onReportArticle = actions.onReportArticle {
-                    Button(action: onReportArticle) {
-                        Label(actions.strings.reportArticle, systemImage: "exclamationmark.bubble")
-                    }
-                    .disabled(actions.isSendingReport)
-                    .accessibilityIdentifier(ReaderReportAccessibilityIdentifiers.action)
-                }
-
                 if actions.hasUrl {
                     Button {
                         actions.onArchive()
@@ -503,6 +495,14 @@ public struct ReaderView<BottomAccessory: View, TextSettingsModifier: ViewModifi
                    let onToggleContentSource = actions.onToggleContentSource
                 {
                     contentSourceMenuToggle(onToggle: onToggleContentSource)
+                }
+
+                if let onReportArticle = actions.onReportArticle {
+                    Button(action: onReportArticle) {
+                        Label(actions.strings.reportArticle, systemImage: "exclamationmark.bubble")
+                    }
+                    .disabled(actions.isSendingReport)
+                    .accessibilityIdentifier(ReaderReportAccessibilityIdentifiers.action)
                 }
             } label: {
                 Image(systemName: "ellipsis.circle")

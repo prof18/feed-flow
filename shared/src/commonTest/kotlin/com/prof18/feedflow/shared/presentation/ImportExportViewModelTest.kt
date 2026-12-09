@@ -74,6 +74,19 @@ class ImportExportViewModelTest : KoinTestBase() {
     }
 
     @Test
+    fun `importFeed skips feeds whose host no hostname allows and reports them`() = runTest {
+        val invalidFeed = SAMPLE_FEED_SOURCE.copy(id = "invalid-1", url = "https://l'humanité.fr/feed")
+        fakeOpmlFeedHandler.feedSources = listOf(SAMPLE_FEED_SOURCE, invalidFeed)
+
+        viewModel.importFeed(createOpmlInput(OPML_CONTENT))
+        advanceUntilIdle()
+
+        val success = viewModel.importExportState.value as FeedImportExportState.ImportSuccess
+        assertEquals(listOf(invalidFeed), success.feedSourceWithError.toList())
+        assertEquals(listOf(SAMPLE_FEED_SOURCE.url), databaseHelper.getFeedSources().map { it.url })
+    }
+
+    @Test
     fun `exportFeed updates state to loading and success`() = runTest {
         val opmlOutput = createOpmlOutput()
 

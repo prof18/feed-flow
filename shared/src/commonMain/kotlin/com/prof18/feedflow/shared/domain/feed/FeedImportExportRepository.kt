@@ -2,10 +2,10 @@ package com.prof18.feedflow.shared.domain.feed
 
 import com.prof18.feedflow.core.model.ArticleExportFilter
 import com.prof18.feedflow.core.model.FeedItemImportData
-import com.prof18.feedflow.core.model.ParsedFeedSource
 import com.prof18.feedflow.core.model.SyncAccounts
 import com.prof18.feedflow.core.model.onError
 import com.prof18.feedflow.core.utils.DispatcherProvider
+import com.prof18.feedflow.core.utils.HttpHostValidator
 import com.prof18.feedflow.database.DatabaseHelper
 import com.prof18.feedflow.feedsync.feedbin.domain.FeedbinRepository
 import com.prof18.feedflow.feedsync.greader.domain.GReaderRepository
@@ -34,10 +34,11 @@ internal class FeedImportExportRepository(
     suspend fun addFeedsFromFile(
         opmlInput: OpmlInput,
     ): NotValidFeedSources = withContext(dispatcherProvider.io) {
-        val feeds = opmlFeedHandler.generateFeedSources(opmlInput)
+        val (feeds, unusableFeeds) = opmlFeedHandler.generateFeedSources(opmlInput)
+            .partition { HttpHostValidator.isUrlSafeForHttpClient(it.url) }
         val categories = feeds.mapNotNull { it.category }.distinct()
 
-        val feedSourcesWithError = mutableListOf<ParsedFeedSource>()
+        val feedSourcesWithError = unusableFeeds.toMutableList()
         when (accountsRepository.getCurrentSyncAccount()) {
             SyncAccounts.FRESH_RSS, SyncAccounts.MINIFLUX, SyncAccounts.BAZQUX -> {
                 for (feed in feeds) {
@@ -94,7 +95,7 @@ internal class FeedImportExportRepository(
 
                 return@withContext NotValidFeedSources(
                     feedSources = emptyList(),
-                    feedSourcesWithError = emptyList(),
+                    feedSourcesWithError = feedSourcesWithError,
                 )
             }
         }

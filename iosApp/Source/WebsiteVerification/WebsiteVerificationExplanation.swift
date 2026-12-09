@@ -47,19 +47,13 @@ private struct WebsiteVerificationExplanationModifier: ViewModifier {
                 lastPresentedIdentity = newExplanation.id
                 activeExplanation = newExplanation
             }
-            .alert(item: $activeExplanation) { item in
-                let host = URL(string: item.url)?.host ?? item.url
-                let readerOptions = readerHint
-                    ? "\n\n\(feedFlowStrings.readerVerificationContentOptions)"
-                    : ""
-                let message = "\(host)\n\n\(feedFlowStrings.feedVerificationExplanationBody)\(readerOptions)"
-
-                return Alert(
-                    title: Text(feedFlowStrings.feedVerificationExplanationTitle),
-                    message: Text(message),
-                    primaryButton: .default(Text(feedFlowStrings.feedVerificationOpenWebsite), action: onConfirm),
-                    secondaryButton: .cancel(Text(feedFlowStrings.cancelButton), action: onCancel)
+            .background(
+                WebsiteVerificationAlertHost(
+                    item: $activeExplanation,
+                    readerHint: readerHint,
+                    onCancel: onCancel,
+                    onConfirm: onConfirm
                 )
-            }
+            )
     }
 }

@@ -1,0 +1,34 @@
+appId: com.prof18.feedflow.dev
+---
+- launchApp
+- runFlow:
+    when:
+      visible: "Open website"
+    commands:
+      - tapOn: "Cancel"
+- openLink: feedflow://e2e/reset-and-seed?profile=content-rich&verification=pending
+- tapOn:
+    text: "^Open$"
+    optional: true
+- extendedWaitUntil:
+    visible: "Open website"
+    timeout: 10000
+- tapOn: "Cancel"
+- extendedWaitUntil:
+    visible:
+      id: e2e_seed_complete
+    timeout: 15000
+
+# Relaunch so the launch prompt for the pending check starts appearing, then clear the
+# check straight away, while the prompt is still animating in. The prompt must go away.
+- launchApp
+- openLink: feedflow://e2e/reset-and-seed?profile=content-rich
+- tapOn:
+    text: "^Open$"
+    optional: true
+# A stuck prompt also hides the seed-complete marker from Maestro, so check the prompt first.
+- extendedWaitUntil:
+    notVisible: "Open website"
+    timeout: 15000
+- assertVisible:
+    id: e2e_seed_complete

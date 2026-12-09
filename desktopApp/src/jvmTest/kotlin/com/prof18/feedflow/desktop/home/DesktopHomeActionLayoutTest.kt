@@ -92,7 +92,8 @@ class DesktopHomeActionLayoutTest {
                             onSearchClick = {},
                             pendingNewArticlesCount = 7,
                             onShowNewArticlesClicked = { callbackCount++ },
-                            onImportExportClick = {},
+                            onImportFeedsClick = {},
+                            onAccountsClick = {},
                         )
                     }
                 }
@@ -140,7 +141,8 @@ class DesktopHomeActionLayoutTest {
                                 callbackCount++
                                 pendingCount.value = 0
                             },
-                            onImportExportClick = {},
+                            onImportFeedsClick = {},
+                            onAccountsClick = {},
                             showDrawerMenu = showDrawer.value,
                         )
                     }
@@ -201,7 +203,8 @@ class DesktopHomeActionLayoutTest {
                             onSearchClick = {},
                             pendingNewArticlesCount = 0,
                             onShowNewArticlesClicked = {},
-                            onImportExportClick = {},
+                            onImportFeedsClick = {},
+                            onAccountsClick = {},
                         )
                     }
                 }
@@ -278,7 +281,8 @@ class DesktopHomeActionLayoutTest {
                             onSearchClick = {},
                             pendingNewArticlesCount = 0,
                             onShowNewArticlesClicked = {},
-                            onImportExportClick = {},
+                            onImportFeedsClick = {},
+                            onAccountsClick = {},
                         )
                     }
                 }
@@ -349,7 +353,8 @@ class DesktopHomeActionLayoutTest {
                             onSearchClick = {},
                             pendingNewArticlesCount = 0,
                             onShowNewArticlesClicked = {},
-                            onImportExportClick = {},
+                            onImportFeedsClick = {},
+                            onAccountsClick = {},
                         )
                     }
                 }

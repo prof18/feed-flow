@@ -2,6 +2,7 @@ package com.prof18.feedflow.desktop.settings
 
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -25,6 +26,7 @@ import com.prof18.feedflow.desktop.accounts.AccountDrafts
 import com.prof18.feedflow.desktop.accounts.desktopTitle
 import com.prof18.feedflow.desktop.accounts.rememberAccountDrafts
 import com.prof18.feedflow.desktop.di.DI
+import com.prof18.feedflow.desktop.importexport.ImportExportFileAction
 import com.prof18.feedflow.desktop.importexport.ImportExportFilePickers
 import com.prof18.feedflow.desktop.importexport.ImportExportScreen
 import com.prof18.feedflow.desktop.importexport.rememberImportExportFilePickerState
@@ -103,6 +105,12 @@ internal fun SettingsWindow(
         val pickerState = rememberImportExportFilePickerState()
         val importExportViewModel = koinViewModel<ImportExportViewModel>()
         ImportExportFilePickers(window, pickerState, importExportViewModel)
+        SideEffect(navigator.isFeedImportRequested) {
+            if (navigator.isFeedImportRequested) {
+                navigator.consumeFeedImportRequest()
+                pickerState.open(ImportExportFileAction.ImportFeeds)
+            }
+        }
         val settingsState by menuBarViewModel.state.collectAsState()
         val isForceEnglishEnabled by settingsRepository.forceEnglishEnabledFlow.collectAsState()
         val isMultiPaneEnabled by desktopHomeSettingsRepository.isMultiPaneLayoutEnabledFlow.collectAsState()

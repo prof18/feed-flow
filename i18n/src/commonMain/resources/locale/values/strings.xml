@@ -15,6 +15,10 @@
     <string name="empty_feed_message">Nothing else to read here!</string>
     <string name="refresh_feeds">Refresh feeds</string>
     <string name="no_feeds_found_message">No feeds found. Please add a new feed!</string>
+    <string name="no_feeds_yet_title">No feeds yet</string>
+    <string name="sync_with_account_button">Sync with an account</string>
+    <string name="feed_suggestions_link">Feed suggestions</string>
+    <string name="import_from_opml_button">Import from OPML</string>
     <string name="loading_feed_message">Loading feeds %s</string>
     <string name="app_name" translatable="false">FeedFlow</string>
     <string name="mark_all_read_button">Mark all as read</string>

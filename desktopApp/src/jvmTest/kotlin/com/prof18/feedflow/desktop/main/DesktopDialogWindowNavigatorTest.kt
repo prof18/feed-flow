@@ -1,7 +1,10 @@
 package com.prof18.feedflow.desktop.main
 
+import com.prof18.feedflow.desktop.settings.DesktopSettingsCategory
+import com.prof18.feedflow.desktop.settings.DesktopSettingsSection
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
@@ -47,6 +50,28 @@ class DesktopDialogWindowNavigatorTest {
         navigator.openAddFeed(FEED_URL)
 
         assertEquals(start + 2, navigator.addFeedRequestRevision)
+    }
+
+    @Test
+    fun `opening feed import opens import and export with a pending picker`() {
+        val navigator = DesktopDialogWindowNavigator()
+
+        navigator.openFeedImport()
+
+        assertTrue(navigator.isOpen(DesktopDialogWindowDestination.Settings))
+        assertEquals(DesktopSettingsCategory.FEEDS, navigator.settingsCategory)
+        assertEquals(DesktopSettingsSection.IMPORT_EXPORT, navigator.settingsSection)
+        assertTrue(navigator.isFeedImportRequested)
+    }
+
+    @Test
+    fun `consuming the feed import request clears it`() {
+        val navigator = DesktopDialogWindowNavigator()
+        navigator.openFeedImport()
+
+        navigator.consumeFeedImportRequest()
+
+        assertFalse(navigator.isFeedImportRequested)
     }
 
     private companion object {

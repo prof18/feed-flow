@@ -476,6 +476,7 @@ private fun EntryProviderScope<NavKey>.screens(
                     DesktopSettingsSection.IMPORT_EXPORT,
                 )
             },
+            onImportFeedsClick = dialogWindowNavigator::openFeedImport,
             onSearchClick = { backStack.add(Search) },
             onAccountsClick = onAccountsRequested,
             navigateToReaderMode = { feedItemUrlInfo ->

@@ -1,5 +1,6 @@
 package com.prof18.feedflow.desktop.e2e.regression
 
+import com.prof18.feedflow.core.model.SyncAccounts
 import com.prof18.feedflow.desktop.e2e.harness.DesktopE2eRule
 import com.prof18.feedflow.desktop.e2e.harness.FIXTURE_FEED_PATH
 import com.prof18.feedflow.desktop.e2e.harness.FIXTURE_FEED_TITLE
@@ -23,8 +24,10 @@ import com.prof18.feedflow.desktop.e2e.harness.replaceText
 import com.prof18.feedflow.desktop.e2e.harness.scrollInWindow
 import com.prof18.feedflow.desktop.e2e.harness.scrollToText
 import com.prof18.feedflow.desktop.e2e.harness.sidebarRow
+import com.prof18.feedflow.desktop.testing.AccountE2eIds
 import com.prof18.feedflow.desktop.testing.FeedFormE2eIds
 import com.prof18.feedflow.desktop.testing.FeedSuggestionsE2eIds
+import com.prof18.feedflow.desktop.testing.ImportExportE2eIds
 import com.prof18.feedflow.shared.e2e.E2eSeedAccount
 import com.prof18.feedflow.shared.e2e.E2eSeedProfile
 import org.junit.Rule
@@ -326,11 +329,9 @@ class LibraryFlowsTest {
     }
 
     /**
-     * The empty library view: desktop home/DesktopHomeScreenContent.kt:222-245 (noFeedsFoundMessage,
-     * addFeed, importExportLabel), shown after Refresh feeds finds no feeds.
-     *
-     * Not on desktop: the NoFeedsDialog's Accounts and Feed Suggestions buttons (the dialog cannot be
-     * reached, see SM-001), so this view offers Add feed and Import and export only.
+     * The empty library view: desktop home/DesktopHomeScreenContent.kt (noFeedsYetTitle, addFeed,
+     * feedSuggestionsLink, importFromOpmlButton, syncWithAccountButton), shown after Refresh feeds
+     * finds no feeds. Import from OPML opens Settings and starts the OPML picker without a second click.
      */
     @Test
     fun `REG-147 no feeds empty state cta`() {
@@ -338,7 +339,7 @@ class LibraryFlowsTest {
         flow.awaitText(flow.strings.emptyFeedMessage)
 
         flow.clickUntil("the no-feeds view", { flow.awaitText(flow.strings.refreshFeeds) }) {
-            flow.isShown(flow.strings.noFeedsFoundMessage)
+            flow.isShown(flow.strings.noFeedsYetTitle)
         }
 
         flow.click(flow.mainButton(flow.strings.addFeed))
@@ -346,10 +347,20 @@ class LibraryFlowsTest {
         flow.awaitTagIn(flow.strings.addFeed, FeedFormE2eIds.ADD_FEED_URL_INPUT)
         flow.closeWindow(flow.strings.addFeed)
 
-        flow.click(flow.mainButton(flow.strings.importExportLabel))
-        flow.awaitWindow(flow.strings.settingsTitle)
-        flow.awaitTextIn(flow.strings.settingsTitle, flow.strings.importExportOpmlSectionTitle)
-        flow.awaitTextIn(flow.strings.settingsTitle, flow.strings.importExportArticlesSectionTitle)
+        flow.click(flow.mainButton(flow.strings.feedSuggestionsLink))
+        flow.awaitWindow(flow.strings.feedSuggestionsTitle)
+        flow.closeWindow(flow.strings.feedSuggestionsTitle)
+
+        val settings = flow.strings.settingsTitle
+        flow.click(flow.mainButton(flow.strings.syncWithAccountButton))
+        flow.awaitWindow(settings)
+        flow.awaitTagIn(settings, AccountE2eIds.providerRow(SyncAccounts.FRESH_RSS))
+        flow.closeWindow(settings)
+
+        flow.respondToFileDialog(flow.fixtureOpml(VALID_OPML))
+        flow.click(flow.mainButton(flow.strings.importFromOpmlButton))
+        flow.awaitWindow(settings)
+        flow.awaitTagIn(settings, ImportExportE2eIds.FEED_IMPORT_SUCCESS)
     }
 
     // sidebar feed menu entries: desktop home/drawer/DesktopFeedSourceDrawerItem.kt:240-260
@@ -678,6 +689,7 @@ class LibraryFlowsTest {
         const val PINNED_ARTICLE = "E2E Pinned Feed Article: Eufy C15"
         const val BUSINESS_INSIDER = "Business Insider"
         const val BUSINESS_INSIDER_URL = "https://feeds2.feedburner.com/businessinsider"
+        const val VALID_OPML = "feedflow-valid-opml-smoke.xml"
         const val YOUTUBE_CHANNEL = "https://www.youtube.com/@mkbhd"
         const val YOUTUBE_FEED = "https://www.youtube.com/feeds/videos.xml?channel_id=UCBJycsmduvYEL83R_U4JriQ"
         const val YOUTUBE_FEED_2 = "https://www.youtube.com/feeds/videos.xml?channel_id=UCsBjURrPoezykLs9EqgamOA"

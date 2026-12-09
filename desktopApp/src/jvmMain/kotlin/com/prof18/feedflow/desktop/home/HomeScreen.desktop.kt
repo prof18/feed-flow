@@ -58,6 +58,7 @@ internal fun HomeScreen(
     listStateStore: DesktopHomeListStateStore,
     snackbarHostState: DesktopFeedbackState,
     onImportExportClick: () -> Unit,
+    onImportFeedsClick: () -> Unit,
     onSearchClick: () -> Unit,
     onAccountsClick: () -> Unit,
     navigateToReaderMode: (FeedItemUrlInfo) -> Unit,
@@ -95,8 +96,6 @@ internal fun HomeScreen(
     val timelineRevealId = articleReveal?.takeIf { it.source == ArticleListSource.TIMELINE }?.articleId
     val searchRevealId = articleReveal?.takeIf { it.source == ArticleListSource.SEARCH }?.articleId
     val onArticleRevealed: () -> Unit = { articleReveal?.let(readerModeViewModel::onArticleRevealed) }
-
-    var showNoFeedsBottomSheet by remember { mutableStateOf(false) }
 
     val browserManager = DI.koin.get<BrowserManager>()
     val strings = LocalFeedFlowStrings.current
@@ -402,12 +401,10 @@ internal fun HomeScreen(
             feedManagementActions = feedManagementActions,
             snackbarHostState = snackbarHostState,
             shareBehavior = shareBehavior,
-            onImportExportClick = onImportExportClick,
+            onImportFeedsClick = onImportFeedsClick,
             currentReaderArticle = currentReaderArticle,
             onReaderClosed = { readerModeViewModel.resetState() },
-            onEmptyStateClick = {
-                showNoFeedsBottomSheet = true
-            },
+            onAccountsClick = onAccountsClick,
             revealArticleId = timelineRevealId,
             onArticleRevealed = onArticleRevealed,
         )
@@ -423,37 +420,12 @@ internal fun HomeScreen(
             feedManagementActions = feedManagementActions,
             snackbarHostState = snackbarHostState,
             shareBehavior = shareBehavior,
-            onImportExportClick = onImportExportClick,
-            onEmptyStateClick = {
-                showNoFeedsBottomSheet = true
-            },
+            onImportFeedsClick = onImportFeedsClick,
+            onAccountsClick = onAccountsClick,
             revealArticleId = timelineRevealId,
             onArticleRevealed = onArticleRevealed,
         )
     }
-
-    NoFeedsDialog(
-        showDialog = showNoFeedsBottomSheet,
-        onDismissRequest = {
-            showNoFeedsBottomSheet = false
-        },
-        onImportExportClick = {
-            showNoFeedsBottomSheet = false
-            onImportExportClick()
-        },
-        onAccountsClick = {
-            showNoFeedsBottomSheet = false
-            onAccountsClick()
-        },
-        onAddFeedClick = {
-            showNoFeedsBottomSheet = false
-            onAddFeedClick()
-        },
-        onFeedSuggestionsClick = {
-            showNoFeedsBottomSheet = false
-            onFeedSuggestionsClick()
-        },
-    )
 }
 
 private fun handleOpenUrlForDesktop(

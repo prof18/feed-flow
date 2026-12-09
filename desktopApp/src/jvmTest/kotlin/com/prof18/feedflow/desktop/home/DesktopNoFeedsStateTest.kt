@@ -20,6 +20,7 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.Density
@@ -60,34 +61,31 @@ class DesktopNoFeedsStateTest {
     val rule = createComposeRule()
 
     @Test
-    fun `compact dark empty state has separate Add and Import actions`() {
+    fun `compact dark empty state offers add, suggestions, import and accounts`() {
         val calls = mutableListOf<String>()
         setNoFeedsContent(
             width = 360.dp,
             darkTheme = true,
             useOledTheme = false,
             onAddFeed = { calls += "add" },
-            onImportExport = { calls += "import" },
-            onOldEmptyStateAction = { calls += "old chooser" },
+            onSuggestions = { calls += "suggestions" },
+            onImportFeeds = { calls += "import" },
+            onAccounts = { calls += "accounts" },
         )
 
-        rule.onNodeWithText(EnFeedFlowStrings.addFeed).assertIsDisplayed().performClick()
-        rule.onNodeWithText(EnFeedFlowStrings.importExportLabel).assertIsDisplayed().performClick()
-        assertEquals(listOf("add", "import"), calls)
+        rule.onNodeWithText(EnFeedFlowStrings.noFeedsYetTitle).assertIsDisplayed()
+        actionLabels.forEach { rule.onNodeWithText(it).assertIsDisplayed().performClick() }
+        assertEquals(listOf("add", "suggestions", "import", "accounts"), calls)
     }
 
     @Test
-    fun `compact OLED empty state displays both actions`() {
+    fun `compact OLED empty state displays all four actions`() {
         setNoFeedsContent(
             width = 360.dp,
             darkTheme = true,
             useOledTheme = true,
-            onAddFeed = {},
-            onImportExport = {},
-            onOldEmptyStateAction = {},
         )
-        rule.onNodeWithText(EnFeedFlowStrings.addFeed).assertIsDisplayed()
-        rule.onNodeWithText(EnFeedFlowStrings.importExportLabel).assertIsDisplayed()
+        actionLabels.forEach { rule.onNodeWithText(it).assertIsDisplayed() }
     }
 
     @Test
@@ -107,20 +105,21 @@ class DesktopNoFeedsStateTest {
             darkTheme = darkTheme,
             useOledTheme = useOledTheme,
             onAddFeed = { calls += "add" },
-            onImportExport = { calls += "import" },
-            onOldEmptyStateAction = { calls += "old chooser" },
+            onSuggestions = { calls += "suggestions" },
+            onImportFeeds = { calls += "import" },
+            onAccounts = { calls += "accounts" },
             fontScale = 2f,
             direction = direction,
         )
-        listOf(EnFeedFlowStrings.addFeed, EnFeedFlowStrings.importExportLabel).forEach { label ->
+        actionLabels.forEach { label ->
             val node = rule.onNodeWithText(label)
-            node.assertIsDisplayed()
+            node.performScrollTo().assertIsDisplayed()
             val layouts = mutableListOf<TextLayoutResult>()
             node.performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(layouts) }
             assertFalse(layouts.single().hasVisualOverflow, "$label must not clip")
             node.performClick()
         }
-        assertEquals(listOf("add", "import"), calls)
+        assertEquals(listOf("add", "suggestions", "import", "accounts"), calls)
     }
 
     @Test
@@ -132,21 +131,22 @@ class DesktopNoFeedsStateTest {
                         DesktopHomeScreenContent(
                             displayState = displayState(StartedFeedUpdateStatus),
                             feedListActions = feedListActions(),
-                            feedManagementActions = feedManagementActions {},
+                            feedManagementActions = feedManagementActions(onAddFeed = {}),
                             shareBehavior = shareBehavior(),
                             listState = remember { LazyListState() },
                             snackbarHostState = remember { DesktopFeedbackState() },
                             onSearchClick = {},
                             pendingNewArticlesCount = 0,
                             onShowNewArticlesClicked = {},
-                            onImportExportClick = {},
+                            onImportFeedsClick = {},
+                            onAccountsClick = {},
                         )
                     }
                 }
             }
         }
 
-        rule.onNodeWithText(EnFeedFlowStrings.noFeedsFoundMessage).assertDoesNotExist()
+        rule.onNodeWithText(EnFeedFlowStrings.noFeedsYetTitle).assertDoesNotExist()
         rule.onNode(hasProgressBarRangeInfo(ProgressBarRangeInfo.Indeterminate)).assertExists()
     }
 
@@ -266,7 +266,7 @@ class DesktopNoFeedsStateTest {
             status = NoFeedSourcesStatus,
         )
         rule.onNodeWithText(EnFeedFlowStrings.emptyCategoryMessage).assertIsDisplayed()
-        rule.onNodeWithText(EnFeedFlowStrings.noFeedsFoundMessage).assertDoesNotExist()
+        rule.onNodeWithText(EnFeedFlowStrings.noFeedsYetTitle).assertDoesNotExist()
     }
 
     private fun emptyCategoryDrawer() = NavDrawerState(
@@ -289,9 +289,10 @@ class DesktopNoFeedsStateTest {
         width: androidx.compose.ui.unit.Dp,
         darkTheme: Boolean,
         useOledTheme: Boolean,
-        onAddFeed: () -> Unit,
-        onImportExport: () -> Unit,
-        onOldEmptyStateAction: () -> Unit,
+        onAddFeed: () -> Unit = {},
+        onSuggestions: () -> Unit = {},
+        onImportFeeds: () -> Unit = {},
+        onAccounts: () -> Unit = {},
         fontScale: Float = 1f,
         direction: LayoutDirection = LayoutDirection.Ltr,
     ) {
@@ -306,15 +307,15 @@ class DesktopNoFeedsStateTest {
                         DesktopHomeScreenContent(
                             displayState = displayState(NoFeedSourcesStatus),
                             feedListActions = feedListActions(),
-                            feedManagementActions = feedManagementActions(onAddFeed),
+                            feedManagementActions = feedManagementActions(onAddFeed, onSuggestions),
                             shareBehavior = shareBehavior(),
                             listState = remember { LazyListState() },
                             snackbarHostState = remember { DesktopFeedbackState() },
                             onSearchClick = {},
                             pendingNewArticlesCount = 0,
                             onShowNewArticlesClicked = {},
-                            onEmptyStateClick = onOldEmptyStateAction,
-                            onImportExportClick = onImportExport,
+                            onImportFeedsClick = onImportFeeds,
+                            onAccountsClick = onAccounts,
                         )
                     }
                 }
@@ -363,7 +364,8 @@ class DesktopNoFeedsStateTest {
                             onSearchClick = {},
                             pendingNewArticlesCount = 0,
                             onShowNewArticlesClicked = {},
-                            onImportExportClick = {},
+                            onImportFeedsClick = {},
+                            onAccountsClick = {},
                             isDrawerOpen = isDrawerOpen,
                             onDrawerMenuClick = onDrawer,
                         )
@@ -415,7 +417,10 @@ class DesktopNoFeedsStateTest {
         onNavigateNext = onNext,
     )
 
-    private fun feedManagementActions(onAddFeed: () -> Unit) = FeedManagementActions(
+    private fun feedManagementActions(
+        onAddFeed: () -> Unit,
+        onSuggestions: () -> Unit = {},
+    ) = FeedManagementActions(
         onAddFeedClick = onAddFeed,
         onFeedFilterSelected = {},
         onEditFeedClick = {},
@@ -425,6 +430,14 @@ class DesktopNoFeedsStateTest {
         validateCategoryName = { _, _ -> CategoryNameValidationResult.VALID },
         onDeleteCategoryClick = {},
         onOpenWebsite = {},
+        onFeedSuggestionsClick = onSuggestions,
+    )
+
+    private val actionLabels = listOf(
+        EnFeedFlowStrings.addFeed,
+        EnFeedFlowStrings.feedSuggestionsLink,
+        EnFeedFlowStrings.importFromOpmlButton,
+        EnFeedFlowStrings.syncWithAccountButton,
     )
 
     private val emptyCategory = FeedSourceCategory(id = "empty", title = "Empty")

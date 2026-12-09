@@ -21,7 +21,6 @@ import androidx.compose.ui.unit.dp
 import com.prof18.feedflow.core.model.CategoryNameValidationResult
 import com.prof18.feedflow.core.utils.getDesktopOS
 import com.prof18.feedflow.core.utils.isMacOs
-import com.prof18.feedflow.desktop.home.NoFeedsDialog
 import com.prof18.feedflow.desktop.home.drawer.DesktopFeedMoveDialog
 import com.prof18.feedflow.desktop.settings.DesktopSettingsDialog
 import com.prof18.feedflow.desktop.testing.DesktopLibraryFixture
@@ -45,23 +44,6 @@ import kotlin.test.assertTrue
 class DialogKeyboardTest {
     @get:Rule
     val rule = createComposeRule()
-
-    @Test
-    fun `empty library window initially focuses Add feed and Enter dismisses before opening it`() {
-        val actions = mutableListOf<String>()
-        noFeeds(actions)
-        rule.onNodeWithText(EnFeedFlowStrings.addFeed).assertIsFocused()
-        press(dialog(EnFeedFlowStrings.noFeedModalTitle), KeyEvent.VK_ENTER)
-        rule.runOnIdle { assertEquals(listOf("dismiss", "add"), actions) }
-    }
-
-    @Test
-    fun `empty library native Escape dismisses without choosing a setup action`() {
-        val actions = mutableListOf<String>()
-        noFeeds(actions)
-        press(dialog(EnFeedFlowStrings.noFeedModalTitle), KeyEvent.VK_ESCAPE)
-        rule.runOnIdle { assertEquals(listOf("dismiss"), actions) }
-    }
 
     @Test
     fun `move dialog Escape dismisses after a keyboard selection without moving`() {
@@ -97,76 +79,6 @@ class DialogKeyboardTest {
         rule.waitUntilExactlyOneExists(hasText(other.title) and isSelected(), timeoutMillis = 5_000)
         press(window, KeyEvent.VK_ESCAPE)
         rule.runOnIdle { assertEquals(listOf("dismiss"), actions) }
-    }
-
-    @Test
-    fun `empty library Tab and Shift Tab traverse all actions and wrap`() {
-        val actions = mutableListOf<String>()
-        noFeeds(actions)
-        val window = dialog(EnFeedFlowStrings.noFeedModalTitle)
-        val labels = listOf(
-            EnFeedFlowStrings.addFeed,
-            EnFeedFlowStrings.importExportLabel,
-            EnFeedFlowStrings.settingsAccounts,
-            EnFeedFlowStrings.feedSuggestionsTitle,
-        )
-        (labels.drop(1) + labels.first()).forEach { label ->
-            press(window, KeyEvent.VK_TAB)
-            awaitFocused(label)
-        }
-        (labels.drop(1).reversed() + labels.first()).forEach { label ->
-            press(window, KeyEvent.VK_TAB, InputEvent.SHIFT_DOWN_MASK)
-            awaitFocused(label)
-        }
-        rule.runOnIdle { assertTrue(actions.isEmpty()) }
-    }
-
-    @Test
-    fun `empty library keyboard import dismisses before opening import export`() {
-        chooseNoFeedsAction(tabCount = 1, label = EnFeedFlowStrings.importExportLabel, action = "import")
-    }
-
-    @Test
-    fun `empty library keyboard accounts dismisses before opening accounts`() {
-        chooseNoFeedsAction(tabCount = 2, label = EnFeedFlowStrings.settingsAccounts, action = "accounts")
-    }
-
-    @Test
-    fun `empty library keyboard suggestions dismisses before opening suggestions`() {
-        chooseNoFeedsAction(tabCount = 3, label = EnFeedFlowStrings.feedSuggestionsTitle, action = "suggestions")
-    }
-
-    private fun chooseNoFeedsAction(tabCount: Int, label: String, action: String) {
-        val actions = mutableListOf<String>()
-        noFeeds(actions)
-        val window = dialog(EnFeedFlowStrings.noFeedModalTitle)
-        repeat(tabCount) { press(window, KeyEvent.VK_TAB) }
-        awaitFocused(label)
-        press(window, KeyEvent.VK_ENTER)
-        rule.runOnIdle { assertEquals(listOf("dismiss", action), actions) }
-        rule.waitUntilDoesNotExist(hasText(EnFeedFlowStrings.addFeed), timeoutMillis = 5_000)
-    }
-
-    private fun noFeeds(actions: MutableList<String>) {
-        val visible = mutableStateOf(true)
-        rule.setContent {
-            CompositionLocalProvider(LocalFeedFlowStrings provides EnFeedFlowStrings) {
-                FeedFlowTheme(darkTheme = false, useOledTheme = false) {
-                    NoFeedsDialog(
-                        showDialog = visible.value,
-                        onDismissRequest = {
-                            actions += "dismiss"
-                            visible.value = false
-                        },
-                        onAddFeedClick = { actions += "add" },
-                        onImportExportClick = { actions += "import" },
-                        onAccountsClick = { actions += "accounts" },
-                        onFeedSuggestionsClick = { actions += "suggestions" },
-                    )
-                }
-            }
-        }
-        rule.waitUntilExactlyOneExists(hasText(EnFeedFlowStrings.addFeed), timeoutMillis = 5_000)
     }
 
     @Test

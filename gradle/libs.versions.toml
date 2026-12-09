@@ -43,7 +43,7 @@ glance = "1.2.0"
 google-services = "4.6.0"
 immutable-collections = "0.5.2"
 io-coil = "3.6.3"
-# desktopApp/resources-sandbox/macos-arm64/libjnidispatch.dylib must match the resolved JNA (currently 5.17.0, from
+# desktopApp/resources-sandbox/macos-arm64/libjnidispatch.dylib must match the resolved JNA (currently 5.19.1, from
 # Jewel), or the Mac App Store build crashes at launch with "incompatible JNA native library".
 # Check with `./gradlew :desktopApp:dependencyInsight --configuration jvmRuntimeClasspath --dependency net.java.dev.jna:jna`.
 # When JNA changes, extract com/sun/jna/darwin-aarch64/libjnidispatch.jnilib from that jna-<version>.jar and save it

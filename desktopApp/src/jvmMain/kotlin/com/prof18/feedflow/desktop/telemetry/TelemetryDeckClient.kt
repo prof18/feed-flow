@@ -4,6 +4,7 @@ import co.touchlab.kermit.Logger
 import com.prof18.feedflow.core.utils.AppEnvironment
 import com.prof18.feedflow.core.utils.DesktopOS
 import com.prof18.feedflow.core.utils.getDesktopOS
+import com.prof18.feedflow.desktop.utils.readMacSysctlString
 import io.ktor.client.HttpClient
 import io.ktor.client.request.post
 import io.ktor.client.request.setBody
@@ -158,18 +159,7 @@ class TelemetryDeckClient(
                 null
             }
 
-            DesktopOS.MAC -> {
-                try {
-                    val process = ProcessBuilder("sysctl", "-n", "hw.model")
-                        .redirectErrorStream(true)
-                        .start()
-
-                    val reader = BufferedReader(InputStreamReader(process.inputStream))
-                    reader.use { it.readLine()?.trim() }
-                } catch (_: Exception) {
-                    null
-                }
-            }
+            DesktopOS.MAC -> readMacSysctlString("hw.model")
 
             DesktopOS.LINUX -> try {
                 val process = ProcessBuilder("cat", "/sys/class/dmi/id/product_name")

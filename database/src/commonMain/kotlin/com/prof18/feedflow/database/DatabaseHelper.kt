@@ -316,9 +316,13 @@ class DatabaseHelper(
         feedItems: List<FeedItem>,
         lastSyncTimestamp: Long,
         markFirstSyncItemsAsNotified: Boolean = false,
+        alreadyNotifiedItemIds: List<String> = emptyList(),
     ) =
         dbRef.transactionWithContext(backgroundDispatcher, suspensionGuardReason = "Saving fetched articles") {
             writeFetchedItems(feedItems, lastSyncTimestamp, markFirstSyncItemsAsNotified)
+            alreadyNotifiedItemIds.chunked(ArticleNotificationPolicy.ACK_CHUNK_SIZE).forEach { chunk ->
+                dbRef.feedItemQueries.markArticleItemsNotified(chunk)
+            }
         }
 
     /**
@@ -1647,6 +1651,14 @@ class DatabaseHelper(
         }
     }
 
+    /** The ids that are stored, or were deleted locally and must not be fetched again. */
+    suspend fun getKnownFeedItemIds(ids: List<String>): Set<String> = withContext(backgroundDispatcher) {
+        // The query binds each chunk twice; keep it well below SQLite's bound-variable limit.
+        ids.chunked(KNOWN_IDS_CHUNK_SIZE).flatMapTo(mutableSetOf()) { chunk ->
+            dbRef.feedItemQueries.selectKnownItemIds(chunk).executeAsList()
+        }
+    }
+
     suspend fun markArticleItemsAsNotified(ids: List<String>) {
         if (ids.isEmpty()) return
 
@@ -2439,6 +2451,7 @@ class DatabaseHelper(
         internal const val DB_FILE_NAME_WITH_EXTENSION = "FeedFlow.db"
         const val APP_DATABASE_NAME_PROD = "FeedFlowDB"
         const val APP_DATABASE_NAME_DEBUG = "FeedFlowDB-debug"
+        private const val KNOWN_IDS_CHUNK_SIZE = 400
         private val SLOW_TRANSACTION = 5.seconds
         private const val REMOVED_FEED_SOURCES_BATCH_SIZE = 500
     }

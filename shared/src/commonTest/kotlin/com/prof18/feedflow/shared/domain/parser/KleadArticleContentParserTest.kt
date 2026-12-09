@@ -281,12 +281,21 @@ class KleadArticleContentParserTest {
 
     @Test
     fun `an unresolved Google News link fails without fetching the interstitial`() = runTest {
+        val readerRequests = mutableListOf<String>()
+        val readerClient = HttpClient(MockEngine) {
+            engine {
+                addHandler { request ->
+                    readerRequests += request.url.toString()
+                    respond(articleHtml, headers = headersOf(HttpHeaders.ContentType, "text/html; charset=utf-8"))
+                }
+            }
+        }
         val worker = KleadArticleContentParser(
             contentFormat = KleadOutput.MARKDOWN,
             htmlRetriever = HtmlRetriever(
                 logger = testLogger,
-                client = unexpectedRequestHttpClient(),
-                forbiddenFallbackClient = unexpectedRequestHttpClient(),
+                client = readerClient,
+                forbiddenFallbackClient = readerClient,
             ),
             googleNewsUrlResolver = GoogleNewsUrlResolver(
                 client = HttpClient(MockEngine) {
@@ -298,6 +307,7 @@ class KleadArticleContentParserTest {
         )
 
         assertIs<ArticleParseResult.Failed>(worker.parseResult(GOOGLE_NEWS_URL))
+        assertEquals(emptyList(), readerRequests)
     }
 
     @Test

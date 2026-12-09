@@ -10,6 +10,9 @@ import io.ktor.http.Url
  * Ktor percent-encodes the host on its own, but only when it holds a character outside
  * `URLHostAllowedCharacterSet`: '%', ':', '[' and ']' are handed over untouched. Non-ASCII hosts are
  * encoded and resolve to punycode, so they are safe and must stay allowed.
+ *
+ * ASCII characters no hostname can hold (an apostrophe, a space) are rejected as well: OkHttp accepts
+ * `l'humanité.fr` when it parses the URL but throws when it connects, and no such host can resolve.
  */
 object HttpHostValidator {
 
@@ -25,9 +28,14 @@ object HttpHostValidator {
         return if (host.startsWith('[')) {
             host.isIpv6Literal()
         } else {
-            host.none { it == ':' || it == '[' || it == ']' }
+            host.all { !it.isAscii() || it.isAllowedHostAscii() }
         }
     }
+
+    private fun Char.isAscii(): Boolean = code < ASCII_LIMIT
+
+    private fun Char.isAllowedHostAscii(): Boolean =
+        this in 'a'..'z' || this in 'A'..'Z' || this in '0'..'9' || this in ALLOWED_HOST_SYMBOLS
 
     private fun String.isIpv6Literal(): Boolean =
         endsWith(']') && count { it == '[' } == 1 && count { it == ']' } == 1
@@ -50,4 +58,6 @@ object HttpHostValidator {
         this in '0'..'9' || this in 'a'..'f' || this in 'A'..'F'
 
     private const val PERCENT_ESCAPE_LENGTH = 3
+    private const val ASCII_LIMIT = 128
+    private const val ALLOWED_HOST_SYMBOLS = "-._%"
 }

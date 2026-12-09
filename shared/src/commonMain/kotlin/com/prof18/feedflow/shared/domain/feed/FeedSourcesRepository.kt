@@ -19,6 +19,7 @@ import com.prof18.feedflow.core.model.isError
 import com.prof18.feedflow.core.model.isSuccess
 import com.prof18.feedflow.core.model.onErrorSuspend
 import com.prof18.feedflow.core.utils.DispatcherProvider
+import com.prof18.feedflow.core.utils.HttpHostValidator
 import com.prof18.feedflow.database.DatabaseHelper
 import com.prof18.feedflow.feedsync.feedbin.domain.FeedbinRepository
 import com.prof18.feedflow.feedsync.greader.domain.GReaderRepository
@@ -233,6 +234,9 @@ internal class FeedSourcesRepository(
     ): FeedAddedState {
         dropMemoisedLogoLookups()
         val sanitizedUrl = sanitizeUrl(feedUrl.trim())
+        if (!HttpHostValidator.isUrlSafeForHttpClient(sanitizedUrl)) {
+            return FeedAddedState.Error.InvalidUrl(canForceAdd = false)
+        }
         val url = YouTubeChannelUrl.normalizePlaylistUrl(sanitizedUrl)
             ?: YouTubeChannelUrl.normalizeFeedUrl(sanitizedUrl) ?: sanitizedUrl
         if (hideYouTubeShorts &&

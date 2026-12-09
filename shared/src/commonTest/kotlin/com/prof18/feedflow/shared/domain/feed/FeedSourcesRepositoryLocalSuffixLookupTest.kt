@@ -172,6 +172,23 @@ class FeedSourcesRepositoryLocalSuffixLookupTest : KoinTestBase() {
     }
 
     @Test
+    fun `addFeedSource refuses a host no hostname allows without offering force add`() = runTest(testDispatcher) {
+        setupLocalAccount()
+        fakeRssParserWrapper.reset(supportedUrl = "unused")
+
+        val result = feedSourcesRepository.addFeedSource(
+            feedUrl = "l'humanité.fr",
+            categoryName = null,
+            isNotificationEnabled = false,
+        )
+        advanceUntilIdle()
+
+        assertEquals(FeedAddedState.Error.InvalidUrl(canForceAdd = false), result)
+        assertEquals(emptyList(), fakeRssParserWrapper.requestedUrls)
+        assertEquals(emptyList(), databaseHelper.getFeedSources())
+    }
+
+    @Test
     fun `addFeedSource decodes numeric entities in channel title`() = runTest(testDispatcher) {
         setupLocalAccount()
         fakeRssParserWrapper.reset(

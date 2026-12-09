@@ -45,6 +45,16 @@ class HttpHostValidatorTest {
     }
 
     @Test
+    fun `hosts with ascii characters no hostname allows are rejected`() {
+        assertFalse(HttpHostValidator.isSafeForHttpClient("l'humanité.fr"))
+        assertFalse(HttpHostValidator.isSafeForHttpClient("xn--l'humanit-j4a"))
+        assertFalse(HttpHostValidator.isSafeForHttpClient("exa mple.com"))
+        assertFalse(HttpHostValidator.isSafeForHttpClient("example!.com"))
+        assertFalse(HttpHostValidator.isSafeForHttpClient("exa\"mple.com"))
+        assertFalse(HttpHostValidator.isUrlSafeForHttpClient("https://l'humanité.fr/feed"))
+    }
+
+    @Test
     fun `blank hosts are rejected`() {
         assertFalse(HttpHostValidator.isSafeForHttpClient(""))
         assertFalse(HttpHostValidator.isSafeForHttpClient("   "))

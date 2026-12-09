@@ -30,7 +30,6 @@
     <string name="import_dialog_title">Atlasiet OPML datni</string>
     <string name="generic_error_message">Piedodiet, kaut kas nogāja greizi :(</string>
     <string name="open_website_button">Atvērt vietni</string>
-    <string name="issue_report_title">Ziņot par FeedFlow problēmu</string>
     <string name="file_menu">Datne</string>
     <string name="feed_added_message">Pievienota %s ziņu plūsma</string>
     <string name="feed_url">Ziņu plūsmas URL</string>
@@ -223,7 +222,6 @@
     <string name="search_filter_bookmarks">Saglabātajos</string>
     <string name="articles_export_filter_description">Atlasiet, kādus rakstus vēlaties izgūt.</string>
     <string name="widget_background_color_preview">Priekšskatījums</string>
-    <string name="settings_about_and_support">Par lietotni un atbalsts</string>
     <string name="articles_export_done_message">Raksti izgūti</string>
     <string name="articles_import_done_message">Raksti ievietoti</string>
     <string name="settings_sync_period">Atsvaidzināt ziņu plūsmas fonā</string>

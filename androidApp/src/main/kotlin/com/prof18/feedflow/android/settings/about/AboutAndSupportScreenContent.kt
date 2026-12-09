@@ -9,9 +9,12 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.tooling.preview.Preview
@@ -22,6 +25,7 @@ import com.prof18.feedflow.android.ui.utils.LocalFeedFlowStrings
 
 @Composable
 internal fun AboutAndSupportScreenContent(
+    snackbarHostState: SnackbarHostState,
     showCrashReporting: Boolean,
     isCrashReportingEnabled: Boolean,
     navigateBack: () -> Unit,
@@ -31,9 +35,10 @@ internal fun AboutAndSupportScreenContent(
     onFaqClick: () -> Unit,
 ) {
     Scaffold(
+        snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
             TopAppBar(
-                title = { Text(LocalFeedFlowStrings.current.settingsAboutAndSupport) },
+                title = { Text(LocalFeedFlowStrings.current.settingsAboutAndHelp) },
                 navigationIcon = {
                     IconButton(onClick = navigateBack) {
                         Icon(
@@ -95,6 +100,7 @@ internal fun AboutAndSupportScreenContent(
 private fun AboutAndSupportScreenContentPreview() {
     FeedFlowTheme {
         AboutAndSupportScreenContent(
+            snackbarHostState = remember { SnackbarHostState() },
             showCrashReporting = true,
             isCrashReportingEnabled = true,
             navigateBack = {},

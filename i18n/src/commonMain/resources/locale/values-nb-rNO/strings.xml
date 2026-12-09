@@ -40,6 +40,5 @@
     <string name="issue_content_title">Problem med FeedFlow</string>
     <string name="wrong_link_report_title">Følgende informasjonskanaler ble ikke lagt til fordi de ikke er gyldige</string>
     <string name="browser_selection_button">Favorittnettleser</string>
-    <string name="issue_report_title">Innrapporter en feil med FeedFlow</string>
     <string name="mark_all_read_button">Marker alle som lest</string>
 </resources>

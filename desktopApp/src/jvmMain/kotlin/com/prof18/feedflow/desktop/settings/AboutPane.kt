@@ -65,7 +65,7 @@ internal fun AboutPane(
             restoreLicensesFocus = true
         })
     } else {
-        SettingsPage(title = strings.settingsAboutAndSupport) {
+        SettingsPage(title = strings.settingsAboutAndHelp) {
             if (showOpenError) {
                 Text(strings.browserLaunchError, color = JewelTheme.globalColors.text.error)
             }

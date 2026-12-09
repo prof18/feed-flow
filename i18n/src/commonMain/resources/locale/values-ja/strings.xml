@@ -41,7 +41,6 @@
     <string name="retry_button">再試行</string>
     <string name="done_button">了解</string>
     <string name="wrong_link_report_title">以下のフィードは正しくないため追加されませんでした</string>
-    <string name="issue_report_title">FeedFlowの問題を報告</string>
     <string name="issue_content_title">FeedFlowの問題</string>
     <string name="issue_content_template">問題を説明し、問題が発生したRSSフィードのリンクを提供してください。可能であれば、スクリーンショットとOPMLファイルを添付してください。</string>
     <string name="missing_title_and_link">フィードのタイトルの取得中に問題が発生しました</string>

@@ -53,7 +53,6 @@
     <string name="invalid_opml_import_description">Acesta nu pare să fie un fișier OPML valid. Încearcă să exporți fluxurile ca OPML din aplicația ta RSS și să le imporți din nou.</string>
     <string name="wrong_link_report_title">Următoarele fluxuri nu au fost adăugate deoarece nu sunt valide</string>
     <string name="feed_add_in_progress_message">Se importă fluxul...</string>
-    <string name="issue_report_title">Raportează o problemă legată de FeedFlow</string>
     <string name="issue_content_title">Problemă cu FeedFlow</string>
     <string name="issue_content_template">Te rog să descrii problema, să specifici platforma pe care o utilizezi, versiunea aplicației și să furnizezi un link către fluxul RSS care generează problemele. Dacă este posibil, te rog să atașezi o captură de ecran și fișierul OPML</string>
     <string name="missing_title_and_link">A apărut o eroare la preluarea titlului fluxului</string>
@@ -422,7 +421,6 @@
     <string name="settings_reading_behavior">Mod de a citi</string>
     <string name="settings_sync_and_storage">Sincronizare și stocare</string>
     <string name="settings_appearance">Aspect</string>
-    <string name="settings_about_and_support">Despre noi și asistență</string>
     <string name="settings_clear_downloaded_articles">Șterge copiile offline</string>
     <string name="settings_clear_downloaded_articles_dialog_title">Ștergi copiile offline?</string>
     <string name="settings_clear_downloaded_articles_dialog_message">Aceasta va șterge toate copiile offline ale articolelor complete. Această acțiune nu poate fi anulată.</string>

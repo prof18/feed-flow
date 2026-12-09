@@ -186,7 +186,7 @@ internal fun settingsSearchIndex(
         strings.settingsClearImageCache,
     )
 
-    val about = strings.settingsAboutAndSupport
+    val about = strings.settingsAboutAndHelp
     page(DesktopSettingsCategory.ABOUT, about)
     rows(DesktopSettingsCategory.ABOUT, about, strings.settingsHelpTitle, strings.reportIssueButton)
     rows(DesktopSettingsCategory.ABOUT, about, strings.settingsHelpTitle, strings.aboutMenuFaq)

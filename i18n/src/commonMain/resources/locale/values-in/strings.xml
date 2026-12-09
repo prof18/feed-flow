@@ -40,7 +40,6 @@
     <string name="retry_button">Coba lagi</string>
     <string name="done_button">Oke</string>
     <string name="wrong_link_report_title">Umpan berikut tidak ditambahkan karena tidak valid</string>
-    <string name="issue_report_title">Laporkan masalah dengan FeedFlow</string>
     <string name="issue_content_title">Masalah dengan FeedFlow</string>
     <string name="issue_content_template">Harap jelaskan masalahnya, sebutkan platform yang Anda gunakan, versi aplikasi, dan berikan tautan ke Feed RSS yang menyebabkan masalah. Jika memungkinkan, lampirkan tangkapan layar dan file OPML</string>
     <string name="missing_title_and_link">Terjadi kesalahan saat mendapatkan judul umpan</string>
@@ -300,7 +299,6 @@
     <string name="reset_button">Atur ulang</string>
     <string name="settings_reading_behavior">Perilaku membaca</string>
     <string name="settings_sync_and_storage">Sinkronisasi &amp; penyimpanan</string>
-    <string name="settings_about_and_support">Tentang &amp; dukungan</string>
     <string name="settings_clear_downloaded_articles">Hapus salinan luring</string>
     <string name="settings_clear_downloaded_articles_dialog_title">Hapus salinan luring?</string>
     <string name="settings_clear_downloaded_articles_dialog_message">Ini akan menghapus semua salinan luring artikel lengkap. Tindakan ini tidak dapat diurungkan.</string>

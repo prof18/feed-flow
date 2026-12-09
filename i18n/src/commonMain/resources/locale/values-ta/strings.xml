@@ -54,7 +54,6 @@
     <string name="done_button">சரி</string>
     <string name="wrong_link_report_title">அவை செல்லுபடியாகாததால் பின்வரும் ஊட்டங்கள் சேர்க்கப்படவில்லை</string>
     <string name="database_error">ஊட்டங்களை மீட்டெடுக்கும் போது ஏதோ தவறு ஏற்பட்டது. பயன்பாட்டை மீண்டும் முயற்சிக்கவும் அல்லது மறுதொடக்கம் செய்யவும் - error code: %s :(</string>
-    <string name="issue_report_title">ஃபீட்ஃப்ளோவுடன் ஒரு சிக்கலைப் புகாரளிக்கவும்</string>
     <string name="issue_content_template">தயவுசெய்து சிக்கலை விவரிக்கவும், சிக்கல்களை ஏற்படுத்தும் RSS ஊட்டத்திற்கு ஒரு இணைப்பை வழங்கவும். உங்களால் முடிந்தால், தயவுசெய்து ஒரு திரை காட்சி மற்றும் OPML கோப்பை இணைக்கவும்</string>
     <string name="new_category_hint">புதிய வகை பெயர்</string>
     <string name="no_category">வகைப்படுத்தப்படாதது</string>

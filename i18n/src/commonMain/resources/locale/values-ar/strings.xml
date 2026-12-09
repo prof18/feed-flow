@@ -40,7 +40,6 @@
     <string name="retry_button">إعادة المحاولة</string>
     <string name="done_button">موافق</string>
     <string name="wrong_link_report_title">لم تتم إضافة الخلاصات التالية لأنها غير صالحة</string>
-    <string name="issue_report_title">الإبلاغ عن مشكلة في FeedFlow</string>
     <string name="issue_content_title">مشكلة في FeedFlow</string>
     <string name="issue_content_template">يرجى وصف المشكلة، وتحديد المنصة التي تستخدمها، وإصدار التطبيق، وتزويدنا برابط خلاصة RSS الذي يسبب المشكلة. إذا أمكن، يرجى إرفاق لقطة شاشة (Screenshot) وملف OPML</string>
     <string name="missing_title_and_link">حدث خطأ أثناء جلب عنوان الخلاصة</string>

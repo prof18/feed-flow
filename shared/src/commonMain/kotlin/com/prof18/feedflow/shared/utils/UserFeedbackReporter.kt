@@ -8,6 +8,8 @@ class UserFeedbackReporter internal constructor(
     private val appConfig: AppConfig,
     private val accountsRepository: AccountsRepository,
 ) {
+    val supportEmail: String = SUPPORT_EMAIL
+
     fun getEmailUrl(
         subject: String,
         content: String,
@@ -25,7 +27,7 @@ class UserFeedbackReporter internal constructor(
         val escapedBody = body.replace("\n", "\r\n").encodeURLParameter()
 
         return """
-            mailto:$SUPPORT_EMAIL?subject=$escapedSubject&body=$escapedBody
+            mailto:$supportEmail?subject=$escapedSubject&body=$escapedBody
         """.trimIndent()
     }
 

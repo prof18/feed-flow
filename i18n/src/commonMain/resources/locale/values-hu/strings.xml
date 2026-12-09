@@ -27,7 +27,6 @@
     <string name="wrong_link_report_title">A következő hírforrások nem lettek hozzáadva, mert érvénytelenek</string>
     <string name="open_source_licenses">Nyílt forráskódú licencek</string>
     <string name="browser_selection_button">Böngésző</string>
-    <string name="issue_report_title">FeedFlow alkalmazással kapcsolatos probléma jelentése</string>
     <string name="export_dialog_title">OPML-fájl mentése</string>
     <string name="empty_feed_message">Itt nincs semi olvasnivaló!</string>
     <string name="export_feeds_button">Hírforrások exportálása OPML-fájlba</string>
@@ -531,7 +530,6 @@
     <string name="settings_reading_behavior">Olvasási szokások</string>
     <string name="settings_sync_and_storage">Szinkronizálás és tárhely</string>
     <string name="settings_appearance">Megjelenés</string>
-    <string name="settings_about_and_support">Applikáció ismertetés és segélykérés</string>
     <string name="settings_clear_downloaded_articles">Törüld a helyi másolatokat</string>
     <string name="settings_clear_downloaded_articles_dialog_title">Törülöd a helyi másolatokat?</string>
     <string name="settings_clear_downloaded_articles_dialog_message">Törlődnek a helyi cikkek mentései.</string>

@@ -41,7 +41,6 @@
     <string name="retry_button">Tekrar dene</string>
     <string name="done_button">Tamam</string>
     <string name="wrong_link_report_title">Aşağıdaki akışlar geçersiz oldukları için eklenmedi</string>
-    <string name="issue_report_title">FeedFlow ile ilgili bir sorun bildirin</string>
     <string name="issue_content_title">FeedFlow ile ilgili sorun</string>
     <string name="issue_content_template">Lütfen sorunu açıklayın, kullandığınız platformu ve uygulama sürümünü belirtin ve soruna neden olan RSS akışının bağlantısını sağlayın. Mümkünse lütfen bir ekran görüntüsü ve OPML dosyasını da ekleyin.</string>
     <string name="missing_title_and_link">Akış başlığı alınırken bir hata oluştu</string>
@@ -356,7 +355,6 @@
     <string name="no_google_drive_sync_yet">Veriler henüz Google Drive ile eşitlenmedi. Bir eşitleme başlatmak için yedekle düğmesine tıklayın</string>
     <string name="settings_notification_mode_grouped">Tümü bir arada</string>
     <string name="feed_suggestions_title">Akış Önerileri</string>
-    <string name="settings_about_and_support">Hakkında ve destek</string>
     <string name="menu_window">Pencere</string>
     <string name="article_report_failed">Rapor gönderilemedi. Lütfen tekrar deneyin.</string>
     <string name="reader_mode_no_content_message">Bu makale herhangi bir içerik barındırmıyor ve web\'de açmak için bir bağlantı bulunmuyor.</string>

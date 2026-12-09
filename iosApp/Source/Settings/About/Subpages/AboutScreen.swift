@@ -22,7 +22,7 @@ struct AboutScreen: View {
                 Section {
                     Text(feedFlowStrings.aboutTheApp)
                         .padding(.vertical, Spacing.small)
-                        .font(.system(size: 16))
+                        .font(.body)
 
                     NavigationLink(destination: LicensesScreen()) {
                         Label(feedFlowStrings.openSourceLicenses, systemImage: "shield")

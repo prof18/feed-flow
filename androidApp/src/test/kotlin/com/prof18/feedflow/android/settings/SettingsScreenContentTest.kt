@@ -10,6 +10,8 @@ import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeUp
 import com.prof18.feedflow.android.ui.theme.FeedFlowTheme
 import com.prof18.feedflow.android.ui.utils.ProvideFeedFlowStrings
 import com.prof18.feedflow.android.ui.utils.rememberFeedFlowStrings
@@ -73,6 +75,21 @@ class SettingsScreenContentTest {
         assertExistsAfterScroll(hasText(EnFeedFlowStrings.settingsSyncAndRefreshSubtitle))
     }
 
+    @Test
+    fun aboutAndHelpRowIsShown() {
+        setContent()
+
+        assertExistsAfterScroll(hasText(EnFeedFlowStrings.settingsAboutAndHelp))
+    }
+
+    @Test
+    fun versionIsNotShown() {
+        setContent()
+
+        compose.onNodeWithTag(SettingsE2eIds.ROOT_LIST).performTouchInput { repeat(10) { swipeUp() } }
+        compose.onAllNodes(hasText("App Version", substring = true)).assertCountEquals(0)
+    }
+
     private fun assertExistsAfterScroll(matcher: SemanticsMatcher) {
         compose.onNodeWithTag(SettingsE2eIds.ROOT_LIST).performScrollToNode(matcher)
         compose.onNode(matcher).assertExists()
@@ -85,7 +102,6 @@ class SettingsScreenContentTest {
             FeedFlowTheme {
                 ProvideFeedFlowStrings(rememberFeedFlowStrings()) {
                     SettingsScreenContent(
-                        appVersion = "1.0.0",
                         navigateBack = {},
                         navigateToFeeds = click("feed_source_list_settings_row"),
                         navigateToAddFeed = {},

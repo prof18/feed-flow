@@ -226,7 +226,7 @@ class SettingsFlowsTest {
         val flow = e2e.start(Seed.ContentRich)
         flow.awaitText(SEED_NEWEST_TITLE)
 
-        flow.openSettings(flow.strings.settingsAboutAndSupport)
+        flow.openSettings(flow.strings.settingsAboutAndHelp)
         flow.awaitTextIn(SETTINGS(flow), flow.strings.reportIssueButton)
         flow.awaitTextIn(SETTINGS(flow), ABOUT_TEXT_START, exact = false)
         flow.clickSettingsButton(flow.strings.openSourceLicenses)
@@ -249,7 +249,7 @@ class SettingsFlowsTest {
         val flow = e2e.start(Seed.ContentRich)
         flow.awaitText(SEED_NEWEST_TITLE)
 
-        flow.openSettings(flow.strings.settingsAboutAndSupport)
+        flow.openSettings(flow.strings.settingsAboutAndHelp)
         flow.awaitTextIn(SETTINGS(flow), flow.strings.reportIssueButton)
         assertTrue(flow.nodesIn(SETTINGS(flow)).none { flow.strings.settingsCrashReporting in it.texts })
         flow.clickSettingsButton(flow.strings.aboutMenuFaq)

@@ -29,7 +29,6 @@
     <string name="import_export_opml_title">Импорт и экспорт</string>
     <string name="retry_button">Снова</string>
     <string name="missing_title_and_link">Возникла ошибка при получении заголовка ленты</string>
-    <string name="issue_report_title">Сообщить о проблеме в FeedFlow</string>
     <string name="issue_content_title">Проблема в FeedFlow</string>
     <string name="new_category_hint">Новое название категории</string>
     <string name="drawer_title_timeline">Хроника</string>
@@ -299,7 +298,6 @@
     <string name="reset_button">Сброс</string>
     <string name="settings_reading_behavior">Поведение при чтении</string>
     <string name="settings_sync_and_storage">Синхронизация и хранилище</string>
-    <string name="settings_about_and_support">О приложении и поддержка</string>
     <string name="settings_clear_downloaded_articles">Удалить офлайн-копии</string>
     <string name="settings_clear_downloaded_articles_dialog_title">Удалить офлайн-копии?</string>
     <string name="settings_clear_downloaded_articles_dialog_message">Это удалит все офлайн-копии полных версий статей. Это действие нельзя отменить.</string>

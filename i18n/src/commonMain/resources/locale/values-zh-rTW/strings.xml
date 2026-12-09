@@ -41,7 +41,6 @@
     <string name="done_button">確定</string>
     <string name="wrong_link_report_title">下列消息來源無效，因此無法新增</string>
     <string name="feed_add_in_progress_message">正在匯入消息來源…</string>
-    <string name="issue_report_title">回報 FeedFlow 的問題</string>
     <string name="issue_content_title">有關 FeedFlow 的問題</string>
     <string name="issue_content_template">請描述問題，註明您使用的平台、應用程式版本，並提供導致問題的RSS訂閱源連結。如果可以，請附上螢幕截圖和OPML檔案</string>
     <string name="missing_title_and_link">取得消息來源標題時發生錯誤</string>
@@ -258,7 +257,6 @@
     <string name="widget_background_color_preview">預覽</string>
     <string name="widget_background_color_title">背景顏色</string>
     <string name="widget_font_size_title">字型大小</string>
-    <string name="settings_about_and_support">關於與支援</string>
     <string name="import_export_articles_description">透過 CSV 檔案匯出或匯入文章存檔。\n匯入文章時，各篇文章所屬的消息來源及其分類需先設置就緒。</string>
     <string name="import_articles_button">從 CSV 檔案匯入文章存檔</string>
     <string name="export_articles_button">將文章存檔匯出為 CSV 檔案</string>

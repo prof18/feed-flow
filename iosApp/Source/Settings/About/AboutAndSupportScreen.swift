@@ -35,7 +35,7 @@ struct AboutAndSupportScreen: View {
             openURL: openURL,
             appState: appState,
         )
-        .navigationTitle(Text(feedFlowStrings.settingsAboutAndSupport))
+        .navigationTitle(Text(feedFlowStrings.settingsAboutAndHelp))
         .navigationBarTitleDisplayMode(.inline)
         .task {
             for await state in vmStoreOwner.instance.state {

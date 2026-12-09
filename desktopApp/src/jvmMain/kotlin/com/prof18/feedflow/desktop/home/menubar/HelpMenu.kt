@@ -12,6 +12,7 @@ import com.prof18.feedflow.desktop.utils.openDesktopUriSafely
 
 @Composable
 internal fun MenuBarScope.HelpMenu(
+    isMacOS: Boolean,
     callbacks: HelpMenuCallbacks,
 ) {
     Menu(LocalFeedFlowStrings.current.settingsHelpTitle, mnemonic = 'H') {
@@ -47,9 +48,19 @@ internal fun MenuBarScope.HelpMenu(
                 },
             )
         }
+
+        if (!isMacOS) {
+            Separator()
+
+            Item(
+                text = LocalFeedFlowStrings.current.helpMenuAboutApp,
+                onClick = callbacks.onAboutClick,
+            )
+        }
     }
 }
 
 internal data class HelpMenuCallbacks(
     val onBugReportClick: () -> Unit,
+    val onAboutClick: () -> Unit,
 )

@@ -53,7 +53,7 @@ class DesktopOnlyFlowsTest {
             }
         }
         flow.click(result)
-        flow.awaitTextIn(settings, flow.strings.settingsAboutAndSupport)
+        flow.awaitTextIn(settings, flow.strings.settingsAboutAndHelp)
         flow.scrollInWindow(settings, "the Report issue row") {
             it.role == "Button" && flow.strings.reportIssueButton in it.texts
         }
@@ -134,7 +134,7 @@ class DesktopOnlyFlowsTest {
         val flow = e2e.start(Seed.ContentRich)
         flow.awaitText(SEED_NEWEST_TITLE)
 
-        flow.openSettings(flow.strings.settingsAboutAndSupport)
+        flow.openSettings(flow.strings.settingsAboutAndHelp)
         flow.click(
             flow.scrollInWindow(flow.strings.settingsTitle, "the Report issue button") {
                 it.role == "Button" && flow.strings.reportIssueButton in it.texts

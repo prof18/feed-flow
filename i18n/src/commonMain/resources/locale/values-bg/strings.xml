@@ -21,7 +21,6 @@
     <string name="open_website_button">Отворете уебсайта</string>
     <string name="import_export_opml_title">Внасяне и Изнасяне</string>
     <string name="done_button">Добре</string>
-    <string name="issue_report_title">Докладване на проблем с FeedFlow</string>
     <string name="new_category_hint">Ново име на категория</string>
     <string name="no_category">Некатегоризирани</string>
     <string name="drawer_title_timeline">Хронология</string>
@@ -298,7 +297,6 @@
     <string name="reset_button">Нулиране</string>
     <string name="settings_reading_behavior">Поведение при четене</string>
     <string name="settings_sync_and_storage">Синхронизиране и съхранение</string>
-    <string name="settings_about_and_support">За нас и поддръжка</string>
     <string name="bazqux_account_connected">Вашият BazQux профил е успешно свързан</string>
     <string name="no_bazqux_sync_yet">Данните все още не са синхронизирани</string>
     <string name="bazqux_last_sync">Последна синхронизация: %s</string>

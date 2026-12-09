@@ -73,7 +73,6 @@
     <string name="invalid_opml_import_description">This doesn’t look like a valid OPML file. Try exporting your feeds as OPML from your RSS app and import it again.</string>
     <string name="wrong_link_report_title">The following feeds were not added because they are not valid</string>
     <string name="feed_add_in_progress_message">Importing feed...</string>
-    <string name="issue_report_title">Report an issue with FeedFlow</string>
     <string name="issue_content_title">Issue with FeedFlow</string>
     <string name="issue_content_template">Please describe the issue, specify the platform that you are using, the app version, and provide a link to the RSS Feed that causes the issues. If you can, please attach a screenshot and the OPML file</string>
     <string name="missing_title_and_link">There was an error while getting the title of the feed</string>
@@ -602,7 +601,9 @@
     <string name="settings_reading_behavior_subtitle">How articles open and get marked as read</string>
     <string name="settings_widget_subtitle">Content and style of your widgets</string>
     <string name="settings_appearance">Appearance</string>
-    <string name="settings_about_and_support">About &amp; support</string>
+    <string name="settings_about_and_help">About &amp; help</string>
+    <string name="report_issue_email_copied">No email app found. Support address copied.</string>
+    <string name="help_menu_about_app">About FeedFlow</string>
     <string name="settings_clear_downloaded_articles">Delete offline copies</string>
     <string name="settings_clear_downloaded_articles_dialog_title">Delete offline copies?</string>
     <string name="settings_clear_downloaded_articles_dialog_message">This will delete all offline copies of full articles. This action cannot be undone.</string>

@@ -29,7 +29,6 @@
     <string name="database_error">משהו השתבש במהלך אחזור העדכונים. אנא נסה שוב או הפעל את האפליקציה מחדש - error code: %s :(</string>
     <string name="invalid_rss_url">הקישור שסיפקת אינו עדכון RSS חוקי</string>
     <string name="retry_button">נסה שוב</string>
-    <string name="issue_report_title">דווח על בעיה עם FeedFlow</string>
     <string name="issue_content_title">בעיה עם FeedFlow</string>
     <string name="feed_url_placeholder">https://myfavouriteblog.com/feed</string>
     <string name="no_feeds_found_message">לא נמצאו עדכונים. אנא הוסף עדכון חדש!</string>

@@ -44,7 +44,6 @@
     <string name="done_button">OK</string>
     <string name="invalid_opml_import_title">Não foi possível importar este ficheiro</string>
     <string name="wrong_link_report_title">Os seguintes feeds não foram adicionados porque são inválidos</string>
-    <string name="issue_report_title">Relate um problema com FeedFlow</string>
     <string name="issue_content_title">Problema com FeedFlow</string>
     <string name="missing_title_and_link">Houve um erro ao obter o título do feed</string>
     <string name="no_category_selected_header">Sem categoria</string>

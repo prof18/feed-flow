@@ -15,6 +15,8 @@ struct LicensesScreen: View {
     var body: some View {
         licenseView
             .padding(Spacing.regular)
+            .navigationTitle(Text(feedFlowStrings.openSourceLicenses))
+            .navigationBarTitleDisplayMode(.inline)
             .onAppear {
                 guard let baseURL = Bundle.main.url(forResource: "licenses", withExtension: "html") else { return }
                 let htmlString = try? String(contentsOf: baseURL, encoding: String.Encoding.utf8)

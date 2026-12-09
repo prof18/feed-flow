@@ -41,7 +41,6 @@
     <string name="retry_button">Spróbuj ponownie</string>
     <string name="done_button">OK</string>
     <string name="wrong_link_report_title">Następujące kanały nie zostały dodane, ponieważ są nieprawidłowe</string>
-    <string name="issue_report_title">Zgłoś problem z FeedFlow</string>
     <string name="issue_content_title">Problem z FeedFlow</string>
     <string name="issue_content_template">Opisz problem, podaj platformę, z której korzystasz, wersję aplikacji oraz link do kanału RSS, który powoduje ten błąd. Jeśli to możliwe, dołącz zrzut ekranu i plik OPML</string>
     <string name="missing_title_and_link">Wystąpił błąd podczas pobierania tytułu kanału</string>
@@ -349,7 +348,6 @@
     <string name="settings_reading_behavior">Zwyczaje czytelnicze</string>
     <string name="settings_sync_and_storage">Synchronizacja i przechowywanie danych</string>
     <string name="settings_appearance">Wygląd</string>
-    <string name="settings_about_and_support">O nas i wsparcie</string>
     <string name="settings_clear_downloaded_articles">Usuń pobrane artykuły</string>
     <string name="settings_clear_downloaded_articles_dialog_title">Usunąć pobrane artykuły?</string>
     <string name="settings_clear_downloaded_articles_dialog_message">Spowoduje to usunięcie wszystkich pobranych treści artykułów przeznaczonych do czytania w trybie offline. Tego działania nie można cofnąć.</string>

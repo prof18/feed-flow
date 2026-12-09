@@ -40,7 +40,6 @@
     <string name="retry_button">Tentar novamente</string>
     <string name="done_button">OK</string>
     <string name="wrong_link_report_title">Os seguintes feeds não foram adicionados porque são inválidos</string>
-    <string name="issue_report_title">Relate um problema com FeedFlow</string>
     <string name="issue_content_title">Problema com FeedFlow</string>
     <string name="issue_content_template">Por favor, descreva o problema e forneça um link para o Feed RSS que está o causando. Se você puder, anexe uma captura de tela e o arquivo OPML</string>
     <string name="missing_title_and_link">Houve um erro ao obter o título do feed</string>
@@ -363,7 +362,6 @@
     <string name="settings_reading_behavior">Comportamento de Leitura</string>
     <string name="settings_sync_and_storage">Sync &amp; Armazenamento</string>
     <string name="settings_appearance">Aparência</string>
-    <string name="settings_about_and_support">Sobre &amp; Suporte</string>
     <string name="settings_clear_downloaded_articles">Limpar artigos baixados</string>
     <string name="settings_clear_downloaded_articles_dialog_title">Limpar artigos baixados?</string>
     <string name="settings_clear_downloaded_articles_dialog_message">Isso deletará todos os artigos baixados para leitura offline. Essa ação não pode ser desfeita.</string>

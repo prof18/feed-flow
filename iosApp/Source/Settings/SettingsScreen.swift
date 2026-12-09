@@ -91,16 +91,10 @@ struct SettingsScreen: View {
                     }
 
                     NavigationLink(destination: AboutAndSupportScreen()) {
-                        Label(feedFlowStrings.settingsAboutAndSupport, systemImage: "info.circle")
+                        Label(feedFlowStrings.settingsAboutAndHelp, systemImage: "info.circle")
                     }
                 } header: {
                     Text(feedFlowStrings.aboutNavBar)
-                } footer: {
-                    if let appVersion = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String {
-                        Text(feedFlowStrings.aboutAppVersion(appVersion))
-                            .frame(maxWidth: .infinity, alignment: .center)
-                            .padding(.vertical, Spacing.small)
-                    }
                 }
             }
             .scrollContentBackground(.hidden)

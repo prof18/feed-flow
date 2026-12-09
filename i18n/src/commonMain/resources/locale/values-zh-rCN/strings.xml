@@ -12,7 +12,6 @@
     <string name="open_website_button">打开网站</string>
     <string name="import_export_opml_title">导入和导出</string>
     <string name="wrong_link_report_title">以下订阅源无效，没有添加</string>
-    <string name="issue_report_title">报告 FeedFlow 的问题</string>
     <string name="issue_content_title">FeedFlow 的问题</string>
     <string name="issue_content_template">请描述问题，注明您使用的平台、应用版本，并提供导致问题的 RSS 订阅源链接。如果可以，请附上屏幕截图和 OPML 文件</string>
     <string name="missing_title_and_link">获取订阅源标题时出错</string>
@@ -298,7 +297,6 @@
     <string name="reset_button">重置</string>
     <string name="settings_reading_behavior">阅读行为</string>
     <string name="settings_sync_and_storage">同步和存储</string>
-    <string name="settings_about_and_support">关于和支持</string>
     <string name="bazqux_account_connected">您的 BazQux 账号已成功连接</string>
     <string name="no_bazqux_sync_yet">数据尚未同步</string>
     <string name="bazqux_last_sync">上次同步：%s</string>

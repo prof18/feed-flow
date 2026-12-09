@@ -433,6 +433,9 @@ private fun FrameWindowScope.MainWindowContent(
                     onFeedSuggestionsClick = {
                         dialogWindowNavigator.open(DesktopDialogWindowDestination.FeedSuggestions)
                     },
+                    onAboutClick = {
+                        dialogWindowNavigator.openSettings(DesktopSettingsCategory.ABOUT)
+                    },
                 ),
             )
         }

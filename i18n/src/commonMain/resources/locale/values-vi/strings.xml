@@ -78,7 +78,6 @@
     <string name="mark_all_read_button">Đánh dấu đã đọc hết</string>
     <string name="load_file_error_message">Không thể đọc file</string>
     <string name="retry_button">Thử lại</string>
-    <string name="issue_report_title">Báo lỗi với FeedFlow</string>
     <string name="drawer_title_categories">Phân loại</string>
     <string name="issue_content_title">Vấn đề gặp phải</string>
     <string name="drawer_title_read">Đã đọc</string>
@@ -298,7 +297,6 @@
     <string name="reset_button">Đặt lại</string>
     <string name="settings_reading_behavior">Thói quen đọc</string>
     <string name="settings_sync_and_storage">Đồng bộ &amp; lưu trữ</string>
-    <string name="settings_about_and_support">Giới thiệu &amp; hỗ trợ</string>
     <string name="bazqux_account_connected">Tài khoản BazQux của bạn đã được kết nối thành công</string>
     <string name="no_bazqux_sync_yet">Dữ liệu chưa được đồng bộ hóa</string>
     <string name="bazqux_last_sync">Lần cuối đồng bộ: %s</string>

@@ -32,7 +32,6 @@
     <string name="retry_button">Proovi uuesti</string>
     <string name="done_button">Sobib</string>
     <string name="wrong_link_report_title">Kuna järgnevad uudisvood polnud korrektsed, siis jäid lisamata</string>
-    <string name="issue_report_title">Teata FeedFlow veast või probleemist</string>
     <string name="issue_content_title">FeedFlow viga või probleem</string>
     <string name="missing_title_and_link">Uudisvoo pealkirja tuvastamisel tekkis viga</string>
     <string name="new_category_hint">Uue kategooria nimi</string>
@@ -298,7 +297,6 @@
     <string name="reset_button">Lähtesta</string>
     <string name="settings_reading_behavior">Käitumine lugemisel</string>
     <string name="settings_sync_and_storage">Sünkroonimine ja andmeruum</string>
-    <string name="settings_about_and_support">Rakenduse teave ja kasutajatugi</string>
     <string name="bazqux_account_connected">Sinu BazQuxi konto ühendamine õnnestus</string>
     <string name="no_bazqux_sync_yet">Andmed on veel sünkroonimata</string>
     <string name="bazqux_last_sync">Viimane sünkroonimine: %s</string>

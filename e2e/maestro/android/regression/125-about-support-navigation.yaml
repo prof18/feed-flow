@@ -10,10 +10,10 @@ appId: com.prof18.feedflow.debug
 - tapOn:
     id: drawer_settings_button
 - scrollUntilVisible:
-    element: "About & Support"
+    element: "About & help"
     direction: DOWN
     timeout: 10000
-- tapOn: "About & Support"
+- tapOn: "About & help"
 - assertVisible: "Report issue"
 - assertVisible: "About"
 - tapOn: "About"

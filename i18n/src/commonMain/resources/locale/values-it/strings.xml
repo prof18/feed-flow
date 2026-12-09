@@ -30,7 +30,6 @@
     <string name="missing_title_and_link">Si è verificato un errore durante il recupero del titolo del feed</string>
     <string name="open_source_licenses">License Open source</string>
     <string name="browser_selection_button">Web browser</string>
-    <string name="issue_report_title">Segnala un problema con FeedFlow</string>
     <string name="export_dialog_title">Salve file OPML</string>
     <string name="no_category_selected_header">Senza categoria</string>
     <string name="empty_feed_message">Niente da leggere qui!</string>
@@ -294,7 +293,6 @@
     <string name="reset_button">Ripristina</string>
     <string name="settings_reading_behavior">Comportamento di lettura</string>
     <string name="settings_sync_and_storage">Sincronizzazione &amp; Archiviazione</string>
-    <string name="settings_about_and_support">Informazioni &amp; Supporto</string>
     <string name="settings_clear_downloaded_articles">Elimina le copie offline</string>
     <string name="settings_clear_downloaded_articles_dialog_title">Eliminare le copie offline?</string>
     <string name="settings_clear_downloaded_articles_dialog_message">Questo eliminerà tutte le copie offline degli articoli completi. L’azione non può essere annullata.</string>

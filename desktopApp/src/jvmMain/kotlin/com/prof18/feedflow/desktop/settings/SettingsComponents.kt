@@ -124,7 +124,7 @@ internal fun SettingsContent(
         DesktopSettingsCategory.STORAGE to strings.settingsStorage,
         DesktopSettingsCategory.FEED_LIST to strings.settingsFeedListTitle,
         DesktopSettingsCategory.READING to strings.settingsReadingTitle,
-        DesktopSettingsCategory.ABOUT to strings.settingsAboutAndSupport,
+        DesktopSettingsCategory.ABOUT to strings.settingsAboutAndHelp,
     )
     val categoryListState = rememberSingleSelectionLazyListState(initialSelectedKey = initialCategory)
     val categoryStyle = rememberDesktopSidebarItemStyle()

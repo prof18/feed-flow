@@ -39,7 +39,6 @@
     <string name="import_export_opml_title">Import a export</string>
     <string name="retry_button">Znovu</string>
     <string name="done_button">Ok</string>
-    <string name="issue_report_title">Nahlásit problém s FeedFlow</string>
     <string name="issue_content_title">Problém s FeedFlow</string>
     <string name="missing_title_and_link">Při získávání názvu zdroje došlo k chybě</string>
     <string name="no_category_selected_header">Nezařazené</string>
@@ -309,7 +308,6 @@
     <string name="reset_button">Resetovat</string>
     <string name="settings_reading_behavior">Způsob čtení</string>
     <string name="settings_sync_and_storage">Synchronizace &amp; ukládání</string>
-    <string name="settings_about_and_support">O nás &amp; podpora</string>
     <string name="dropbox_auth_code_expired">Ověřovací kód již není platný. Prosím, zkuste to znovu.</string>
     <string name="google_drive_auth_retry">Abyste mohli nadále používat synchronizaci Disku Google, je nutné projít opětovným přihlášením. Přejděte do sekce Účty, odpojte účty a znovu je propojte.</string>
     <string name="notification_category_body">Máte nové články v %s</string>

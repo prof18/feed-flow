@@ -36,4 +36,10 @@ class UserFeedbackReporterTest : KoinTestBase() {
         )
         assertTrue(result.contains("%0D%0A"))
     }
+
+    @Test
+    fun `supportEmail is the mailto recipient`() {
+        assertEquals("mgp.dev.studio+feedflow@gmail.com", reporter.supportEmail)
+        assertTrue(reporter.getEmailUrl("s", "c").startsWith("mailto:${reporter.supportEmail}?"))
+    }
 }

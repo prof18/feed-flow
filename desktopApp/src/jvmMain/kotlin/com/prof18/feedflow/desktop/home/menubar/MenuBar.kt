@@ -49,6 +49,7 @@ fun FrameWindowScope.FeedFlowMenuBar(
                 ),
             )
         },
+        onAboutClick = actions.onAboutClick,
     )
 
     MenuBar {
@@ -78,6 +79,7 @@ fun FrameWindowScope.FeedFlowMenuBar(
         }
 
         HelpMenu(
+            isMacOS = isMacOS,
             callbacks = helpMenuCallbacks,
         )
     }
@@ -94,6 +96,7 @@ data class MenuBarActions(
     val onExitClick: () -> Unit,
     val onEditFeedClick: (FeedSource) -> Unit = {},
     val onFeedSuggestionsClick: () -> Unit = {},
+    val onAboutClick: () -> Unit = {},
 )
 
 data class MenuBarState(

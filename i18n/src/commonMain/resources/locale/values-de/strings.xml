@@ -29,7 +29,6 @@
     <string name="open_source_licenses">Open-Source-Lizenzen</string>
     <string name="browser_selection_button">Browser</string>
     <string name="drawer_title_feed_sources">Feeds</string>
-    <string name="issue_report_title">Fehler mit FeedFlow melden</string>
     <string name="export_dialog_title">OPML-Datei speichern</string>
     <string name="no_category_selected_header">Nicht kategorisiert</string>
     <string name="empty_feed_message">Hier gibt es nichts mehr zu lesen!</string>
@@ -297,7 +296,6 @@
     <string name="reset_button">Zurücksetzen</string>
     <string name="settings_reading_behavior">Leseverhalten</string>
     <string name="settings_sync_and_storage">Synchronisation &amp; Speicher</string>
-    <string name="settings_about_and_support">Über &amp; Support</string>
     <string name="import_export_opml_section_title">Abonnements (OPML)</string>
     <string name="bazqux_account_connected">Dein BazQux-Konto wurde erfolgreich verbunden</string>
     <string name="no_bazqux_sync_yet">Daten sind noch nicht synchronisiert</string>

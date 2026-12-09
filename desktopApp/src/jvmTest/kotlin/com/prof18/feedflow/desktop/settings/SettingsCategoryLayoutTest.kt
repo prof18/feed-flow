@@ -71,7 +71,7 @@ class SettingsCategoryLayoutTest(
             DesktopSettingsCategory.STORAGE to EnFeedFlowStrings.settingsStorage,
             DesktopSettingsCategory.FEED_LIST to EnFeedFlowStrings.settingsFeedListTitle,
             DesktopSettingsCategory.READING to EnFeedFlowStrings.settingsReadingTitle,
-            DesktopSettingsCategory.ABOUT to EnFeedFlowStrings.settingsAboutAndSupport,
+            DesktopSettingsCategory.ABOUT to EnFeedFlowStrings.settingsAboutAndHelp,
         )
 
         categories.forEach { (category, label) ->

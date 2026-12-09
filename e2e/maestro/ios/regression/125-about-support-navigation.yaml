@@ -19,10 +19,10 @@ appId: com.prof18.feedflow.dev
     direction: DOWN
     timeout: 10000
 - scrollUntilVisible:
-    element: "About & support"
+    element: "About & help"
     direction: DOWN
     timeout: 10000
-- tapOn: "About & support"
+- tapOn: "About & help"
 - assertVisible: "Report issue"
 - assertVisible: "About"
 - tapOn: "About"

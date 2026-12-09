@@ -19,12 +19,20 @@ struct AboutAndSupportScreenContent: View {
                         let subject = feedFlowStrings.issueContentTitle
                         let content = feedFlowStrings.issueContentTemplate
 
-                        if let url = URL(
-                            string: Deps.shared.getUserFeedbackReporter().getEmailUrl(
-                                subject: subject, content: content
-                            )
-                        ) {
-                            openURL(url)
+                        let reporter = Deps.shared.getUserFeedbackReporter()
+                        if let url = URL(string: reporter.getEmailUrl(subject: subject, content: content)) {
+                            openURL(url) { accepted in
+                                if !accepted {
+                                    UIPasteboard.general.string = reporter.supportEmail
+                                    appState.snackbarQueue.append(
+                                        SnackbarData(
+                                            title: feedFlowStrings.reportIssueEmailCopied,
+                                            subtitle: nil,
+                                            showBanner: true
+                                        )
+                                    )
+                                }
+                            }
                         }
                     },
                     label: {

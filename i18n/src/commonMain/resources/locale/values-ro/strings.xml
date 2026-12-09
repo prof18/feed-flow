@@ -649,4 +649,5 @@
     <string name="settings_read_articles_right_away_disabled">Indisponibil cât timp este activată opțiunea „Marchează drept citit la derulare”, astfel încât articolele rămân pe loc la derulare.</string>
     <string name="settings_read_articles_right_away_disabled_note">Ascunde imediat este indisponibilă cât timp este activată opțiunea „Marchează drept citit la derulare”, astfel încât articolele rămân pe loc la derulare.</string>
     <string name="settings_notification_mode_article_desc">Afișează o notificare pentru fiecare articol nou, cu titlul și imaginea sa când sunt disponibile.</string>
+    <string name="dropbox_auth_retry">Dropbox nu mai acceptă accesul FeedFlow. Pentru a continua sincronizarea, accesează Conturi, deconectează Dropbox și conectează-l din nou.</string>
 </resources>

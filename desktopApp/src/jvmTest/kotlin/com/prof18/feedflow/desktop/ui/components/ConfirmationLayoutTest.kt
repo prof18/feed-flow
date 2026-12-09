@@ -47,12 +47,13 @@ class ConfirmationLayoutTest {
                 FeedFlowTheme(theme.value != ThemeMode.LIGHT, theme.value == ThemeMode.OLED) {
                     Box(Modifier.size(width = 360.dp, height = 300.dp).testTag(CONTENT_TAG)) {
                         ConfirmationContent(
-                            title = EnFeedFlowStrings.deleteAllFeedsConfirmationTitle,
+                            title = EnFeedFlowStrings.deleteAllFeedsInNamedCategoryTitle("Example"),
                             message = EnFeedFlowStrings.deleteAllFeedsConfirmationMessage,
                             onConfirm = {},
                             onDismiss = {},
                             modifier = Modifier.fillMaxSize(),
-                            confirmLabel = EnFeedFlowStrings.deleteAllFeedsInCategory,
+                            confirmLabel = EnFeedFlowStrings.deleteFeed,
+                            destructive = true,
                         )
                     }
                 }
@@ -62,7 +63,7 @@ class ConfirmationLayoutTest {
             rule.runOnIdle { theme.value = mode }
             val bounds = rule.onNodeWithTag(CONTENT_TAG).fetchSemanticsNode().boundsInRoot
             assertReadable(EnFeedFlowStrings.cancelButton, bounds)
-            assertReadable(EnFeedFlowStrings.deleteAllFeedsInCategory, bounds)
+            assertReadable(EnFeedFlowStrings.deleteFeed, bounds)
         }
     }
 
@@ -74,11 +75,13 @@ class ConfirmationLayoutTest {
                 FeedFlowTheme(darkTheme = true, useOledTheme = false) {
                     Box(Modifier.size(width = 360.dp, height = 260.dp).testTag(CONTENT_TAG)) {
                         ConfirmationContent(
-                            title = EnFeedFlowStrings.deleteFeedConfirmationTitle,
+                            title = EnFeedFlowStrings.deleteNamedTitle("Example"),
                             message = message,
                             onConfirm = {},
                             onDismiss = {},
+                            confirmLabel = EnFeedFlowStrings.deleteFeed,
                             modifier = Modifier.fillMaxSize(),
+                            destructive = true,
                         )
                     }
                 }
@@ -86,9 +89,9 @@ class ConfirmationLayoutTest {
         }
         val bounds = rule.onNodeWithTag(CONTENT_TAG).fetchSemanticsNode().boundsInRoot
         assertReadable(EnFeedFlowStrings.cancelButton, bounds)
-        assertReadable(EnFeedFlowStrings.confirmButton, bounds)
+        assertReadable(EnFeedFlowStrings.deleteFeed, bounds)
         val cancelBefore = rule.onNodeWithText(EnFeedFlowStrings.cancelButton).fetchSemanticsNode().boundsInRoot
-        val confirmBefore = rule.onNodeWithText(EnFeedFlowStrings.confirmButton).fetchSemanticsNode().boundsInRoot
+        val confirmBefore = rule.onNodeWithText(EnFeedFlowStrings.deleteFeed).fetchSemanticsNode().boundsInRoot
 
         val messageScroll = rule.onNode(hasScrollAction())
         messageScroll.performSemanticsAction(SemanticsActions.ScrollBy) { it(0f, SCROLL_DISTANCE) }
@@ -102,7 +105,7 @@ class ConfirmationLayoutTest {
         )
         assertEquals(
             confirmBefore,
-            rule.onNodeWithText(EnFeedFlowStrings.confirmButton).fetchSemanticsNode().boundsInRoot,
+            rule.onNodeWithText(EnFeedFlowStrings.deleteFeed).fetchSemanticsNode().boundsInRoot,
         )
     }
 

@@ -672,6 +672,7 @@ internal fun ConfirmationSetting(
     title: String,
     dialogTitle: String,
     dialogMessage: String,
+    confirmLabel: String,
     onConfirm: () -> Unit,
     enabled: Boolean = true,
     supportingText: String? = null,
@@ -698,6 +699,8 @@ internal fun ConfirmationSetting(
                 }
             },
             onDismiss = { visible = false },
+            confirmLabel = confirmLabel,
+            destructive = destructive,
         )
     }
 }

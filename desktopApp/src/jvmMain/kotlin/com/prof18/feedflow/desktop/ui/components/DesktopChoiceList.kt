@@ -46,14 +46,16 @@ import org.jetbrains.jewel.ui.theme.simpleListItemStyle
 internal fun <T : Any> DesktopChoiceList(
     title: String,
     choices: ImmutableList<Pair<T, String>>,
-    selected: T,
+    selected: T?,
     onSelected: (T) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val listState = rememberSingleSelectionLazyListState(initialSelectedKey = selected)
     val latestOnSelected by rememberUpdatedState(onSelected)
     SideEffect(selected) {
-        if (listState.selectedKeys.singleOrNull() != selected) {
+        if (selected == null) {
+            listState.selectedKeys = emptySet()
+        } else if (listState.selectedKeys.singleOrNull() != selected) {
             listState.selectedKeys = setOf(selected)
         }
     }

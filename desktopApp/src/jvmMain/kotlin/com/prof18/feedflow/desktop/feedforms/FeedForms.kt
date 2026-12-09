@@ -53,10 +53,10 @@ import com.prof18.feedflow.desktop.settings.SettingsSwitch
 import com.prof18.feedflow.desktop.testing.FeedFormE2eIds
 import com.prof18.feedflow.desktop.ui.DesktopFeedbackState
 import com.prof18.feedflow.desktop.ui.LocalFeedFlowStrings
+import com.prof18.feedflow.desktop.ui.components.ConfirmationContent
 import com.prof18.feedflow.desktop.ui.components.DesktopDesignTokens
 import com.prof18.feedflow.desktop.ui.components.Dialog
 import com.prof18.feedflow.desktop.ui.components.InlineFeedbackStatus
-import com.prof18.feedflow.desktop.ui.components.ProgressButtonLabel
 import kotlinx.collections.immutable.toPersistentList
 import org.jetbrains.jewel.foundation.ExperimentalJewelApi
 import org.jetbrains.jewel.foundation.theme.JewelTheme
@@ -331,7 +331,7 @@ internal fun EditFeedForm(
             ) { FeedSubmitLabel(strings.actionSave, showLoading) }
         },
     )
-    DeleteFeedConfirmation(showDeleteDialog, onDismissDeleteDialog, onConfirmDelete)
+    DeleteFeedConfirmation(showDeleteDialog, feedName, onDismissDeleteDialog, onConfirmDelete)
 }
 
 @Composable
@@ -512,57 +512,37 @@ private fun TextFieldValue.synchronizeExternalText(text: String): TextFieldValue
 @Composable
 internal fun DeleteFeedConfirmation(
     visible: Boolean,
+    feedName: String,
     onDismiss: () -> Unit,
     onConfirm: () -> Unit,
 ) {
     if (!visible) return
     val strings = LocalFeedFlowStrings.current
     var deleting by remember(visible) { mutableStateOf(false) }
-    val actionHeight = with(LocalDensity.current) { JewelTheme.defaultTextStyle.lineHeight.toDp() } + 16.dp
+    val title = strings.deleteNamedTitle(feedName)
     Dialog(
-        title = strings.deleteFeedConfirmationTitle,
+        title = title,
         onCloseRequest = { if (!deleting) onDismiss() },
         size = DELETE_FEED_DIALOG_SIZE,
         resizable = false,
         alertStyle = true,
     ) {
-        Column(
-            modifier = Modifier.fillMaxSize().padding(DesktopDesignTokens.spacePanel),
-            verticalArrangement = Arrangement.spacedBy(DesktopDesignTokens.spaceSection),
-        ) {
-            Column(
-                modifier = Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(DesktopDesignTokens.spaceLarge),
-            ) {
-                Text(strings.deleteFeedConfirmationTitle, style = DesktopDesignTokens.sectionHeading)
-                Text(strings.deleteFeedConfirmationMessage)
-            }
-            FlowRow(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(DesktopDesignTokens.spaceMedium, Alignment.End),
-                verticalArrangement = Arrangement.spacedBy(DesktopDesignTokens.spaceMedium),
-            ) {
-                OutlinedButton(
-                    onClick = onDismiss,
-                    enabled = !deleting,
-                    modifier = Modifier.heightIn(min = actionHeight),
-                ) {
-                    Text(strings.deleteCategoryCloseButton)
+        ConfirmationContent(
+            title = title,
+            message = strings.deleteFeedConfirmationMessage,
+            onConfirm = {
+                if (!deleting) {
+                    deleting = true
+                    onConfirm()
                 }
-                DefaultButton(
-                    onClick = {
-                        if (!deleting) {
-                            deleting = true
-                            onConfirm()
-                        }
-                    },
-                    enabled = !deleting,
-                    modifier = Modifier.heightIn(min = actionHeight),
-                ) {
-                    ProgressButtonLabel(strings.deleteFeed, deleting)
-                }
-            }
-        }
+            },
+            onDismiss = onDismiss,
+            confirmLabel = strings.deleteFeed,
+            modifier = Modifier.fillMaxSize(),
+            enabled = !deleting,
+            destructive = true,
+            confirmBusy = deleting,
+        )
     }
 }
 
@@ -664,7 +644,7 @@ internal fun CategoryNameDialog(
                             FeedFormE2eIds.CATEGORY_RENAME_SAVE
                         },
                     ),
-                ) { Text(if (categoryId == null) strings.confirmButton else strings.actionSave) }
+                ) { Text(if (categoryId == null) strings.addButton else strings.actionSave) }
             }
         }
     }

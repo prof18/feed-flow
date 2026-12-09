@@ -454,6 +454,7 @@ private fun MarkAllReadDialog(
             message = LocalFeedFlowStrings.current.markAllReadDialogMessage,
             onConfirm = onConfirm,
             onDismiss = onDismiss,
+            confirmLabel = LocalFeedFlowStrings.current.menuMarkAsRead,
         )
     }
 }

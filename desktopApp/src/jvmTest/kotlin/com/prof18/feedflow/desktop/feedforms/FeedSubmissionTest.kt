@@ -149,13 +149,15 @@ class FeedSubmissionTest {
         var dismissed = 0
         content {
             ConfirmationDialog(
-                title = EnFeedFlowStrings.deleteFeedConfirmationTitle,
+                title = EnFeedFlowStrings.deleteNamedTitle("Example"),
                 message = EnFeedFlowStrings.deleteFeedConfirmationMessage,
                 onConfirm = { confirmed++ },
                 onDismiss = { dismissed++ },
+                confirmLabel = EnFeedFlowStrings.deleteFeed,
+                destructive = true,
             )
         }
-        activateTwice(EnFeedFlowStrings.confirmButton)
+        activateTwice(EnFeedFlowStrings.deleteFeed)
         rule.runOnIdle {
             assertEquals(1, confirmed)
             assertEquals(1, dismissed)
@@ -235,7 +237,7 @@ class FeedSubmissionTest {
     @Test
     fun `feed delete blocks a captured second confirmation`() {
         var deleted = 0
-        content { DeleteFeedConfirmation(true, {}, { deleted++ }) }
+        content { DeleteFeedConfirmation(true, "Example", {}, { deleted++ }) }
         activateTwice(EnFeedFlowStrings.deleteFeed)
         rule.runOnIdle { assertEquals(1, deleted) }
     }

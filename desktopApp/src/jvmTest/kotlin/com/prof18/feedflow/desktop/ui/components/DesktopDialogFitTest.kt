@@ -45,7 +45,9 @@ class DesktopDialogFitTest {
                             message = EnFeedFlowStrings.desktopDeleteSelectedFeedsMessage(12).repeat(4),
                             onConfirm = {},
                             onDismiss = {},
+                            confirmLabel = EnFeedFlowStrings.deleteFeed,
                             modifier = Modifier.fillMaxSize(),
+                            destructive = true,
                         )
                     }
                 }
@@ -53,7 +55,7 @@ class DesktopDialogFitTest {
         }
 
         rule.onNodeWithText(EnFeedFlowStrings.cancelButton).assertIsDisplayed()
-        rule.onNodeWithText(EnFeedFlowStrings.confirmButton).assertIsDisplayed()
+        rule.onNodeWithText(EnFeedFlowStrings.deleteFeed).assertIsDisplayed()
     }
 
     @Test
@@ -84,13 +86,13 @@ class DesktopDialogFitTest {
         rule.setContent {
             CompositionLocalProvider(LocalFeedFlowStrings provides EnFeedFlowStrings) {
                 FeedFlowTheme(darkTheme = false, useOledTheme = false) {
-                    DeleteFeedConfirmation(visible = true, onDismiss = {}, onConfirm = {})
+                    DeleteFeedConfirmation(visible = true, feedName = "Example", onDismiss = {}, onConfirm = {})
                 }
             }
         }
 
         rule.onNodeWithText(EnFeedFlowStrings.deleteFeedConfirmationMessage).assertIsDisplayed()
-        rule.onNodeWithText(EnFeedFlowStrings.deleteCategoryCloseButton).assertIsDisplayed()
+        rule.onNodeWithText(EnFeedFlowStrings.cancelButton).assertIsDisplayed()
         rule.onNodeWithText(EnFeedFlowStrings.deleteFeed).assertIsDisplayed()
     }
 }

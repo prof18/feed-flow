@@ -7,8 +7,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isEnabled
 import androidx.compose.ui.test.isSelected
@@ -62,7 +64,68 @@ class DesktopFeedMoveDialogTest {
         rule.waitUntilExactlyOneExists(hasText(EnFeedFlowStrings.cancelButton), timeoutMillis = 5_000)
         rule.onNodeWithText(tech.title).assertIsSelected()
         // There is nothing to move while the destination is the category the feed is already in.
-        rule.onNodeWithText(EnFeedFlowStrings.confirmButton).assertIsNotEnabled()
+        rule.onNodeWithText(EnFeedFlowStrings.moveButton).assertIsNotEnabled()
+    }
+
+    @Test
+    fun `feeds in different categories open with nothing picked and Move disabled`() {
+        val news = FeedSourceCategory(id = "category-1", title = "News")
+        val tech = FeedSourceCategory(id = "category-2", title = "Tech")
+        show(
+            categories = persistentListOf(news, tech),
+            feedSources = persistentListOf(
+                feedSource(id = "source-1", category = news),
+                feedSource(id = "source-2", category = tech),
+            ),
+        )
+
+        rule.waitUntilExactlyOneExists(hasText(EnFeedFlowStrings.cancelButton), timeoutMillis = 5_000)
+        rule.onAllNodes(isSelected()).assertCountEquals(0)
+        rule.onNodeWithText(EnFeedFlowStrings.moveButton).assertIsNotEnabled()
+    }
+
+    @Test
+    fun `the title names one feed or counts several`() {
+        val news = FeedSourceCategory(id = "category-1", title = "News")
+        val feeds = mutableStateOf(persistentListOf(feedSource(category = news)))
+        show(categories = persistentListOf(news), feedSources = feeds)
+
+        rule.waitUntilExactlyOneExists(
+            hasContentDescription(EnFeedFlowStrings.moveFeedNamedTitle("Example feed")),
+            timeoutMillis = 5_000,
+        )
+        rule.runOnIdle {
+            feeds.value = persistentListOf(feedSource(id = "source-1"), feedSource(id = "source-2"))
+        }
+        rule.waitUntilExactlyOneExists(
+            hasContentDescription(EnFeedFlowStrings.moveFeedsCountTitle(2)),
+            timeoutMillis = 5_000,
+        )
+    }
+
+    private fun show(
+        categories: ImmutableList<FeedSourceCategory>,
+        feedSources: ImmutableList<FeedSource>,
+    ) = show(categories, mutableStateOf(feedSources))
+
+    private fun show(
+        categories: ImmutableList<FeedSourceCategory>,
+        feedSources: androidx.compose.runtime.State<ImmutableList<FeedSource>>,
+    ) {
+        rule.setContent {
+            CompositionLocalProvider(LocalFeedFlowStrings provides EnFeedFlowStrings) {
+                FeedFlowTheme(darkTheme = false, useOledTheme = false) {
+                    DesktopFeedMoveDialog(
+                        categories = categories,
+                        feedSources = feedSources.value,
+                        onMove = { _, _ -> },
+                        onCreateCategory = { },
+                        validateCategoryName = { _, _ -> CategoryNameValidationResult.VALID },
+                        onDismiss = { },
+                    )
+                }
+            }
+        }
     }
 
     @Test
@@ -147,15 +210,15 @@ class DesktopFeedMoveDialogTest {
         }
     }
 
-    // A click on a still-disabled Confirm is silently dropped, so wait for the destination to enable it.
+    // A click on a still-disabled Move is silently dropped, so wait for the destination to enable it.
     private fun confirmMove() {
-        rule.waitUntilExactlyOneExists(hasText(EnFeedFlowStrings.confirmButton) and isEnabled(), timeoutMillis = 5_000)
-        rule.onNodeWithText(EnFeedFlowStrings.confirmButton)
+        rule.waitUntilExactlyOneExists(hasText(EnFeedFlowStrings.moveButton) and isEnabled(), timeoutMillis = 5_000)
+        rule.onNodeWithText(EnFeedFlowStrings.moveButton)
             .performSemanticsAction(SemanticsActions.OnClick) { it() }
     }
 
-    private fun feedSource(category: FeedSourceCategory? = null) = FeedSource(
-        id = "source-1",
+    private fun feedSource(id: String = "source-1", category: FeedSourceCategory? = null) = FeedSource(
+        id = id,
         url = "https://example.com/feed.xml",
         title = "Example feed",
         category = category,

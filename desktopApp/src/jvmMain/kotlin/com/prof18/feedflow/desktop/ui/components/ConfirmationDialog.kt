@@ -20,6 +20,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.DpSize
@@ -36,7 +37,7 @@ internal fun ConfirmationDialog(
     message: String,
     onConfirm: () -> Unit,
     onDismiss: () -> Unit,
-    confirmLabel: String? = null,
+    confirmLabel: String,
     destructive: Boolean = false,
 ) {
     var settled by remember { mutableStateOf(false) }
@@ -60,9 +61,9 @@ internal fun ConfirmationDialog(
                 }
             },
             onDismiss = dismiss,
+            confirmLabel = confirmLabel,
             modifier = Modifier.fillMaxSize(),
             enabled = !settled,
-            confirmLabel = confirmLabel,
             destructive = destructive,
         )
     }
@@ -74,15 +75,17 @@ internal fun ConfirmationContent(
     message: String,
     onConfirm: () -> Unit,
     onDismiss: () -> Unit,
+    confirmLabel: String,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
-    confirmLabel: String? = null,
     destructive: Boolean = false,
+    confirmBusy: Boolean = false,
 ) {
     val strings = LocalFeedFlowStrings.current
-    val cancelFocus = remember { FocusRequester() }
+    val initialFocus = remember { FocusRequester() }
     val actionHeight = with(LocalDensity.current) { JewelTheme.defaultTextStyle.lineHeight.toDp() } + 16.dp
-    LaunchedEffect(Unit) { cancelFocus.requestFocus() }
+    val buttonModifier = Modifier.heightIn(min = actionHeight)
+    LaunchedEffect(Unit) { initialFocus.requestFocus() }
     Column(
         modifier = modifier.padding(DesktopDesignTokens.spacePanel),
         verticalArrangement = Arrangement.spacedBy(DesktopDesignTokens.spaceSection),
@@ -103,31 +106,41 @@ internal fun ConfirmationContent(
             horizontalArrangement = Arrangement.spacedBy(DesktopDesignTokens.spaceMedium, Alignment.End),
             verticalArrangement = Arrangement.spacedBy(DesktopDesignTokens.spaceMedium),
         ) {
-            OutlinedButton(
-                onClick = onDismiss,
-                enabled = enabled,
-                modifier = Modifier.heightIn(min = actionHeight).focusRequester(cancelFocus),
-            ) {
-                Text(strings.cancelButton)
-            }
+            // Return activates the focused button, so the filled button is always the focused one:
+            // Cancel for destructive actions, the action itself otherwise.
             if (destructive) {
-                OutlinedButton(
-                    onClick = onConfirm,
+                DefaultButton(
+                    onClick = onDismiss,
                     enabled = enabled,
-                    modifier = Modifier.heightIn(min = actionHeight),
+                    modifier = buttonModifier.focusRequester(initialFocus),
                 ) {
-                    Text(confirmLabel ?: strings.confirmButton, color = JewelTheme.globalColors.text.error)
+                    Text(strings.cancelButton)
+                }
+                OutlinedButton(onClick = onConfirm, enabled = enabled, modifier = buttonModifier) {
+                    ConfirmLabel(confirmLabel, confirmBusy, color = JewelTheme.globalColors.text.error)
                 }
             } else {
+                OutlinedButton(onClick = onDismiss, enabled = enabled, modifier = buttonModifier) {
+                    Text(strings.cancelButton)
+                }
                 DefaultButton(
                     onClick = onConfirm,
                     enabled = enabled,
-                    modifier = Modifier.heightIn(min = actionHeight),
+                    modifier = buttonModifier.focusRequester(initialFocus),
                 ) {
-                    Text(confirmLabel ?: strings.confirmButton)
+                    ConfirmLabel(confirmLabel, confirmBusy)
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun ConfirmLabel(label: String, busy: Boolean, color: Color = Color.Unspecified) {
+    if (busy) {
+        ProgressButtonLabel(label, busy = true)
+    } else {
+        Text(label, color = color)
     }
 }
 

@@ -108,6 +108,7 @@ internal fun CredentialsForm(
             },
             onDismiss = { confirmReplacement = false },
             confirmLabel = strings.serverAccountReplaceAndConnectButton,
+            destructive = true,
         )
     }
 }

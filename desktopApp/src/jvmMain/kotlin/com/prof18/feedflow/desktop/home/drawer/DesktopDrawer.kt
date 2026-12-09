@@ -488,6 +488,7 @@ fun DesktopDrawer(
                 selection = DesktopFeedSelectionState()
             },
             onDismiss = { deleteTargetIds = null },
+            destructive = true,
         )
     }
 }

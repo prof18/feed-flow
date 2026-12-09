@@ -395,14 +395,14 @@ class LibraryFlowsTest {
 
         flow.openSidebarMenu(ANDROID_CENTRAL)
         flow.clickMenuItem(flow.strings.changeCategory)
-        val moveWindow = flow.strings.changeCategory
+        val moveWindow = flow.strings.moveFeedNamedTitle(ANDROID_CENTRAL)
         flow.clickIn(moveWindow, NEWS)
-        flow.await("Confirm to be enabled") {
+        flow.await("Move to be enabled") {
             flow.nodesIn(moveWindow).lastOrNull {
-                it.role == "Button" && flow.strings.confirmButton in it.texts && !it.isDisabled
+                it.role == "Button" && flow.strings.moveButton in it.texts && !it.isDisabled
             }
         }
-        flow.clickIn(moveWindow, flow.strings.confirmButton)
+        flow.clickIn(moveWindow, flow.strings.moveButton)
         flow.awaitWindowGone(moveWindow)
         flow.await("the feed under News") {
             val news = flow.sidebarRow(NEWS).bounds.y

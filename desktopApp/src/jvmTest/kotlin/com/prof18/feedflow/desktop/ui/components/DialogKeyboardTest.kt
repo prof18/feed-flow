@@ -74,7 +74,7 @@ class DialogKeyboardTest {
         }
         rule.waitUntilExactlyOneExists(hasText(EnFeedFlowStrings.cancelButton), timeoutMillis = 5_000)
         rule.onNodeWithText(current.title).assertIsSelected()
-        val window = dialog(EnFeedFlowStrings.changeCategory)
+        val window = dialog(EnFeedFlowStrings.moveFeedNamedTitle(source.title))
         press(window, KeyEvent.VK_DOWN)
         rule.waitUntilExactlyOneExists(hasText(other.title) and isSelected(), timeoutMillis = 5_000)
         press(window, KeyEvent.VK_ESCAPE)
@@ -125,17 +125,38 @@ class DialogKeyboardTest {
     }
 
     @Test
-    fun `confirmation starts on Cancel and Enter cancels without mutating data`() {
+    fun `destructive confirmation starts on Cancel and Enter cancels without mutating data`() {
         var confirmed = 0
         var dismissed = 0
         confirmation(onConfirm = { confirmed++ }, onDismiss = { dismissed++ })
         awaitActions()
         rule.onNodeWithText(EnFeedFlowStrings.cancelButton).assertIsFocused()
 
-        press(dialog(alertTitle(EnFeedFlowStrings.deleteFeedConfirmationTitle)), KeyEvent.VK_ENTER)
+        press(dialog(alertTitle(SAMPLE_TITLE)), KeyEvent.VK_ENTER)
 
         rule.runOnIdle {
             assertEquals(0, confirmed)
+            assertEquals(1, dismissed)
+        }
+    }
+
+    @Test
+    fun `non-destructive confirmation starts on its action and Enter confirms once`() {
+        var confirmed = 0
+        var dismissed = 0
+        confirmation(
+            onConfirm = { confirmed++ },
+            onDismiss = { dismissed++ },
+            destructive = false,
+            confirmLabel = EnFeedFlowStrings.menuMarkAsRead,
+        )
+        awaitActions()
+        awaitFocused(EnFeedFlowStrings.menuMarkAsRead)
+
+        press(dialog(alertTitle(SAMPLE_TITLE)), KeyEvent.VK_ENTER)
+
+        rule.runOnIdle {
+            assertEquals(1, confirmed)
             assertEquals(1, dismissed)
         }
     }
@@ -146,15 +167,15 @@ class DialogKeyboardTest {
         var dismissed = 0
         confirmation(onConfirm = { confirmed++ }, onDismiss = { dismissed++ })
         awaitActions()
-        val window = dialog(alertTitle(EnFeedFlowStrings.deleteFeedConfirmationTitle))
+        val window = dialog(alertTitle(SAMPLE_TITLE))
         rule.onNodeWithText(EnFeedFlowStrings.cancelButton).assertIsFocused()
 
         press(window, KeyEvent.VK_TAB)
-        awaitFocused(EnFeedFlowStrings.confirmButton)
+        awaitFocused(EnFeedFlowStrings.deleteFeed)
         press(window, KeyEvent.VK_TAB)
         awaitFocused(EnFeedFlowStrings.cancelButton)
         press(window, KeyEvent.VK_TAB, InputEvent.SHIFT_DOWN_MASK)
-        awaitFocused(EnFeedFlowStrings.confirmButton)
+        awaitFocused(EnFeedFlowStrings.deleteFeed)
         press(window, KeyEvent.VK_ENTER)
         press(window, KeyEvent.VK_ENTER)
 
@@ -172,10 +193,12 @@ class DialogKeyboardTest {
             CompositionLocalProvider(LocalFeedFlowStrings provides EnFeedFlowStrings) {
                 FeedFlowTheme(darkTheme = false, useOledTheme = false) {
                     ConfirmationDialog(
-                        title = EnFeedFlowStrings.deleteFeedConfirmationTitle,
+                        title = SAMPLE_TITLE,
                         message = EnFeedFlowStrings.deleteFeedConfirmationMessage,
                         onConfirm = { confirmed = true },
                         onDismiss = { dismissed = true },
+                        confirmLabel = EnFeedFlowStrings.deleteFeed,
+                        destructive = true,
                     )
                 }
             }
@@ -200,15 +223,22 @@ class DialogKeyboardTest {
         if (component is Container) component.components.forEach { yieldAll(descendants(it)) }
     }
 
-    private fun confirmation(onConfirm: () -> Unit, onDismiss: () -> Unit) {
+    private fun confirmation(
+        onConfirm: () -> Unit,
+        onDismiss: () -> Unit,
+        destructive: Boolean = true,
+        confirmLabel: String = EnFeedFlowStrings.deleteFeed,
+    ) {
         rule.setContent {
             CompositionLocalProvider(LocalFeedFlowStrings provides EnFeedFlowStrings) {
                 FeedFlowTheme(darkTheme = false, useOledTheme = false) {
                     ConfirmationDialog(
-                        title = EnFeedFlowStrings.deleteFeedConfirmationTitle,
+                        title = SAMPLE_TITLE,
                         message = EnFeedFlowStrings.deleteFeedConfirmationMessage,
                         onConfirm = onConfirm,
                         onDismiss = onDismiss,
+                        confirmLabel = confirmLabel,
+                        destructive = destructive,
                     )
                 }
             }
@@ -254,3 +284,5 @@ class DialogKeyboardTest {
         rule.waitForIdle()
     }
 }
+
+private val SAMPLE_TITLE = EnFeedFlowStrings.deleteNamedTitle("Example")

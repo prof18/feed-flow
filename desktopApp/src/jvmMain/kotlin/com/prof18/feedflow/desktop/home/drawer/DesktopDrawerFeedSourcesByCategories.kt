@@ -184,6 +184,7 @@ internal fun DesktopDrawerFeedSourcesByCategories(
     )
     DrawerDeleteAllFeedsDialog(
         showDialog = showDeleteAllUncategorizedDialog,
+        categoryName = LocalFeedFlowStrings.current.noCategory,
         onDismiss = { showDeleteAllUncategorizedDialog = false },
         onDeleteAllFeeds = {
             onDeleteAllFeedsInCategoryClick(uncategorizedSources)
@@ -465,6 +466,7 @@ internal fun DesktopDrawerFeedSourceByCategoryItem(
         DrawerDeleteCategoryDialog(
             showDialog = showDeleteDialog,
             categoryId = CategoryId(category.id),
+            categoryName = category.title,
             onDismiss = { showDeleteDialog = false },
             onDeleteCategory = { id ->
                 onDeleteCategoryClick(id)
@@ -498,6 +500,7 @@ internal fun DesktopDrawerFeedSourceByCategoryItem(
 
     DrawerDeleteAllFeedsDialog(
         showDialog = showDeleteAllFeedsDialog,
+        categoryName = category?.title ?: LocalFeedFlowStrings.current.noCategory,
         onDismiss = { showDeleteAllFeedsDialog = false },
         onDeleteAllFeeds = {
             onDeleteAllFeedsInCategoryClick(drawerFeedSources.map { it.feedSource })

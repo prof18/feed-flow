@@ -183,13 +183,15 @@ internal fun DesktopFeedSourceDrawerItem(
     )
     if (showDeleteDialog) {
         ConfirmationDialog(
-            title = strings.deleteFeedConfirmationTitle,
+            title = strings.deleteNamedTitle(feedSource.title),
             message = strings.deleteFeedConfirmationMessage,
             onConfirm = {
                 onDeleteFeedSourceClick(feedSource)
                 showDeleteDialog = false
             },
             onDismiss = { showDeleteDialog = false },
+            confirmLabel = strings.deleteFeed,
+            destructive = true,
         )
     }
 }

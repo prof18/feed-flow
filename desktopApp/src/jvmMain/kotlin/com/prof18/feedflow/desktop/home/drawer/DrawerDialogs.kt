@@ -11,17 +11,19 @@ import com.prof18.feedflow.desktop.ui.components.ConfirmationDialog
 @Composable
 internal fun DrawerDeleteAllFeedsDialog(
     showDialog: Boolean,
+    categoryName: String,
     onDismiss: () -> Unit,
     onDeleteAllFeeds: () -> Unit,
 ) {
     if (!showDialog) return
     val strings = LocalFeedFlowStrings.current
     ConfirmationDialog(
-        title = strings.deleteAllFeedsConfirmationTitle,
+        title = strings.deleteAllFeedsInNamedCategoryTitle(categoryName),
         message = strings.deleteAllFeedsConfirmationMessage,
-        confirmLabel = strings.deleteAllFeedsInCategory,
+        confirmLabel = strings.deleteFeed,
         onConfirm = onDeleteAllFeeds,
         onDismiss = onDismiss,
+        destructive = true,
     )
 }
 
@@ -29,17 +31,19 @@ internal fun DrawerDeleteAllFeedsDialog(
 internal fun DrawerDeleteCategoryDialog(
     showDialog: Boolean,
     categoryId: CategoryId,
+    categoryName: String,
     onDismiss: () -> Unit,
     onDeleteCategory: (CategoryId) -> Unit,
 ) {
     if (!showDialog) return
     val strings = LocalFeedFlowStrings.current
     ConfirmationDialog(
-        title = strings.deleteCategoryConfirmationTitle,
+        title = strings.deleteNamedTitle(categoryName),
         message = strings.deleteCategoryConfirmationMessage,
-        confirmLabel = strings.deleteCategory,
+        confirmLabel = strings.deleteFeed,
         onConfirm = { onDeleteCategory(categoryId) },
         onDismiss = onDismiss,
+        destructive = true,
     )
 }
 

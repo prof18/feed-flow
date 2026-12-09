@@ -130,6 +130,7 @@ internal fun ReadingPane(
                 onPrefetchToggled(true)
             },
             onDismiss = { showPrefetchConfirmation = false },
+            confirmLabel = strings.turnOnButton,
         )
     }
 }

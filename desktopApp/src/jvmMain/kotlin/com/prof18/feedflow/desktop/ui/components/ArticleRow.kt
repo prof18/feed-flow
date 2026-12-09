@@ -352,6 +352,7 @@ private fun MarkAllConfirmation(
         } else {
             strings.markAllBelowAsReadConfirmationMessage
         },
+        confirmLabel = strings.menuMarkAsRead,
         onDismiss = onDismiss,
         onConfirm = onConfirm,
     )

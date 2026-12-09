@@ -69,6 +69,7 @@ internal fun StoragePane(
                 title = strings.clearOldArticlesButton,
                 dialogTitle = strings.clearOldArticlesButton,
                 dialogMessage = strings.clearOldArticlesDialogMessage,
+                confirmLabel = strings.deleteFeed,
                 onConfirm = onClearOldArticles,
                 enabled = canClearOldArticles,
             )
@@ -77,12 +78,14 @@ internal fun StoragePane(
                 supportingText = strings.settingsClearDownloadedArticlesDescription,
                 dialogTitle = strings.settingsClearDownloadedArticlesDialogTitle,
                 dialogMessage = strings.settingsClearDownloadedArticlesDialogMessage,
+                confirmLabel = strings.deleteFeed,
                 onConfirm = onClearDownloadedArticles,
             )
             ConfirmationSetting(
                 title = strings.settingsClearImageCache,
                 dialogTitle = strings.settingsClearImageCacheDialogTitle,
                 dialogMessage = strings.settingsClearImageCacheDialogMessage,
+                confirmLabel = strings.clearButton,
                 onConfirm = {
                     scope.launch {
                         val imageLoader = SingletonImageLoader.get(context)

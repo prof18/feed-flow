@@ -56,7 +56,7 @@ class CategoryDialogTest {
     fun `a captured second category save cannot submit twice`() {
         var saves = 0
         content { NameDialog(initial = "News", onSave = { saves++ }) }
-        activateTwice(EnFeedFlowStrings.confirmButton)
+        activateTwice(EnFeedFlowStrings.addButton)
         rule.runOnIdle { assertEquals(1, saves) }
     }
 
@@ -86,7 +86,7 @@ class CategoryDialogTest {
         var saves = 0
         var dismissals = 0
         content { NameDialog(initial = "News", onSave = { saves++ }, onDismiss = { dismissals++ }) }
-        val confirm = rule.onNodeWithText(EnFeedFlowStrings.confirmButton)
+        val confirm = rule.onNodeWithText(EnFeedFlowStrings.addButton)
             .fetchSemanticsNode().config[SemanticsActions.OnClick].action!!
         rule.onNodeWithText(EnFeedFlowStrings.cancelButton)
             .performSemanticsAction(SemanticsActions.OnClick) { it() }
@@ -101,26 +101,28 @@ class CategoryDialogTest {
     fun `disabled category Enter cannot mutate`() {
         var saves = 0
         content { NameDialog(initial = "News", enabled = false, onSave = { saves++ }) }
-        activateTwice(EnFeedFlowStrings.confirmButton)
+        activateTwice(EnFeedFlowStrings.addButton)
         rule.runOnIdle { assertEquals(0, saves) }
     }
 
     @Test
-    fun `remove category confirmation explicitly preserves feeds and names its action`() {
+    fun `remove category confirmation explicitly preserves feeds and names its category`() {
         var deleted: CategoryId? = null
         val category = CategoryId("news")
-        content { DrawerDeleteCategoryDialog(true, category, {}, { deleted = it }) }
+        content { DrawerDeleteCategoryDialog(true, category, "News", {}, { deleted = it }) }
+        rule.onNodeWithText(EnFeedFlowStrings.deleteNamedTitle("News")).assertExists()
         rule.onNodeWithText(EnFeedFlowStrings.deleteCategoryConfirmationMessage).assertExists()
-        rule.onNodeWithText(EnFeedFlowStrings.deleteCategory).performSemanticsAction(SemanticsActions.OnClick) { it() }
+        rule.onNodeWithText(EnFeedFlowStrings.deleteFeed).performSemanticsAction(SemanticsActions.OnClick) { it() }
         rule.runOnIdle { assertEquals(category, deleted) }
     }
 
     @Test
-    fun `remove feeds in category confirmation names its separate irreversible action`() {
+    fun `remove feeds in category confirmation names its category`() {
         var deleted = 0
-        content { DrawerDeleteAllFeedsDialog(true, {}, { deleted++ }) }
+        content { DrawerDeleteAllFeedsDialog(true, "News", {}, { deleted++ }) }
+        rule.onNodeWithText(EnFeedFlowStrings.deleteAllFeedsInNamedCategoryTitle("News")).assertExists()
         rule.onNodeWithText(EnFeedFlowStrings.deleteAllFeedsConfirmationMessage).assertExists()
-        rule.onNodeWithText(EnFeedFlowStrings.deleteAllFeedsInCategory)
+        rule.onNodeWithText(EnFeedFlowStrings.deleteFeed)
             .performSemanticsAction(SemanticsActions.OnClick) { it() }
         rule.runOnIdle { assertEquals(1, deleted) }
     }

@@ -371,10 +371,12 @@ class FeedFormsUiTest {
             CompositionLocalProvider(LocalFeedFlowStrings provides EnFeedFlowStrings) {
                 FeedFlowTheme(darkTheme = false, useOledTheme = false) {
                     ConfirmationDialog(
-                        title = EnFeedFlowStrings.deleteFeedConfirmationTitle,
+                        title = EnFeedFlowStrings.deleteNamedTitle("Example"),
                         message = EnFeedFlowStrings.deleteFeedConfirmationMessage,
                         onConfirm = { confirmed = true },
                         onDismiss = { dismissed = true },
+                        confirmLabel = EnFeedFlowStrings.deleteFeed,
+                        destructive = true,
                     )
                 }
             }

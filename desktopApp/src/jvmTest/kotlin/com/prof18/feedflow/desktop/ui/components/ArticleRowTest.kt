@@ -182,7 +182,7 @@ class ArticleRowTest(private val articleLayout: FeedLayout) {
         rule.onNodeWithText(EnFeedFlowStrings.cancelButton).performSemanticsAction(SemanticsActions.OnClick) { it() }
         assertEquals(emptyList(), marked)
         openConfirmation()
-        val confirm = rule.onNodeWithText(EnFeedFlowStrings.confirmButton)
+        val confirm = rule.onNodeWithText(EnFeedFlowStrings.menuMarkAsRead)
             .fetchSemanticsNode().config[SemanticsActions.OnClick].action!!
         rule.runOnIdle {
             confirm()

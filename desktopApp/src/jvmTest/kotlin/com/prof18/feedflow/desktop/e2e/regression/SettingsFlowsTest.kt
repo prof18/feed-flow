@@ -105,7 +105,7 @@ class SettingsFlowsTest {
             flow.strings.settingsPrefetchArticleContent,
             flow.strings.settingsPrefetchArticleContentWarning,
         )
-        flow.clickIn(flow.strings.settingsPrefetchArticleContent, flow.strings.confirmButton)
+        flow.clickIn(flow.strings.settingsPrefetchArticleContent, flow.strings.turnOnButton)
         flow.awaitWindowGone(flow.strings.settingsPrefetchArticleContent)
         flow.await("prefetch on") {
             Unit.takeIf { flow.isSwitchOn(SETTINGS(flow), flow.strings.settingsPrefetchArticleContent) }
@@ -174,11 +174,11 @@ class SettingsFlowsTest {
         flow.cancelDialog(flow.strings.settingsClearDownloadedArticlesDialogTitle)
 
         flow.clickSettingsButton(flow.strings.settingsClearDownloadedArticles)
-        flow.confirmDialog(flow.strings.settingsClearDownloadedArticlesDialogTitle)
+        flow.confirmDialog(flow.strings.settingsClearDownloadedArticlesDialogTitle, flow.strings.deleteFeed)
         flow.awaitTextIn(flow.strings.settingsTitle, flow.strings.settingsOfflineCopiesDeleted)
 
         flow.clickSettingsButton(flow.strings.settingsClearImageCache)
-        flow.confirmDialog(flow.strings.settingsClearImageCacheDialogTitle)
+        flow.confirmDialog(flow.strings.settingsClearImageCacheDialogTitle, flow.strings.clearButton)
         flow.awaitTextIn(flow.strings.settingsTitle, flow.strings.settingsImageCacheCleared)
     }
 
@@ -212,7 +212,7 @@ class SettingsFlowsTest {
         flow.openSettings(flow.strings.settingsStorage)
         flow.clickSettingsButton(flow.strings.clearOldArticlesButton)
         val dialog = flow.dialogTitle()
-        flow.clickIn(dialog, flow.strings.confirmButton)
+        flow.clickIn(dialog, flow.strings.deleteFeed)
         flow.awaitWindowGone(dialog)
         flow.closeWindow(SETTINGS(flow))
         flow.openSearch()
@@ -378,9 +378,9 @@ class SettingsFlowsTest {
         awaitWindowGone(title)
     }
 
-    private fun Flow.confirmDialog(title: String) {
+    private fun Flow.confirmDialog(title: String, label: String) {
         awaitWindow(title)
-        clickIn(title, strings.confirmButton)
+        clickIn(title, label)
         awaitWindowGone(title)
     }
 

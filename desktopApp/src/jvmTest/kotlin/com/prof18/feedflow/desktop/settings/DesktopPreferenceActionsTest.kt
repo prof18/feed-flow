@@ -151,6 +151,7 @@ class DesktopPreferenceActionsTest {
                         title = "Clear cache",
                         dialogTitle = "Confirm cache clear",
                         dialogMessage = "This cannot be undone.",
+                        confirmLabel = EnFeedFlowStrings.clearButton,
                         onConfirm = { confirms++ },
                     )
                 }
@@ -163,7 +164,7 @@ class DesktopPreferenceActionsTest {
         rule.runOnIdle { assertEquals(0, confirms) }
 
         rule.onNodeWithText("Clear cache").performSemanticsAction(SemanticsActions.OnClick) { it() }
-        val confirmAction = rule.onNodeWithText(EnFeedFlowStrings.confirmButton)
+        val confirmAction = rule.onNodeWithText(EnFeedFlowStrings.clearButton)
             .fetchSemanticsNode().config[SemanticsActions.OnClick].action
         rule.runOnIdle {
             requireNotNull(confirmAction).invoke()
@@ -183,6 +184,7 @@ class DesktopPreferenceActionsTest {
                         title = EnFeedFlowStrings.clearOldArticlesButton,
                         dialogTitle = "Fixture cleanup",
                         dialogMessage = "Fixture cleanup confirmation",
+                        confirmLabel = EnFeedFlowStrings.deleteFeed,
                         onConfirm = { confirms++ },
                         enabled = enabled.value,
                     )
@@ -190,13 +192,13 @@ class DesktopPreferenceActionsTest {
             }
         }
         rule.onNodeWithText(EnFeedFlowStrings.clearOldArticlesButton).performClick()
-        val confirm = rule.onNodeWithText(EnFeedFlowStrings.confirmButton)
+        val confirm = rule.onNodeWithText(EnFeedFlowStrings.deleteFeed)
             .fetchSemanticsNode().config[SemanticsActions.OnClick].action
         rule.runOnIdle { enabled.value = false }
         rule.onNodeWithText(EnFeedFlowStrings.clearOldArticlesButton).assertIsNotEnabled()
         rule.runOnIdle { requireNotNull(confirm).invoke() }
         rule.runOnIdle { assertEquals(0, confirms) }
-        rule.onNodeWithText(EnFeedFlowStrings.confirmButton).assertDoesNotExist()
+        rule.onNodeWithText(EnFeedFlowStrings.deleteFeed).assertDoesNotExist()
     }
 
     @Test
@@ -227,7 +229,7 @@ class DesktopPreferenceActionsTest {
 
         rule.onNodeWithText(EnFeedFlowStrings.settingsPrefetchArticleContent)
             .performSemanticsAction(SemanticsActions.OnClick) { it() }
-        rule.onNodeWithText(EnFeedFlowStrings.confirmButton)
+        rule.onNodeWithText(EnFeedFlowStrings.turnOnButton)
             .performSemanticsAction(SemanticsActions.OnClick) { it() }
         rule.runOnIdle { assertEquals(true, prefetchEnabled) }
     }

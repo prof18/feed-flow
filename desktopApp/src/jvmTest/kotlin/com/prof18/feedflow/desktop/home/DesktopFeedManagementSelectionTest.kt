@@ -192,9 +192,9 @@ class DesktopFeedManagementSelectionTest {
             rule.onAllNodes(moveDestinationMatcher(destination.title) and isSelected())
                 .fetchSemanticsNodes().size == 1
         }
-        rule.onNodeWithText(EnFeedFlowStrings.confirmButton).performSemanticsAction(SemanticsActions.OnClick) { it() }
+        rule.onNodeWithText(EnFeedFlowStrings.moveButton).performSemanticsAction(SemanticsActions.OnClick) { it() }
         rule.waitUntil(timeoutMillis = 5_000) {
-            rule.onAllNodesWithText(EnFeedFlowStrings.confirmButton).fetchSemanticsNodes().isEmpty()
+            rule.onAllNodesWithText(EnFeedFlowStrings.moveButton).fetchSemanticsNodes().isEmpty()
         }
         rule.runOnIdle {
             assertEquals(1, moved.size)
@@ -587,9 +587,10 @@ class DesktopFeedManagementSelectionTest {
         }
     }
 
-    // "Uncategorized" also titles a drawer section, so destinations are matched inside the move dialog's own list.
+    // "Uncategorized" also titles a drawer section, so destinations are matched inside the move dialog's own list,
+    // which the move test opens for two selected feeds.
     private fun moveDestinationMatcher(label: String) =
-        hasText(label) and hasAnyAncestor(hasContentDescription(EnFeedFlowStrings.changeCategory))
+        hasText(label) and hasAnyAncestor(hasContentDescription(EnFeedFlowStrings.moveFeedsCountTitle(2)))
 
     private fun moveDestination(label: String) = rule.onNode(moveDestinationMatcher(label))
 

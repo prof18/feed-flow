@@ -201,7 +201,7 @@ class ReaderModeViewModelTest : KoinTestBase() {
             val successState = awaitItem() as ReaderModeState.Success
             assertEquals("Cached content", successState.readerModeData.content)
             assertEquals("Cached Article", successState.readerModeData.title)
-            assertEquals("https://example.com", successState.readerModeData.baseUrl)
+            assertEquals("https://example.com/articles/1", successState.readerModeData.baseUrl)
         }
     }
 
@@ -225,6 +225,7 @@ class ReaderModeViewModelTest : KoinTestBase() {
             assertEquals("Content", successState.readerModeData.content)
             assertEquals("Original title", successState.readerModeData.title)
             assertEquals(urlInfo.id, successState.readerModeData.id.id)
+            assertEquals("https://example.com/articles/2", successState.readerModeData.baseUrl)
         }
     }
 

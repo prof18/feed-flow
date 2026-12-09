@@ -387,6 +387,12 @@ iframe {
     margin: 4px auto;
 }
 
+/* Inline SVGs (comic panels, diagrams) often carry a fixed width and an inline max-width: none. */
+#__content svg {
+    max-width: 100% !important;
+    height: auto !important;
+}
+
 img.__feedflow_image_load_failed {
     display: none !important;
 }

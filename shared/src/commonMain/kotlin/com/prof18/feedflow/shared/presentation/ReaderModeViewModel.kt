@@ -32,7 +32,6 @@ import com.prof18.feedflow.shared.domain.recovery.ReaderFetchResult
 import com.prof18.feedflow.shared.domain.recovery.RecoveryTicket
 import com.prof18.feedflow.shared.presentation.model.ArticleListSource
 import com.prof18.feedflow.shared.presentation.model.ArticleRevealRequest
-import io.ktor.http.Url
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -211,6 +210,7 @@ class ReaderModeViewModel internal constructor(
                     content = result.content,
                     shownContentSource = ShownContentSource.WEB,
                     canToggleContentSource = hasAvailableFeedContent(articleId),
+                    baseUrl = result.baseUrl,
                 )
                 verificationMutableState.value = ReaderVerificationState(
                     articleId = articleId,
@@ -278,9 +278,11 @@ class ReaderModeViewModel internal constructor(
     ): ReaderModeData? {
         if (!urlInfo.canOpenWebReaderMode()) return null
 
-        val content = feedItemContentFileHandler.loadFeedItemContent(requestedArticleId)
+        // Path-relative links and images resolve against the page that served them, after redirects.
+        val (content, baseUrl) = feedItemContentFileHandler.loadFeedItemContent(requestedArticleId)
             ?.takeIf { it.isNotBlank() }
-            ?: parseWebContent(urlInfo, requestedArticleId, ticket)
+            ?.let { it to urlInfo.url }
+            ?: parseWebContent(urlInfo, requestedArticleId, ticket)?.let { it.content to it.baseUrl }
             ?: return null
         if (currentArticleId != requestedArticleId) return null
 
@@ -289,6 +291,7 @@ class ReaderModeViewModel internal constructor(
             content = content,
             shownContentSource = ShownContentSource.WEB,
             canToggleContentSource = hasAvailableFeedContent(urlInfo.id),
+            baseUrl = baseUrl,
         )
     }
 
@@ -296,7 +299,7 @@ class ReaderModeViewModel internal constructor(
         urlInfo: FeedItemUrlInfo,
         requestedArticleId: String,
         ticket: RecoveryTicket,
-    ): String? {
+    ): ReaderFetchResult.Content? {
         val result = withTimeoutOrNull(PARSE_TIMEOUT) {
             readerContentFetcher.fetchForReader(
                 articleId = requestedArticleId,
@@ -315,7 +318,7 @@ class ReaderModeViewModel internal constructor(
                         saveFailed = result.saveFailed,
                     )
                 }
-                result.content
+                result
             }
             is ReaderFetchResult.NeedsVerification -> {
                 if (currentArticleId == requestedArticleId) {
@@ -366,7 +369,7 @@ class ReaderModeViewModel internal constructor(
         content: String,
         shownContentSource: ShownContentSource,
         canToggleContentSource: Boolean,
-        baseUrl: String = urlInfo.getBaseUrl(),
+        baseUrl: String,
     ): ReaderModeData = ReaderModeData(
         id = FeedItemId(urlInfo.id),
         title = urlInfo.title,
@@ -484,13 +487,6 @@ class ReaderModeViewModel internal constructor(
         id = urlInfo.id,
         isBookmarked = urlInfo.isBookmarked,
     )
-
-    private fun FeedItemUrlInfo.getBaseUrl(): String = try {
-        val url = Url(url)
-        "${url.protocol.name}://${url.host}"
-    } catch (_: Exception) {
-        url
-    }
 
     fun navigateToNextArticle() {
         viewModelScope.launch {

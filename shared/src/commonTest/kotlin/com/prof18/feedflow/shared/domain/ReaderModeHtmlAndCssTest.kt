@@ -478,4 +478,11 @@ class ReaderModeHtmlAndCssTest {
         assertTrue(html.contains("class=\"__hero\""))
         assertTrue(html.contains("https://example.com/diagram.jpg"))
     }
+
+    @Test
+    fun `readerModeCss fits inline svg images to the reader width`() {
+        val css = readerModeCss(colors = null, fontSize = 18, lineHeight = 0)
+
+        assertTrue(css.contains("#__content svg {\n    max-width: 100% !important;\n    height: auto !important;"))
+    }
 }

@@ -31,7 +31,7 @@ struct SidebarDrawer: View {
     @State private var showClearOldArticlesDialog = false
     @State private var expandedCategoryIds: Set<String> = []
     @State private var showDeleteCategoryDialog = false
-    @State private var categoryToDelete: String?
+    @State private var categoryToDelete: FeedSourceCategory?
     @State private var categoryToEdit: EditCategoryRequest?
     @State private var editedCategoryName: String = ""
     @State private var showChangeCategorySheet = false
@@ -39,7 +39,7 @@ struct SidebarDrawer: View {
     @State private var showDeleteFeedDialog = false
     @State private var feedToDelete: FeedSource?
     @State private var showDeleteAllFeedsDialog = false
-    @State private var categoryToDeleteAllFeeds: String?
+    @State private var categoryToDeleteAllFeeds: FeedSourceCategory?
 
     let navDrawerState: NavDrawerState
     // The sidebar column reports a compact size class even when the split view shows it next to the detail,
@@ -157,7 +157,7 @@ struct SidebarDrawer: View {
             }
             .alert(feedFlowStrings.markAllReadButton, isPresented: $showMarkAllReadDialog) {
                 Button(feedFlowStrings.cancelButton, role: .cancel) {}
-                Button(feedFlowStrings.confirmButton) {
+                Button(feedFlowStrings.menuMarkAsRead) {
                     onMarkAllReadClick()
                 }
             } message: {
@@ -165,7 +165,7 @@ struct SidebarDrawer: View {
             }
             .alert(feedFlowStrings.clearOldArticlesButton, isPresented: $showClearOldArticlesDialog) {
                 Button(feedFlowStrings.cancelButton, role: .cancel) {}
-                Button(feedFlowStrings.confirmButton) {
+                Button(feedFlowStrings.deleteFeed, role: .destructive) {
                     onDeleteOldFeedClick()
                 }
             } message: {
@@ -244,13 +244,13 @@ struct SidebarDrawer: View {
         categoryToEdit = EditCategoryRequest(id: category.id)
     }
 
-    func requestAllFeedsDeletion(in categoryId: String) {
-        categoryToDeleteAllFeeds = categoryId
+    func requestAllFeedsDeletion(in category: FeedSourceCategory) {
+        categoryToDeleteAllFeeds = category
         showDeleteAllFeedsDialog = true
     }
 
-    func requestCategoryDeletion(_ categoryId: String) {
-        categoryToDelete = categoryId
+    func requestCategoryDeletion(_ category: FeedSourceCategory) {
+        categoryToDelete = category
         showDeleteCategoryDialog = true
     }
 

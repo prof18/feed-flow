@@ -17,7 +17,7 @@ appId: com.prof18.feedflow.dev
     id: article_row_e2e_article_bookmarked_unread
 - tapOn:
     text: "Mark all above as read"
-- tapOn: "Confirm"
+- tapOn: "Mark as read"
 - tapOn:
     id: drawer_menu_button
 - tapOn:

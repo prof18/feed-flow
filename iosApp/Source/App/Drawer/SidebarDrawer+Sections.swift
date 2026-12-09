@@ -316,14 +316,14 @@ extension SidebarDrawer {
         Divider()
 
         Button(role: .destructive) {
-            requestAllFeedsDeletion(in: categoryItem.category.id)
+            requestAllFeedsDeletion(in: categoryItem.category)
         } label: {
             Label(feedFlowStrings.deleteAllFeedsInCategory, systemImage: "trash")
         }
         .accessibilityIdentifier(DrawerAccessibilityIdentifiers.categoryMenuDeleteAllFeeds)
 
         Button(role: .destructive) {
-            requestCategoryDeletion(categoryItem.category.id)
+            requestCategoryDeletion(categoryItem.category)
         } label: {
             Label(feedFlowStrings.deleteCategory, systemImage: "trash")
         }

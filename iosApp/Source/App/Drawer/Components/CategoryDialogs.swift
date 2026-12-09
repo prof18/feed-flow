@@ -3,18 +3,21 @@ import SwiftUI
 
 struct DeleteCategoryDialog: View {
     @Binding var isPresented: Bool
-    @Binding var categoryToDelete: String?
+    @Binding var categoryToDelete: FeedSourceCategory?
     let onDelete: (String) -> Void
 
     var body: some View {
         EmptyView()
-            .alert(feedFlowStrings.deleteCategoryConfirmationTitle, isPresented: $isPresented) {
-                Button(feedFlowStrings.deleteCategoryCloseButton, role: .cancel) {
+            .alert(
+                feedFlowStrings.deleteNamedTitle(categoryToDelete?.title ?? ""),
+                isPresented: $isPresented
+            ) {
+                Button(feedFlowStrings.cancelButton, role: .cancel) {
                     categoryToDelete = nil
                 }
-                Button(feedFlowStrings.deleteCategory, role: .destructive) {
-                    if let id = categoryToDelete {
-                        onDelete(id)
+                Button(feedFlowStrings.deleteFeed, role: .destructive) {
+                    if let category = categoryToDelete {
+                        onDelete(category.id)
                     }
                     categoryToDelete = nil
                 }
@@ -107,7 +110,7 @@ private struct EditCategoryNameSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button(feedFlowStrings.deleteCategoryCloseButton, role: .cancel) {
+                    Button(feedFlowStrings.cancelButton, role: .cancel) {
                         dismiss()
                     }
                 }

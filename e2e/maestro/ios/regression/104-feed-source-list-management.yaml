@@ -68,6 +68,7 @@ appId: com.prof18.feedflow.dev
     text: "Android Central RSS Feed"
 - tapOn:
     text: "Delete"
+- assertVisible: "Delete .*\\?"
 - tapOn:
-    text: "Delete feed"
+    text: "Delete"
 - assertNotVisible: "Android Central RSS Feed"

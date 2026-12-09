@@ -17,7 +17,7 @@ struct EditCategorySheetContainer: View {
 
     @State private var categoryState = CategoriesState(categories: [], isLoading: false)
     @State private var showAddCategoryDialog = false
-    @State private var categoryToDelete: String?
+    @State private var categoryToDelete: CategoriesState.CategoryItem?
     @State private var categoryToEdit: CategoriesState.CategoryItem?
     @State private var newCategoryName = ""
 
@@ -67,7 +67,7 @@ struct EditCategorySheetContainerForEdit: View {
 
     @State private var categoryState = CategoriesState(categories: [], isLoading: false)
     @State private var showAddCategoryDialog = false
-    @State private var categoryToDelete: String?
+    @State private var categoryToDelete: CategoriesState.CategoryItem?
     @State private var categoryToEdit: CategoriesState.CategoryItem?
     @State private var newCategoryName = ""
 
@@ -116,7 +116,7 @@ struct EditCategorySheetForChangeCategory: View {
 
     @State private var categoryState = CategoriesState(categories: [], isLoading: false)
     @State private var showAddCategoryDialog = false
-    @State private var categoryToDelete: String?
+    @State private var categoryToDelete: CategoriesState.CategoryItem?
     @State private var categoryToEdit: CategoriesState.CategoryItem?
     @State private var newCategoryName = ""
 

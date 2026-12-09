@@ -47,7 +47,7 @@ appId: com.prof18.feedflow.dev
     id: storage_prefetch_content
     point: "90%,50%"
 - assertVisible: "Enabling this option makes refreshing feeds slower and uses more data.*"
-- tapOn: "Confirm"
+- tapOn: "Turn on"
 - tapOn:
     id: sync_storage_clear_downloaded
 - assertVisible: "Delete offline copies?"

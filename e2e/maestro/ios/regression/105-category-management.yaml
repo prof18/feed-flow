@@ -33,6 +33,7 @@ appId: com.prof18.feedflow.dev
     id: drawer_category_e2e_category_technology
 - tapOn:
     id: drawer_category_menu_delete_all_feeds
+- assertVisible: "Delete all feeds in .*\\?"
 - tapOn:
-    text: "Confirm"
+    text: "Delete"
 - assertNotVisible: "Android Central RSS Feed"

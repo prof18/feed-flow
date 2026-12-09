@@ -21,4 +21,4 @@ appId: com.prof18.feedflow.dev
 - tapOn:
     id: sync_storage_clear_downloaded
 - assertVisible: "Delete offline copies?"
-- tapOn: "Confirm"
+- tapOn: "Delete"

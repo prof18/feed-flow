@@ -77,7 +77,7 @@ appId: com.prof18.feedflow.dev
 - longPressOn:
     id: drawer_feed_source_e2e_feed_android_weekly
 - tapOn: "Delete"
-- assertVisible: "Delete feed?"
-- tapOn: "Delete feed"
+- assertVisible: "Delete .*\\?"
+- tapOn: "Delete"
 - assertNotVisible:
     id: drawer_feed_source_e2e_feed_android_weekly

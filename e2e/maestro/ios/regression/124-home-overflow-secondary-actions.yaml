@@ -31,7 +31,7 @@ appId: com.prof18.feedflow.dev
     id: home_more_menu_button
 - tapOn: "Delete week-old articles"
 - assertVisible: "Are you sure you want to delete old articles?"
-- tapOn: "Confirm"
+- tapOn: "Delete"
 - assertNotVisible:
     text: "E2E Old Article Eligible For Delete.*"
 

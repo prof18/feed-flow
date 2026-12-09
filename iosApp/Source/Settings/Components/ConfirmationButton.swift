@@ -14,6 +14,7 @@ struct ConfirmationButton: View {
     var systemImage: String?
     let dialogTitle: String
     let dialogMessage: String
+    let confirmLabel: String
     let onConfirm: () -> Void
     var isDestructive: Bool = true
 
@@ -32,6 +33,7 @@ struct ConfirmationButton: View {
         .confirmationDialog(
             title: dialogTitle,
             message: dialogMessage,
+            confirmLabel: confirmLabel,
             isPresented: $showConfirmation,
             isDestructive: isDestructive,
             onConfirm: onConfirm

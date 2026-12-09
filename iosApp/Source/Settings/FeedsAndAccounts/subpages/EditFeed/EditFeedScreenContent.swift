@@ -230,8 +230,8 @@ struct EditFeedScreenContent: View {
             )
             .snackbarPresentationSurface()
         }
-        .alert(feedFlowStrings.deleteFeedConfirmationTitle, isPresented: $showDeleteFeedDialog) {
-            Button(feedFlowStrings.deleteCategoryCloseButton, role: .cancel) { }
+        .alert(feedFlowStrings.deleteNamedTitle(feedName), isPresented: $showDeleteFeedDialog) {
+            Button(feedFlowStrings.cancelButton, role: .cancel) { }
             Button(feedFlowStrings.deleteFeed, role: .destructive) {
                 onDeleteFeed()
             }

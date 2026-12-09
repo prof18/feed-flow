@@ -3,18 +3,21 @@ import SwiftUI
 
 struct DeleteAllFeedsInCategoryDialog: View {
     @Binding var isPresented: Bool
-    @Binding var categoryToDeleteAllFeeds: String?
+    @Binding var categoryToDeleteAllFeeds: FeedSourceCategory?
     let onDeleteAllFeeds: (String) -> Void
 
     var body: some View {
         EmptyView()
-            .alert(feedFlowStrings.deleteAllFeedsConfirmationTitle, isPresented: $isPresented) {
-                Button(feedFlowStrings.deleteCategoryCloseButton, role: .cancel) {
+            .alert(
+                feedFlowStrings.deleteAllFeedsInNamedCategoryTitle(categoryToDeleteAllFeeds?.title ?? ""),
+                isPresented: $isPresented
+            ) {
+                Button(feedFlowStrings.cancelButton, role: .cancel) {
                     categoryToDeleteAllFeeds = nil
                 }
-                Button(feedFlowStrings.confirmButton, role: .destructive) {
-                    if let id = categoryToDeleteAllFeeds {
-                        onDeleteAllFeeds(id)
+                Button(feedFlowStrings.deleteFeed, role: .destructive) {
+                    if let category = categoryToDeleteAllFeeds {
+                        onDeleteAllFeeds(category.id)
                     }
                     categoryToDeleteAllFeeds = nil
                 }

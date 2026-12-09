@@ -40,6 +40,7 @@ struct SettingToggleItem: View {
         .confirmationDialog(
             title: confirmationDialog?.title ?? "",
             message: confirmationDialog?.message ?? "",
+            confirmLabel: confirmationDialog?.confirmLabel ?? "",
             isPresented: $showConfirmation,
             onConfirm: {
                 isOn = pendingValue
@@ -51,4 +52,5 @@ struct SettingToggleItem: View {
 struct ConfirmationDialogConfig {
     let title: String
     let message: String
+    let confirmLabel: String
 }

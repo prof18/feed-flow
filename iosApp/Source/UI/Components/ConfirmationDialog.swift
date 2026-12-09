@@ -13,6 +13,7 @@ struct ConfirmationDialogModifier: ViewModifier {
 
     let title: String
     let message: String
+    let confirmLabel: String
     let onConfirm: () -> Void
     var isDestructive: Bool = false
 
@@ -21,7 +22,7 @@ struct ConfirmationDialogModifier: ViewModifier {
             .alert(title, isPresented: $isPresented) {
                 Button(feedFlowStrings.cancelButton, role: .cancel) { }
                 Button(
-                    feedFlowStrings.confirmButton,
+                    confirmLabel,
                     role: isDestructive ? .destructive : nil
                 ) {
                     onConfirm()
@@ -36,6 +37,7 @@ extension View {
     func confirmationDialog(
         title: String,
         message: String,
+        confirmLabel: String,
         isPresented: Binding<Bool>,
         isDestructive: Bool = false,
         onConfirm: @escaping () -> Void
@@ -44,6 +46,7 @@ extension View {
             isPresented: isPresented,
             title: title,
             message: message,
+            confirmLabel: confirmLabel,
             onConfirm: onConfirm,
             isDestructive: isDestructive
         ))

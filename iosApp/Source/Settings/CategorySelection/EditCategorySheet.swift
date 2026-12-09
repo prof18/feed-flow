@@ -16,7 +16,7 @@ struct EditCategorySheet: View {
     let categoryItems: [CategoriesState.CategoryItem]
     let isLoading: Bool
     @Binding var showAddCategoryDialog: Bool
-    @Binding var categoryToDelete: String?
+    @Binding var categoryToDelete: CategoriesState.CategoryItem?
     @Binding var categoryToEdit: CategoriesState.CategoryItem?
     @Binding var newCategoryName: String
     let onCategorySelected: (String) -> Void
@@ -56,7 +56,7 @@ struct EditCategorySheet: View {
                                             categoryToEdit = category
                                         } : nil,
                                         onDeleteTap: category.name != nil ? {
-                                            categoryToDelete = category.id
+                                            categoryToDelete = category
                                         } : nil,
                                         usePrimaryColor: category.name != nil
                                     )
@@ -151,20 +151,20 @@ struct EditCategorySheet: View {
             }
         )
         .confirmationDialog(
-            feedFlowStrings.deleteCategoryConfirmationTitle,
+            feedFlowStrings.deleteNamedTitle(categoryToDelete?.name ?? ""),
             isPresented: Binding(
                 get: { categoryToDelete != nil },
                 set: { if !$0 { categoryToDelete = nil } }
             ),
             titleVisibility: .visible
         ) {
-            Button(feedFlowStrings.deleteCategory, role: .destructive) {
-                if let id = categoryToDelete {
-                    onDeleteCategory(id)
+            Button(feedFlowStrings.deleteFeed, role: .destructive) {
+                if let category = categoryToDelete {
+                    onDeleteCategory(category.id)
                 }
                 categoryToDelete = nil
             }
-            Button(feedFlowStrings.deleteCategoryCloseButton, role: .cancel) {
+            Button(feedFlowStrings.cancelButton, role: .cancel) {
                 categoryToDelete = nil
             }
         } message: {
@@ -235,7 +235,7 @@ private struct AddCategoryNameSheet: View {
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }
 
-                Button(feedFlowStrings.confirmButton) {
+                Button(feedFlowStrings.addButton) {
                     onConfirm(categoryName)
                     dismiss()
                 }
@@ -248,7 +248,7 @@ private struct AddCategoryNameSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button(feedFlowStrings.deleteCategoryCloseButton, role: .cancel) {
+                    Button(feedFlowStrings.cancelButton, role: .cancel) {
                         dismiss()
                     }
                     .accessibilityIdentifier(EditCategoryAccessibilityIdentifiers.addCategoryCloseButton)
@@ -332,7 +332,7 @@ private struct EditCategoryNameSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button(feedFlowStrings.deleteCategoryCloseButton, role: .cancel) {
+                    Button(feedFlowStrings.cancelButton, role: .cancel) {
                         dismiss()
                     }
                 }

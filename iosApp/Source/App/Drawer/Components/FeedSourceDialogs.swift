@@ -8,11 +8,11 @@ struct DeleteFeedSourceDialog: View {
 
     var body: some View {
         EmptyView()
-            .alert(feedFlowStrings.deleteFeedConfirmationTitle, isPresented: $isPresented) {
+            .alert(feedFlowStrings.deleteNamedTitle(feedToDelete?.title ?? ""), isPresented: $isPresented) {
                 Button(feedFlowStrings.cancelButton, role: .cancel) {
                     feedToDelete = nil
                 }
-                Button(feedFlowStrings.deleteFeedButton, role: .destructive) {
+                Button(feedFlowStrings.deleteFeed, role: .destructive) {
                     if let feed = feedToDelete {
                         onDelete(feed)
                     }

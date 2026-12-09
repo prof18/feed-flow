@@ -54,6 +54,7 @@ struct SearchScreenContent: View {
         .confirmationDialog(
             title: feedFlowStrings.markAllAboveAsReadConfirmationTitle,
             message: feedFlowStrings.markAllAboveAsReadConfirmationMessage,
+            confirmLabel: feedFlowStrings.menuMarkAsRead,
             isPresented: $showMarkAllAboveConfirmation,
             onConfirm: {
                 onMarkAllAboveAsRead(pendingMarkAllFeedItemId)
@@ -62,6 +63,7 @@ struct SearchScreenContent: View {
         .confirmationDialog(
             title: feedFlowStrings.markAllBelowAsReadConfirmationTitle,
             message: feedFlowStrings.markAllBelowAsReadConfirmationMessage,
+            confirmLabel: feedFlowStrings.menuMarkAsRead,
             isPresented: $showMarkAllBelowConfirmation,
             onConfirm: {
                 onMarkAllBelowAsRead(pendingMarkAllFeedItemId)

@@ -20,6 +20,7 @@ struct FeedSourceListScreenContent: View {
 
     @State private var showDeleteAllFeedsDialog = false
     @State private var feedSourcesToDelete: [FeedSource]?
+    @State private var categoryNameToDeleteAll: String?
 
     @State private var showDeleteFeedDialog = false
     @State private var feedToDelete: FeedSource?
@@ -106,29 +107,31 @@ struct FeedSourceListScreenContent: View {
             )
         }
         .alert(
-            feedFlowStrings.deleteAllFeedsConfirmationTitle,
+            feedFlowStrings.deleteAllFeedsInNamedCategoryTitle(categoryNameToDeleteAll ?? ""),
             isPresented: $showDeleteAllFeedsDialog
         ) {
-            Button(feedFlowStrings.deleteCategoryCloseButton, role: .cancel) {
+            Button(feedFlowStrings.cancelButton, role: .cancel) {
                 feedSourcesToDelete = nil
+                categoryNameToDeleteAll = nil
             }
-            Button(feedFlowStrings.deleteAllFeedsInCategory, role: .destructive) {
+            Button(feedFlowStrings.deleteFeed, role: .destructive) {
                 if let feedSources = feedSourcesToDelete {
                     deleteAllFeedsInCategory(feedSources)
                 }
                 feedSourcesToDelete = nil
+                categoryNameToDeleteAll = nil
             }
         } message: {
             Text(feedFlowStrings.deleteAllFeedsConfirmationMessage)
         }
         .alert(
-            feedFlowStrings.deleteFeedConfirmationTitle,
+            feedFlowStrings.deleteNamedTitle(feedToDelete?.title ?? ""),
             isPresented: $showDeleteFeedDialog
         ) {
             Button(feedFlowStrings.cancelButton, role: .cancel) {
                 feedToDelete = nil
             }
-            Button(feedFlowStrings.deleteFeedButton, role: .destructive) {
+            Button(feedFlowStrings.deleteFeed, role: .destructive) {
                 if let feed = feedToDelete {
                     deleteFeedSource(feed)
                 }
@@ -166,6 +169,7 @@ struct FeedSourceListScreenContent: View {
                     .contextMenu {
                         Button(role: .destructive) {
                             feedSourcesToDelete = Array(feedState.feedSourcesWithoutCategory)
+                            categoryNameToDeleteAll = feedFlowStrings.noCategory
                             showDeleteAllFeedsDialog = true
                         } label: {
                             Label(
@@ -235,6 +239,7 @@ struct FeedSourceListScreenContent: View {
             .contextMenu {
                 Button(role: .destructive) {
                     feedSourcesToDelete = Array(feedSourceState.feedSources)
+                    categoryNameToDeleteAll = feedSourceState.categoryName ?? feedFlowStrings.noCategory
                     showDeleteAllFeedsDialog = true
                 } label: {
                     Label(

@@ -390,6 +390,7 @@ private struct MarkAllReadConfirmations: ViewModifier {
             .confirmationDialog(
                 title: feedFlowStrings.markAllAboveAsReadConfirmationTitle,
                 message: feedFlowStrings.markAllAboveAsReadConfirmationMessage,
+                confirmLabel: feedFlowStrings.menuMarkAsRead,
                 isPresented: isAbovePresented,
                 onConfirm: {
                     if case let .above(feedItemId) = pendingAction {
@@ -400,6 +401,7 @@ private struct MarkAllReadConfirmations: ViewModifier {
             .confirmationDialog(
                 title: feedFlowStrings.markAllBelowAsReadConfirmationTitle,
                 message: feedFlowStrings.markAllBelowAsReadConfirmationMessage,
+                confirmLabel: feedFlowStrings.menuMarkAsRead,
                 isPresented: isBelowPresented,
                 onConfirm: {
                     if case let .below(feedItemId) = pendingAction {

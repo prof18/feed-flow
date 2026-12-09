@@ -43,7 +43,8 @@ struct StorageScreenContent: View {
                     title: feedFlowStrings.settingsPrefetchArticleContent,
                     confirmationDialog: ConfirmationDialogConfig(
                         title: feedFlowStrings.settingsPrefetchArticleContent,
-                        message: feedFlowStrings.settingsPrefetchArticleContentWarning
+                        message: feedFlowStrings.settingsPrefetchArticleContentWarning,
+                        confirmLabel: feedFlowStrings.turnOnButton
                     )
                 )
                 .accessibilityIdentifier(StorageAccessibilityIdentifiers.prefetchContentToggle)
@@ -56,6 +57,7 @@ struct StorageScreenContent: View {
                     title: feedFlowStrings.settingsClearDownloadedArticles,
                     dialogTitle: feedFlowStrings.settingsClearDownloadedArticlesDialogTitle,
                     dialogMessage: feedFlowStrings.settingsClearDownloadedArticlesDialogMessage,
+                    confirmLabel: feedFlowStrings.deleteFeed,
                     onConfirm: onClearDownloadedArticles
                 )
                 .accessibilityIdentifier(StorageAccessibilityIdentifiers.clearDownloaded)

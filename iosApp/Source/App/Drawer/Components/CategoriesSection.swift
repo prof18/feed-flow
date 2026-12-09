@@ -18,7 +18,7 @@ struct CategoriesSection: View {
     let validateCategoryName: (String, CategoryName) -> CategoryNameValidationResult
 
     @State private var showDeleteCategoryDialog = false
-    @State private var categoryToDelete: String?
+    @State private var categoryToDelete: FeedSourceCategory?
     @State private var categoryToEdit: EditCategoryRequest?
     @State private var editedCategoryName: String = ""
 
@@ -58,7 +58,7 @@ struct CategoriesSection: View {
                             }
 
                             Button(role: .destructive) {
-                                categoryToDelete = categoryItem.category.id
+                                categoryToDelete = categoryItem.category
                                 showDeleteCategoryDialog = true
                             } label: {
                                 Label(feedFlowStrings.deleteCategory, systemImage: "trash")

@@ -120,7 +120,7 @@ struct HomeContent: View {
         }
         .alert(feedFlowStrings.markAllReadButton, isPresented: $showMarkAllReadDialog) {
             Button(feedFlowStrings.cancelButton, role: .cancel) {}
-            Button(feedFlowStrings.confirmButton) {
+            Button(feedFlowStrings.menuMarkAsRead) {
                 onMarkAllReadClick()
             }
             .accessibilityIdentifier(HomeAlertAccessibilityIdentifiers.markAllReadConfirmButton)
@@ -129,7 +129,7 @@ struct HomeContent: View {
         }
         .alert(feedFlowStrings.clearOldArticlesButton, isPresented: $showClearOldArticlesDialog) {
             Button(feedFlowStrings.cancelButton, role: .cancel) {}
-            Button(feedFlowStrings.confirmButton, role: .destructive) {
+            Button(feedFlowStrings.deleteFeed, role: .destructive) {
                 onDeleteOldFeedClick()
             }
         } message: {

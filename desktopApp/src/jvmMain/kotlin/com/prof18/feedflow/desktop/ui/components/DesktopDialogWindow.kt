@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.onFocusedBoundsChanged
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -127,14 +126,14 @@ internal fun DesktopDialogWindow(
         val windowBackground = JewelTheme.globalColors.panelBackground
         val windowFocus = remember { FocusRequester() }
         val isWindowFocused = LocalWindowInfo.current.isWindowFocused
+        // Deactivating the window is a temporary AWT focus loss, so Compose still holds the focused child here.
         LaunchedEffect(isWindowFocused) {
-            if (isWindowFocused) windowFocus.restoreFocusedChild()
+            if (isWindowFocused) windowFocus.restoreFocusedChild() else windowFocus.saveFocusedChild()
         }
         val windowModifier = Modifier
             .fillMaxSize()
             .background(windowBackground)
             .focusRequester(windowFocus)
-            .onFocusedBoundsChanged { if (it != null) windowFocus.saveFocusedChild() }
             .focusGroup()
         if (isMacOs && extendBehindTitleBar) {
             Box(

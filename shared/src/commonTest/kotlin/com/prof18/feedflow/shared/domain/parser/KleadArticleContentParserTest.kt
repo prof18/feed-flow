@@ -9,7 +9,9 @@ import com.prof18.klead.KleadOutput
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.respond
+import io.ktor.client.engine.mock.respondError
 import io.ktor.http.HttpHeaders
+import io.ktor.http.HttpMethod
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.headersOf
 import kotlinx.coroutines.test.runTest
@@ -105,6 +107,7 @@ class KleadArticleContentParserTest {
         val worker = KleadArticleContentParser(
             contentFormat = KleadOutput.MARKDOWN,
             htmlRetriever = htmlRetriever(html = "", status = HttpStatusCode.NotFound),
+            googleNewsUrlResolver = unusedGoogleNewsResolver(),
             logger = testLogger,
         )
 
@@ -221,6 +224,7 @@ class KleadArticleContentParserTest {
                 client = challengeClient(),
                 forbiddenFallbackClient = challengeClient(),
             ),
+            googleNewsUrlResolver = unusedGoogleNewsResolver(),
             logger = testLogger,
         )
 
@@ -228,6 +232,72 @@ class KleadArticleContentParserTest {
 
         assertIs<ArticleParseResult.Challenge>(result)
         assertNull(worker.parse("https://example.com/challenged"))
+    }
+
+    @Test
+    fun `a Google News link is read from the publisher page it resolves to`() = runTest {
+        val requestedUrls = mutableListOf<String>()
+        val worker = KleadArticleContentParser(
+            contentFormat = KleadOutput.MARKDOWN,
+            htmlRetriever = HtmlRetriever(
+                logger = testLogger,
+                client = HttpClient(MockEngine) {
+                    engine {
+                        addHandler { request ->
+                            requestedUrls += request.url.toString()
+                            respond(
+                                content = articleHtml,
+                                headers = headersOf(HttpHeaders.ContentType, "text/html; charset=utf-8"),
+                            )
+                        }
+                    }
+                },
+                forbiddenFallbackClient = unexpectedRequestHttpClient(),
+            ),
+            googleNewsUrlResolver = GoogleNewsUrlResolver(
+                client = HttpClient(MockEngine) {
+                    engine {
+                        addHandler { request ->
+                            if (request.method == HttpMethod.Get) {
+                                respond(GoogleNewsUrlResolverTest.INTERSTITIAL_HTML)
+                            } else {
+                                respond(GoogleNewsUrlResolverTest.BATCHEXECUTE_RESPONSE)
+                            }
+                        }
+                    }
+                },
+                logger = testLogger,
+            ),
+            logger = testLogger,
+        )
+
+        val result = worker.parseResult(GOOGLE_NEWS_URL)
+
+        val content = assertIs<ArticleParseResult.Content>(result)
+        assertTrue(content.content.contains("Klead extracts article prose"), content.content)
+        assertEquals(PUBLISHER_URL, content.baseUrl)
+        assertEquals(listOf(PUBLISHER_URL), requestedUrls)
+    }
+
+    @Test
+    fun `an unresolved Google News link fails without fetching the interstitial`() = runTest {
+        val worker = KleadArticleContentParser(
+            contentFormat = KleadOutput.MARKDOWN,
+            htmlRetriever = HtmlRetriever(
+                logger = testLogger,
+                client = unexpectedRequestHttpClient(),
+                forbiddenFallbackClient = unexpectedRequestHttpClient(),
+            ),
+            googleNewsUrlResolver = GoogleNewsUrlResolver(
+                client = HttpClient(MockEngine) {
+                    engine { addHandler { respondError(HttpStatusCode.TooManyRequests) } }
+                },
+                logger = testLogger,
+            ),
+            logger = testLogger,
+        )
+
+        assertIs<ArticleParseResult.Failed>(worker.parseResult(GOOGLE_NEWS_URL))
     }
 
     @Test
@@ -261,6 +331,12 @@ class KleadArticleContentParserTest {
     ) = KleadArticleContentParser(
         contentFormat = contentFormat,
         htmlRetriever = htmlRetriever(html),
+        googleNewsUrlResolver = unusedGoogleNewsResolver(),
+        logger = testLogger,
+    )
+
+    private fun unusedGoogleNewsResolver() = GoogleNewsUrlResolver(
+        client = unexpectedRequestHttpClient(),
         logger = testLogger,
     )
 
@@ -293,6 +369,9 @@ class KleadArticleContentParserTest {
     """.trimIndent()
 
     private companion object {
+        private const val PUBLISHER_URL = "https://www.bbc.co.uk/news/articles/cdrvy3pn3r0o"
+        private const val GOOGLE_NEWS_URL =
+            "https://news.google.com/rss/articles/${GoogleNewsUrlResolverTest.ARTICLE_ID}?oc=5"
         private const val REDDIT_POST_URL = "https://www.reddit.com/r/MinecraftUnlimited/comments/1xb6g1l/puzzle_map/"
 
         private val articleBody = List(12) { index ->

@@ -14,6 +14,7 @@ import kotlinx.coroutines.CancellationException
 internal class KleadArticleContentParser(
     private val contentFormat: KleadOutput,
     private val htmlRetriever: HtmlRetriever,
+    private val googleNewsUrlResolver: GoogleNewsUrlResolver,
     private val logger: Logger,
 ) : ArticleContentParser {
 
@@ -24,13 +25,18 @@ internal class KleadArticleContentParser(
         logger.d { "Parsing with Klead: $url" }
 
         return try {
-            when (val retrieved = htmlRetriever.retrieveResult(url)) {
-                is HtmlRetrievalResult.Content -> parseHtml(retrieved.html, url)
-                    ?.let { ArticleParseResult.Content(it, url) }
+            val articleUrl = if (GoogleNewsUrlResolver.isRedirect(url)) {
+                googleNewsUrlResolver.resolve(url) ?: return ArticleParseResult.Failed
+            } else {
+                url
+            }
+            when (val retrieved = htmlRetriever.retrieveResult(articleUrl)) {
+                is HtmlRetrievalResult.Content -> parseHtml(retrieved.html, articleUrl)
+                    ?.let { ArticleParseResult.Content(it, articleUrl) }
                     ?: ArticleParseResult.Failed
                 is HtmlRetrievalResult.Challenge -> ArticleParseResult.Challenge(retrieved.challenge)
                 HtmlRetrievalResult.Failed -> {
-                    logger.d { "Failed to retrieve HTML for Klead: $url" }
+                    logger.d { "Failed to retrieve HTML for Klead: $articleUrl" }
                     ArticleParseResult.Failed
                 }
             }

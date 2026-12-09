@@ -57,6 +57,7 @@ import com.prof18.feedflow.shared.domain.mappers.RssChannelMapper
 import com.prof18.feedflow.shared.domain.notification.ArticleNotificationRepository
 import com.prof18.feedflow.shared.domain.notification.NotificationRefreshEnabler
 import com.prof18.feedflow.shared.domain.notification.ReadNotificationResolver
+import com.prof18.feedflow.shared.domain.parser.GoogleNewsUrlResolver
 import com.prof18.feedflow.shared.domain.parser.KleadArticleContentParser
 import com.prof18.feedflow.shared.domain.parser.readerContentFormat
 import com.prof18.feedflow.shared.domain.recovery.FeedAttempt
@@ -236,6 +237,10 @@ private fun getCoreModule(appConfig: AppConfig) = module {
         KleadArticleContentParser(
             contentFormat = readerContentFormat,
             htmlRetriever = get(),
+            googleNewsUrlResolver = GoogleNewsUrlResolver(
+                client = createHtmlRetrieverClient(FEEDFLOW_READER_FALLBACK_USER_AGENT),
+                logger = getWith("GoogleNewsUrlResolver"),
+            ),
             logger = getWith("KleadArticleContentParser"),
         )
     }

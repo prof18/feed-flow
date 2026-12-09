@@ -30,7 +30,7 @@ appId: com.prof18.feedflow.debug
 - tapOn:
     id: reader_bookmark_button
 - assertVisible: "Are you sure you want to remove this article from Bookmarks?"
-- tapOn: "Confirm"
+- tapOn: "Remove"
 - assertVisible: "Add to bookmarks"
 - tapOn:
     id: reader_bookmark_button

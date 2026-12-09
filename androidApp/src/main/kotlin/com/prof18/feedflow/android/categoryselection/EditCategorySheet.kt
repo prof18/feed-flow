@@ -72,7 +72,7 @@ private fun EditCategorySheetContent(
     validateCategoryName: (CategoryId?, CategoryName) -> CategoryNameValidationResult,
     onDismiss: () -> Unit,
 ) {
-    var categoryToDelete by remember { mutableStateOf<CategoryId?>(null) }
+    var categoryToDelete by remember { mutableStateOf<CategoriesState.CategoryItem?>(null) }
     var categoryToEdit by remember { mutableStateOf<CategoriesState.CategoryItem?>(null) }
     var showAddCategoryDialog by remember { mutableStateOf(false) }
 

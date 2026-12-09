@@ -28,14 +28,14 @@ appId: com.prof18.feedflow.debug
     id: article_row_e2e_article_bookmarked_unread
 - tapOn: "Remove from bookmarks"
 - assertVisible: "Are you sure you want to remove this article from Bookmarks?"
-- tapOn: "Confirm"
+- tapOn: "Remove"
 - assertVisible:
     id: article_row_e2e_article_bookmarked_read
 - longPressOn:
     id: article_row_e2e_article_bookmarked_read
 - tapOn: "Remove from bookmarks"
 - assertVisible: "Are you sure you want to remove this article from Bookmarks?"
-- tapOn: "Confirm"
+- tapOn: "Remove"
 
 # Empty Bookmarks state shows the bookmark-specific message and the
 # Back to timeline shortcut.

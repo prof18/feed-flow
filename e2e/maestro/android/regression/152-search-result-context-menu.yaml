@@ -55,6 +55,6 @@ appId: com.prof18.feedflow.debug
 - longPressOn:
     id: article_row_e2e_article_comments
 - tapOn: "Remove from bookmarks"
-- tapOn: "Confirm"
+- tapOn: "Remove"
 - assertNotVisible:
     id: article_row_e2e_article_comments

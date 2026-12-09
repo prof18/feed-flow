@@ -54,7 +54,7 @@ appId: com.prof18.feedflow.debug
 - tapOn:
     id: storage_prefetch_content
 - assertVisible: "Enabling this option makes refreshing feeds slower and uses more data.*"
-- tapOn: "Confirm"
+- tapOn: "Turn on"
 - scrollUntilVisible:
     element:
       id: sync_storage_clear_downloaded

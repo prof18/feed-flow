@@ -86,12 +86,12 @@ internal fun AddCategoryDialog(
                     },
                     enabled = isAddAllowed,
                 ) {
-                    Text(LocalFeedFlowStrings.current.confirmButton)
+                    Text(LocalFeedFlowStrings.current.addButton)
                 }
             },
             dismissButton = {
                 TextButton(onClick = onDismiss) {
-                    Text(LocalFeedFlowStrings.current.deleteCategoryCloseButton)
+                    Text(LocalFeedFlowStrings.current.cancelButton)
                 }
             },
         )

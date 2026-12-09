@@ -108,6 +108,7 @@ internal fun StorageScreenContent(
                     confirmationDialog = ConfirmationDialogConfig(
                         title = LocalFeedFlowStrings.current.settingsPrefetchArticleContent,
                         message = LocalFeedFlowStrings.current.settingsPrefetchArticleContentWarning,
+                        confirmButtonText = LocalFeedFlowStrings.current.turnOnButton,
                     ),
                 )
             }
@@ -120,6 +121,7 @@ internal fun StorageScreenContent(
                     dialogTitle = LocalFeedFlowStrings.current.settingsClearDownloadedArticlesDialogTitle,
                     dialogMessage = LocalFeedFlowStrings.current.settingsClearDownloadedArticlesDialogMessage,
                     onConfirm = onClearDownloadedArticles,
+                    confirmButtonText = LocalFeedFlowStrings.current.deleteFeed,
                 )
             }
 
@@ -133,6 +135,7 @@ internal fun StorageScreenContent(
                     dialogTitle = LocalFeedFlowStrings.current.settingsClearImageCacheDialogTitle,
                     dialogMessage = LocalFeedFlowStrings.current.settingsClearImageCacheDialogMessage,
                     onConfirm = onClearImageCache,
+                    confirmButtonText = LocalFeedFlowStrings.current.clearButton,
                     isDestructive = false,
                 )
             }

@@ -35,7 +35,7 @@ fun CategoryFlowRow(
     categories: ImmutableList<CategoriesState.CategoryItem>,
     onCategorySelected: (CategoryId) -> Unit,
     onEditCategory: (CategoriesState.CategoryItem) -> Unit,
-    onDeleteCategory: (CategoryId) -> Unit,
+    onDeleteCategory: (CategoriesState.CategoryItem) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     FlowRow(
@@ -54,7 +54,7 @@ fun CategoryFlowRow(
                     null
                 },
                 onDeleteClick = if (category.name != null) {
-                    { onDeleteCategory(CategoryId(category.id)) }
+                    { onDeleteCategory(category) }
                 } else {
                     null
                 },
@@ -67,7 +67,7 @@ fun CategoryFlowRow(
 @Composable
 fun EditCategoryDialogs(
     showAddCategoryDialog: Boolean,
-    categoryToDelete: CategoryId?,
+    categoryToDelete: CategoriesState.CategoryItem?,
     categoryToEdit: CategoriesState.CategoryItem?,
     onDismissAddDialog: () -> Unit,
     onDismissDeleteDialog: () -> Unit,
@@ -87,15 +87,16 @@ fun EditCategoryDialogs(
         },
     )
 
-    DeleteCategoryDialog(
-        showDialog = categoryToDelete != null,
-        categoryId = categoryToDelete ?: CategoryId(""),
-        onDismiss = onDismissDeleteDialog,
-        onDeleteCategory = { categoryId ->
-            onDeleteCategory(categoryId)
-            onDismissDeleteDialog()
-        },
-    )
+    if (categoryToDelete != null) {
+        DeleteCategoryDialog(
+            categoryName = categoryToDelete.name ?: LocalFeedFlowStrings.current.noCategory,
+            onDismiss = onDismissDeleteDialog,
+            onDeleteCategory = {
+                onDeleteCategory(CategoryId(categoryToDelete.id))
+                onDismissDeleteDialog()
+            },
+        )
+    }
 
     EditCategoryNameDialog(
         showDialog = categoryToEdit != null,

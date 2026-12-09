@@ -24,6 +24,7 @@ internal fun rememberConfirmedBookmarkAction(
             message = LocalFeedFlowStrings.current.removeBookmarkDialogMessage,
             onConfirm = { latestOnBookmarkClick(feedItemId, false) },
             onDismiss = { pendingRemoval = null },
+            confirmButtonText = LocalFeedFlowStrings.current.removeButton,
         )
     }
 

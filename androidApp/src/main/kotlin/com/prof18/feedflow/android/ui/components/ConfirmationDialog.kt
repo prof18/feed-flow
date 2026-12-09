@@ -19,8 +19,8 @@ fun ConfirmationDialog(
     message: String,
     onConfirm: () -> Unit,
     onDismiss: () -> Unit,
+    confirmButtonText: String,
     modifier: Modifier = Modifier,
-    confirmButtonText: String = LocalFeedFlowStrings.current.confirmButton,
     dismissButtonText: String = LocalFeedFlowStrings.current.cancelButton,
     isDestructive: Boolean = false,
     confirmButtonTestTag: String? = null,
@@ -71,6 +71,7 @@ private fun ConfirmationDialogPreview() {
             message = "Are you sure you want to delete this article? This action cannot be undone.",
             onConfirm = {},
             onDismiss = {},
+            confirmButtonText = "Delete",
         )
     }
 }
@@ -84,6 +85,7 @@ private fun ConfirmationDialogDestructivePreview() {
             message = "This will permanently delete all downloaded articles and cached data.",
             onConfirm = {},
             onDismiss = {},
+            confirmButtonText = "Clear",
             isDestructive = true,
         )
     }

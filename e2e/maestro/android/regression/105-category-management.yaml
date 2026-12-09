@@ -21,14 +21,14 @@ appId: com.prof18.feedflow.debug
 - inputText: "Technology"
 - assertVisible: "A category with this name already exists"
 - tapOn:
-    text: "Close"
+    text: "Cancel"
 - tapOn:
     text: "New category"
 - tapOn:
     text: "New category name"
 - inputText: "E2E Created Category"
 - tapOn:
-    text: "Confirm"
+    text: "Add"
 - assertVisible: "E2E Created Category"
 - openLink: feedflow://e2e/reset-and-seed?profile=content-rich
 - assertVisible: "E2E seed complete"
@@ -53,7 +53,8 @@ appId: com.prof18.feedflow.debug
     id: drawer_category_e2e_category_technology
 - tapOn:
     text: "Delete all feeds"
+- assertVisible: "Delete all feeds in .*\\?"
 - tapOn:
-    text: "Confirm"
+    text: "Delete"
 - assertNotVisible:
     id: drawer_feed_source_e2e_feed_android_weekly

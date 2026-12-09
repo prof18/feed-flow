@@ -10,35 +10,29 @@ import com.prof18.feedflow.android.ui.utils.LocalFeedFlowStrings
 
 @Composable
 fun DeleteAllFeedsInCategoryDialog(
-    showDialog: Boolean,
+    categoryName: String,
     onDismiss: () -> Unit,
     onDeleteAllFeeds: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    if (showDialog) {
-        AlertDialog(
-            modifier = modifier,
-            onDismissRequest = onDismiss,
-            title = { Text(LocalFeedFlowStrings.current.deleteAllFeedsConfirmationTitle) },
-            text = { Text(LocalFeedFlowStrings.current.deleteAllFeedsConfirmationMessage) },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        onDeleteAllFeeds()
-                        onDismiss()
-                    },
-                ) {
-                    Text(
-                        text = LocalFeedFlowStrings.current.confirmButton,
-                        color = MaterialTheme.colorScheme.error,
-                    )
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = onDismiss) {
-                    Text(LocalFeedFlowStrings.current.deleteCategoryCloseButton)
-                }
-            },
-        )
-    }
+    val strings = LocalFeedFlowStrings.current
+    AlertDialog(
+        modifier = modifier,
+        onDismissRequest = onDismiss,
+        title = { Text(strings.deleteAllFeedsInNamedCategoryTitle(categoryName)) },
+        text = { Text(strings.deleteAllFeedsConfirmationMessage) },
+        confirmButton = {
+            TextButton(onClick = onDeleteAllFeeds) {
+                Text(
+                    text = strings.deleteFeed,
+                    color = MaterialTheme.colorScheme.error,
+                )
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
+                Text(strings.cancelButton)
+            }
+        },
+    )
 }

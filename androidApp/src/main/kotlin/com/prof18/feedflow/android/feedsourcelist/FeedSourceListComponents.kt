@@ -175,6 +175,11 @@ internal fun FeedSourcesWithCategoryList(
                             },
                             animationSpec = spring(),
                         )
+                        val headerText = if (feedSourceState.categoryName != null) {
+                            requireNotNull(feedSourceState.categoryName)
+                        } else {
+                            LocalFeedFlowStrings.current.noCategory
+                        }
                         Row(
                             modifier = Modifier
                                 .testTag(FeedSourceListE2eIds.category(feedSourceState.categoryId?.value))
@@ -197,12 +202,6 @@ internal fun FeedSourcesWithCategoryList(
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.SpaceBetween,
                         ) {
-                            val headerText = if (feedSourceState.categoryName != null) {
-                                requireNotNull(feedSourceState.categoryName)
-                            } else {
-                                LocalFeedFlowStrings.current.noCategory
-                            }
-
                             Text(
                                 modifier = Modifier.weight(1f),
                                 text = headerText,
@@ -249,6 +248,7 @@ internal fun FeedSourcesWithCategoryList(
                         CategoryHeaderContextMenu(
                             showMenu = showCategoryMenu,
                             feedSources = feedSourceState.feedSources,
+                            categoryName = headerText,
                             hideMenu = { showCategoryMenu = false },
                             onDeleteAllFeedsClick = onDeleteAllFeedsInCategory,
                         )

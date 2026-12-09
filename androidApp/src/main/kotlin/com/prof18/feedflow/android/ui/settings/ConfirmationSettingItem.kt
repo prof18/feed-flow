@@ -21,9 +21,9 @@ fun ConfirmationSettingItem(
     dialogTitle: String,
     dialogMessage: String,
     onConfirm: () -> Unit,
+    confirmButtonText: String,
     modifier: Modifier = Modifier,
     icon: ImageVector? = null,
-    confirmButtonText: String = LocalFeedFlowStrings.current.confirmButton,
     dismissButtonText: String = LocalFeedFlowStrings.current.cancelButton,
     isDestructive: Boolean = true,
     supportingText: String? = null,
@@ -62,6 +62,7 @@ private fun ConfirmationSettingItemPreview() {
             dialogTitle = "Clear Downloaded Articles",
             dialogMessage = "This will delete all downloaded article content. This action cannot be undone.",
             onConfirm = {},
+            confirmButtonText = "Delete",
         )
     }
 }
@@ -76,6 +77,7 @@ private fun ConfirmationSettingItemCachePreview() {
             dialogTitle = "Clear Image Cache",
             dialogMessage = "This will clear all cached images. Images will be re-downloaded when needed.",
             onConfirm = {},
+            confirmButtonText = "Clear",
             isDestructive = true,
         )
     }

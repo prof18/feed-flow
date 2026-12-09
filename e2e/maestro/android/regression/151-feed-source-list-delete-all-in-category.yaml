@@ -30,7 +30,7 @@ appId: com.prof18.feedflow.debug
 - longPressOn:
     id: feed_source_list_category_e2e_category_technology
 - tapOn: "Delete all feeds"
-- assertVisible: "Delete all feeds in category?"
-- tapOn: "Confirm"
+- assertVisible: "Delete all feeds in .*\\?"
+- tapOn: "Delete"
 - assertNotVisible:
     id: feed_source_list_category_e2e_category_technology

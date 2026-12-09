@@ -6,38 +6,30 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import com.prof18.feedflow.android.ui.utils.LocalFeedFlowStrings
-import com.prof18.feedflow.core.model.CategoryId
 
 @Composable
 fun DeleteCategoryDialog(
-    showDialog: Boolean,
-    categoryId: CategoryId,
+    categoryName: String,
     onDismiss: () -> Unit,
-    onDeleteCategory: (CategoryId) -> Unit,
+    onDeleteCategory: () -> Unit,
 ) {
-    if (showDialog) {
-        AlertDialog(
-            onDismissRequest = onDismiss,
-            title = { Text(LocalFeedFlowStrings.current.deleteCategoryConfirmationTitle) },
-            text = { Text(LocalFeedFlowStrings.current.deleteCategoryConfirmationMessage) },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        onDeleteCategory(categoryId)
-                        onDismiss()
-                    },
-                ) {
-                    Text(
-                        text = LocalFeedFlowStrings.current.confirmButton,
-                        color = MaterialTheme.colorScheme.error,
-                    )
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = onDismiss) {
-                    Text(LocalFeedFlowStrings.current.deleteCategoryCloseButton)
-                }
-            },
-        )
-    }
+    val strings = LocalFeedFlowStrings.current
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(strings.deleteNamedTitle(categoryName)) },
+        text = { Text(strings.deleteCategoryConfirmationMessage) },
+        confirmButton = {
+            TextButton(onClick = onDeleteCategory) {
+                Text(
+                    text = strings.deleteFeed,
+                    color = MaterialTheme.colorScheme.error,
+                )
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
+                Text(strings.cancelButton)
+            }
+        },
+    )
 }

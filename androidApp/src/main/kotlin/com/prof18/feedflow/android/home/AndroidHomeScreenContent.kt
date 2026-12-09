@@ -401,6 +401,7 @@ private fun rememberMarkAllReadWithConfirmation(
             message = strings.markAllBookmarksReadDialogMessage,
             onConfirm = onMarkAllRead,
             onDismiss = { showMarkBookmarksReadDialog = false },
+            confirmButtonText = strings.menuMarkAsRead,
         )
     }
     return remember(feedFilter, onMarkAllRead) {

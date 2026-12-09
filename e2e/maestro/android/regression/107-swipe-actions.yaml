@@ -58,7 +58,7 @@ appId: com.prof18.feedflow.debug
     duration: 700
 - waitForAnimationToEnd
 - assertVisible: "Are you sure you want to remove this article from Bookmarks?"
-- tapOn: "Confirm"
+- tapOn: "Remove"
 - assertNotVisible:
     id: article_row_e2e_article_image
 - openLink: feedflow://e2e/reset-and-seed?profile=swipe-disabled

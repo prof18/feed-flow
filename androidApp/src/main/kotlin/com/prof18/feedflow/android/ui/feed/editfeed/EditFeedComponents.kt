@@ -8,12 +8,8 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -29,6 +25,7 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import com.prof18.feedflow.android.ui.components.DeleteFeedSourceDialog
 import com.prof18.feedflow.android.ui.feed.CategoriesSelector
 import com.prof18.feedflow.android.ui.feed.FeedFormE2eIds
 import com.prof18.feedflow.android.ui.feed.FeedNameTextField
@@ -73,38 +70,14 @@ fun EditFeedContent(
 ) {
     if (showDeleteDialog) {
         var deleteInProgressState by remember(showDeleteDialog) { mutableStateOf(false) }
-        AlertDialog(
-            onDismissRequest = {
-                if (!deleteInProgressState) onDismissDeleteDialog()
+        DeleteFeedSourceDialog(
+            feedName = feedName,
+            isDeleting = deleteInProgressState,
+            onConfirm = {
+                deleteInProgressState = true
+                onConfirmDelete()
             },
-            title = { Text(LocalFeedFlowStrings.current.deleteFeedConfirmationTitle) },
-            text = { Text(LocalFeedFlowStrings.current.deleteFeedConfirmationMessage) },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        deleteInProgressState = true
-                        onConfirmDelete()
-                    },
-                    enabled = !deleteInProgressState,
-                ) {
-                    if (deleteInProgressState) {
-                        CircularProgressIndicator(
-                            color = LocalContentColor.current,
-                            modifier = Modifier.size(ButtonDefaults.IconSize),
-                        )
-                    } else {
-                        Text(LocalFeedFlowStrings.current.deleteFeed)
-                    }
-                }
-            },
-            dismissButton = {
-                TextButton(
-                    onClick = onDismissDeleteDialog,
-                    enabled = !deleteInProgressState,
-                ) {
-                    Text(LocalFeedFlowStrings.current.deleteCategoryCloseButton)
-                }
-            },
+            onDismiss = onDismissDeleteDialog,
         )
     }
     val layoutDir = LocalLayoutDirection.current

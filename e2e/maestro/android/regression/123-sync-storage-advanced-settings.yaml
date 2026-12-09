@@ -129,7 +129,7 @@ appId: com.prof18.feedflow.debug
 - tapOn:
     id: sync_storage_clear_downloaded
 - assertVisible: "Delete offline copies?"
-- tapOn: "Confirm"
+- tapOn: "Delete"
 - assertVisible: "Offline copies deleted"
 - scrollUntilVisible:
     element: "Clear image cache"
@@ -137,5 +137,5 @@ appId: com.prof18.feedflow.debug
     timeout: 10000
 - tapOn: "Clear image cache"
 - assertVisible: "Clear image cache?"
-- tapOn: "Confirm"
+- tapOn: "Clear"
 - assertVisible: "Image cache cleared"

@@ -50,7 +50,7 @@ class StorageScreenContentTest {
         setStorageContent(onClearImageCache = { cleared = true })
 
         compose.onNodeWithText(EnFeedFlowStrings.settingsClearImageCache).performClick()
-        compose.onNodeWithText(EnFeedFlowStrings.confirmButton).performClick()
+        compose.onNodeWithText(EnFeedFlowStrings.clearButton).performClick()
 
         compose.runOnIdle { assertTrue(cleared) }
     }
@@ -86,7 +86,7 @@ class StorageScreenContentTest {
         compose.onNodeWithTag("storage_prefetch_content").performClick()
         compose.onNodeWithText(EnFeedFlowStrings.settingsPrefetchArticleContentWarning).assertExists()
         compose.runOnIdle { assertEquals(null, prefetchValue) }
-        compose.onNodeWithText(EnFeedFlowStrings.confirmButton).performClick()
+        compose.onNodeWithText(EnFeedFlowStrings.turnOnButton).performClick()
 
         compose.runOnIdle { assertEquals(true, prefetchValue) }
     }

@@ -72,7 +72,7 @@ fun HomeAppBarDropdownMenu(
                         closeMenu()
                     },
                 ) {
-                    Text(LocalFeedFlowStrings.current.confirmButton)
+                    Text(LocalFeedFlowStrings.current.menuMarkAsRead)
                 }
             },
             dismissButton = {
@@ -98,7 +98,10 @@ fun HomeAppBarDropdownMenu(
                         closeMenu()
                     },
                 ) {
-                    Text(LocalFeedFlowStrings.current.confirmButton)
+                    Text(
+                        text = LocalFeedFlowStrings.current.deleteFeed,
+                        color = MaterialTheme.colorScheme.error,
+                    )
                 }
             },
             dismissButton = {

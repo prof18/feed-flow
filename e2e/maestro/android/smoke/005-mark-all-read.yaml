@@ -11,7 +11,7 @@ appId: com.prof18.feedflow.debug
     id: home_more_menu_button
 - tapOn: "Mark all as read"
 - assertVisible: "Are you sure you want to mark all articles as read?"
-- tapOn: "Confirm"
+- tapOn: "Mark as read"
 - assertVisible: "Nothing else to read here!"
 - tapOn:
     id: drawer_menu_button

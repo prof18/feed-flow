@@ -346,24 +346,27 @@ internal fun AndroidDrawerFeedSourceByCategoryItem(
                 )
             }
 
-            DeleteCategoryDialog(
-                showDialog = showDeleteDialog,
-                categoryId = CategoryId(category.id),
-                onDismiss = { showDeleteDialog = false },
-                onDeleteCategory = { id ->
-                    onDeleteCategoryClick(id)
-                    showDeleteDialog = false
-                },
-            )
+            if (showDeleteDialog) {
+                DeleteCategoryDialog(
+                    categoryName = category.title,
+                    onDismiss = { showDeleteDialog = false },
+                    onDeleteCategory = {
+                        onDeleteCategoryClick(CategoryId(category.id))
+                        showDeleteDialog = false
+                    },
+                )
+            }
 
-            DeleteAllFeedsInCategoryDialog(
-                showDialog = showDeleteAllFeedsDialog,
-                onDismiss = { showDeleteAllFeedsDialog = false },
-                onDeleteAllFeeds = {
-                    onDeleteAllFeedsInCategoryByIdClick(CategoryId(category.id))
-                    showDeleteAllFeedsDialog = false
-                },
-            )
+            if (showDeleteAllFeedsDialog) {
+                DeleteAllFeedsInCategoryDialog(
+                    categoryName = category.title,
+                    onDismiss = { showDeleteAllFeedsDialog = false },
+                    onDeleteAllFeeds = {
+                        onDeleteAllFeedsInCategoryByIdClick(CategoryId(category.id))
+                        showDeleteAllFeedsDialog = false
+                    },
+                )
+            }
 
             EditCategoryNameDialog(
                 showDialog = showEditDialog,

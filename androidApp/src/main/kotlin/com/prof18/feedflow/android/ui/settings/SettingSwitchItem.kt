@@ -119,8 +119,7 @@ fun SettingSwitchItem(
         ConfirmationDialog(
             title = confirmationDialog.title,
             message = confirmationDialog.message,
-            confirmButtonText = confirmationDialog.confirmButtonText
-                ?: LocalFeedFlowStrings.current.confirmButton,
+            confirmButtonText = confirmationDialog.confirmButtonText,
             dismissButtonText = confirmationDialog.dismissButtonText
                 ?: LocalFeedFlowStrings.current.cancelButton,
             onConfirm = {
@@ -136,7 +135,7 @@ fun SettingSwitchItem(
 data class ConfirmationDialogConfig(
     val title: String,
     val message: String,
-    val confirmButtonText: String? = null,
+    val confirmButtonText: String,
     val dismissButtonText: String? = null,
 )
 
@@ -165,6 +164,7 @@ private fun SettingSwitchItemWithConfirmationPreview() {
             confirmationDialog = ConfirmationDialogConfig(
                 title = "Prefetch Article Content",
                 message = "This will download article content in the background and may use significant data.",
+                confirmButtonText = "Turn on",
             ),
         )
     }

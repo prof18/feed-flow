@@ -83,7 +83,7 @@ fun EditCategoryNameDialog(
                         onDismiss()
                     },
                 ) {
-                    Text(strings.deleteCategoryCloseButton)
+                    Text(strings.cancelButton)
                 }
             },
         )

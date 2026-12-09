@@ -222,15 +222,16 @@ internal fun AndroidFeedSourceDrawerItem(
                 )
             }
 
-            DeleteFeedSourceDialog(
-                showDialog = showDeleteDialog,
-                feedSource = feedSource,
-                onDismiss = { showDeleteDialog = false },
-                onDeleteFeedSource = { source ->
-                    onDeleteFeedSourceClick(source)
-                    showDeleteDialog = false
-                },
-            )
+            if (showDeleteDialog) {
+                DeleteFeedSourceDialog(
+                    feedName = feedSource.title,
+                    onConfirm = {
+                        onDeleteFeedSourceClick(feedSource)
+                        showDeleteDialog = false
+                    },
+                    onDismiss = { showDeleteDialog = false },
+                )
+            }
         }
     }
 }

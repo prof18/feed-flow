@@ -19,6 +19,7 @@ import kotlinx.collections.immutable.ImmutableList
 internal fun CategoryHeaderContextMenu(
     showMenu: Boolean,
     feedSources: ImmutableList<FeedSource>,
+    categoryName: String,
     hideMenu: () -> Unit,
     onDeleteAllFeedsClick: (ImmutableList<FeedSource>) -> Unit,
 ) {
@@ -47,7 +48,7 @@ internal fun CategoryHeaderContextMenu(
 
     if (showConfirmation) {
         ConfirmationDialog(
-            title = LocalFeedFlowStrings.current.deleteAllFeedsConfirmationTitle,
+            title = LocalFeedFlowStrings.current.deleteAllFeedsInNamedCategoryTitle(categoryName),
             message = LocalFeedFlowStrings.current.deleteAllFeedsConfirmationMessage,
             onConfirm = {
                 onDeleteAllFeedsClick(feedSources)
@@ -55,6 +56,7 @@ internal fun CategoryHeaderContextMenu(
             onDismiss = {
                 showConfirmation = false
             },
+            confirmButtonText = LocalFeedFlowStrings.current.deleteFeed,
             isDestructive = true,
         )
     }

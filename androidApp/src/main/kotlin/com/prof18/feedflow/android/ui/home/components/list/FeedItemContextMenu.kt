@@ -148,6 +148,7 @@ internal fun FeedItemContextMenu(
             onDismiss = {
                 showMarkAllAboveConfirmation = false
             },
+            confirmButtonText = LocalFeedFlowStrings.current.menuMarkAsRead,
         )
     }
 
@@ -161,6 +162,7 @@ internal fun FeedItemContextMenu(
             onDismiss = {
                 showMarkAllBelowConfirmation = false
             },
+            confirmButtonText = LocalFeedFlowStrings.current.menuMarkAsRead,
         )
     }
 }

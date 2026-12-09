@@ -578,6 +578,15 @@
     <string name="clear_old_articles_dialog_message">Are you sure you want to delete old articles?</string>
     <string name="confirm_button">Confirm</string>
     <string name="cancel_button">Cancel</string>
+    <string name="delete_named_title">Delete %s?</string>
+    <string name="delete_all_feeds_in_named_category_title">Delete all feeds in %s?</string>
+    <string name="move_feed_named_title">Move %s to</string>
+    <string name="move_feeds_count_title">Move %d feeds to</string>
+    <string name="move_button">Move</string>
+    <string name="clear_button">Clear</string>
+    <string name="turn_on_button">Turn on</string>
+    <string name="remove_button">Remove</string>
+    <string name="add_button">Add</string>
     <string name="reset_button">Reset</string>
     <string name="settings_clear_data_title">Clear data</string>
     <string name="article_report_action">Report broken article</string>

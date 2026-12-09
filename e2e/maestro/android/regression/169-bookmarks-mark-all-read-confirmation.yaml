@@ -42,7 +42,7 @@ appId: com.prof18.feedflow.debug
 - back
 - tapOn: "Mark all as read"
 - assertVisible: "Are you sure you want to mark all bookmarked articles as read?"
-- tapOn: "Confirm"
+- tapOn: "Mark as read"
 - assertNotVisible: "Are you sure you want to mark all bookmarked articles as read?"
 - assertVisible:
     id: article_row_e2e_article_bookmarked_unread
@@ -73,7 +73,7 @@ appId: com.prof18.feedflow.debug
     id: home_more_menu_button
 - tapOn: "Mark all as read"
 - assertVisible: "Are you sure you want to mark all bookmarked articles as read?"
-- tapOn: "Confirm"
+- tapOn: "Mark as read"
 - longPressOn:
     id: article_row_e2e_article_bookmarked_unread
 - assertVisible: "Mark as unread"

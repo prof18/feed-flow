@@ -3,7 +3,8 @@ package com.prof18.feedflow.core.model
 /**
  * The tag a new-article notification carries, naming whose read state retires it: one article,
  * one feed, one category, or everything. Android stores it as the notification tag; iOS stores it
- * in the user info under [USER_INFO_KEY], because its identifier has to stay unique per post.
+ * in the user info under [USER_INFO_KEY]. A notification posted again with the same tag replaces
+ * the earlier one on both platforms.
  */
 object NotificationTag {
     const val USER_INFO_KEY = "tag"

@@ -32,7 +32,6 @@ import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
-import java.util.*
 
 class AndroidNotifier(
     private val context: Context,
@@ -202,7 +201,7 @@ class AndroidNotifier(
     ): NotificationCompat.Builder {
         val intent = Intent(context, MainActivity::class.java).apply {
             action = Intent.ACTION_VIEW
-            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+            flags = OPEN_APP_FLAGS
             data = url
         }
         val pendingIntent = PendingIntent.getActivity(
@@ -244,7 +243,6 @@ class AndroidNotifier(
                 for (sourceToNotify in feedSourcesToNotify) {
                     showNotification(
                         tag = NotificationTag.forFeedSource(sourceToNotify.feedSourceId),
-                        notificationId = newNotificationId(sourceToNotify.feedSourceId),
                         title = feedFlowStrings.newArticlesNotificationTitle,
                         content = sourceToNotify.feedSourceTitle,
                         url = "feedflow://feedsourcefilter/${sourceToNotify.feedSourceId}",
@@ -275,7 +273,6 @@ class AndroidNotifier(
                     }
                     showNotification(
                         tag = NotificationTag.forCategory(categoryId),
-                        notificationId = newNotificationId(categoryId ?: categoryTitle ?: "uncategorized"),
                         title = feedFlowStrings.newArticlesNotificationTitle,
                         content = content,
                         url = deeplink,
@@ -288,7 +285,6 @@ class AndroidNotifier(
                 if (feedSourcesToNotify.isEmpty()) return false
                 showNotification(
                     tag = NotificationTag.GROUPED,
-                    notificationId = newNotificationId("grouped"),
                     title = feedFlowStrings.newArticlesNotificationTitle,
                     content = feedFlowStrings.notificationGroupedBody,
                     url = null,
@@ -301,13 +297,12 @@ class AndroidNotifier(
     @SuppressLint("MissingPermission")
     private fun showNotification(
         tag: String,
-        notificationId: Int,
         title: String,
         content: String,
         url: String?,
     ) {
         val contentIntent = Intent(context, MainActivity::class.java).apply {
-            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+            flags = OPEN_APP_FLAGS
             setAction(Intent.ACTION_VIEW)
             if (url != null) {
                 setData(url.toUri())
@@ -315,7 +310,7 @@ class AndroidNotifier(
         }
         val pendingIntent = PendingIntent.getActivity(
             context,
-            notificationId,
+            0,
             contentIntent,
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
@@ -329,7 +324,8 @@ class AndroidNotifier(
             .setAutoCancel(true)
             .build()
 
-        notificationManager.notify(tag, notificationId, notification)
+        // The tag names the feed, category or group, so a later sync replaces its notification.
+        notificationManager.notify(tag, 0, notification)
     }
 
     private fun createNotificationChannel() {
@@ -350,12 +346,13 @@ class AndroidNotifier(
     private fun feedFlowStrings(): FeedFlowStrings =
         feedFlowStringsFor(forceEnglish = settingsRepository.getForceEnglishEnabled())
 
-    private fun newNotificationId(key: String): Int =
-        "$key-${UUID.randomUUID()}".hashCode() and Int.MAX_VALUE
-
     companion object {
         private const val CHANNEL_ID = "feedflow_new_articles_channel"
         private const val ACTIVE_LIMIT = ArticleNotificationPolicy.ANDROID_ACTIVE_SOFT_LIMIT
+
+        // Reuses the running app and its back stack; MainActivity handles the link in onNewIntent.
+        private const val OPEN_APP_FLAGS =
+            Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
     }
 }
 

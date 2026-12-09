@@ -515,6 +515,7 @@ targets:
     sources:
       - path: Tests/Notifications
       - path: Source/Notifications/IOSArticleNotifier.swift
+      - path: Source/Notifications/IOSNotifier.swift
       - path: Source/Notifications/NotificationImageAttachmentLoader.swift
       - path: Source/Notifications/NotificationDeepLinkStore.swift
       - path: Source/Notifications/ReadNotificationWatcher.swift

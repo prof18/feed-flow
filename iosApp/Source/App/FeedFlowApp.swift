@@ -24,7 +24,7 @@ struct FeedFlowApp: App {
 
     init() {
         SVGImageDecoder.register()
-        startKoin(notifier: IOSNotifier(), websiteRecovery: true)
+        startKoin(notifier: IOSNotifier(strings: { feedFlowStrings }), websiteRecovery: true)
         RevenueCatSupport.configure()
         setupTelemetry()
         _browserSelector = State(initialValue: BrowserSelector())

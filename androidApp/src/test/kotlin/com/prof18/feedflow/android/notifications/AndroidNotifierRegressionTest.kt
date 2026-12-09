@@ -4,6 +4,7 @@ import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.content.Context
+import android.content.Intent
 import androidx.test.core.app.ApplicationProvider
 import com.prof18.feedflow.core.model.ArticleToNotify
 import com.prof18.feedflow.core.model.FeedSourceToNotify
@@ -183,6 +184,46 @@ class AndroidNotifierRegressionTest {
         settings.setNotificationMode(NotificationMode.ARTICLE)
         assertFalse(notifier.showNewArticlesNotification(listOf(source)))
         assertTrue(manager.activeNotifications.isEmpty())
+    }
+
+    @Test
+    fun `a later sync replaces the summary notification of the same feed, category or group`() {
+        val notifier = AndroidNotifier(context, settings)
+        val source = FeedSourceToNotify(
+            feedSourceId = "source-id",
+            feedSourceTitle = "Source name",
+            categoryId = "category-id",
+            categoryTitle = "Category name",
+        )
+        val otherSource = source.copy(feedSourceId = "other-id", categoryId = "other-category")
+
+        for (mode in listOf(NotificationMode.FEED_SOURCE, NotificationMode.CATEGORY, NotificationMode.GROUPED)) {
+            manager.cancelAll()
+            settings.setNotificationMode(mode)
+            notifier.showNewArticlesNotification(listOf(source))
+            notifier.showNewArticlesNotification(listOf(source))
+            assertEquals("$mode", 1, manager.activeNotifications.size)
+        }
+
+        manager.cancelAll()
+        settings.setNotificationMode(NotificationMode.FEED_SOURCE)
+        notifier.showNewArticlesNotification(listOf(source, otherSource))
+        notifier.showNewArticlesNotification(listOf(source, otherSource))
+        assertEquals(2, manager.activeNotifications.size)
+    }
+
+    @Test
+    fun `tapping a summary notification brings the open app forward instead of clearing its task`() {
+        val notifier = AndroidNotifier(context, settings)
+        settings.setNotificationMode(NotificationMode.FEED_SOURCE)
+        notifier.showNewArticlesNotification(
+            listOf(FeedSourceToNotify("source-id", "Source name", categoryId = null, categoryTitle = null)),
+        )
+
+        val flags = shadowOf(manager.activeNotifications.single().notification.contentIntent).savedIntent.flags
+        assertEquals(0, flags and Intent.FLAG_ACTIVITY_CLEAR_TASK)
+        assertEquals(Intent.FLAG_ACTIVITY_CLEAR_TOP, flags and Intent.FLAG_ACTIVITY_CLEAR_TOP)
+        assertEquals(Intent.FLAG_ACTIVITY_SINGLE_TOP, flags and Intent.FLAG_ACTIVITY_SINGLE_TOP)
     }
 
     private fun batch(vararg ids: String) =

@@ -3,13 +3,34 @@ import Foundation
 import UserNotifications
 
 class IOSNotifier: Notifier {
-    private let notificationCenter = UNUserNotificationCenter.current()
+    private let strings: () -> FeedFlowStrings
+    private let notificationMode: () -> NotificationMode
+    private let add: (UNNotificationRequest) -> Void
+
+    init(
+        // A closure because the strings come from Koin, which starts after the notifier is created.
+        strings: @escaping () -> FeedFlowStrings,
+        notificationMode: @escaping () -> NotificationMode = {
+            Deps.shared.getSettingsRepository().getNotificationMode()
+        },
+        add: @escaping (UNNotificationRequest) -> Void = { request in
+            UNUserNotificationCenter.current().add(request) { error in
+                if let error {
+                    print("IOSNotifier: error scheduling notification: \(error.localizedDescription)")
+                }
+            }
+        }
+    ) {
+        self.strings = strings
+        self.notificationMode = notificationMode
+        self.add = add
+    }
 
     func showNewArticlesNotification(feedSourcesToNotify: [FeedSourceToNotify]) -> Bool {
         guard !feedSourcesToNotify.isEmpty else { return false }
 
-        let settingsRepository = Deps.shared.getSettingsRepository()
-        let mode = settingsRepository.getNotificationMode()
+        let mode = notificationMode()
+        let feedFlowStrings = strings()
         let tags = NotificationTag.shared
 
         switch mode {
@@ -19,7 +40,6 @@ class IOSNotifier: Notifier {
         case .feedSource:
             for source in feedSourcesToNotify {
                 scheduleNotification(
-                    identifier: makeNotificationIdentifier(prefix: "source", key: source.feedSourceId),
                     tag: tags.forFeedSource(feedSourceId: source.feedSourceId),
                     title: feedFlowStrings.newArticlesNotificationTitle,
                     body: source.feedSourceTitle,
@@ -41,10 +61,6 @@ class IOSNotifier: Notifier {
                 }
                 let url = categoryId.map { "feedflow://category/\($0)" }
                 scheduleNotification(
-                    identifier: makeNotificationIdentifier(
-                        prefix: "category",
-                        key: categoryId ?? categoryTitle ?? "uncategorized"
-                    ),
                     tag: tags.forCategory(categoryId: categoryId),
                     title: feedFlowStrings.newArticlesNotificationTitle,
                     body: body,
@@ -54,7 +70,6 @@ class IOSNotifier: Notifier {
 
         case .grouped:
             scheduleNotification(
-                identifier: makeNotificationIdentifier(prefix: "grouped", key: "all"),
                 tag: tags.GROUPED,
                 title: feedFlowStrings.newArticlesNotificationTitle,
                 body: feedFlowStrings.notificationGroupedBody,
@@ -65,7 +80,7 @@ class IOSNotifier: Notifier {
         return true
     }
 
-    private func scheduleNotification(identifier: String, tag: String, title: String, body: String, url: String?) {
+    private func scheduleNotification(tag: String, title: String, body: String, url: String?) {
         let content = UNMutableNotificationContent()
         content.title = title
         content.body = body
@@ -77,16 +92,7 @@ class IOSNotifier: Notifier {
         content.userInfo = userInfo
 
         let trigger = UNTimeIntervalNotificationTrigger(timeInterval: 1, repeats: false)
-        let request = UNNotificationRequest(identifier: identifier, content: content, trigger: trigger)
-
-        notificationCenter.add(request) { error in
-            if let error {
-                print("IOSNotifier: error scheduling notification: \(error.localizedDescription)")
-            }
-        }
-    }
-
-    private func makeNotificationIdentifier(prefix: String, key: String) -> String {
-        "\(prefix)-\(key)-\(UUID().uuidString)"
+        // The tag names the feed, category or group, so a later sync replaces its notification.
+        add(UNNotificationRequest(identifier: tag, content: content, trigger: trigger))
     }
 }

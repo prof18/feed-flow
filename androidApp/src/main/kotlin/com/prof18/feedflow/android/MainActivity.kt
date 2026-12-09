@@ -121,9 +121,8 @@ class MainActivity : BaseThemeActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        val isRestoringAddFeedLink = savedInstanceState != null &&
-            AddFeedLinkParser.parse(intent.dataString.orEmpty()) != null
-        currentIntent = if (isRestoringAddFeedLink) null else intent
+        val isRestoringBackStackLink = savedInstanceState != null && isBackStackLink(intent.dataString)
+        currentIntent = if (isRestoringBackStackLink) null else intent
         homeViewModel.onAppLaunch()
 
         if (BuildConfig.FLAVOR == "googlePlay") {
@@ -284,12 +283,14 @@ class MainActivity : BaseThemeActivity() {
                 val feedSourceId = uri.pathSegments.firstOrNull()
                 if (feedSourceId != null) {
                     homeViewModel.updateFeedSourceFilter(feedSourceId)
+                    backStack.popToRoot()
                 }
             }
             "category" -> {
                 val categoryId = uri.pathSegments.firstOrNull()
                 if (categoryId != null) {
                     homeViewModel.updateCategoryFilter(categoryId)
+                    backStack.popToRoot()
                 }
             }
         }
@@ -702,6 +703,11 @@ class MainActivity : BaseThemeActivity() {
         readerModeViewModel.loadReaderContent(feedUrlInfo)
         if (backStack.lastOrNull() != ReaderMode) backStack.add(ReaderMode)
     }
+}
+
+/** Returns to Home, the first entry, so a filter picked from a notification is on screen. */
+private fun NavBackStack<NavKey>.popToRoot() {
+    while (size > 1) removeLastOrNull()
 }
 
 /** Opens Add feed pre-filled when [intent] carries an add-feed link. Returns true when it did. */

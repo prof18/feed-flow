@@ -79,6 +79,8 @@ class AndroidNotifierTest {
         val intent = shadowOf(notification.contentIntent).savedIntent
         assertEquals("feedflow://feed/id%2Fwith%20spaces", intent.dataString)
         assertEquals("id/with spaces", intent.data!!.lastPathSegment)
+        assertEquals(0, intent.flags and Intent.FLAG_ACTIVITY_CLEAR_TASK)
+        assertTrue(intent.flags and Intent.FLAG_ACTIVITY_SINGLE_TOP != 0)
         assertTrue(notification.flags and Notification.FLAG_ONLY_ALERT_ONCE != 0)
         send(articles)
         assertEquals(posts.take(3).map { it.first }, posts.drop(3).map { it.first })
@@ -107,7 +109,10 @@ class AndroidNotifierTest {
         assertTrue(posts.none { (_, notification) -> notification.flags and Notification.FLAG_GROUP_SUMMARY != 0 })
         val intent = shadowOf(posts.first().second.contentIntent).savedIntent
         assertEquals(Intent.ACTION_VIEW, intent.action)
-        assertEquals(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK, intent.flags)
+        assertEquals(
+            Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP,
+            intent.flags,
+        )
     }
 
     @Test

@@ -275,7 +275,15 @@ compose {
 
                 // jdk.accessibility holds the Java Access Bridge that AWT loads on Windows
                 // whenever the OS reports an assistive-technology client (#1744).
-                modules("java.instrument", "java.sql", "jdk.unsupported", "jdk.httpserver", "jdk.accessibility")
+                // jdk.charsets holds Big5, EUC-KR, Shift_JIS and the other non-java.base page encodings.
+                modules(
+                    "java.instrument",
+                    "java.sql",
+                    "jdk.unsupported",
+                    "jdk.httpserver",
+                    "jdk.accessibility",
+                    "jdk.charsets",
+                )
 
                 val distributionFormats = mutableListOf(
                     TargetFormat.Dmg,

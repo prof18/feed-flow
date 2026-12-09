@@ -59,6 +59,8 @@ appId: com.prof18.feedflow.debug
     id: settings_blocked_words
 - tapOn:
     id: blocked_word_delete_pixel
+- tapOn:
+    id: blocked_word_remove_confirm_button
 - assertNotVisible:
     id: blocked_word_pixel
 - tapOn:

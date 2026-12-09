@@ -14,6 +14,7 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertContentDescriptionEquals
 import androidx.compose.ui.test.assertCountEquals
@@ -21,6 +22,7 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
@@ -106,17 +108,32 @@ class BlockedWordsContentTest {
     }
 
     @Test
-    fun `named delete removes only its word and restores input focus`() {
+    fun `named delete removes only its word after confirmation and restores input focus`() {
         val words = mutableStateOf(persistentListOf("fixture", "keep"))
         content {
             Words(words = words.value, onRemove = { words.value = words.value.remove(it) })
         }
         rule.onNodeWithTag(BlockedWordsE2eIds.deleteButton("fixture"))
-            .assertContentDescriptionEquals(EnFeedFlowStrings.deleteFeed)
+            .assertContentDescriptionEquals(EnFeedFlowStrings.removeBlockedWord("fixture"))
             .requestFocus().performClick()
+        awaitConfirmation("fixture")
+        rule.onNodeWithTag(BlockedWordsE2eIds.row("fixture")).assertIsDisplayed()
+        rule.onNodeWithText(EnFeedFlowStrings.removeBlockedWordButton).clickAction()
+        rule.waitUntilDoesNotExist(hasText(EnFeedFlowStrings.removeBlockedWordButton), timeoutMillis = 5_000)
         rule.onNodeWithTag(BlockedWordsE2eIds.row("fixture")).assertDoesNotExist()
         rule.onNodeWithTag(BlockedWordsE2eIds.row("keep")).assertIsDisplayed()
         rule.onNodeWithTag(BlockedWordsE2eIds.INPUT).assertIsFocused()
+    }
+
+    @Test
+    fun `cancelling the remove confirmation keeps the word`() {
+        var removals = 0
+        content { Words(words = persistentListOf("fixture"), onRemove = { removals++ }) }
+        rule.onNodeWithTag(BlockedWordsE2eIds.deleteButton("fixture")).performClick()
+        awaitConfirmation("fixture")
+        rule.onNodeWithText(EnFeedFlowStrings.cancelButton).clickAction()
+        rule.waitUntilDoesNotExist(hasText(EnFeedFlowStrings.cancelButton), timeoutMillis = 5_000)
+        rule.runOnIdle { assertEquals(0, removals) }
     }
 
     @Test
@@ -127,7 +144,9 @@ class BlockedWordsContentTest {
         rule.onNodeWithText(word).performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(layouts) }
         assertEquals(1, layouts.single().lineCount)
         rule.onNodeWithTag(BlockedWordsE2eIds.deleteButton(word))
-            .assertContentDescriptionEquals(EnFeedFlowStrings.deleteFeed).assertIsDisplayed().assertIsEnabled()
+            .assertContentDescriptionEquals(EnFeedFlowStrings.removeBlockedWord(word))
+            .assertIsDisplayed()
+            .assertIsEnabled()
     }
 
     @Test
@@ -193,6 +212,17 @@ class BlockedWordsContentTest {
         }
         rule.waitUntil(timeoutMillis = 5_000) { !visible.value }
         rule.runOnIdle { assertEquals(0, mutations) }
+    }
+
+    private fun awaitConfirmation(word: String) {
+        rule.waitUntilExactlyOneExists(
+            hasText(EnFeedFlowStrings.removeBlockedWordConfirmationMessage(word)),
+            timeoutMillis = 5_000,
+        )
+    }
+
+    private fun SemanticsNodeInteraction.clickAction() {
+        performSemanticsAction(SemanticsActions.OnClick) { it() }
     }
 
     private fun descendants(component: Component): Sequence<Component> = sequence {

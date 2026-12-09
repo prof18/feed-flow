@@ -45,6 +45,8 @@ appId: com.prof18.feedflow.dev
     id: settings_blocked_words
 - tapOn:
     id: blocked_word_delete_pixel
+- tapOn:
+    text: "^Remove$"
 - assertNotVisible:
     id: blocked_word_pixel
 - tapOn:

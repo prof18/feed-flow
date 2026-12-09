@@ -16,6 +16,7 @@ import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -167,6 +168,7 @@ class BlockedWordOperationUiTest {
             assertTrue(adds.isEmpty())
             assertTrue(removes.isEmpty())
         }
+        rule.onNodeWithText(EnFeedFlowStrings.removeBlockedWordConfirmationTitle).assertDoesNotExist()
         assertDraft("new word")
         rule.onNodeWithTag(BlockedWordsE2eIds.INPUT).assertIsEnabled()
     }
@@ -279,6 +281,10 @@ class BlockedWordOperationUiTest {
         }
         rule.onNodeWithTag(BlockedWordsE2eIds.deleteButton("fixture"))
             .performSemanticsAction(SemanticsActions.OnClick) { it() }
+        rule.waitUntilExactlyOneExists(hasText(EnFeedFlowStrings.removeBlockedWordButton), timeoutMillis = 5_000)
+        rule.onNodeWithText(EnFeedFlowStrings.removeBlockedWordButton)
+            .performSemanticsAction(SemanticsActions.OnClick) { it() }
+        rule.waitUntilDoesNotExist(hasText(EnFeedFlowStrings.removeBlockedWordButton), timeoutMillis = 5_000)
         assertDraft("fixture")
         type("another word")
         rule.onNodeWithTag(BlockedWordsE2eIds.ADD_BUTTON).assertIsEnabled()

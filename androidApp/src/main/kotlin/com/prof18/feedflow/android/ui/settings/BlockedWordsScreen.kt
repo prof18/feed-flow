@@ -34,6 +34,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.prof18.feedflow.android.ui.components.ConfirmationDialog
 import com.prof18.feedflow.android.ui.components.LoadingSpinner
 import com.prof18.feedflow.android.ui.components.rememberLoadingPhase
 import com.prof18.feedflow.android.ui.style.Spacing
@@ -52,6 +53,7 @@ fun BlockedWordsContent(
     bottomPadding: Dp = 0.dp,
 ) {
     val loadingPhase = rememberLoadingPhase(isLoading)
+    var wordToRemove by remember { mutableStateOf<String?>(null) }
 
     Column(
         modifier = modifier.padding(Spacing.regular),
@@ -85,7 +87,7 @@ fun BlockedWordsContent(
                 itemsIndexed(keywords, key = { _, word -> word }) { index, word ->
                     WordItem(
                         word = word,
-                        onRemove = { onRemoveWord(word) },
+                        onRemove = { wordToRemove = word },
                         showDivider = index < keywords.size - 1,
                     )
                 }
@@ -95,6 +97,19 @@ fun BlockedWordsContent(
                 }
             }
         }
+    }
+
+    wordToRemove?.let { word ->
+        val strings = LocalFeedFlowStrings.current
+        ConfirmationDialog(
+            title = strings.removeBlockedWordConfirmationTitle,
+            message = strings.removeBlockedWordConfirmationMessage(word),
+            confirmButtonText = strings.removeBlockedWordButton,
+            isDestructive = true,
+            confirmButtonTestTag = BlockedWordsE2eIds.REMOVE_CONFIRM_BUTTON,
+            onConfirm = { onRemoveWord(word) },
+            onDismiss = { wordToRemove = null },
+        )
     }
 }
 
@@ -130,7 +145,7 @@ private fun AddWordInput(
                 ) {
                     Icon(
                         imageVector = Icons.Default.Check,
-                        contentDescription = null,
+                        contentDescription = LocalFeedFlowStrings.current.addWordPlaceholder,
                         tint = MaterialTheme.colorScheme.primary,
                     )
                 }
@@ -180,7 +195,7 @@ private fun WordItem(
             ) {
                 Icon(
                     imageVector = Icons.Default.Delete,
-                    contentDescription = null,
+                    contentDescription = LocalFeedFlowStrings.current.removeBlockedWord(word),
                     tint = MaterialTheme.colorScheme.error,
                 )
             }

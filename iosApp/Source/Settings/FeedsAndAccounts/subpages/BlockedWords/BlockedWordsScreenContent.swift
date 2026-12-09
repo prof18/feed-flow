@@ -12,6 +12,7 @@ import SwiftUI
 struct BlockedWordsScreenContent: View {
     @State private var newWord: String = ""
     @State private var loadingPhase: DelayedLoadingPhase = .pending
+    @State private var wordToRemove: String?
 
     let words: [String]
     let isLoading: Bool
@@ -19,14 +20,8 @@ struct BlockedWordsScreenContent: View {
     let onRemoveWord: (String) -> Void
 
     var body: some View {
-        VStack(alignment: .leading) {
-            Text(feedFlowStrings.blockedWordsDescription)
-                .padding(.horizontal, Spacing.regular)
-                .padding(.top, Spacing.regular)
-                .foregroundColor(.secondary)
-
-            Form {
-                Section(feedFlowStrings.addWordPlaceholder) {
+        Form {
+            Section {
                 HStack {
                     TextField(feedFlowStrings.addWordPlaceholder, text: $newWord)
                         .autocorrectionDisabled()
@@ -55,20 +50,38 @@ struct BlockedWordsScreenContent: View {
                         .hoverEffect()
                     }
                 }
-                }
-
-                switch loadingPhase {
-                case .pending:
-                    EmptyView()
-                case .spinner:
-                    Section {
-                        ProgressView()
-                            .frame(maxWidth: .infinity, alignment: .center)
-                    }
-                case .ready:
-                    wordsSection
-                }
+            } header: {
+                Text(feedFlowStrings.addWordPlaceholder)
+            } footer: {
+                Text(feedFlowStrings.blockedWordsDescription)
             }
+
+            switch loadingPhase {
+            case .pending:
+                EmptyView()
+            case .spinner:
+                Section {
+                    ProgressView()
+                        .frame(maxWidth: .infinity, alignment: .center)
+                }
+            case .ready:
+                wordsSection
+            }
+        }
+        .alert(
+            feedFlowStrings.removeBlockedWordConfirmationTitle,
+            isPresented: Binding(
+                get: { wordToRemove != nil },
+                set: { if !$0 { wordToRemove = nil } }
+            ),
+            presenting: wordToRemove
+        ) { word in
+            Button(feedFlowStrings.cancelButton, role: .cancel) {}
+            Button(feedFlowStrings.removeBlockedWordButton, role: .destructive) {
+                onRemoveWord(word)
+            }
+        } message: { word in
+            Text(feedFlowStrings.removeBlockedWordConfirmationMessage(word))
         }
         .scrollContentBackground(.hidden)
         .scrollDismissesKeyboard(.interactively)
@@ -92,12 +105,13 @@ struct BlockedWordsScreenContent: View {
                             .accessibilityIdentifier(BlockedWordsAccessibilityIdentifiers.row(word))
 
                         Button {
-                            onRemoveWord(word)
+                            wordToRemove = word
                         } label: {
                             Image(systemName: "trash")
                                 .foregroundColor(.red)
                         }
                         .buttonStyle(.borderless)
+                        .accessibilityLabel(feedFlowStrings.removeBlockedWord(word))
                         .accessibilityIdentifier(BlockedWordsAccessibilityIdentifiers.deleteButton(word))
                     }
                 }

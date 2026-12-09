@@ -348,6 +348,11 @@ class SmokeFlowsTest {
         flow.openSettings(flow.strings.feedsTitle)
         flow.clickIn(flow.strings.settingsTitle, flow.strings.settingsBlockedWords)
         flow.clickTag(BlockedWordsE2eIds.deleteButton("Pixel"))
+        val confirmation = flow.await("the remove confirmation") {
+            flow.windows().lastOrNull { it.isPopup && it.isShowing && it.title != flow.strings.settingsTitle }?.title
+        }
+        flow.clickIn(confirmation, flow.strings.removeBlockedWordButton)
+        flow.awaitWindowGone(confirmation)
         flow.awaitTagGone(BlockedWordsE2eIds.row("Pixel"))
         flow.closeWindow(flow.strings.settingsTitle)
 

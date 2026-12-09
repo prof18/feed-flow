@@ -40,6 +40,7 @@ import com.prof18.feedflow.desktop.settings.SettingsPage
 import com.prof18.feedflow.desktop.settings.SettingsSection
 import com.prof18.feedflow.desktop.settings.settingsRowSeparator
 import com.prof18.feedflow.desktop.ui.LocalFeedFlowStrings
+import com.prof18.feedflow.desktop.ui.components.ConfirmationDialog
 import com.prof18.feedflow.desktop.ui.components.DesktopDesignTokens
 import com.prof18.feedflow.desktop.ui.components.LoadingSpinner
 import com.prof18.feedflow.desktop.ui.components.rememberLoadingPhase
@@ -107,6 +108,7 @@ internal fun BlockedWordsContent(
     val currentOperations by rememberUpdatedState(operationStates)
     val currentWords by rememberUpdatedState(words)
     val removeWord by rememberUpdatedState(onRemoveWord)
+    var wordToRemove by remember { mutableStateOf<String?>(null) }
     val onRemove: (String) -> Unit = { word ->
         if (!currentOperations.hasPendingOperations() && word in currentWords) {
             removeWord(word)
@@ -143,15 +145,27 @@ internal fun BlockedWordsContent(
                         key(word) {
                             BlockedWordRow(
                                 word = word,
-                                deleteLabel = strings.deleteFeed,
+                                deleteLabel = strings.removeBlockedWord(word),
                                 enabled = !operationStates.hasPendingOperations(),
                                 actionSize = actionHeight,
-                                onRemove = { onRemove(word) },
+                                onRemove = {
+                                    if (!currentOperations.hasPendingOperations()) wordToRemove = word
+                                },
                             )
                         }
                     }
                 }
             }
+        }
+        wordToRemove?.let { word ->
+            ConfirmationDialog(
+                title = strings.removeBlockedWordConfirmationTitle,
+                message = strings.removeBlockedWordConfirmationMessage(word),
+                onConfirm = { onRemove(word) },
+                onDismiss = { wordToRemove = null },
+                confirmLabel = strings.removeBlockedWordButton,
+                destructive = true,
+            )
         }
         if (showCloseButton) {
             Row(

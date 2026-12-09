@@ -47,7 +47,7 @@ Fast confidence subset. Flow files live in `e2e/maestro/{android,ios}/smoke/`.
 | SM-009 | `009-feed-list-settings-persist.yaml` | `content-rich` | Feed list settings: layout, Image (Show in list), Day.Month format, oldest-first order — mutated and persisted across relaunch, with dotted dates verified in the timeline. | `SmokeFlowsTest` |
 | SM-010 | `010-reading-behavior-settings-persist.yaml` | `content-rich` | Reading behaviour: article open mode and the Read articles picker persist across relaunch; while Mark as read when scrolling is on, Hide right away is listed but disabled with an explanation, and it becomes selectable when scroll marking is off. Keep in list shows read articles; Hide right away removes them from the list. | `SmokeFlowsTest` |
 | SM-011 | `011-import-export-smoke.yaml` | `empty` + fixtures | OPML import (Android Downloads / iOS Files), CSV import, end-to-end success. | `SmokeFlowsTest` |
-| SM-012 | `012-blocked-words.yaml` | `content-rich` | Add blocked word, blocked article disappears from Timeline; iOS covers the deterministic settings add/delete path. | `SmokeFlowsTest` |
+| SM-012 | `012-blocked-words.yaml` | `content-rich` | Add blocked word, blocked article disappears from Timeline; removing it asks for confirmation and brings the articles back; iOS covers the deterministic settings add/confirmed delete path. | `SmokeFlowsTest` |
 | SM-013 | `013-relaunch-persistence.yaml` | `content-rich` | Reader-mode + bookmark mutations survive app relaunch. | `SmokeFlowsTest` |
 
 ## Regression Suite

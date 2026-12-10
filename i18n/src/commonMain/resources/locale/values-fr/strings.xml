@@ -643,4 +643,13 @@
     <string name="settings_feed_list_scale_default">Par défaut</string>
     <string name="settings_reading_title">Lecture</string>
     <string name="settings_notification_mode_article_desc">Afficher une notification pour chaque nouvel article, avec son titre et son image lorsqu\'elle est disponible.</string>
+    <string name="no_feeds_yet_title">Aucun flux pour l\'instant</string>
+    <string name="sync_with_account_button">Synchroniser avec un compte</string>
+    <string name="feed_suggestions_link">Suggestions de flux</string>
+    <string name="import_from_opml_button">Importer depuis OPML</string>
+    <string name="remove_blocked_word">Supprimer %s</string>
+    <string name="remove_blocked_word_confirmation_title">Supprimer le mot bloqué ?</string>
+    <string name="remove_blocked_word_confirmation_message">Les articles contenant « %s » réapparaîtront.</string>
+    <string name="remove_blocked_word_button">Supprimer</string>
+    <string name="dropbox_auth_retry">Dropbox n\'accepte plus l\'accès de FeedFlow. Pour continuer la synchronisation, allez dans Comptes, déconnectez Dropbox puis reconnectez-le.</string>
 </resources>

@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.automirrored.outlined.ArrowForward
@@ -85,6 +86,7 @@ import com.prof18.feedflow.desktop.ui.components.DesktopPopupMenu
 import com.prof18.feedflow.desktop.ui.components.DesktopPopupMenuEntry
 import com.prof18.feedflow.desktop.ui.components.SnackbarHost
 import com.prof18.feedflow.desktop.ui.components.floatingSurface
+import com.prof18.feedflow.desktop.ui.components.onPointerPress
 import com.prof18.feedflow.desktop.utils.copyToClipboard
 import com.prof18.feedflow.desktop.utils.openUriSafely
 import com.prof18.feedflow.shared.presentation.ReaderModeViewModel
@@ -114,6 +116,7 @@ internal fun ReaderModeScreen(
     showBackButton: Boolean = true,
     isDetailFullscreen: Boolean = false,
     onToggleDetailFullscreen: (() -> Unit)? = null,
+    onEscape: ((articleId: String?) -> Unit)? = null,
 ) {
     val readerModeViewModel = koinViewModel<ReaderModeViewModel>()
     val imageLoader = remember { DI.koin.get<ImageLoader>() }
@@ -196,14 +199,18 @@ internal fun ReaderModeScreen(
         onDispose { menuCommands.article = null }
     }
 
-    LaunchedEffect(Unit) {
+    SideEffect(state) { hoveredLink = null }
+
+    LaunchedEffect(articleId) {
         focusRequester.requestFocus()
     }
 
-    LaunchedEffect(state) {
-        hoveredLink = null
-        focusRequester.requestFocus()
-    }
+    val readerScrollState = rememberScrollState()
+    // The no-content fallback has nothing to scroll.
+    val readerScrollKeys = rememberReaderScrollKeys(
+        scrollState = readerScrollState,
+        enabled = state !is ReaderModeState.ContentNotAvailable,
+    )
 
     Box(
         modifier = Modifier
@@ -211,6 +218,8 @@ internal fun ReaderModeScreen(
             .background(JewelTheme.globalColors.panelBackground)
             .focusRequester(focusRequester)
             .focusable()
+            .onKeyEvent { keyEvent -> handleEscapeKey(keyEvent, articleId, onEscape, navigateBack) }
+            .onKeyEvent(readerScrollKeys)
             .onKeyEvent { keyEvent ->
                 handleKeyEvent(
                     keyEvent = keyEvent,
@@ -263,9 +272,10 @@ internal fun ReaderModeScreen(
                 imageLoader = imageLoader,
                 onOpenInBrowser = ::openExternalUrl,
                 onHoveredLinkChange = { hoveredLink = it },
-                modifier = Modifier.weight(1f).fillMaxSize(),
+                modifier = Modifier.weight(1f).fillMaxSize().onPointerPress { focusRequester.requestFocus() },
                 bodyFontFamily = bodyFontFamily,
                 headlineFontFamily = headlineFontFamily,
+                scrollState = readerScrollState,
             )
         }
 
@@ -329,6 +339,17 @@ internal fun ReaderModeScreen(
             }
         }
     }
+}
+
+private fun handleEscapeKey(
+    keyEvent: androidx.compose.ui.input.key.KeyEvent,
+    articleId: String?,
+    onEscape: ((articleId: String?) -> Unit)?,
+    navigateBack: () -> Unit,
+): Boolean {
+    if (keyEvent.type != KeyEventType.KeyDown || keyEvent.key != Key.Escape) return false
+    if (onEscape != null) onEscape(articleId) else navigateBack()
+    return true
 }
 
 private fun handleKeyEvent(

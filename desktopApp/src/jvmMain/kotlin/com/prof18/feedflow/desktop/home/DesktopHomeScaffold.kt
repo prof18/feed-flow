@@ -54,6 +54,8 @@ internal fun DesktopHomeScaffold(
     searchContent: (@Composable () -> Unit)? = null,
     revealArticleId: String? = null,
     onArticleRevealed: () -> Unit = {},
+    listFocusArticleId: String? = null,
+    onListFocusArticleIdChange: (String?) -> Unit = {},
 ) {
     DesktopHomeWorkspace(
         displayState = displayState,
@@ -74,6 +76,8 @@ internal fun DesktopHomeScaffold(
         searchContent = searchContent,
         revealArticleId = revealArticleId,
         onArticleRevealed = onArticleRevealed,
+        listFocusArticleId = listFocusArticleId,
+        onListFocusArticleIdChange = onListFocusArticleIdChange,
     )
 }
 
@@ -97,6 +101,8 @@ internal fun DesktopHomeWorkspace(
     searchContent: (@Composable () -> Unit)? = null,
     revealArticleId: String? = null,
     onArticleRevealed: () -> Unit = {},
+    listFocusArticleId: String? = null,
+    onListFocusArticleIdChange: (String?) -> Unit = {},
 ) {
     val scope = rememberCoroutineScope()
     val reduceMotion = LocalReduceMotion.current
@@ -200,6 +206,8 @@ internal fun DesktopHomeWorkspace(
                                 selectedArticleId = currentReaderArticle?.id,
                                 revealArticleId = revealArticleId,
                                 onArticleRevealed = onArticleRevealed,
+                                focusArticleId = listFocusArticleId,
+                                onArticleFocused = { onListFocusArticleIdChange(null) },
                                 modifier = Modifier.fillMaxSize(),
                             )
                         }
@@ -210,7 +218,19 @@ internal fun DesktopHomeWorkspace(
                                 .background(JewelTheme.globalColors.panelBackground)
                                 .padding(top = topPadding),
                         ) {
-                            ReaderPane(currentReaderArticle, onReaderClosed, layout.canSplit, state)
+                            ReaderPane(
+                                currentReaderArticle = currentReaderArticle,
+                                onReaderClosed = onReaderClosed,
+                                canSplit = layout.canSplit,
+                                state = state,
+                                onEscape = { articleId ->
+                                    when {
+                                        state.isReaderFullscreen && layout.canSplit -> state.toggleReaderFullscreen()
+                                        layout.listWidth == 0.dp -> onReaderClosed()
+                                    }
+                                    if (searchContent == null) onListFocusArticleIdChange(articleId)
+                                },
+                            )
                         }
                     },
                 )
@@ -225,6 +245,7 @@ private fun ReaderPane(
     onReaderClosed: () -> Unit,
     canSplit: Boolean,
     state: DesktopWorkspaceState,
+    onEscape: (String?) -> Unit,
 ) {
     if (currentReaderArticle != null) {
         ReaderModeScreen(
@@ -233,6 +254,7 @@ private fun ReaderPane(
             showBackButton = !canSplit,
             isDetailFullscreen = state.isReaderFullscreen,
             onToggleDetailFullscreen = state::toggleReaderFullscreen.takeIf { canSplit },
+            onEscape = onEscape,
         )
     } else {
         ReaderEmptyState()

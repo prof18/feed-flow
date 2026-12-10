@@ -51,9 +51,6 @@ import androidx.compose.ui.input.key.isShiftPressed
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
-import androidx.compose.ui.input.pointer.PointerEventPass
-import androidx.compose.ui.input.pointer.PointerEventType
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -276,14 +273,6 @@ internal fun articleCardContainerColor(): Color =
 @ReadOnlyComposable
 private fun Modifier.articleSelection(isSelected: Boolean, shape: RoundedCornerShape): Modifier =
     if (isSelected) background(JewelTheme.globalColors.outlines.focused.copy(alpha = 0.12f), shape) else this
-
-private fun Modifier.onPointerPress(onPress: () -> Unit): Modifier = pointerInput(Unit) {
-    awaitPointerEventScope {
-        while (true) {
-            if (awaitPointerEvent(PointerEventPass.Initial).type == PointerEventType.Press) onPress()
-        }
-    }
-}
 
 private fun Modifier.articleContextMenuKeys(state: ContextMenuState, menuAnchor: Float): Modifier =
     onPreviewKeyEvent { event ->

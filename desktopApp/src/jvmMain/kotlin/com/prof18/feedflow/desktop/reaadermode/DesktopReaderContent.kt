@@ -2,6 +2,7 @@ package com.prof18.feedflow.desktop.reaadermode
 
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -78,6 +79,7 @@ internal fun DesktopReaderContent(
     bodyFontFamily: FontFamily? = null,
     headlineFontFamily: FontFamily? = null,
     titleFontSize: Int = ReaderModeDefaults.TITLE_FONT_SIZE,
+    scrollState: ScrollState = rememberScrollState(),
 ) {
     Box(
         modifier = modifier,
@@ -114,6 +116,7 @@ internal fun DesktopReaderContent(
                 bodyFontFamily = bodyFontFamily,
                 headlineFontFamily = headlineFontFamily,
                 titleFontSize = titleFontSize,
+                scrollState = scrollState,
             )
 
             is ReaderModeState.Success -> ReaderArticle(
@@ -132,6 +135,7 @@ internal fun DesktopReaderContent(
                 bodyFontFamily = bodyFontFamily,
                 headlineFontFamily = headlineFontFamily,
                 titleFontSize = titleFontSize,
+                scrollState = scrollState,
             ) {
                 val audioUrl = AudioEnclosure.validatedUrl(s.readerModeData.audioUrl)
                 if (audioUrl != null) {
@@ -175,10 +179,10 @@ private fun ReaderArticle(
     bodyFontFamily: FontFamily?,
     headlineFontFamily: FontFamily?,
     titleFontSize: Int,
+    scrollState: ScrollState,
     modifier: Modifier = Modifier,
     body: (@Composable () -> Unit)? = null,
 ) {
-    val scrollState = rememberScrollState()
     LaunchedEffect(articleKey) { scrollState.scrollTo(0) }
     Box(modifier = modifier.fillMaxSize()) {
         Box(

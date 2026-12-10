@@ -170,6 +170,7 @@ Flows for features only the desktop app has. They live in `desktopApp/src/jvmTes
 | DSK-007 | `DesktopOnlyFlowsTest` | A category with no feeds shows "No feeds yet. Drag a feed here." under its sidebar header and no expand or collapse chevron; selecting it shows "No feeds in this category" with Add feed and no Refresh feeds. |
 | DSK-008 | `DesktopOnlyFlowsTest` | Cmd+W closes Settings and then Add feed, each with one press, and the main window stays open with its timeline. |
 | DSK-009 | `DesktopOnlyFlowsTest` | In Settings → Feeds → Blocked words, Escape returns to the Feeds page, and a second Escape on the top-level page leaves Settings open (macOS). |
+| DSK-010 | `DesktopOnlyFlowsTest` | Reader and article list keyboard: Page Down scrolls the long cached reader article and Home returns to its top; Escape moves focus from the reader to the open article's row; Down and Home move the list focus. |
 
 ## Known Limitations
 

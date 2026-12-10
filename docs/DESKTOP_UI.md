@@ -126,6 +126,8 @@ Menu commands come from `DesktopMenuCommands`: screens register what they can do
 
 Article list rows put the time at the trailing end of the source line, so rows never reserve a separate footer line; card and hero layouts show it in their footer. Rows have no inline action buttons: hover only tints the row, and nothing appears or shifts. Bookmark and read/unread live in the right-click (or Shift+F10 / Menu key) context menu, the configurable trackpad swipe actions and, for the open article, the reader toolbar and the Article menu.
 
+Keyboard reading: in the reader, Space and Shift+Space, Page Up/Down, Home/End, Up/Down and ⌘↑/⌘↓ scroll the article (instantly when reduce motion is on), and clicking the article focuses the reader so these keys work. In the article list, Up/Down, Page Up/Down and Home/End move the focused row. Escape in the reader returns focus to the open article's row: in two panes it also leaves reader fullscreen, and when the reader is its own screen it goes back to the list first.
+
 In the multi-pane layout, search opens inline in the article-list pane: the sidebar and reader stay visible, results open in the reader pane, and Back or Escape returns to the list. The single-pane layout keeps search as its own screen.
 
 Add and Edit feed pick the category with an inline dropdown that ends with "New category…"; renaming and deleting categories happens from the sidebar. Both forms have Cancel next to the primary action, and Edit feed keeps Delete feed on the leading side. Changing a single feed's category uses the same move dialog as moving a selection. Feed suggestions use a category list on the left and feeds on the right; below 560dp the categories collapse into a dropdown.

@@ -1,5 +1,6 @@
 package com.prof18.feedflow.desktop.ui.components
 
+import androidx.compose.ui.input.key.Key
 import com.prof18.feedflow.core.model.VisibleFeedItem
 
 internal data class ArticleKey(val id: String)
@@ -22,6 +23,19 @@ internal fun moveArticleFocus(ids: List<String>, focusedId: String?, delta: Int)
     if (ids.isEmpty()) return null
     val currentIndex = ids.indexOf(focusedId)
     return ids[if (currentIndex < 0) 0 else (currentIndex + delta).coerceIn(ids.indices)]
+}
+
+internal fun articleFocusDelta(key: Key, visibleArticleCount: Int, size: Int): Int? {
+    val page = (visibleArticleCount - 1).coerceAtLeast(1)
+    return when (key) {
+        Key.DirectionDown -> 1
+        Key.DirectionUp -> -1
+        Key.PageDown -> page
+        Key.PageUp -> -page
+        Key.MoveHome -> -size
+        Key.MoveEnd -> size
+        else -> null
+    }
 }
 
 private const val PageThreshold = 15

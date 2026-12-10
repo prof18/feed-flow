@@ -27,6 +27,8 @@ internal fun DesktopSinglePaneHomeScaffold(
     onImportFeedsClick: () -> Unit = {},
     revealArticleId: String? = null,
     onArticleRevealed: () -> Unit = {},
+    listFocusArticleId: String? = null,
+    onListFocusArticleIdChange: (String?) -> Unit = {},
 ) {
     DesktopHomeWorkspace(
         displayState = displayState,
@@ -44,6 +46,8 @@ internal fun DesktopSinglePaneHomeScaffold(
         multiPane = false,
         revealArticleId = revealArticleId,
         onArticleRevealed = onArticleRevealed,
+        listFocusArticleId = listFocusArticleId,
+        onListFocusArticleIdChange = onListFocusArticleIdChange,
     )
 }
 

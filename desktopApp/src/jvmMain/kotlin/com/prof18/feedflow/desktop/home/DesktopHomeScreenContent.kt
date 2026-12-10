@@ -31,12 +31,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusManager
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.input.pointer.PointerIcon
 import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
@@ -94,6 +96,8 @@ internal fun DesktopHomeScreenContent(
     selectedArticleId: String? = null,
     revealArticleId: String? = null,
     onArticleRevealed: () -> Unit = {},
+    focusArticleId: String? = null,
+    onArticleFocused: () -> Unit = {},
 ) {
     val scope = rememberCoroutineScope()
     val reduceMotion = LocalReduceMotion.current
@@ -172,6 +176,8 @@ internal fun DesktopHomeScreenContent(
                     selectedArticleId = selectedArticleId,
                     revealArticleId = revealArticleId,
                     onArticleRevealed = onArticleRevealed,
+                    focusArticleId = focusArticleId,
+                    onArticleFocused = onArticleFocused,
                 )
             }
             if (pendingNewArticlesCount > 0) {
@@ -228,48 +234,58 @@ private fun HomeFeedBody(
     selectedArticleId: String?,
     revealArticleId: String?,
     onArticleRevealed: () -> Unit,
+    focusArticleId: String?,
+    onArticleFocused: () -> Unit,
 ) {
     val strings = LocalFeedFlowStrings.current
     val actionHeight = with(LocalDensity.current) { JewelTheme.defaultTextStyle.lineHeight.toDp() } + 16.dp
+    val focusManager = LocalFocusManager.current
     val isEmptyCategory = remember(displayState.navDrawerState, displayState.currentFeedFilter) {
         isCategoryWithoutFeeds(displayState.navDrawerState, displayState.currentFeedFilter)
     }
     when {
-        displayState.feedUpdateStatus is NoFeedSourcesStatus && !isEmptyCategory -> Box(
-            modifier = Modifier.fillMaxSize().padding(24.dp),
-            contentAlignment = Alignment.Center,
-        ) {
-            // Large text sizes can make the four actions taller than the pane.
-            val scrollState = rememberScrollState()
-            Column(
-                modifier = Modifier.widthIn(max = 520.dp).fillMaxWidth().verticalScroll(scrollState),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
+        displayState.feedUpdateStatus is NoFeedSourcesStatus && !isEmptyCategory -> {
+            SideEffect(focusArticleId) { if (focusArticleId != null) releaseFocus(focusManager, onArticleFocused) }
+            Box(
+                modifier = Modifier.fillMaxSize().padding(24.dp),
+                contentAlignment = Alignment.Center,
             ) {
-                Text(
-                    text = strings.noFeedsYetTitle,
-                    modifier = Modifier.semantics { heading() },
-                )
-                DefaultButton(
-                    onClick = feedManagementActions.onAddFeedClick,
-                    modifier = Modifier.fillMaxWidth().heightIn(min = actionHeight),
-                ) {
-                    Text(strings.addFeed)
-                }
+                // Large text sizes can make the four actions taller than the pane.
+                val scrollState = rememberScrollState()
                 Column(
+                    modifier = Modifier.widthIn(max = 520.dp).fillMaxWidth().verticalScroll(scrollState),
                     horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
                 ) {
-                    EmptyStateLink(strings.feedSuggestionsLink, onClick = feedManagementActions.onFeedSuggestionsClick)
-                    EmptyStateLink(strings.importFromOpmlButton, onClick = onImportFeedsClick)
-                    EmptyStateLink(strings.syncWithAccountButton, onClick = onAccountsClick)
+                    Text(
+                        text = strings.noFeedsYetTitle,
+                        modifier = Modifier.semantics { heading() },
+                    )
+                    DefaultButton(
+                        onClick = feedManagementActions.onAddFeedClick,
+                        modifier = Modifier.fillMaxWidth().heightIn(min = actionHeight),
+                    ) {
+                        Text(strings.addFeed)
+                    }
+                    Column(
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        EmptyStateLink(
+                            text = strings.feedSuggestionsLink,
+                            onClick = feedManagementActions.onFeedSuggestionsClick,
+                        )
+                        EmptyStateLink(strings.importFromOpmlButton, onClick = onImportFeedsClick)
+                        EmptyStateLink(strings.syncWithAccountButton, onClick = onAccountsClick)
+                    }
                 }
+                FeedFlowVerticalScrollbar(scrollState)
             }
-            FeedFlowVerticalScrollbar(scrollState)
         }
         isEmptyCategory || (!displayState.feedUpdateStatus.isLoading() && displayState.feedItems.isEmpty()) -> {
             // A settled empty timeline has no list to reveal into, so the request is cleared here.
             SideEffect(revealArticleId) { if (revealArticleId != null) onArticleRevealed() }
+            SideEffect(focusArticleId) { if (focusArticleId != null) releaseFocus(focusManager, onArticleFocused) }
             EmptyTimeline(
                 currentFilter = displayState.currentFeedFilter,
                 isEmptyCategory = isEmptyCategory,
@@ -294,6 +310,8 @@ private fun HomeFeedBody(
             selectedArticleId = selectedArticleId,
             revealArticleId = revealArticleId,
             onArticleRevealed = onArticleRevealed,
+            focusArticleId = focusArticleId,
+            onArticleFocused = onArticleFocused,
         )
     }
 }
@@ -312,6 +330,8 @@ private fun HomeArticleList(
     selectedArticleId: String?,
     revealArticleId: String?,
     onArticleRevealed: () -> Unit,
+    focusArticleId: String?,
+    onArticleFocused: () -> Unit,
 ) {
     val cardLayout = displayState.feedLayout != FeedLayout.LIST
     Box(
@@ -334,6 +354,8 @@ private fun HomeArticleList(
                 selectedArticleId = selectedArticleId,
                 revealArticleId = revealArticleId,
                 onArticleRevealed = onArticleRevealed,
+                focusArticleId = focusArticleId,
+                onArticleFocused = onArticleFocused,
                 feedItems = displayState.feedItems,
                 nextFeedState = displayState.nextFeedDisplayState,
                 feedFontSize = displayState.feedFontSizes,
@@ -470,3 +492,9 @@ private fun EmptyStateLink(text: String, onClick: () -> Unit) {
 }
 
 private const val MaxNewArticlesCount = 40
+
+// No row can take focus back from the reader here, so release it and let the window surface take it.
+private fun releaseFocus(focusManager: FocusManager, onArticleFocused: () -> Unit) {
+    focusManager.clearFocus(force = true)
+    onArticleFocused()
+}

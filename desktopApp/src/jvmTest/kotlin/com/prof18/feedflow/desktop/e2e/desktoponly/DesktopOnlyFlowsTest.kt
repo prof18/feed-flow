@@ -4,6 +4,7 @@ import com.prof18.feedflow.desktop.e2e.harness.DesktopE2eRule
 import com.prof18.feedflow.desktop.e2e.harness.FIXTURE_FEED_PATH
 import com.prof18.feedflow.desktop.e2e.harness.SEED_NEWEST_TITLE
 import com.prof18.feedflow.desktop.e2e.harness.Seed
+import com.prof18.feedflow.desktop.e2e.harness.articleRow
 import com.prof18.feedflow.desktop.e2e.harness.awaitReaderTitle
 import com.prof18.feedflow.desktop.e2e.harness.awaitTagIn
 import com.prof18.feedflow.desktop.e2e.harness.awaitTextIn
@@ -233,6 +234,51 @@ class DesktopOnlyFlowsTest {
         flow.closeWindow(flow.strings.settingsTitle)
     }
 
+    /**
+     * Reader and article list keyboard: desktop reaadermode/ReaderKeyboardScroll.kt (Page Down, Home),
+     * ReaderModeScreen.desktop.kt (Escape) and ui/components/DesktopArticleList.kt (focusArticleId, Down, Home).
+     * The long cached article is the one seed article taller than the 1280x800 reader.
+     */
+    @Test
+    fun `DSK-010 reader and article list keyboard`() {
+        val flow = e2e.start(Seed.ReaderMode)
+        val firstRow = flow.awaitTagPrefix("article_row_").minBy { it.bounds.y }.testTag
+
+        flow.openArticle(READER_LONG_ID)
+        flow.awaitText(READER_LONG_PARAGRAPH, exact = false)
+        val titleY = flow.awaitReaderTitle(READER_LONG_TITLE).bounds.y
+        flow.key(KeyEvent.VK_PAGE_DOWN)
+        flow.await("the reader scrolled down") {
+            flow.readerTitle()?.takeIf { !it.isOnScreen || it.bounds.y < titleY }
+        }
+        flow.key(KeyEvent.VK_HOME)
+        flow.await("the reader back at the top") {
+            flow.readerTitle()?.takeIf { it.isOnScreen && it.bounds.y == titleY }
+        }
+
+        flow.key(KeyEvent.VK_ESCAPE)
+        val openRow = flow.articleRow(READER_LONG_ID)
+        flow.awaitFocusedArticleRow("the open article's row focused") { it == openRow }
+        flow.key(KeyEvent.VK_DOWN)
+        flow.awaitFocusedArticleRow("another article row focused") { it != openRow }
+        flow.key(KeyEvent.VK_HOME)
+        flow.awaitFocusedArticleRow("the first article row focused") { it == firstRow }
+    }
+
+    private fun com.prof18.feedflow.desktop.e2e.harness.Flow.readerTitle() =
+        nodes().firstOrNull { it.texts == listOf(READER_LONG_TITLE) && it.key.startsWith(MAIN_WINDOW_KEY) }
+
+    private fun com.prof18.feedflow.desktop.e2e.harness.Flow.awaitFocusedArticleRow(
+        what: String,
+        matches: (String) -> Boolean,
+    ) {
+        await(what) {
+            nodes().firstOrNull { node ->
+                node.isFocused && node.testTag?.let { it.startsWith("article_row_") && matches(it) } == true
+            }
+        }
+    }
+
     private fun com.prof18.feedflow.desktop.e2e.harness.Flow.treeRows(): List<String> =
         nodes().filter { it.role == "Tab" && it.key.startsWith("window:1:0:") && it.isOnScreen }
             .sortedBy { it.bounds.y }
@@ -255,5 +301,9 @@ class DesktopOnlyFlowsTest {
         const val READER_SUCCESS_TITLE = "E2E Reader Mode Success Article: Interstitium"
         const val READER_PARAGRAPH = "E2E cached reader content loaded from the seed fixture."
         const val READER_IMAGE_ALT = "E2E reader image"
+        const val READER_LONG_ID = "e2e-article-reader-long"
+        const val MAIN_WINDOW_KEY = "window:1:"
+        const val READER_LONG_PARAGRAPH = "E2E long reader filler paragraph 01."
+        const val READER_LONG_TITLE = "E2E Reader Mode Long Article: Scroll Retention"
     }
 }

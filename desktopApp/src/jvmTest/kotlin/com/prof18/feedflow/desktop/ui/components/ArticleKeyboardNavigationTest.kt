@@ -3,10 +3,15 @@ package com.prof18.feedflow.desktop.ui.components
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsFocused
+import androidx.compose.ui.test.assertIsNotFocused
+import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -30,6 +35,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.junit.runners.Parameterized
 import kotlin.test.assertEquals
+import kotlin.test.assertNull
 
 @RunWith(Parameterized::class)
 class ArticleKeyboardNavigationTest(private val layout: FeedLayout) {
@@ -120,6 +126,90 @@ class ArticleKeyboardNavigationTest(private val layout: FeedLayout) {
         for (index in ITEM_COUNT - 2 downTo 0) {
             row(index + 1).performKeyInput { pressKey(Key.DirectionUp) }
             row(index).assertIsDisplayed().assertIsFocused()
+        }
+    }
+
+    @Test
+    fun `page home and end keys move focus through the list`() {
+        setKeyboardList()
+        fun row(index: Int) = rule.onNodeWithTag("article_row_keyboard_$index")
+        row(0).requestFocus()
+        row(0).performKeyInput { pressKey(Key.MoveEnd) }
+        row(ITEM_COUNT - 1).assertIsDisplayed().assertIsFocused()
+        row(ITEM_COUNT - 1).performKeyInput { pressKey(Key.MoveHome) }
+        row(0).assertIsDisplayed().assertIsFocused()
+        row(0).performKeyInput { pressKey(Key.PageDown) }
+        row(0).assertIsNotFocused()
+        rule.onNode(isFocused()).performKeyInput { pressKey(Key.MoveHome) }
+        row(0).assertIsDisplayed().assertIsFocused()
+    }
+
+    @Test
+    fun `a focus request focuses and reveals its article once`() {
+        val lastId = "keyboard_${ITEM_COUNT - 1}"
+        var focusArticleId by mutableStateOf<String?>(lastId)
+        setKeyboardList(
+            focusArticleId = { focusArticleId },
+            onArticleFocused = { focusArticleId = null },
+        )
+        rule.onNodeWithTag("article_row_$lastId").assertIsDisplayed().assertIsFocused()
+        rule.runOnIdle { assertNull(focusArticleId) }
+    }
+
+    @Test
+    fun `a focus request for an article no longer listed focuses a row`() {
+        var focusArticleId by mutableStateOf<String?>("missing")
+        setKeyboardList(
+            focusArticleId = { focusArticleId },
+            onArticleFocused = { focusArticleId = null },
+        )
+        rule.onNodeWithTag("article_row_keyboard_0").assertIsDisplayed().assertIsFocused()
+        rule.runOnIdle { assertNull(focusArticleId) }
+    }
+
+    private fun setKeyboardList(
+        focusArticleId: () -> String? = { null },
+        onArticleFocused: () -> Unit = {},
+    ) {
+        val items = (0 until ITEM_COUNT).map { index ->
+            ArticleRowTest.article.copy(
+                id = "keyboard_$index",
+                url = "https://example.com/article/$index",
+                title = "Keyboard article $index",
+            )
+        }.toImmutableList()
+        rule.setContent {
+            CompositionLocalProvider(LocalFeedFlowStrings provides EnFeedFlowStrings) {
+                FeedFlowTheme(darkTheme = true, useOledTheme = true) {
+                    Box(Modifier.size(width = 720.dp, height = 280.dp)) {
+                        DesktopArticleList(
+                            feedItems = items,
+                            nextFeedState = NextFeedDisplayState.NextFeedDisplayDisabledState,
+                            feedFontSize = FeedFontSizes(),
+                            feedLayout = layout,
+                            currentFeedFilter = FeedFilter.Timeline,
+                            shareMenuLabel = EnFeedFlowStrings.menuCopyLink,
+                            shareCommentsMenuLabel = EnFeedFlowStrings.menuCopyLinkComments,
+                            swipeActions = SwipeActions(SwipeActionType.NONE, SwipeActionType.NONE),
+                            onVisibleFeedItemsChanged = {},
+                            requestMoreItems = {},
+                            onFeedItemClick = {},
+                            onOpenInBrowser = {},
+                            onBookmarkClick = { _, _ -> },
+                            onReadStatusClick = { _, _ -> },
+                            onCommentClick = {},
+                            markAllAsRead = {},
+                            onShareClick = {},
+                            onOpenFeedSettings = {},
+                            onOpenFeedWebsite = {},
+                            onNavigateNext = {},
+                            showFooter = false,
+                            focusArticleId = focusArticleId(),
+                            onArticleFocused = onArticleFocused,
+                        )
+                    }
+                }
+            }
         }
     }
 

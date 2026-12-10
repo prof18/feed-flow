@@ -19,6 +19,7 @@ import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridCells
 import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridItemSpan
 import androidx.compose.foundation.lazy.staggeredgrid.rememberLazyStaggeredGridState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
@@ -34,11 +35,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
-import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.isAltPressed
+import androidx.compose.ui.input.key.isCtrlPressed
+import androidx.compose.ui.input.key.isMetaPressed
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.unit.dp
 import com.prof18.feedflow.core.model.FeedFilter
 import com.prof18.feedflow.core.model.FeedFontSizes
@@ -101,6 +105,8 @@ internal fun DesktopArticleList(
     markAllAsReadEnabled: Boolean = true,
     revealArticleId: String? = null,
     onArticleRevealed: () -> Unit = {},
+    focusArticleId: String? = null,
+    onArticleFocused: () -> Unit = {},
 ) {
     val ids = remember(feedItems) { feedItems.map { it.id }.toImmutableList() }
     val normalizedLayout = if (feedLayout == FeedLayout.GRID) FeedLayout.BIG_IMAGE else feedLayout
@@ -136,6 +142,17 @@ internal fun DesktopArticleList(
         )
 
         val visibleKeys = { visibleArticleKeys(useGrid, listState, gridState, latestIds) }
+        FocusArticleEffect(
+            focusArticleId = focusArticleId,
+            ids = latestIds,
+            fallbackId = focusedId,
+            useGrid = useGrid,
+            listState = listState,
+            gridState = gridState,
+            focusRequesters = focusRequesters,
+            onFocusTarget = { focusedId = it },
+            onArticleFocused = onArticleFocused,
+        )
         LaunchedEffect(listState, gridState, useGrid, currentFeedFilter) {
             snapshotFlow { visibleArticles(latestIds, visibleKeys()) }
                 .distinctUntilChanged()
@@ -277,11 +294,9 @@ private fun rememberArticleKeyboardModifier(
     val currentItems by rememberUpdatedState(latestItems)
     return Modifier.onPreviewKeyEvent { event ->
         if (event.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
-        val delta = when (event.key) {
-            Key.DirectionDown -> 1
-            Key.DirectionUp -> -1
-            else -> return@onPreviewKeyEvent false
-        }
+        if (event.isCtrlPressed || event.isAltPressed || event.isMetaPressed) return@onPreviewKeyEvent false
+        val delta = articleFocusDelta(event.key, visibleArticles(ids, visibleKeys()).size, ids.size)
+            ?: return@onPreviewKeyEvent false
         val nextId = moveArticleFocus(ids, focusedId, delta) ?: return@onPreviewKeyEvent false
         onFocusedIdChange(nextId)
         scope.launch {
@@ -336,6 +351,41 @@ private fun ArticleFooter(
 
 private val GridCellWidth = 280.dp
 private val GridMinimumWidth = 576.dp
+
+@Composable
+private fun FocusArticleEffect(
+    focusArticleId: String?,
+    ids: ImmutableList<String>,
+    fallbackId: String?,
+    useGrid: Boolean,
+    listState: LazyListState,
+    gridState: LazyStaggeredGridState,
+    focusRequesters: Map<String, FocusRequester>,
+    onFocusTarget: (String) -> Unit,
+    onArticleFocused: () -> Unit,
+) {
+    val focusManager = LocalFocusManager.current
+    val latestOnFocusTarget by rememberUpdatedState(onFocusTarget)
+    val latestOnArticleFocused by rememberUpdatedState(onArticleFocused)
+    LaunchedEffect(focusArticleId, useGrid) {
+        val requestedId = focusArticleId ?: return@LaunchedEffect
+        // The article can leave the list while it is open (filters, mark as read); focus still returns to a row.
+        val targetId = requestedId.takeIf { it in ids }
+            ?: fallbackId?.takeIf { it in ids }
+            ?: ids.firstOrNull()
+        val requester = targetId?.let {
+            latestOnFocusTarget(it)
+            val index = ids.indexOf(it)
+            if (useGrid) gridState.revealItem(index) else listState.revealItem(index)
+            withFrameNanos { }
+            focusRequesters[it]
+        }
+        // With no row to take focus, release the reader's so the window surface takes it instead.
+        if (requester != null) requester.requestFocus() else focusManager.clearFocus(force = true)
+        latestOnArticleFocused()
+    }
+    DisposableEffect(Unit) { onDispose { latestOnArticleFocused() } }
+}
 
 @Composable
 private fun RevealArticleEffect(

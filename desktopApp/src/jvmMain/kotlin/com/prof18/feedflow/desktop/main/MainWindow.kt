@@ -330,6 +330,7 @@ private fun FrameWindowScope.MainWindowContent(
         }
 
         val backStack = remember { mutableStateListOf<NavKey>(Home) }
+        var listFocusArticleId by remember { mutableStateOf<String?>(null) }
         val navigateBack: () -> Unit = {
             if (backStack.size > 1) {
                 backStack.removeLastOrNull()
@@ -348,6 +349,7 @@ private fun FrameWindowScope.MainWindowContent(
             MainWindowSurface(
                 modifier = Modifier.fillMaxSize().testTag(MainWindowE2eIds.SURFACE),
                 onSearch = onSearch,
+                requestInitialFocus = listFocusArticleId == null,
             ) {
                 Box {
                     NavDisplay(
@@ -373,6 +375,8 @@ private fun FrameWindowScope.MainWindowContent(
                             screens(
                                 backStack = backStack,
                                 navigateBack = navigateBack,
+                                listFocusArticleId = { listFocusArticleId },
+                                onListFocusArticleIdChange = { listFocusArticleId = it },
                                 homeViewModel = homeViewModel,
                                 homeListStateStore = homeListStateStore,
                                 snackbarHostState = snackbarHostState,
@@ -492,6 +496,8 @@ private fun MarkAllReadDialog(
 private fun EntryProviderScope<NavKey>.screens(
     backStack: MutableList<NavKey>,
     navigateBack: () -> Unit,
+    listFocusArticleId: () -> String?,
+    onListFocusArticleIdChange: (String?) -> Unit,
     homeViewModel: HomeViewModel,
     homeListStateStore: DesktopHomeListStateStore,
     snackbarHostState: DesktopFeedbackState,
@@ -521,6 +527,8 @@ private fun EntryProviderScope<NavKey>.screens(
             onFeedSuggestionsClick = {
                 dialogWindowNavigator.openFeedSuggestions()
             },
+            listFocusArticleId = listFocusArticleId,
+            onListFocusArticleIdChange = onListFocusArticleIdChange,
         )
     }
 
@@ -555,6 +563,10 @@ private fun EntryProviderScope<NavKey>.screens(
             ReaderModeScreen(
                 feedItemUrlInfo = feedItemUrlInfo,
                 navigateBack = navigateBack,
+                onEscape = { articleId ->
+                    if (backStack.getOrNull(backStack.lastIndex - 1) == Home) onListFocusArticleIdChange(articleId)
+                    navigateBack()
+                },
             )
         }
     }

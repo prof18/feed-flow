@@ -65,6 +65,8 @@ internal fun HomeScreen(
     onAddFeedClick: () -> Unit,
     onEditFeedClick: (FeedSource) -> Unit,
     onFeedSuggestionsClick: () -> Unit = {},
+    listFocusArticleId: () -> String? = { null },
+    onListFocusArticleIdChange: (String?) -> Unit = {},
 ) {
     val scope = rememberCoroutineScope()
     val changeFeedCategoryViewModel = koinViewModel<ChangeFeedCategoryViewModel>()
@@ -407,6 +409,8 @@ internal fun HomeScreen(
             onAccountsClick = onAccountsClick,
             revealArticleId = timelineRevealId,
             onArticleRevealed = onArticleRevealed,
+            listFocusArticleId = listFocusArticleId(),
+            onListFocusArticleIdChange = onListFocusArticleIdChange,
         )
     } else {
         DesktopSinglePaneHomeScaffold(
@@ -424,6 +428,8 @@ internal fun HomeScreen(
             onAccountsClick = onAccountsClick,
             revealArticleId = timelineRevealId,
             onArticleRevealed = onArticleRevealed,
+            listFocusArticleId = listFocusArticleId(),
+            onListFocusArticleIdChange = onListFocusArticleIdChange,
         )
     }
 }

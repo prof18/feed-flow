@@ -3,9 +3,9 @@ title: "How do I report a bug or ask for a feature?"
 weight: 300
 ---
 
-- **In the app**: **Settings → About & support → Report issue** opens an email
-  with your platform, app version and sync account already filled in. Describe
-  the problem and include the link of the feed involved.
+- **In the app**: **Settings → About & help → Report issue** opens an email with
+  your platform, app version and sync account already filled in. Describe the
+  problem and include the link of the feed involved.
 - **By email**: use **Send an email** at the bottom of the [FAQ page](/faq/),
   and mention your platform and app version.
 - **On GitHub**: [open an issue](https://github.com/prof18/feed-flow/issues) to

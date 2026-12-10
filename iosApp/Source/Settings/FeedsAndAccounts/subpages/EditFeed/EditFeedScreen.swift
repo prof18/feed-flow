@@ -29,6 +29,7 @@ struct EditFeedScreen: View {
     @State private var isAddingFeed = false
     @State private var feedURL = ""
     @State private var feedName = ""
+    @State private var savedFeedName = ""
     @State private var articleOpenMode = ArticleOpenMode.default
     @State private var isHidden = false
     @State private var isHideImagesEnabled = false
@@ -48,6 +49,7 @@ struct EditFeedScreen: View {
             EditFeedScreenContent(
                 feedURL: $feedURL,
                 feedName: $feedName,
+                savedFeedName: savedFeedName,
                 canEditUrl: vmStoreOwner.instance.canEditUrl(),
                 showError: showError,
                 errorMessage: errorMessage,
@@ -153,6 +155,11 @@ struct EditFeedScreen: View {
             .task {
                 for await state in vmStoreOwner.instance.feedNameState {
                     self.feedName = state
+                }
+            }
+            .task {
+                for await state in vmStoreOwner.instance.savedFeedTitleState {
+                    self.savedFeedName = state
                 }
             }
             .task {

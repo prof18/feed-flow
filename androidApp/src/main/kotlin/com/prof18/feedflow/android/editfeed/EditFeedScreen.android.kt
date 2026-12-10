@@ -62,6 +62,7 @@ internal fun EditScreen(
     var verificationDialogUrl by remember { mutableStateOf<String?>(null) }
     DisposableEffect(viewModel) { onDispose { viewModel.cancelRecovery() } }
     val feedName by viewModel.feedNameState.collectAsStateWithLifecycle()
+    val savedFeedName by viewModel.savedFeedTitleState.collectAsStateWithLifecycle()
     val feedSourceSettings by viewModel.feedSourceSettingsState.collectAsStateWithLifecycle()
     val youTubeOptions by viewModel.youTubeOptionsState.collectAsStateWithLifecycle()
     var showLoading by remember { mutableStateOf(false) }
@@ -187,6 +188,7 @@ internal fun EditScreen(
         EditFeedContent(
             feedUrl = feedUrl,
             feedName = feedName,
+            savedFeedName = savedFeedName,
             showError = showError,
             errorMessage = errorMessage,
             showLoading = showLoading,
@@ -317,6 +319,7 @@ private fun EditScreenPreview() {
             EditFeedContent(
                 feedUrl = "https://www.ablog.com/feed",
                 feedName = "Feed Name",
+                savedFeedName = "Feed Name",
                 showError = false,
                 showLoading = false,
                 errorMessage = "",

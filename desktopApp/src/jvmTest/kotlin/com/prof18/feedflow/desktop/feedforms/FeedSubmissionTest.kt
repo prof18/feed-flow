@@ -360,6 +360,7 @@ class FeedSubmissionTest {
         EditFeedForm(
             feedUrl = "https://example.test/feed.xml",
             feedName = name,
+            savedFeedName = name,
             showError = error.isNotEmpty(),
             showLoading = loading,
             errorMessage = error,

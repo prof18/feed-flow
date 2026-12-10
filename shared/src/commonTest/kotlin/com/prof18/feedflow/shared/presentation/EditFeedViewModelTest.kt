@@ -227,6 +227,19 @@ class EditFeedViewModelTest : KoinTestBase() {
     }
 
     @Test
+    fun `savedFeedTitleState keeps the stored title while the name field is edited`() = runTest {
+        val feedSource = createFeedSource(id = "source-saved-title", title = "Old Name")
+        insertFeedSource(feedSource)
+
+        viewModel.loadFeedToEdit(feedSource)
+        advanceUntilIdle()
+        viewModel.updateFeedNameTextFieldValue("")
+        advanceUntilIdle()
+
+        assertEquals("Old Name", viewModel.savedFeedTitleState.value)
+    }
+
+    @Test
     fun `hasUnsavedChangesState follows the URL`() = runTest {
         val feedSource = createFeedSource(id = "source-dirty-url", title = "Url Feed")
         insertFeedSource(feedSource)

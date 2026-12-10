@@ -192,6 +192,8 @@ private fun HideShortsOption(options: YouTubeOptionsState, enabled: Boolean, onT
 internal fun EditFeedForm(
     feedUrl: String,
     feedName: String,
+    /** The stored title, so the delete confirmation names the feed even while its name field is being edited. */
+    savedFeedName: String,
     showError: Boolean,
     showLoading: Boolean,
     errorMessage: String,
@@ -331,7 +333,7 @@ internal fun EditFeedForm(
             ) { FeedSubmitLabel(strings.actionSave, showLoading) }
         },
     )
-    DeleteFeedConfirmation(showDeleteDialog, feedName, onDismissDeleteDialog, onConfirmDelete)
+    DeleteFeedConfirmation(showDeleteDialog, savedFeedName, onDismissDeleteDialog, onConfirmDelete)
 }
 
 @Composable

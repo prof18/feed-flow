@@ -40,6 +40,8 @@ import com.prof18.feedflow.core.model.YouTubeOptionsState
 fun EditFeedContent(
     feedUrl: String,
     feedName: String,
+    /** The stored title, so the delete confirmation names the feed even while its name field is being edited. */
+    savedFeedName: String,
     showError: Boolean,
     showLoading: Boolean,
     errorMessage: String,
@@ -71,7 +73,7 @@ fun EditFeedContent(
     if (showDeleteDialog) {
         var deleteInProgressState by remember(showDeleteDialog) { mutableStateOf(false) }
         DeleteFeedSourceDialog(
-            feedName = feedName,
+            feedName = savedFeedName,
             isDeleting = deleteInProgressState,
             onConfirm = {
                 deleteInProgressState = true

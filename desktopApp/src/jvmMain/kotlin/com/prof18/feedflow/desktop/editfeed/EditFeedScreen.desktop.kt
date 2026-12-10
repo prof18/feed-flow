@@ -45,6 +45,7 @@ private fun EditFeedScreenContent(feedSource: FeedSource, onCloseRequest: () -> 
     SideEffect(feedSource) { vm.loadFeedToEdit(feedSource) }
     val url by vm.feedUrlState.collectAsState()
     val name by vm.feedNameState.collectAsState()
+    val savedName by vm.savedFeedTitleState.collectAsState()
     val settings by vm.feedSourceSettingsState.collectAsState()
     val youTubeOptions by vm.youTubeOptionsState.collectAsState()
     val categories by vm.categoriesState.collectAsState()
@@ -98,7 +99,7 @@ private fun EditFeedScreenContent(feedSource: FeedSource, onCloseRequest: () -> 
         }
     }
     EditFeedForm(
-        feedUrl = url, feedName = name, showError = showError, showLoading = loading,
+        feedUrl = url, feedName = name, savedFeedName = savedName, showError = showError, showLoading = loading,
         errorMessage = error, canEditUrl = vm.canEditUrl(), categoriesState = categories,
         feedSourceSettings = settings,
         onFeedUrlUpdated = vm::updateFeedUrlTextFieldValue,

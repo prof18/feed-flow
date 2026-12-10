@@ -38,6 +38,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -71,6 +72,11 @@ class EditFeedViewModel internal constructor(
 
     private val feedNameMutableState = MutableStateFlow("")
     val feedNameState = feedNameMutableState.asStateFlow()
+
+    /** The stored title, which names the feed in the delete confirmation while the name field is being edited. */
+    val savedFeedTitleState: StateFlow<String> = originalFeedSourceState
+        .map { it?.title.orEmpty() }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, "")
 
     private val feedSourceSettingsMutableState = MutableStateFlow(FeedSourceSettings())
     val feedSourceSettingsState = feedSourceSettingsMutableState.asStateFlow()

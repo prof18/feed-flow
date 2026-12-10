@@ -140,6 +140,7 @@ class FeedFormNotificationToggleTest {
                     EditFeedContent(
                         feedUrl = "https://www.ablog.com/feed",
                         feedName = "Feed Name",
+                        savedFeedName = "Feed Name",
                         showError = false,
                         showLoading = false,
                         errorMessage = "",

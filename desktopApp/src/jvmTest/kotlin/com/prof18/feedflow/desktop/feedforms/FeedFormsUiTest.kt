@@ -85,6 +85,7 @@ class FeedFormsUiTest {
                         EditFeedForm(
                             feedUrl = "https://example.test/feed.xml",
                             feedName = "Example",
+                            savedFeedName = "Example",
                             showError = false,
                             showLoading = false,
                             errorMessage = "",
@@ -171,6 +172,7 @@ class FeedFormsUiTest {
                     EditFeedForm(
                         feedUrl = feedUrl,
                         feedName = feedName,
+                        savedFeedName = feedName,
                         showError = false,
                         showLoading = false,
                         errorMessage = "",
@@ -251,6 +253,7 @@ class FeedFormsUiTest {
                     EditFeedForm(
                         feedUrl = "https://example.com/feed",
                         feedName = "Example",
+                        savedFeedName = "Example",
                         showError = false,
                         showLoading = false,
                         errorMessage = "",
@@ -288,6 +291,7 @@ class FeedFormsUiTest {
                     EditFeedForm(
                         feedUrl = feedUrl,
                         feedName = feedName,
+                        savedFeedName = feedName,
                         showError = false,
                         showLoading = false,
                         errorMessage = "",

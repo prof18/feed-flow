@@ -17,6 +17,8 @@ struct EditFeedScreenContent: View {
 
     @Binding var feedURL: String
     @Binding var feedName: String
+    /// The stored title, so the delete confirmation names the feed even while its name field is being edited.
+    let savedFeedName: String
     /// False for server-synced accounts (FreshRSS, Miniflux, Feedbin, BazQux), where the server owns the URL.
     let canEditUrl: Bool
     let showError: Bool
@@ -230,7 +232,7 @@ struct EditFeedScreenContent: View {
             )
             .snackbarPresentationSurface()
         }
-        .alert(feedFlowStrings.deleteNamedTitle(feedName), isPresented: $showDeleteFeedDialog) {
+        .alert(feedFlowStrings.deleteNamedTitle(savedFeedName), isPresented: $showDeleteFeedDialog) {
             Button(feedFlowStrings.cancelButton, role: .cancel) { }
             Button(feedFlowStrings.deleteFeed, role: .destructive) {
                 onDeleteFeed()

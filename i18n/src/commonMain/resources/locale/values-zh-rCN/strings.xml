@@ -643,4 +643,13 @@
     <string name="settings_read_articles_right_away_disabled">当“滚动时标记为已读”开启时不可用，因此当您滚动时文章会保持在原位。</string>
     <string name="settings_read_articles_right_away_disabled_note">当“滚动时标记为已读”开启时立即隐藏不可用，因此当您滚动时文章会保持在原位。</string>
     <string name="settings_notification_mode_article_desc">每篇新文章显示一条通知，带标题和图片（如有）。</string>
+    <string name="no_feeds_yet_title">尚无订阅源</string>
+    <string name="sync_with_account_button">与账号同步</string>
+    <string name="feed_suggestions_link">订阅源建议</string>
+    <string name="import_from_opml_button">从 OPML 导入</string>
+    <string name="remove_blocked_word">移除 %s</string>
+    <string name="remove_blocked_word_confirmation_title">移除屏蔽词？</string>
+    <string name="remove_blocked_word_confirmation_message">包含“%s”的文章将再次显示。</string>
+    <string name="remove_blocked_word_button">移除</string>
+    <string name="dropbox_auth_retry">Dropbox 不再接受 FeedFlow 的访问。要保持同步，请前往账号，取消关联 Dropbox ，然后重新关联。</string>
 </resources>

@@ -148,7 +148,8 @@ class SmokeFlowsTest {
 
     // search button: desktop home toolbar (searchButtonContentDescription)
     // query field: desktop ui/components/DesktopSearchScreenContent.kt:283 (search-query)
-    // Bookmarks filter: desktop ui/components/DesktopSearchScreenContent.kt (searchFilterBookmarks)
+    // Unread and Bookmarks filters: desktop ui/components/DesktopSearchScreenContent.kt
+    // (searchFilterUnread, searchFilterBookmarks)
     @Test
     fun `SM-006 search core`() {
         val flow = e2e.start(Seed.ContentRich)
@@ -158,6 +159,13 @@ class SmokeFlowsTest {
         flow.typeIntoFocused("Pixel")
         flow.awaitText(SEED_BOOKMARKED_UNREAD_TITLE)
         flow.awaitText(ARTICLE_WITH_COMMENTS)
+
+        flow.click(
+            flow.await("Unread search filter") {
+                flow.nodes().firstOrNull { it.role == "RadioButton" && flow.strings.searchFilterUnread in it.texts }
+            },
+        )
+        flow.awaitText(SEED_BOOKMARKED_UNREAD_TITLE)
 
         flow.click(
             flow.await("Bookmarks search filter") {

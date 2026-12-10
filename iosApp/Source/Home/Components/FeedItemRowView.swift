@@ -91,99 +91,18 @@ struct FeedItemRowView: View {
     .buttonStyle(.plain)
     .accessibilityIdentifier(FeedItemAccessibilityIdentifiers.row(feedItem.id))
     .accessibilityValue(feedItem.accessibilityState(strings: feedFlowStrings) ?? "")
-    .accessibilityActions {
-      if !hasSwipeAction(.toggleReadStatus) {
-        Button(feedItem.isRead ? feedFlowStrings.menuMarkAsUnread : feedFlowStrings.menuMarkAsRead) {
-          onReadStatusClick(FeedItemId(id: feedItem.id), !feedItem.isRead)
-        }
-      }
-      if !hasSwipeAction(.toggleBookmarkStatus) {
-        Button(feedItem.isBookmarked ? feedFlowStrings.menuRemoveFromBookmark : feedFlowStrings.menuAddToBookmark) {
-          onBookmarkClick(FeedItemId(id: feedItem.id), !feedItem.isBookmarked)
-        }
-      }
-    }
     .id(feedItem.id)
     .listRowInsets(EdgeInsets())
     .hoverEffect()
-    .swipeActions(edge: .trailing) {
-      if allowsSwipeActions && swipeActions.leftSwipeAction != .none {
-        swipeActionButton(for: swipeActions.leftSwipeAction)
-      }
-    }
-    .swipeActions(edge: .leading) {
-      if allowsSwipeActions && swipeActions.rightSwipeAction != .none {
-        swipeActionButton(for: swipeActions.rightSwipeAction)
-      }
-    }
-  }
-
-  private func hasSwipeAction(_ type: SwipeActionType) -> Bool {
-    allowsSwipeActions &&
-      (swipeActions.leftSwipeAction == type || swipeActions.rightSwipeAction == type)
-  }
-
-  @ViewBuilder
-  private func swipeActionButton(for action: SwipeActionType) -> some View {
-    switch action {
-    case .toggleReadStatus:
-      createSwipeButton(
-        action: { onReadStatusClick(FeedItemId(id: feedItem.id), !feedItem.isRead) },
-        isToggled: feedItem.isRead,
-        toggledImageName: "envelope.badge",
-        untoggledImageName: "envelope.open",
-        accessibilityLabel: feedItem.isRead ? feedFlowStrings.menuMarkAsUnread : feedFlowStrings.menuMarkAsRead
+    .modifier(
+      FeedItemSwipeActions(
+        feedItem: feedItem,
+        swipeActions: swipeActions,
+        allowsSwipeActions: allowsSwipeActions,
+        onBookmarkClick: onBookmarkClick,
+        onReadStatusClick: onReadStatusClick
       )
-    case .toggleBookmarkStatus:
-      createSwipeButton(
-        action: { onBookmarkClick(FeedItemId(id: feedItem.id), !feedItem.isBookmarked) },
-        isToggled: feedItem.isBookmarked,
-        toggledImageName: "bookmark.slash",
-        untoggledImageName: "bookmark",
-        accessibilityLabel: feedItem.isBookmarked
-          ? feedFlowStrings.menuRemoveFromBookmark
-          : feedFlowStrings.menuAddToBookmark
-      )
-    case .openInBrowser:
-      // URL-less items have nothing to open in a browser.
-      if feedItem.url.isEmpty {
-        EmptyView()
-      } else {
-        createSwipeButton(
-          action: openItemInBrowser,
-          systemImageName: "globe"
-        )
-      }
-    case .none:
-      EmptyView()
-    @unknown default:
-      EmptyView()
-    }
-  }
-
-  @ViewBuilder
-  private func createSwipeButton(
-    action: @escaping () -> Void,
-    isToggled: Bool,
-    toggledImageName: String,
-    untoggledImageName: String,
-    accessibilityLabel: String
-  ) -> some View {
-    Button(action: action) {
-      Image(systemName: isToggled ? toggledImageName : untoggledImageName)
-    }
-    .accessibilityLabel(accessibilityLabel)
-  }
-
-  @ViewBuilder
-  private func createSwipeButton(
-    action: @escaping () -> Void,
-    systemImageName: String
-  ) -> some View {
-    Button(action: action) {
-      Image(systemName: systemImageName)
-    }
-    .accessibilityLabel(feedFlowStrings.readerModeFallbackOpenBrowserButton)
+    )
   }
 
   private func openReaderMode(_ urlInfo: FeedItemUrlInfo) {
@@ -195,30 +114,6 @@ struct FeedItemRowView: View {
       appState.openInAppBrowser(url: url)
     } else {
       openURL(browserSelector.getUrlForArticleBrowser(stringUrl: urlInfo.url))
-    }
-  }
-
-  private func openItemInBrowser() {
-    guard let url = URL(string: feedItem.url) else {
-      return
-    }
-
-    let mode = BrowserResolver.shared.browserActionMode(
-      feedMode: feedItem.feedSource.articleOpenMode,
-      globalMode: browserSelector.articleOpenMode()
-    )
-    if browserSelector.opensArticleInApp(for: mode), browserSelector.isValidForInAppBrowser(url) {
-      self.appState.openInAppBrowser(url: url)
-    } else {
-      openURL(browserSelector.getUrlForArticleBrowser(stringUrl: feedItem.url))
-    }
-
-    markAsReadIfNeeded()
-  }
-
-  private func markAsReadIfNeeded() {
-    if !feedItem.isRead {
-      onReadStatusClick(FeedItemId(id: feedItem.id), true)
     }
   }
 }

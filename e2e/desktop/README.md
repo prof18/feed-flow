@@ -93,6 +93,7 @@ The app reads these properties only in debug builds. A passing test deletes its 
 | REG-137 | 137-reading-behavior-browser-selector-persistence.yaml | Desktop opens links in the system default browser; BrowserManager.kt has no browser list. |
 | REG-156 | 156-feed-source-reorder-smoke.yaml | Feature not in the desktop app: there is no feed list screen in Settings (`grep -rln "feedSourceList" desktopApp/src/jvmMain` prints nothing); desktop reorders in the sidebar, covered by REG-157. |
 | REG-164 | 164-drawer-swipe-gesture.yaml | Android edge-swipe gesture; desktop has no drawer gesture in the two-pane layout. |
+| REG-193 | 193-search-swipe-actions.yaml | Desktop search turns swipe actions off (`DesktopSearchScreenContent.kt` passes `SwipeActionType.NONE`). |
 | REG-111 | 111-reader-image-viewer.yaml | Feature not in the desktop app: no reader image viewer (`grep -rli "imageViewer" desktopApp/src/jvmMain` prints nothing; the viewer is Android's `ReaderModeE2eIds.IMAGE_VIEWER`). |
 | REG-165 | ios/regression/165-ios-reader-scroll-retention.yaml | iOS background/foreground cycle. |
 | REG-166 | 166-reader-rotation-retention.yaml | Device rotation. |

@@ -120,8 +120,6 @@
     <string name="settings_reduce_motion">Reduzir movimento e animações</string>
     <string name="search_no_data">Nenhuma ocorrência para %s.</string>
     <string name="search_placeholder">Buscar…</string>
-    <string name="search_hint_title">Digite…</string>
-    <string name="search_hint_subtitle">os resultados aparecerão automaticamente</string>
     <string name="search_filter_all">Todos</string>
     <string name="search_filter_read">Lido</string>
     <string name="search_filter_bookmarks">Favoritos</string>

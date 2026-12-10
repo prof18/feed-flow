@@ -79,8 +79,6 @@
     <string name="in_app_browser">متصفح داخل التطبيق</string>
     <string name="search_no_data">لا توجد نتائج مطابقة لـ %s.</string>
     <string name="search_placeholder">بحث…</string>
-    <string name="search_hint_title">ابدأ الكتابة…</string>
-    <string name="search_hint_subtitle">ستظهر النتائج تلقائيًا</string>
     <string name="link_copied_success">تم نسخ الرابط بنجاح!</string>
     <string name="settings_title_feed">الخلاصة</string>
     <string name="settings_accounts">الحسابات</string>

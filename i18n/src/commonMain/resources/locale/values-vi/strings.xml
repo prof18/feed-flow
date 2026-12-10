@@ -27,8 +27,6 @@
     <string name="import_dialog_title">Chọn file OPML</string>
     <string name="action_save">Lưu</string>
     <string name="rename_feed_source_name_button">Đổi tên</string>
-    <string name="search_hint_title">Bắt đầu nhập…</string>
-    <string name="search_hint_subtitle">kết quả sẽ hiện tự động</string>
     <string name="link_copied_success">Đã sao chép liên kết!</string>
     <string name="settings_accounts">Tài khoản</string>
     <string name="settings_help_title">Trợ giúp</string>

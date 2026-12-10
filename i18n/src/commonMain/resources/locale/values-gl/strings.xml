@@ -52,7 +52,6 @@
     <string name="about_menu_contribute_translations">Axuda a traducir</string>
     <string name="search_no_data">Sen resultados para %s.</string>
     <string name="search_placeholder">Buscar…</string>
-    <string name="search_hint_title">Escribe…</string>
     <string name="settings_title_feed">Canle</string>
     <string name="account_disconnect_button">Desconectar</string>
     <string name="last_download">Última descarga: %s</string>
@@ -98,7 +97,6 @@
     <string name="settings_toggle_show_read_articles">Mostrar nas listas os artigos lidos</string>
     <string name="no_feed_modal_message">Podes engadir manualmente unha canle, tamén podes importar as túas subscricións desde outro lector RSS, ou tamén podes sincronizar a conta con outro dispositivo (ferramenta en fase beta).</string>
     <string name="read_articles_empty_screen_message">Nada por aquí, hora de comezar a ler!</string>
-    <string name="search_hint_subtitle">os resultados aparecerán automaticamente</string>
     <string name="account_connect_button">Conectar</string>
     <string name="backup_button">Copia de apoio</string>
     <string name="link_copied_success">Ligazón copiada correctamente!</string>

@@ -7,6 +7,8 @@ enum SearchAccessibilityIdentifiers {
             return "search_filter_current_feed"
         case .all:
             return "search_filter_all"
+        case .unread:
+            return "search_filter_unread"
         case .read:
             return "search_filter_read"
         case .bookmarks:

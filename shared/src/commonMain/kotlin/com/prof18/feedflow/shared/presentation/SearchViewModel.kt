@@ -10,6 +10,7 @@ import com.prof18.feedflow.core.model.FeedItemDisplaySettings
 import com.prof18.feedflow.core.model.FeedItemId
 import com.prof18.feedflow.core.model.SearchFilter
 import com.prof18.feedflow.core.model.SearchState
+import com.prof18.feedflow.core.model.SwipeActions
 import com.prof18.feedflow.db.Search
 import com.prof18.feedflow.shared.data.FeedAppearanceSettingsRepository
 import com.prof18.feedflow.shared.domain.feed.ArticleNavigationRepository
@@ -78,6 +79,7 @@ class SearchViewModel internal constructor(
 
     private val mappingSettings = feedAppearanceSettingsRepository.getFeedItemMappingSettings()
     val feedFontSizeState: StateFlow<FeedFontSizes> = feedFontSizeRepository.feedFontSizeState
+    val swipeActions: StateFlow<SwipeActions> = feedAppearanceSettingsRepository.swipeActions
     val feedItemDisplaySettings: StateFlow<FeedItemDisplaySettings> = combine(
         feedAppearanceSettingsRepository.hideUnreadDot,
         feedAppearanceSettingsRepository.hideFeedSource,
@@ -262,16 +264,23 @@ class SearchViewModel internal constructor(
 
     private fun search(request: SearchRequest) {
         if (request != currentSearchRequest) return
+        val shownIds = mutableSetOf<String>()
         searchJob = viewModelScope.launch {
             try {
                 searchFeeds(request.query, request.feedFilter).collect { foundFeed ->
                     if (request != currentSearchRequest) return@collect
-                    val items = foundFeed.map { feedItem ->
+                    val mappedItems = foundFeed.map { feedItem ->
                         feedItem.toFeedItem(
                             dateFormatter = dateFormatter,
                             settings = mappingSettings,
                         )
+                    }
+                    // An Unread search keeps the results it already showed after they are read,
+                    // so the open article stays in the list and in reader navigation.
+                    val items = mappedItems.filter { item ->
+                        request.filter != SearchFilter.Unread || !item.isRead || item.id in shownIds
                     }.toImmutableList()
+                    shownIds += items.map { it.id }
                     if (items.isEmpty()) {
                         articleNavigationRepository.clearSearchResults()
                     } else {
@@ -302,7 +311,9 @@ class SearchViewModel internal constructor(
 
     private fun SearchFilter.toFeedFilter(): FeedFilter? {
         return when (this) {
-            SearchFilter.All -> null
+            SearchFilter.All,
+            SearchFilter.Unread,
+            -> null
             SearchFilter.CurrentFeed -> currentSearchContextFeedFilter
             SearchFilter.Read -> FeedFilter.Read
             SearchFilter.Bookmarks -> FeedFilter.Bookmarks

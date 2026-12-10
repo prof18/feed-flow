@@ -9,12 +9,15 @@ struct SearchScreenContent: View {
     private var browserSelector
     @Environment(AppState.self)
     private var appState
+    @Environment(\.dismiss)
+    private var dismiss
 
     @Binding var searchText: String
     let searchState: SearchState
     let searchFilter: SearchFilter
     let currentFeedFilter: FeedFilter?
     let feedFontSizes: FeedFontSizes
+    let swipeActions: SwipeActions
     var feedItemDisplaySettings = FeedItemDisplaySettings(
         isHideUnreadDotEnabled: false,
         isHideFeedSourceEnabled: false,
@@ -38,19 +41,34 @@ struct SearchScreenContent: View {
 
     @State private var isOnScreen = false
 
+    private var scopes: [SearchFilter] {
+        if currentFeedFilter?.label != nil {
+            return [.currentFeed, .all, .unread, .read, .bookmarks]
+        }
+        return [.all, .unread, .read, .bookmarks]
+    }
+
     var body: some View {
         VStack(spacing: 0) {
             SearchFilterChipsRow(
+                filters: scopes,
                 selectedFilter: searchFilter,
-                currentFeedFilter: currentFeedFilter,
-                onFilterSelected: { filter in
-                    onSearchFilterSelected(filter)
-                }
+                label: { $0.label(currentFeedLabel: currentFeedFilter?.label) },
+                onFilterSelected: onSearchFilterSelected
             )
 
             makeSearchContent()
         }
+        .navigationTitle(feedFlowStrings.searchButtonContentDescription)
+        .navigationBarTitleDisplayMode(.inline)
         .searchable(text: $searchText, isPresented: $isPresented, placement: .toolbar)
+        // Cancel leaves the screen: iOS clears the query before this runs. Opening a result keeps the
+        // query, so it stays.
+        .onChange(of: isPresented) {
+            if !isPresented, isOnScreen, searchText.isEmpty {
+                dismiss()
+            }
+        }
         .confirmationDialog(
             title: feedFlowStrings.markAllAboveAsReadConfirmationTitle,
             message: feedFlowStrings.markAllAboveAsReadConfirmationMessage,
@@ -118,10 +136,10 @@ struct SearchScreenContent: View {
         case .emptyState:
             ContentUnavailableView(
                 label: {
-                    Label(feedFlowStrings.searchHintTitle, systemImage: "magnifyingglass")
+                    Label(feedFlowStrings.searchEmptyTitle, systemImage: "magnifyingglass")
                 },
                 description: {
-                    Text(feedFlowStrings.searchHintSubtitle)
+                    Text(feedFlowStrings.searchEmptySubtitle)
                 }
             )
 
@@ -164,6 +182,14 @@ struct SearchScreenContent: View {
         .contentShape(Rectangle())
         .listRowInsets(EdgeInsets())
         .hoverEffect()
+        .modifier(
+            FeedItemSwipeActions(
+                feedItem: feedItem,
+                swipeActions: swipeActions,
+                onBookmarkClick: onBookmarkClick,
+                onReadStatusClick: onReadStatusClick
+            )
+        )
         .contextMenu {
             makeSearchItemContextMenu(feedItem: feedItem)
                 .environment(browserSelector)
@@ -317,75 +343,6 @@ struct SearchScreenContent: View {
     }
 }
 
-private struct SearchFilterChipsRow: View {
-    let selectedFilter: SearchFilter
-    let currentFeedFilter: FeedFilter?
-    let onFilterSelected: (SearchFilter) -> Void
-
-    private var currentFeedLabel: String? {
-        currentFeedFilter?.label
-    }
-
-    private var filters: [SearchFilter] {
-        if currentFeedLabel != nil {
-            return [.currentFeed, .all, .read, .bookmarks]
-        }
-        return [.all, .read, .bookmarks]
-    }
-
-    var body: some View {
-        ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 8) {
-                ForEach(filters, id: \.self) { filter in
-                    SearchFilterChip(
-                        label: filter.label(currentFeedLabel: currentFeedLabel),
-                        isSelected: filter == selectedFilter,
-                        accessibilityIdentifier: SearchAccessibilityIdentifiers.filter(filter),
-                        onTap: {
-                            onFilterSelected(filter)
-                        }
-                    )
-                }
-            }
-            .padding(.horizontal, 16)
-            .padding(.vertical, 8)
-        }
-    }
-}
-
-private struct SearchFilterChip: View {
-    let label: String
-    let isSelected: Bool
-    let accessibilityIdentifier: String
-    let onTap: () -> Void
-
-    var body: some View {
-        Button(action: onTap) {
-            Text(label)
-                .font(.subheadline)
-                .fontWeight(isSelected ? .semibold : .regular)
-                .padding(.horizontal, 12)
-                .padding(.vertical, 8)
-                .background(
-                    RoundedRectangle(cornerRadius: 8)
-                        .fill(isSelected ? Color.accentColor.opacity(0.15) : Color.clear)
-                )
-                .overlay(
-                    RoundedRectangle(cornerRadius: 8)
-                        .stroke(
-                            isSelected ? Color.accentColor : Color.secondary.opacity(0.3),
-                            lineWidth: isSelected ? 1.5 : 1
-                        )
-                )
-        }
-        .buttonStyle(.plain)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(label)
-        .accessibilityAddTraits(isSelected ? [.isSelected] : [])
-        .accessibilityIdentifier(accessibilityIdentifier)
-    }
-}
-
 private extension SearchFilter {
     func label(currentFeedLabel: String?) -> String {
         switch self {
@@ -393,6 +350,8 @@ private extension SearchFilter {
             return currentFeedLabel ?? feedFlowStrings.searchFilterAll
         case .all:
             return feedFlowStrings.searchFilterAll
+        case .unread:
+            return feedFlowStrings.searchFilterUnread
         case .read:
             return feedFlowStrings.searchFilterRead
         case .bookmarks:

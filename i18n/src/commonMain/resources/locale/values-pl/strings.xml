@@ -80,8 +80,6 @@
     <string name="in_app_browser">Przeglądarka w aplikacji</string>
     <string name="search_no_data">Brak wyników dla %s.</string>
     <string name="search_placeholder">Szukaj…</string>
-    <string name="search_hint_title">Rozpocznij pisanie…</string>
-    <string name="search_hint_subtitle">Wyniki pojawią się automatycznie</string>
     <string name="link_copied_success">Link został pomyślnie skopiowany!</string>
     <string name="settings_title_feed">Kanał</string>
     <string name="settings_accounts">Konta</string>

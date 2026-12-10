@@ -11,6 +11,10 @@ appId: com.prof18.feedflow.dev
     id: home_search_button
 - inputText: "Pixel"
 - tapOn:
+    id: search_filter_unread
+- assertVisible:
+    text: "E2E Bookmarked Unread Article: Pixel battery debate"
+- tapOn:
     id: search_filter_bookmarks
 - assertVisible:
     text: "E2E Bookmarked Unread Article: Pixel battery debate"

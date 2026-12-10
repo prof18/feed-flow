@@ -47,8 +47,6 @@
     <string name="empty_screen_back_to_timeline">Назад к хронике</string>
     <string name="about_menu_contribute_translations">Помогите с переводом</string>
     <string name="search_placeholder">Найти…</string>
-    <string name="search_hint_title">Начните печатать…</string>
-    <string name="search_hint_subtitle">результаты появятся автоматически</string>
     <string name="settings_accounts">Аккаунты</string>
     <string name="settings_help_title">Помощь</string>
     <string name="account_connect_button">Подключить</string>

@@ -70,7 +70,6 @@
     <string name="rename_feed_source_name_button">Přejmenovat</string>
     <string name="in_app_browser">Prohlížeč v aplikaci</string>
     <string name="search_placeholder">Hledat…</string>
-    <string name="search_hint_subtitle">výsledky se objeví automaticky</string>
     <string name="link_copied_success">Odkaz úspěšně zkopírován!</string>
     <string name="search_no_data">Nebyly nalezeny žádné shody pro %s.</string>
     <string name="settings_title_feed">Zdroj</string>
@@ -135,7 +134,6 @@
     <string name="loading_feed_message">Načítání zdrojů %s</string>
     <string name="feeds_export_done_message">Export dokončen</string>
     <string name="import_feed_button">Importovat z OPML</string>
-    <string name="search_hint_title">Začněte psát…</string>
     <string name="dropbox_sync_desktop_description">Kliknutím na tlačítko Připojit budete přesměrováni na webovou stránku služby Dropbox. Po připojení účtu zkopírujte autorizační kód a zadejte jej zde v aplikaci</string>
     <string name="bookmarked_articles_empty_screen_message">Nic tu není, je čas si něco založit!</string>
     <string name="delete_category_confirmation_message">Opravdu chcete tuto kategorii odstranit? Kanály v této kategorii budou přesunuty do kategorie Uncategorized.</string>

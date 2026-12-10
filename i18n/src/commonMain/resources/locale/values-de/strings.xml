@@ -70,7 +70,6 @@
     <string name="settings_app_title">Allgemeines</string>
     <string name="menu_open_comments">Kommentare öffnen</string>
     <string name="reader_mode_font_size">Textgröße</string>
-    <string name="search_hint_subtitle">die Ergebnisse werden automatisch angezeigt</string>
     <string name="settings_title_feed">Feed</string>
     <string name="settings_accounts">Konten</string>
     <string name="settings_help_title">Hilfe</string>
@@ -87,7 +86,6 @@
     <string name="settings_hide_duplicated_title_from_desc">Titel aus der Artikelbeschreibung ausblenden</string>
     <string name="loading_feed_message">Feeds werden geladen %s</string>
     <string name="no_feed_modal_message">Du kannst manuell Feeds hinzufügen, deine Abonnements aus einem anderen RSS-Reader importieren, oder ein Konto verknüpfen, um die Daten von einem anderen Gerät zu synchronisieren (diese Funktionalität ist noch in der Betaphase).</string>
-    <string name="search_hint_title">Fang an zu schreiben…</string>
     <string name="accounts_description">Verknüpfe ein Konto, um Feeds, Kategorien und gelesene und gespeicherte Artikel zwischen deinen Geräten zu synchronisieren.\n\nDiese Funktionalität befindet sich noch in der Betaphase, es können Fehler auftreten (z.B. werden gelesene Artikel unter Umständen nicht vollständig synchronisiert). Weitere Anbieter werden in Zukunft unterstützt werden.\n\nEs wird nur die Anmeldung mit jeweils einem Konto unterstützt.</string>
     <string name="dropbox_sync_common_description">Verknüpfe dein Dropbox-Konto, um deine Feeds, Kategorien, gelesene und gespeicherte Artikel zwischen deinen Android-, iOS-, iPadOS- und Desktop-Geräten zu synchronisieren. Die Daten werden in einem App-spezifischen Ordner gespeichert; FeedFlow hat keinen Zugriff auf deine Dateien</string>
     <string name="dropbox_sync_mobile_description">Beim Drücken von \"Verknüpfen\" wirst du auf die Dropbox-App oder -Website weitergeleitet. Nachdem du dein Konto verknüpft hast, kannst du wieder zu FeedFlow zurückkehren</string>

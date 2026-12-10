@@ -289,7 +289,7 @@ fun FeedList(
 }
 
 @Composable
-private fun FeedListItem(
+internal fun FeedListItem(
     item: FeedItem,
     feedFontSize: FeedFontSizes,
     feedLayout: FeedLayout,

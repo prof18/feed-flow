@@ -84,8 +84,6 @@
     <string name="settings_prefetch_article_content_warning">啟用後，同步時間和數據用量均會增加，因為更新消息來源時得一併下載文章內文。若文章數量較多，亦可能降低效能。建議僅在需要離線存取文章時才啟用此功能。</string>
     <string name="search_no_data">找不到與「%s」有關的文章。</string>
     <string name="search_placeholder">搜尋…</string>
-    <string name="search_hint_title">開始輸入…</string>
-    <string name="search_hint_subtitle">結果將自動顯示</string>
     <string name="link_copied_success">連結複製成功！</string>
     <string name="settings_title_feed">消息來源</string>
     <string name="settings_accounts">帳戶</string>

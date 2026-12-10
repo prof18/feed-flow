@@ -51,7 +51,6 @@
     <string name="in_app_browser">Rakendusesisene brauser</string>
     <string name="search_no_data">Puudub otsinguvaste: %s.</string>
     <string name="search_placeholder">Otsi…</string>
-    <string name="search_hint_title">Alusta kirjutamist…</string>
     <string name="settings_title_feed">Uudisvoog</string>
     <string name="settings_accounts">Kasutajakontod</string>
     <string name="dropbox_sync_error">Dropboxiga ühenduse loomisel tekkis viga. Palun proovi uuesti</string>
@@ -85,7 +84,6 @@
     <string name="empty_screen_back_to_timeline">Tagasi ajajoonele</string>
     <string name="menu_mark_as_unread">Märgi mitteloetuks</string>
     <string name="rename_feed_source_name_button">Muuda nime</string>
-    <string name="search_hint_subtitle">tulemused ilmuvad automaatselt</string>
     <string name="link_copied_success">Lingi kopeerimine õnnestus!</string>
     <string name="accounts_description">Lisa kasutajakonto ning sünkrooni uudisvoogusid, kategooriaid, lugemise olekuid ja järjehoidjatesse salvestatud artikleid oma nutiseadmete vahel. \n \nTegemist on veel beetafunktsionaalsusega ning üht-teist võib ikka juhtuda (näiteks loetud artiklite teave ei pruugi olla korralikult sünkroonis). Täiendavate teenuste tugi lisandub tulevikus. \n \nSamaaegselt saad pruukida vaid ühte kasutajakontot.</string>
     <string name="settings_help_title">Abiteave</string>

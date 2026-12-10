@@ -16,6 +16,8 @@ import com.prof18.feedflow.core.model.FeedFontSizes
 import com.prof18.feedflow.core.model.FeedLayout
 import com.prof18.feedflow.core.model.SearchFilter
 import com.prof18.feedflow.core.model.SearchState
+import com.prof18.feedflow.core.model.SwipeActionType
+import com.prof18.feedflow.core.model.SwipeActions
 import kotlinx.collections.immutable.toImmutableList
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -134,6 +136,11 @@ class SearchRevealTest {
                             onShareClick = {},
                             onOpenFeedSettings = {},
                             onOpenFeedWebsite = {},
+                            swipeActions = SwipeActions(
+                                leftSwipeAction = SwipeActionType.NONE,
+                                rightSwipeAction = SwipeActionType.NONE,
+                            ),
+                            onOpenInBrowser = {},
                             isSearchInFlight = isSearchInFlight,
                             revealArticleId = revealArticleId,
                             onArticleRevealed = {

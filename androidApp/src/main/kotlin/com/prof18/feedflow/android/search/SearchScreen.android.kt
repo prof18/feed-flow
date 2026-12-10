@@ -23,8 +23,11 @@ import com.prof18.feedflow.core.model.FeedItemId
 import com.prof18.feedflow.core.model.FeedItemUrlInfo
 import com.prof18.feedflow.core.model.SearchFilter
 import com.prof18.feedflow.core.model.SearchState
+import com.prof18.feedflow.core.model.SwipeActionType
+import com.prof18.feedflow.core.model.SwipeActions
 import com.prof18.feedflow.core.model.isReaderMode
 import com.prof18.feedflow.core.model.resolveArticleOpenMode
+import com.prof18.feedflow.core.utils.BrowserResolver
 import com.prof18.feedflow.shared.presentation.SearchViewModel
 import com.prof18.feedflow.shared.presentation.model.ArticleListSource
 import com.prof18.feedflow.shared.presentation.model.ArticleRevealRequest
@@ -51,6 +54,7 @@ internal fun SearchScreen(
     val currentFeedFilter by viewModel.searchFeedFilterState.collectAsStateWithLifecycle()
     val feedItemDisplaySettings by viewModel.feedItemDisplaySettings.collectAsStateWithLifecycle()
     val searchRequestState by viewModel.searchRequestState.collectAsStateWithLifecycle()
+    val swipeActions by viewModel.swipeActions.collectAsStateWithLifecycle()
 
     val context = LocalContext.current
 
@@ -146,6 +150,18 @@ internal fun SearchScreen(
         onOpenFeedWebsite = { url ->
             browserManager.openUrlWithFavoriteBrowser(url, context)
         },
+        swipeActions = swipeActions,
+        onOpenInBrowser = { urlInfo ->
+            val mode = BrowserResolver.browserActionMode(
+                feedMode = urlInfo.articleOpenMode,
+                globalMode = browserManager.getArticleOpenMode(),
+            )
+            if (mode == ArticleOpenMode.INTERNAL_BROWSER) {
+                browserManager.openWithInAppBrowser(urlInfo.url, context)
+            } else {
+                browserManager.openArticleInBrowser(urlInfo.url, context, preferAppHandler = false)
+            }
+        },
         feedItemDisplaySettings = feedItemDisplaySettings,
         isSearchInFlight = searchRequestState is SearchRequestState.Loading,
         revealArticleId = articleReveal?.takeIf { it.source == ArticleListSource.SEARCH }?.articleId,
@@ -191,6 +207,11 @@ private fun Preview() {
             onShareClick = { _ -> },
             onOpenFeedSettings = {},
             onOpenFeedWebsite = {},
+            swipeActions = SwipeActions(
+                leftSwipeAction = SwipeActionType.NONE,
+                rightSwipeAction = SwipeActionType.NONE,
+            ),
+            onOpenInBrowser = {},
         )
     }
 }

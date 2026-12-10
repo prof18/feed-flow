@@ -148,9 +148,9 @@ internal fun DesktopSearchScreenContent(
                         tint = JewelTheme.globalColors.text.info,
                         modifier = Modifier.padding(bottom = 6.dp).size(32.dp),
                     )
-                    Text(strings.searchHintTitle, fontWeight = FontWeight.Medium)
+                    Text(strings.searchEmptyTitle, fontWeight = FontWeight.Medium)
                     Text(
-                        strings.searchHintSubtitle,
+                        strings.searchEmptySubtitle,
                         color = JewelTheme.globalColors.text.info,
                         textAlign = TextAlign.Center,
                     )
@@ -341,6 +341,7 @@ private fun SearchFilters(selected: SearchFilter, currentFeedFilter: FeedFilter?
     val choices = buildList {
         if (currentLabel != null) add(SearchFilter.CurrentFeed to currentLabel)
         add(SearchFilter.All to strings.searchFilterAll)
+        add(SearchFilter.Unread to strings.searchFilterUnread)
         add(SearchFilter.Read to strings.searchFilterRead)
         add(SearchFilter.Bookmarks to strings.searchFilterBookmarks)
     }

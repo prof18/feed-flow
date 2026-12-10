@@ -143,8 +143,6 @@
     <string name="settings_force_english_description">Folosește limba engleză pentru interfața aplicației, în locul limbii dispozitivului.</string>
     <string name="search_no_data">Nu s-au găsit rezultate pentru %s.</string>
     <string name="search_placeholder">Caută…</string>
-    <string name="search_hint_title">Începe să scrii…</string>
-    <string name="search_hint_subtitle">rezultatele vor apărea automat</string>
     <string name="search_filter_all">Toate</string>
     <string name="search_filter_read">Citite</string>
     <string name="search_filter_bookmarks">Marcaje</string>

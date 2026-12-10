@@ -6,6 +6,7 @@ import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.core.updateTransition
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -55,6 +56,7 @@ import kotlinx.collections.immutable.toImmutableList
 import kotlinx.collections.immutable.toPersistentSet
 
 private const val PinnedFeedSourceKeyPrefix = "desktop-pinned-feed-source:"
+private const val FeedsHeadingKey = "desktop-drawer-feeds-heading"
 private const val DrawerCategoryKeyPrefix = "desktop-drawer-category:"
 private const val DrawerFeedSourceKeyPrefix = "desktop-drawer-feed-source:"
 
@@ -330,16 +332,18 @@ fun DesktopDrawer(
                     )
                 }
             }
-            item {
-                DesktopDrawerFeedSourcesByCategories(
-                    navDrawerState = displayState.navDrawerState,
-                    onDeleteAllFeedsInCategoryClick = feedManagementActions.onDeleteAllFeedsInCategoryClick,
-                    onAddFeedClick = feedManagementActions.onAddFeedClick,
-                    onFeedSuggestionsClick = feedManagementActions.onFeedSuggestionsClick,
-                    onImportFeedsClick = feedManagementActions.onImportFeedsClick,
-                    onExpandAll = { tree.sections.forEach { treeState.setExpanded(it.id, true) } },
-                    onCollapseAll = { tree.sections.forEach { treeState.setExpanded(it.id, false) } },
-                )
+            item(key = FeedsHeadingKey) {
+                Column(modifier = sidebarPlacementModifier(enabled = animatePlacement)) {
+                    DesktopDrawerFeedSourcesByCategories(
+                        navDrawerState = displayState.navDrawerState,
+                        onDeleteAllFeedsInCategoryClick = feedManagementActions.onDeleteAllFeedsInCategoryClick,
+                        onAddFeedClick = feedManagementActions.onAddFeedClick,
+                        onFeedSuggestionsClick = feedManagementActions.onFeedSuggestionsClick,
+                        onImportFeedsClick = feedManagementActions.onImportFeedsClick,
+                        onExpandAll = { tree.sections.forEach { treeState.setExpanded(it.id, true) } },
+                        onCollapseAll = { tree.sections.forEach { treeState.setExpanded(it.id, false) } },
+                    )
+                }
             }
             val canReorderCategories = categorySections.size > 1
             categorySections.forEachIndexed { categoryIndex, categorySection ->

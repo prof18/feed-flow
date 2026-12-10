@@ -683,7 +683,6 @@ class LibraryFlowsTest {
         const val MAIN_SURFACE_TAG = "desktop_main_window_surface"
         const val TECHNOLOGY = "Technology"
         const val NEWS = "News"
-        const val UNCATEGORIZED = "Uncategorized"
         const val ANDROID_CENTRAL = "Android Central RSS Feed"
         const val ANDROID_POLICE = "Android Police"
         const val PINNED_FEED = "Ars Technica"

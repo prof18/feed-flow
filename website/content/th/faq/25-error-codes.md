@@ -19,7 +19,7 @@ if you report the issue.
 Many of these are temporary network problems and disappear on the next sync. If
 the same code keeps coming back, [open an
 issue](https://github.com/prof18/feed-flow/issues) or write from **Settings →
-About & support → Report issue**.
+About & help → Report issue**.
 
 Older versions showed **FF1** when a feed couldn't be downloaded. Current
 versions show a warning icon on the feed instead.

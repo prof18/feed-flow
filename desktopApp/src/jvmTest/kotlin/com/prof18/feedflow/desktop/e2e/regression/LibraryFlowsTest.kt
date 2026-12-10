@@ -380,8 +380,9 @@ class LibraryFlowsTest {
             flow.strings.deleteFeed,
         ).forEach { flow.awaitText(it) }
         flow.clickMenuItem(flow.strings.menuAddToPinned)
-        flow.await("the feed in Pinned feeds") {
-            flow.sidebarRow(ANDROID_CENTRAL).takeIf { it.bounds.y < flow.sidebarRow(UNCATEGORIZED).bounds.y }
+        flow.await("the feed in Pinned feeds, above the Feeds heading") {
+            val feedsHeading = flow.nodes().first { it.texts == listOf(flow.strings.drawerTitleFeedSources) }
+            flow.sidebarRow(ANDROID_CENTRAL).takeIf { it.bounds.y < feedsHeading.bounds.y }
         }
 
         flow.openSidebarMenu(ANDROID_CENTRAL)

@@ -282,17 +282,6 @@ fun DesktopDrawer(
                 )
             }
 
-            item {
-                DesktopDrawerFeedSourcesByCategories(
-                    navDrawerState = displayState.navDrawerState,
-                    onDeleteAllFeedsInCategoryClick = feedManagementActions.onDeleteAllFeedsInCategoryClick,
-                    onAddFeedClick = feedManagementActions.onAddFeedClick,
-                    onFeedSuggestionsClick = feedManagementActions.onFeedSuggestionsClick,
-                    onImportFeedsClick = feedManagementActions.onImportFeedsClick,
-                    onExpandAll = { tree.sections.forEach { treeState.setExpanded(it.id, true) } },
-                    onCollapseAll = { tree.sections.forEach { treeState.setExpanded(it.id, false) } },
-                )
-            }
             if (displayState.navDrawerState.pinnedFeedSources.isNotEmpty()) {
                 val canReorderPinnedFeedSources = pinnedFeedSourceItems.size > 1
 
@@ -340,6 +329,17 @@ fun DesktopDrawer(
                             .then(sidebarPlacementModifier(enabled = animatePlacement)),
                     )
                 }
+            }
+            item {
+                DesktopDrawerFeedSourcesByCategories(
+                    navDrawerState = displayState.navDrawerState,
+                    onDeleteAllFeedsInCategoryClick = feedManagementActions.onDeleteAllFeedsInCategoryClick,
+                    onAddFeedClick = feedManagementActions.onAddFeedClick,
+                    onFeedSuggestionsClick = feedManagementActions.onFeedSuggestionsClick,
+                    onImportFeedsClick = feedManagementActions.onImportFeedsClick,
+                    onExpandAll = { tree.sections.forEach { treeState.setExpanded(it.id, true) } },
+                    onCollapseAll = { tree.sections.forEach { treeState.setExpanded(it.id, false) } },
+                )
             }
             val canReorderCategories = categorySections.size > 1
             categorySections.forEachIndexed { categoryIndex, categorySection ->

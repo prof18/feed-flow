@@ -106,11 +106,11 @@ internal fun desktopTreeKeyboardRows(
 ): List<DesktopFeedTreeKeyboardRow> = buildList {
     var lazyIndex = 0
     listOf("timeline", "read", "bookmarks").forEach { add(DesktopFeedTreeKeyboardRow(it, lazyIndex++)) }
-    lazyIndex++ // Source heading and its actions are not focusable tree rows.
     if (tree.pinned.isNotEmpty()) {
         lazyIndex += 2 // Divider and pinned heading are not focusable rows.
         tree.pinned.forEach { add(DesktopFeedTreeKeyboardRow("feed:${it.feedSource.id}", lazyIndex++)) }
     }
+    lazyIndex++ // Feeds heading and its actions are not focusable tree rows.
     tree.sections.forEach { section ->
         add(DesktopFeedTreeKeyboardRow(section.id, lazyIndex++, sectionKey = section.id))
         if (state.isExpanded(section.id)) {

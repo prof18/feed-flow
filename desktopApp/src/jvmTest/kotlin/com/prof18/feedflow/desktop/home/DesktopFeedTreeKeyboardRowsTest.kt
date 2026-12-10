@@ -5,6 +5,7 @@ import com.prof18.feedflow.core.model.FeedSourceCategory
 import com.prof18.feedflow.core.model.NavDrawerState
 import com.prof18.feedflow.desktop.home.drawer.desktopTreeKeyboardRows
 import com.prof18.feedflow.desktop.testing.DesktopLibraryFixture
+import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.persistentMapOf
 import org.junit.Test
 import kotlin.test.assertEquals
@@ -36,5 +37,28 @@ class DesktopFeedTreeKeyboardRowsTest {
         assertEquals(firstIndex + 3, closing.single { it.key == "category:second" }.lazyIndex)
         val settled = desktopTreeKeyboardRows(tree, state)
         assertEquals(firstIndex + 1, settled.single { it.key == "category:second" }.lazyIndex)
+    }
+
+    @Test
+    fun `pinned rows come right after bookmarks and before the feeds heading`() {
+        val category = FeedSourceCategory("tech", "Tech", position = 0)
+        val source = DesktopLibraryFixture.load().sources.first().feedSource
+        val pinned = source.copy(id = "pinned", category = category, isPinned = true)
+        val tree = projectDesktopFeedTree(
+            NavDrawerState(
+                pinnedFeedSources = persistentListOf(DrawerItem.DrawerFeedSource(pinned, 0)),
+                feedSourcesByCategory = persistentMapOf(
+                    DrawerItem.DrawerFeedSource.FeedSourceCategoryWrapper(category) to listOf(
+                        DrawerItem.DrawerFeedSource(source.copy(id = "other", category = category), 0),
+                    ),
+                ),
+            ),
+        )
+
+        val rows = desktopTreeKeyboardRows(tree, DesktopFeedTreeState())
+
+        // timeline, read, bookmarks, divider, pinned heading, pinned feed, feeds heading, category
+        assertEquals(5, rows.single { it.key == "feed:pinned" }.lazyIndex)
+        assertEquals(7, rows.single { it.key == "category:tech" }.lazyIndex)
     }
 }

@@ -135,7 +135,7 @@ class FeedSidebarFooterLayoutTest {
             EnFeedFlowStrings.feedSuggestionsTitle to "suggestions",
             EnFeedFlowStrings.importFeedButton to "import",
         ).forEach { (label, expected) ->
-            rule.onNodeWithContentDescription(EnFeedFlowStrings.addFeed).performClick()
+            rule.onNodeWithContentDescription(EnFeedFlowStrings.desktopAddFeedsButton).performClick()
             rule.onNodeWithText(label).assertIsDisplayed().performClick()
             rule.runOnIdle { assertEquals(expected, opened.last()) }
             rule.onNodeWithText(EnFeedFlowStrings.importFeedButton).assertDoesNotExist()

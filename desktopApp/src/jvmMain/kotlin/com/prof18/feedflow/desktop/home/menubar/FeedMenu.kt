@@ -6,17 +6,21 @@ import androidx.compose.ui.input.key.KeyShortcut
 import androidx.compose.ui.window.MenuBarScope
 import com.prof18.feedflow.core.model.FeedFilter
 import com.prof18.feedflow.core.model.FeedSource
+import com.prof18.feedflow.core.utils.DesktopOS
+import com.prof18.feedflow.core.utils.isMacOs
 import com.prof18.feedflow.desktop.ui.LocalFeedFlowStrings
 
 @Composable
 internal fun MenuBarScope.FeedMenu(
-    isMacOS: Boolean,
+    os: DesktopOS,
     state: MenuBarState,
     callbacks: FeedMenuCallbacks,
 ) {
-    Menu(LocalFeedFlowStrings.current.settingsTitleFeed, mnemonic = 'E') {
+    val strings = LocalFeedFlowStrings.current
+    val isMacOS = os.isMacOs()
+    Menu(strings.settingsTitleFeed, mnemonic = 'E') {
         Item(
-            text = LocalFeedFlowStrings.current.addFeed,
+            text = strings.addFeed,
             onClick = callbacks.onAddFeed,
             shortcut = if (isMacOS) {
                 KeyShortcut(Key.N, meta = true)
@@ -25,14 +29,14 @@ internal fun MenuBarScope.FeedMenu(
             },
         )
         Item(
-            text = LocalFeedFlowStrings.current.feedSuggestionsTitle,
+            text = strings.feedSuggestionsTitle,
             onClick = callbacks.onFeedSuggestionsClick,
         )
 
         if (state.feedFilter is FeedFilter.Source) {
             Separator()
             Item(
-                text = LocalFeedFlowStrings.current.openFeedSettings,
+                text = strings.openFeedSettings,
                 onClick = { callbacks.onEditFeed(state.feedFilter.feedSource) },
                 shortcut = if (isMacOS) {
                     KeyShortcut(Key.E, meta = true)

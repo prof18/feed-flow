@@ -61,7 +61,7 @@ class DesktopFeedManagementIconContrastTest {
     fun `add feed icon has visible contrast in every theme`() {
         val theme = mutableStateOf(ThemeMode.LIGHT)
         setHost(theme)
-        assertIconInEveryTheme(theme, EnFeedFlowStrings.addFeed)
+        assertIconInEveryTheme(theme, EnFeedFlowStrings.desktopAddFeedsButton)
     }
 
     @Test

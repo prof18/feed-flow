@@ -5,26 +5,30 @@ import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyShortcut
 import androidx.compose.ui.window.MenuBarScope
 import com.prof18.feedflow.core.model.FeedOrder
+import com.prof18.feedflow.core.utils.DesktopOS
+import com.prof18.feedflow.core.utils.isMacOs
 import com.prof18.feedflow.desktop.main.DesktopMenuCommands
 import com.prof18.feedflow.desktop.ui.LocalFeedFlowStrings
 import com.prof18.feedflow.shared.presentation.model.MenuBarSettingsState
 
 @Composable
 internal fun MenuBarScope.ViewMenu(
-    isMacOS: Boolean,
+    os: DesktopOS,
     settingsState: MenuBarSettingsState,
     callbacks: ViewMenuCallbacks,
     commands: DesktopMenuCommands,
 ) {
-    Menu(LocalFeedFlowStrings.current.menuView, mnemonic = 'V') {
+    val strings = LocalFeedFlowStrings.current
+    val isMacOS = os.isMacOs()
+    Menu(strings.menuView, mnemonic = 'V') {
         Item(
-            text = LocalFeedFlowStrings.current.searchButtonContentDescription,
+            text = strings.searchButtonContentDescription,
             onClick = { commands.search?.invoke() },
             enabled = commands.search != null,
             shortcut = shortcut(isMacOS, Key.F),
         )
         Item(
-            text = LocalFeedFlowStrings.current.menuToggleSidebar,
+            text = strings.menuToggleSidebar,
             onClick = { commands.toggleSidebar?.invoke() },
             enabled = commands.toggleSidebar != null,
             shortcut = if (isMacOS) {
@@ -35,19 +39,19 @@ internal fun MenuBarScope.ViewMenu(
         )
         Separator()
         CheckboxItem(
-            text = LocalFeedFlowStrings.current.settingsToggleShowReadArticles,
+            text = strings.settingsToggleShowReadArticles,
             checked = settingsState.isShowReadItemsEnabled,
             onCheckedChange = callbacks.onShowReadItemsToggled,
         )
 
-        Menu(LocalFeedFlowStrings.current.settingsFeedOrderTitle) {
+        Menu(strings.settingsFeedOrderTitle) {
             RadioButtonItem(
-                text = LocalFeedFlowStrings.current.settingsFeedOrderNewestFirst,
+                text = strings.settingsFeedOrderNewestFirst,
                 selected = settingsState.feedOrder == FeedOrder.NEWEST_FIRST,
                 onClick = { callbacks.onFeedOrderSelected(FeedOrder.NEWEST_FIRST) },
             )
             RadioButtonItem(
-                text = LocalFeedFlowStrings.current.settingsFeedOrderOldestFirst,
+                text = strings.settingsFeedOrderOldestFirst,
                 selected = settingsState.feedOrder == FeedOrder.OLDEST_FIRST,
                 onClick = { callbacks.onFeedOrderSelected(FeedOrder.OLDEST_FIRST) },
             )

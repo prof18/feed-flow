@@ -5,20 +5,23 @@ import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyShortcut
 import androidx.compose.ui.window.MenuBarScope
 import androidx.compose.ui.window.MenuScope
-import com.prof18.feedflow.core.utils.getDesktopOS
+import com.prof18.feedflow.core.utils.DesktopOS
 import com.prof18.feedflow.core.utils.isLinux
+import com.prof18.feedflow.core.utils.isMacOs
 import com.prof18.feedflow.desktop.ui.LocalFeedFlowStrings
 import com.prof18.feedflow.desktop.ui.components.closeActiveWindow
 
 @Composable
 internal fun MenuBarScope.FileMenu(
-    isMacOS: Boolean,
+    os: DesktopOS,
     state: MenuBarState,
     actions: MenuBarActions,
 ) {
-    Menu(LocalFeedFlowStrings.current.fileMenu, mnemonic = 'F') {
+    val strings = LocalFeedFlowStrings.current
+    val isMacOS = os.isMacOs()
+    Menu(strings.fileMenu, mnemonic = 'F') {
         Item(
-            text = LocalFeedFlowStrings.current.refreshFeeds,
+            text = strings.refreshFeeds,
             onClick = { actions.onRefreshClick() },
             enabled = state.commands.refreshEnabled,
             shortcut = if (isMacOS) {
@@ -31,7 +34,7 @@ internal fun MenuBarScope.FileMenu(
         if (state.isSyncUploadRequired) {
             Separator()
             Item(
-                text = LocalFeedFlowStrings.current.triggerFeedSync,
+                text = strings.triggerFeedSync,
                 onClick = { actions.onBackupClick() },
                 shortcut = if (isMacOS) {
                     KeyShortcut(Key.S, meta = true)
@@ -44,7 +47,7 @@ internal fun MenuBarScope.FileMenu(
         Separator()
 
         Item(
-            text = LocalFeedFlowStrings.current.markAllReadButton,
+            text = strings.markAllReadButton,
             onClick = { actions.onMarkAllReadClick() },
             enabled = state.commands.bulkActionsEnabled,
             shortcut = if (isMacOS) {
@@ -57,7 +60,7 @@ internal fun MenuBarScope.FileMenu(
         Separator()
 
         Item(
-            text = LocalFeedFlowStrings.current.importExportLabel,
+            text = strings.importExportLabel,
             onClick = actions.onImportExportClick,
             shortcut = if (isMacOS) {
                 KeyShortcut(Key.I, meta = true)
@@ -79,7 +82,7 @@ internal fun MenuBarScope.FileMenu(
         // On macOS Settings lives in the application menu (see installMacOsAppMenuHandlers).
         if (!isMacOS) {
             Item(
-                text = LocalFeedFlowStrings.current.settingsTitle,
+                text = strings.settingsTitle,
                 onClick = actions.onSettingsClick,
                 shortcut = KeyShortcut(Key.Comma, ctrl = true),
             )
@@ -89,10 +92,10 @@ internal fun MenuBarScope.FileMenu(
             Separator()
 
             Item(
-                text = LocalFeedFlowStrings.current.exitMenu,
+                text = if (os.isLinux()) strings.menuQuit else strings.exitMenu,
                 onClick = actions.onExitClick,
                 // Windows closes with Alt+F4; Ctrl+Q is the Linux convention.
-                shortcut = if (getDesktopOS().isLinux()) KeyShortcut(Key.Q, ctrl = true) else null,
+                shortcut = if (os.isLinux()) KeyShortcut(Key.Q, ctrl = true) else null,
             )
         }
 

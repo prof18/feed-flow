@@ -23,7 +23,7 @@ fun FrameWindowScope.FeedFlowMenuBar(
     state: MenuBarState,
     actions: MenuBarActions,
 ) {
-    val isMacOS = getDesktopOS().isMacOs()
+    val os = getDesktopOS()
     val menuCommands = LocalDesktopMenuCommands.current
     val userFeedbackReporter = DI.koin.get<UserFeedbackReporter>()
     val menuBarViewModel = koinViewModel<MenuBarViewModel>()
@@ -54,32 +54,32 @@ fun FrameWindowScope.FeedFlowMenuBar(
 
     MenuBar {
         FileMenu(
-            isMacOS = isMacOS,
+            os = os,
             state = state,
             actions = actions,
         )
 
         FeedMenu(
-            isMacOS = isMacOS,
+            os = os,
             state = state,
             callbacks = feedMenuCallbacks,
         )
 
         ViewMenu(
-            isMacOS = isMacOS,
+            os = os,
             settingsState = settingsState,
             callbacks = viewMenuCallbacks,
             commands = menuCommands,
         )
 
-        ArticleMenu(isMacOS = isMacOS, article = menuCommands.article)
+        ArticleMenu(os = os, article = menuCommands.article)
 
-        if (isMacOS) {
+        if (os.isMacOs()) {
             WindowMenu(window)
         }
 
         HelpMenu(
-            isMacOS = isMacOS,
+            os = os,
             callbacks = helpMenuCallbacks,
         )
     }

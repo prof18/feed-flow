@@ -106,8 +106,8 @@ fun Flow.openSidebarMenu(name: String) {
 /** Clicks an entry of an open popup menu in the main window. */
 fun Flow.clickMenuItem(text: String) = click(await("menu item '$text'") { menuItem(text) })
 
-/** Opens one entry of the sidebar's Add feed menu (Add feed, Feed Suggestions, Import feed from OPML). */
-fun Flow.openAddMenuItem(item: String, addButtonDescription: String = strings.addFeed) {
+/** Opens one entry of the sidebar's add menu (Add feed, Feed suggestions, Import feed from OPML). */
+fun Flow.openAddMenuItem(item: String, addButtonDescription: String = strings.desktopAddFeedsButton) {
     repeat(CLICK_ATTEMPTS) {
         click(
             await("sidebar add button") {

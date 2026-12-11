@@ -15,6 +15,7 @@ import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.window.MenuBar
 import androidx.compose.ui.window.Window
 import com.prof18.feedflow.core.model.FeedFilter
+import com.prof18.feedflow.core.utils.DesktopOS
 import com.prof18.feedflow.desktop.home.menubar.FileMenu
 import com.prof18.feedflow.desktop.home.menubar.MenuBarActions
 import com.prof18.feedflow.desktop.home.menubar.MenuBarState
@@ -29,6 +30,7 @@ import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 class DesktopWorkspaceMenuTest {
+
     @get:Rule
     val rule = createComposeRule()
 
@@ -41,7 +43,7 @@ class DesktopWorkspaceMenuTest {
                     nativeWindow = window
                     MenuBar {
                         FileMenu(
-                            isMacOS = true,
+                            os = DesktopOS.MAC,
                             state = MenuBarState(
                                 showDebugMenu = false,
                                 feedFilter = FeedFilter.Timeline,
@@ -79,7 +81,7 @@ class DesktopWorkspaceMenuTest {
                     nativeWindow = window
                     MenuBar {
                         FileMenu(
-                            isMacOS = true,
+                            os = DesktopOS.MAC,
                             state = MenuBarState(false, FeedFilter.Timeline, false, commands.value),
                             actions = MenuBarActions(refresh, {}, bulk, {}, {}, {}, {}, {}),
                         )

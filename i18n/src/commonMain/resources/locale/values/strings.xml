@@ -462,6 +462,12 @@
     <string name="menu_zoom">Zoom</string>
     <string name="menu_close">Close</string>
     <string name="menu_toggle_sidebar">Toggle sidebar</string>
+    <string name="menu_show_sidebar">Show sidebar</string>
+    <string name="menu_hide_sidebar">Hide sidebar</string>
+    <string name="menu_quit">Quit</string>
+    <string name="menu_close">Close</string>
+    <string name="menu_bring_all_to_front">Bring all to front</string>
+    <string name="desktop_add_feeds_button">Add feeds</string>
     <string name="new_category_button">New category</string>
     <string name="desktop_new_category_menu">New category…</string>
     <string name="desktop_settings_preview_title">Preview</string>

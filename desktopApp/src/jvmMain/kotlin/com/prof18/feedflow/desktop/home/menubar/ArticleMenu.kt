@@ -5,14 +5,17 @@ import androidx.compose.ui.awt.ComposeWindow
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyShortcut
 import androidx.compose.ui.window.MenuBarScope
+import com.prof18.feedflow.core.utils.DesktopOS
+import com.prof18.feedflow.core.utils.isMacOs
 import com.prof18.feedflow.desktop.main.ArticleMenuCommands
 import com.prof18.feedflow.desktop.ui.LocalFeedFlowStrings
 import java.awt.Frame
 
 /** Commands on the article open in the reader; disabled while no article is open. */
 @Composable
-internal fun MenuBarScope.ArticleMenu(isMacOS: Boolean, article: ArticleMenuCommands?) {
+internal fun MenuBarScope.ArticleMenu(os: DesktopOS, article: ArticleMenuCommands?) {
     val strings = LocalFeedFlowStrings.current
+    val isMacOS = os.isMacOs()
     Menu(strings.menuArticle, mnemonic = 'A') {
         Item(
             text = strings.previousArticle,

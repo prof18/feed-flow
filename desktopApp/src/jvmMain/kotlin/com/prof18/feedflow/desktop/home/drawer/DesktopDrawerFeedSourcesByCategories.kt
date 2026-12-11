@@ -109,11 +109,11 @@ internal fun DesktopDrawerFeedSourcesByCategories(
     ) {
         SidebarSectionLabel(strings.drawerTitleFeedSources, modifier = Modifier.weight(1f))
         Box(Modifier.onGloballyPositioned { addMenuCoordinates = it }) {
-            Tooltip(tooltip = { Text(strings.addFeed) }) {
+            Tooltip(tooltip = { Text(strings.desktopAddFeedsButton) }) {
                 IconButton(onClick = { showAddOptions = true }, modifier = Modifier.size(24.dp)) {
                     Icon(
                         imageVector = Icons.Default.Add,
-                        contentDescription = strings.addFeed,
+                        contentDescription = strings.desktopAddFeedsButton,
                         tint = JewelTheme.globalColors.text.normal,
                         modifier = Modifier.size(16.dp),
                     )

@@ -2,58 +2,60 @@ package com.prof18.feedflow.desktop.home.menubar
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.window.MenuBarScope
+import com.prof18.feedflow.core.utils.DesktopOS
 import com.prof18.feedflow.core.utils.Websites
 import com.prof18.feedflow.core.utils.Websites.FEED_FLOW_WEBSITE
 import com.prof18.feedflow.core.utils.Websites.TRANSLATION_WEBSITE
-import com.prof18.feedflow.core.utils.getDesktopOS
 import com.prof18.feedflow.core.utils.isLinux
+import com.prof18.feedflow.core.utils.isMacOs
 import com.prof18.feedflow.desktop.ui.LocalFeedFlowStrings
 import com.prof18.feedflow.desktop.utils.openDesktopUriSafely
 
 @Composable
 internal fun MenuBarScope.HelpMenu(
-    isMacOS: Boolean,
+    os: DesktopOS,
     callbacks: HelpMenuCallbacks,
 ) {
-    Menu(LocalFeedFlowStrings.current.settingsHelpTitle, mnemonic = 'H') {
+    val strings = LocalFeedFlowStrings.current
+    Menu(strings.settingsHelpTitle, mnemonic = 'H') {
         Item(
-            text = LocalFeedFlowStrings.current.aboutMenuFaq,
+            text = strings.aboutMenuFaq,
             onClick = { openDesktopUriSafely(Websites.faqUrl(java.util.Locale.getDefault().language)) },
         )
 
         Item(
-            text = LocalFeedFlowStrings.current.reportIssueButton,
+            text = strings.reportIssueButton,
             onClick = callbacks.onBugReportClick,
         )
 
         Separator()
 
         Item(
-            text = LocalFeedFlowStrings.current.openWebsiteButton,
+            text = strings.openWebsiteButton,
             onClick = { openDesktopUriSafely(FEED_FLOW_WEBSITE) },
         )
 
         Item(
-            text = LocalFeedFlowStrings.current.aboutMenuContributeTranslations,
+            text = strings.aboutMenuContributeTranslations,
             onClick = { openDesktopUriSafely(TRANSLATION_WEBSITE) },
         )
 
-        if (getDesktopOS().isLinux()) {
+        if (os.isLinux()) {
             Separator()
 
             Item(
-                text = LocalFeedFlowStrings.current.supportTheProject,
+                text = strings.supportTheProject,
                 onClick = {
                     openDesktopUriSafely("https://www.paypal.me/MarcoGomiero")
                 },
             )
         }
 
-        if (!isMacOS) {
+        if (!os.isMacOs()) {
             Separator()
 
             Item(
-                text = LocalFeedFlowStrings.current.helpMenuAboutApp,
+                text = strings.helpMenuAboutApp,
                 onClick = callbacks.onAboutClick,
             )
         }

@@ -85,7 +85,7 @@ packages:
     exactVersion: 5.5.1
   TelemetryDeck:
     url: https://github.com/TelemetryDeck/SwiftSDK
-    exactVersion: 2.14.2
+    exactVersion: 2.14.3
   Reader:
     path: Packages/Reader
   RevenueCat:

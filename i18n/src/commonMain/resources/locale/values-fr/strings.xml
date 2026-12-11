@@ -649,4 +649,16 @@
     <string name="remove_blocked_word_confirmation_message">Les articles contenant « %s » réapparaîtront.</string>
     <string name="remove_blocked_word_button">Supprimer</string>
     <string name="dropbox_auth_retry">Dropbox n\'accepte plus l\'accès de FeedFlow. Pour continuer la synchronisation, allez dans Comptes, déconnectez Dropbox puis reconnectez-le.</string>
+    <string name="delete_named_title">Supprimer %s ?</string>
+    <string name="delete_all_feeds_in_named_category_title">Supprimer tous les flux dans %s ?</string>
+    <string name="move_feed_named_title">Déplacer %s vers</string>
+    <string name="move_feeds_count_title">Déplacer %d flux vers</string>
+    <string name="move_button">Déplacer</string>
+    <string name="clear_button">Effacer</string>
+    <string name="turn_on_button">Activer</string>
+    <string name="remove_button">Supprimer</string>
+    <string name="add_button">Ajouter</string>
+    <string name="settings_about_and_help">À propos &amp; aide</string>
+    <string name="report_issue_email_copied">Aucune application de messagerie trouvée. Adresse de support copiée.</string>
+    <string name="help_menu_about_app">À propos de FeedFlow</string>
 </resources>

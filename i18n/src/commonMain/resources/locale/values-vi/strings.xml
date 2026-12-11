@@ -649,4 +649,16 @@
     <string name="remove_blocked_word_confirmation_message">Những bài viết có chứa “%s” sẽ hiển thị trở lại.</string>
     <string name="remove_blocked_word_button">Bỏ</string>
     <string name="dropbox_auth_retry">Dropbox hiện không còn chấp nhận truy cập từ FeedFlow. Để tiếp tục đồng bộ hóa, hãy vào mục Tài khoản, hủy liên kết Dropbox rồi liên kết lại.</string>
+    <string name="delete_named_title">Xóa %s?</string>
+    <string name="delete_all_feeds_in_named_category_title">Xóa toàn bộ nguồn tin trong %s?</string>
+    <string name="move_feed_named_title">Di chuyển %s đến</string>
+    <string name="move_feeds_count_title">Di chuyển %d nguồn tin đến</string>
+    <string name="move_button">Di chuyển</string>
+    <string name="clear_button">Xóa</string>
+    <string name="turn_on_button">Bật</string>
+    <string name="remove_button">Gỡ</string>
+    <string name="add_button">Thêm</string>
+    <string name="settings_about_and_help">Giới thiệu &amp; trợ giúp</string>
+    <string name="report_issue_email_copied">Không tìm thấy ứng dụng email nào. Đã sao chép địa chỉ hỗ trợ.</string>
+    <string name="help_menu_about_app">Về FeedFlow</string>
 </resources>

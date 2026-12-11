@@ -29,6 +29,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.ApplicationScope
 import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.WindowPosition
+import androidx.compose.ui.window.WindowState
 import androidx.compose.ui.window.application
 import androidx.compose.ui.window.rememberWindowState
 import app.cash.sqldelight.db.SqlDriver
@@ -87,6 +88,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.channels.BufferOverflow
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -143,7 +145,7 @@ private fun runDesktopApp(args: Array<String>, onConfigReady: (DesktopConfig) ->
     integrateAppImageIfNeeded()
     setupSandboxEnvironment()
     installMacOpenUriHandler()
-    if (getDesktopOS().isMacOs()) installMacOsReopenHandler(::requestMainWindowActivation)
+    if (getDesktopOS().isMacOs()) installMacOsReopenHandler { dockReopenRequests.tryEmit(Unit) }
     val launchLink = args.firstOrNull { AddFeedLinkParser.parse(it) != null }
     launchLink?.let(AddFeedLinkParser::parse)?.let(addFeedLinkInbox::offer)
 
@@ -369,20 +371,14 @@ private fun ApplicationScope.MainAppWindow(
         WinKeepEffect(winKeepState)
         DesktopWindowBackground(window, desktopWindowBackgroundColor(isDarkTheme, themeMode == ThemeMode.OLED))
 
-        LaunchedEffect(window) {
-            activationRequests.collect {
-                mainWindowVisibility.show()
-                snapshotFlow { mainWindowVisibility.isShowing }.first { it }
-                window.bringToFront(windowState)
-            }
-        }
+        LaunchedEffect(window) { window.followActivationRequests(windowState, mainWindowVisibility) }
 
         LaunchedEffect(Unit) { currentOnComposed() }
 
         AppContent(
             showBackupLoader = showBackupLoader,
             onQuitNow = closeSequence::quitNow,
-            isMainWindowShowing = mainWindowVisibility.isShowing,
+            isMainWindowShowing = mainWindowVisibility.showsSecondaryWindows,
             appConfig = appConfig,
         )
     }
@@ -429,8 +425,30 @@ private val activationRequests = MutableSharedFlow<Unit>(
     onBufferOverflow = BufferOverflow.DROP_OLDEST,
 )
 
+// A Dock click while the main window shows must not take focus from a modeless Settings window.
+private val dockReopenRequests = MutableSharedFlow<Unit>(
+    extraBufferCapacity = 1,
+    onBufferOverflow = BufferOverflow.DROP_OLDEST,
+)
+
 internal fun requestMainWindowActivation() {
     activationRequests.tryEmit(Unit)
+}
+
+private suspend fun ComposeWindow.followActivationRequests(
+    windowState: WindowState,
+    visibility: MainWindowVisibility,
+): Unit = coroutineScope {
+    launch {
+        dockReopenRequests.collect {
+            if (visibility.isHidden) requestMainWindowActivation()
+        }
+    }
+    activationRequests.collect {
+        visibility.show()
+        snapshotFlow { visibility.isShowing }.first { it }
+        bringToFront(windowState)
+    }
 }
 
 @Composable

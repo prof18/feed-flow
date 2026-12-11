@@ -10,7 +10,10 @@ internal class MainWindowVisibility(private val hidesOnClose: Boolean) {
         private set
     var isShowing by mutableStateOf(false)
         private set
-    private var isQuitting = false
+    private var isQuitting by mutableStateOf(false)
+
+    // A quit from the hidden state shows the window for the sync screen; the secondary windows stay closed.
+    val showsSecondaryWindows: Boolean get() = isShowing && !isQuitting
 
     fun onCloseRequest(): CloseAction {
         if (!hidesOnClose || isQuitting) return CloseAction.Quit

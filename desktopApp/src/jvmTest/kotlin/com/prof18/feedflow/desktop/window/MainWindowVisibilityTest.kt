@@ -50,4 +50,16 @@ class MainWindowVisibilityTest {
         visibility.onHidden()
         assertFalse(visibility.isShowing)
     }
+
+    @Test
+    fun `secondary windows show only while the main window is on screen and not quitting`() {
+        val visibility = MainWindowVisibility(hidesOnClose = true)
+        assertFalse(visibility.showsSecondaryWindows)
+
+        visibility.onShown()
+        assertTrue(visibility.showsSecondaryWindows)
+
+        visibility.onQuitStarted()
+        assertFalse(visibility.showsSecondaryWindows)
+    }
 }

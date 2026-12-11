@@ -8,6 +8,7 @@ import androidx.compose.ui.window.MenuScope
 import com.prof18.feedflow.core.utils.getDesktopOS
 import com.prof18.feedflow.core.utils.isLinux
 import com.prof18.feedflow.desktop.ui.LocalFeedFlowStrings
+import com.prof18.feedflow.desktop.ui.components.closeActiveWindow
 
 @Composable
 internal fun MenuBarScope.FileMenu(
@@ -64,6 +65,16 @@ internal fun MenuBarScope.FileMenu(
                 KeyShortcut(Key.I, ctrl = true)
             },
         )
+
+        // No shortcut here: each window handles Cmd+W itself, so one press never reaches two handlers.
+        if (isMacOS) {
+            Separator()
+
+            Item(
+                text = LocalFeedFlowStrings.current.menuClose,
+                onClick = ::closeActiveWindow,
+            )
+        }
 
         // On macOS Settings lives in the application menu (see installMacOsAppMenuHandlers).
         if (!isMacOS) {

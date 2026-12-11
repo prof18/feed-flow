@@ -13,6 +13,8 @@ internal fun Dialog(
     resizable: Boolean = true,
     extendBehindTitleBar: Boolean = false,
     alertStyle: Boolean = false,
+    activationRequest: Int = 0,
+    modalityType: java.awt.Dialog.ModalityType = java.awt.Dialog.ModalityType.DOCUMENT_MODAL,
     content: @Composable DialogWindowScope.() -> Unit,
 ) {
     DesktopDialogWindow(
@@ -22,5 +24,7 @@ internal fun Dialog(
         resizable = resizable,
         extendBehindTitleBar = extendBehindTitleBar,
         alertStyle = alertStyle,
+        activationRequest = activationRequest,
+        modalityType = modalityType,
     ) { content() }
 }

@@ -13,7 +13,7 @@ import com.prof18.feedflow.shared.presentation.FeedSuggestionsViewModel
 import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
-internal fun FeedSuggestionsScreen(onCloseRequest: () -> Unit) {
+internal fun FeedSuggestionsScreen(activationRequest: Int, onCloseRequest: () -> Unit) {
     val viewModel = koinViewModel<FeedSuggestionsViewModel>()
     val categories by viewModel.suggestedCategoriesState.collectAsState()
     val selectedCategoryId by viewModel.selectedCategoryIdState.collectAsState()
@@ -23,7 +23,7 @@ internal fun FeedSuggestionsScreen(onCloseRequest: () -> Unit) {
     DisposableEffect(viewModel) {
         onDispose { viewModel.endVisit() }
     }
-    FeedSuggestionsWindow(onCloseRequest) { modifier ->
+    FeedSuggestionsWindow(onCloseRequest, activationRequest) { modifier ->
         FeedSuggestionsContent(
             categories,
             selectedCategoryId,
@@ -42,11 +42,17 @@ internal fun FeedSuggestionsScreen(onCloseRequest: () -> Unit) {
 private const val DESKTOP_UNDO_TIMEOUT_MILLIS = 30_000L
 
 @Composable
-internal fun FeedSuggestionsWindow(onCloseRequest: () -> Unit, content: @Composable (Modifier) -> Unit) {
+internal fun FeedSuggestionsWindow(
+    onCloseRequest: () -> Unit,
+    activationRequest: Int = 0,
+    content: @Composable (Modifier) -> Unit,
+) {
     Dialog(
         title = LocalFeedFlowStrings.current.feedSuggestionsTitle,
         size = DpSize(840.dp, 720.dp),
         onCloseRequest = onCloseRequest,
         extendBehindTitleBar = true,
+        activationRequest = activationRequest,
+        modalityType = java.awt.Dialog.ModalityType.MODELESS,
     ) { content(Modifier) }
 }

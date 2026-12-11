@@ -43,7 +43,7 @@ The app reads these properties only in debug builds. A passing test deletes its 
 
 ## Known limitations
 
-- Menu-bar keyboard shortcuts (for example Cmd+N for Add feed) do not reach the app: Spectre sends synthetic keys to the Compose window, and the native macOS menu bar does not see them. Keys handled inside a window, such as Escape, Enter and the arrow keys, work.
+- Menu-bar keyboard shortcuts (for example Cmd+N for Add feed) do not reach the app: Spectre sends synthetic keys to the Compose window, and the native macOS menu bar does not see them. Keys handled inside a window, such as Escape, Enter, the arrow keys and the Cmd+W close shortcut, work. `Flow.closeWindow` sends Cmd+W, which goes to the focused window, so call it right after acting in the window it closes.
 - Spectre's attach API has no secondary click. Sidebar feed and category menus open with Shift+F10 on the focused row (`Flow.openSidebarMenu`). Article and search-result menus cannot be opened: clicking a row moves focus into the reader pane and no key returns it to the row, so those steps are not covered.
 - Window screenshots are refused on the attach path; evidence uses Spectre's `capture`, which returns a PNG of the window's content.
 - Spectre cannot resize windows, so flows run in the 1280×800 two-pane layout only.

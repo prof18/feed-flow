@@ -67,6 +67,7 @@ internal fun DesktopSettingsDialog(
         resizable = true,
         extendBehindTitleBar = true,
         activationRequest = activationRequest,
+        modalityType = java.awt.Dialog.ModalityType.MODELESS,
         onPreviewKeyEvent = onPreviewKeyEvent,
         onKeyEvent = onKeyEvent,
     ) { modifier -> content(modifier) }

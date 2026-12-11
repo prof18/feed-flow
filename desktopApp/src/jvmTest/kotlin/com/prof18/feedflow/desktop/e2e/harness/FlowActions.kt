@@ -143,10 +143,19 @@ fun Flow.openSettings(pane: String) {
     clickIn(strings.settingsTitle, pane)
 }
 
+/**
+ * Closes [title] with the in-window close shortcut. Keys go to the focused window, so [title] must hold focus:
+ * call this right after acting in that window, or click a node inside it first.
+ */
 fun Flow.closeWindow(title: String) {
     awaitWindow(title)
-    key(KeyEvent.VK_ESCAPE)
+    pressCloseShortcut()
     awaitWindowGone(title)
+}
+
+/** Sends Cmd+W, which every FeedFlow secondary window handles itself. */
+fun Flow.pressCloseShortcut() {
+    key(KeyEvent.VK_W, InputEvent.META_DOWN_MASK)
 }
 
 fun Flow.articleRow(id: String): String = "article_row_${id.replace(Regex("[^A-Za-z0-9_]"), "_")}"

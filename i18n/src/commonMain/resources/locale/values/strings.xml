@@ -459,6 +459,7 @@
     <string name="menu_window">Window</string>
     <string name="menu_minimize">Minimize</string>
     <string name="menu_zoom">Zoom</string>
+    <string name="menu_close">Close</string>
     <string name="menu_toggle_sidebar">Toggle sidebar</string>
     <string name="new_category_button">New category</string>
     <string name="desktop_new_category_menu">New category…</string>

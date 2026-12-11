@@ -270,6 +270,7 @@ private fun FrameWindowScope.MainWindowContent(
 
         if (dialogWindowNavigator.isOpen(DesktopDialogWindowDestination.FeedSuggestions)) {
             FeedSuggestionsScreen(
+                activationRequest = dialogWindowNavigator.feedSuggestionsActivationRequest,
                 onCloseRequest = { dialogWindowNavigator.close(DesktopDialogWindowDestination.FeedSuggestions) },
             )
         }
@@ -431,7 +432,7 @@ private fun FrameWindowScope.MainWindowContent(
                         window.dispatchEvent(WindowEvent(window, WindowEvent.WINDOW_CLOSING))
                     },
                     onFeedSuggestionsClick = {
-                        dialogWindowNavigator.open(DesktopDialogWindowDestination.FeedSuggestions)
+                        dialogWindowNavigator.openFeedSuggestions()
                     },
                     onAboutClick = {
                         dialogWindowNavigator.openSettings(DesktopSettingsCategory.ABOUT)
@@ -489,7 +490,7 @@ private fun EntryProviderScope<NavKey>.screens(
             onAddFeedClick = { dialogWindowNavigator.open(DesktopDialogWindowDestination.AddFeed) },
             onEditFeedClick = onEditFeedRequested,
             onFeedSuggestionsClick = {
-                dialogWindowNavigator.open(DesktopDialogWindowDestination.FeedSuggestions)
+                dialogWindowNavigator.openFeedSuggestions()
             },
         )
     }

@@ -13,8 +13,15 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.awt.ComposeWindow
 import androidx.compose.ui.awt.SwingWindow
 import androidx.compose.ui.graphics.painter.Painter
+import androidx.compose.ui.input.key.isAltPressed
+import androidx.compose.ui.input.key.isCtrlPressed
+import androidx.compose.ui.input.key.isMetaPressed
+import androidx.compose.ui.input.key.isShiftPressed
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.ApplicationScope
@@ -50,6 +57,7 @@ import com.prof18.feedflow.desktop.startup.handleStartupCrash
 import com.prof18.feedflow.desktop.telemetry.TelemetryDeckClient
 import com.prof18.feedflow.desktop.testing.DesktopE2eHooks
 import com.prof18.feedflow.desktop.ui.DesktopWindowBackground
+import com.prof18.feedflow.desktop.ui.components.isMainWindowCloseShortcut
 import com.prof18.feedflow.desktop.ui.desktopMainWindowTitle
 import com.prof18.feedflow.desktop.ui.desktopWindowBackgroundColor
 import com.prof18.feedflow.desktop.ui.rememberDesktopDarkTheme
@@ -78,9 +86,11 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.jetbrains.compose.resources.painterResource
 import java.awt.Desktop
+import java.awt.event.WindowEvent
 import java.io.File
 import java.io.InputStream
 import java.util.Properties
+import java.util.concurrent.atomic.AtomicReference
 import kotlin.system.exitProcess
 import kotlin.time.Duration.Companion.milliseconds
 
@@ -280,14 +290,35 @@ private fun ApplicationScope.MainAppWindow(
     // Composing the window only once the saved geometry is loaded avoids a flash at the default size.
     if (!winKeepState.isReady) return
     val windowState = winKeepState.windowState
+    val mainWindow = remember { AtomicReference<ComposeWindow?>(null) }
     SwingWindow(
         onCloseRequest = { scope.launch { closeSequence.run() } },
         title = desktopMainWindowTitle(),
         state = windowState,
-        init = { window -> window.applyMainWindowMinimumSize() },
+        init = { window ->
+            mainWindow.set(window)
+            window.applyMainWindowMinimumSize()
+        },
         icon = icon,
         visible = visible,
-        onPreviewKeyEvent = { false },
+        onPreviewKeyEvent = { event ->
+            val window = mainWindow.get()
+            val isCloseShortcut = isMainWindowCloseShortcut(
+                key = event.key,
+                type = event.type,
+                isMetaPressed = event.isMetaPressed,
+                isCtrlPressed = event.isCtrlPressed,
+                isShiftPressed = event.isShiftPressed,
+                isAltPressed = event.isAltPressed,
+                isMacOs = getDesktopOS().isMacOs(),
+            )
+            if (isCloseShortcut && window != null) {
+                window.dispatchEvent(WindowEvent(window, WindowEvent.WINDOW_CLOSING))
+                true
+            } else {
+                false
+            }
+        },
     ) {
         WinKeepEffect(winKeepState)
         DesktopWindowBackground(window, desktopWindowBackgroundColor(isDarkTheme, themeMode == ThemeMode.OLED))

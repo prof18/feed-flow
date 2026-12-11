@@ -23,6 +23,10 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEvent
 import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.isAltPressed
+import androidx.compose.ui.input.key.isCtrlPressed
+import androidx.compose.ui.input.key.isMetaPressed
+import androidx.compose.ui.input.key.isShiftPressed
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalDensity
@@ -38,6 +42,7 @@ import com.prof18.feedflow.desktop.ui.DesktopWindowBackground
 import com.prof18.feedflow.desktop.ui.LocalFeedFlowStrings
 import org.jetbrains.jewel.foundation.theme.JewelTheme
 import org.jetbrains.jewel.ui.component.Text
+import java.awt.Dialog
 import java.awt.Dimension
 import javax.swing.SwingUtilities
 import kotlin.math.roundToInt
@@ -61,6 +66,7 @@ internal fun DesktopDialogWindow(
     extendBehindTitleBar: Boolean = false,
     alertStyle: Boolean = false,
     activationRequest: Int = 0,
+    modalityType: Dialog.ModalityType = Dialog.ModalityType.DOCUMENT_MODAL,
     onPreviewKeyEvent: (KeyEvent) -> Boolean = { false },
     onKeyEvent: (KeyEvent) -> Boolean = { false },
     content: @Composable DialogWindowScope.(Modifier) -> Unit,
@@ -79,8 +85,25 @@ internal fun DesktopDialogWindow(
         title = windowTitle,
         onCloseRequest = onCloseRequest,
         resizable = resizable,
+        modalityType = modalityType,
         init = { dialog -> dialog.restoreInitialLinuxWindowSize(dialogState.size) },
-        onPreviewKeyEvent = onPreviewKeyEvent,
+        onPreviewKeyEvent = { event ->
+            val isCloseShortcut = isWindowCloseShortcut(
+                key = event.key,
+                type = event.type,
+                isMetaPressed = event.isMetaPressed,
+                isCtrlPressed = event.isCtrlPressed,
+                isShiftPressed = event.isShiftPressed,
+                isAltPressed = event.isAltPressed,
+                isMacOs = isMacOs,
+            )
+            if (isCloseShortcut) {
+                onCloseRequest()
+                true
+            } else {
+                onPreviewKeyEvent(event)
+            }
+        },
         onKeyEvent = { event ->
             when {
                 onKeyEvent(event) -> true

@@ -10,8 +10,10 @@ import com.prof18.feedflow.desktop.e2e.harness.awaitTextIn
 import com.prof18.feedflow.desktop.e2e.harness.clickSidebar
 import com.prof18.feedflow.desktop.e2e.harness.isOnScreen
 import com.prof18.feedflow.desktop.e2e.harness.nodesIn
+import com.prof18.feedflow.desktop.e2e.harness.openAddFeed
 import com.prof18.feedflow.desktop.e2e.harness.openArticle
 import com.prof18.feedflow.desktop.e2e.harness.openSettings
+import com.prof18.feedflow.desktop.e2e.harness.pressCloseShortcut
 import com.prof18.feedflow.desktop.e2e.harness.scrollInWindow
 import com.prof18.feedflow.desktop.e2e.harness.sidebarRow
 import com.prof18.feedflow.desktop.e2e.harness.visibleArticleRows
@@ -184,6 +186,27 @@ class DesktopOnlyFlowsTest {
             flow.strings.desktopExpandFeedCategory(EMPTY_CATEGORY),
         )
         assertTrue(flow.nodes().none { node -> node.contentDescriptions.any { it in disclosures } })
+    }
+
+    /**
+     * Close shortcut: desktop ui/components/DesktopDialogWindow.kt (onPreviewKeyEvent with
+     * isWindowCloseShortcut). Cmd+W closes the focused secondary window and leaves the main window open.
+     */
+    @Test
+    fun `DSK-008 Cmd+W closes Settings and Add feed and keeps the main window`() {
+        val flow = e2e.start(Seed.ContentRich)
+        flow.awaitText(SEED_NEWEST_TITLE)
+
+        flow.openSettings(flow.strings.settingsFeedListTitle)
+        flow.pressCloseShortcut()
+        flow.awaitWindowGone(flow.strings.settingsTitle)
+
+        flow.openAddFeed()
+        flow.pressCloseShortcut()
+        flow.awaitWindowGone(flow.strings.addFeed)
+
+        assertTrue(flow.windows().any { it.title == flow.strings.appName && it.isShowing })
+        flow.awaitText(SEED_NEWEST_TITLE)
     }
 
     private fun com.prof18.feedflow.desktop.e2e.harness.Flow.treeRows(): List<String> =

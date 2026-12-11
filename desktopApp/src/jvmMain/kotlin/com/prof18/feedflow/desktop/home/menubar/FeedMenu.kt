@@ -32,6 +32,13 @@ internal fun MenuBarScope.FeedMenu(
             text = strings.feedSuggestionsTitle,
             onClick = callbacks.onFeedSuggestionsClick,
         )
+        Separator()
+        Item(
+            text = strings.markAllReadButton,
+            onClick = callbacks.onMarkAllReadClick,
+            enabled = state.commands.bulkActionsEnabled,
+            shortcut = shortcut(isMacOS, Key.A, shift = true),
+        )
 
         if (state.feedFilter is FeedFilter.Source) {
             Separator()
@@ -52,4 +59,5 @@ internal data class FeedMenuCallbacks(
     val onAddFeed: () -> Unit,
     val onEditFeed: (FeedSource) -> Unit,
     val onFeedSuggestionsClick: () -> Unit,
+    val onMarkAllReadClick: () -> Unit,
 )

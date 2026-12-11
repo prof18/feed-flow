@@ -496,7 +496,6 @@
     <string name="menu_window">Cửa sổ</string>
     <string name="menu_minimize">Thu nhỏ</string>
     <string name="menu_zoom">Phóng to</string>
-    <string name="menu_toggle_sidebar">Bật/tắt thanh bên</string>
     <string name="desktop_new_category_menu">Danh mục mới…</string>
     <string name="desktop_settings_preview_title">Xem trước</string>
     <string name="feed_suggestions_empty_catalog">Không có nguồn tin đề xuất nào.</string>

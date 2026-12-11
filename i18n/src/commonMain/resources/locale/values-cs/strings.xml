@@ -522,7 +522,6 @@
     <string name="menu_window">Okno</string>
     <string name="menu_minimize">Minimalizovat</string>
     <string name="menu_zoom">Přiblížení</string>
-    <string name="menu_toggle_sidebar">Přepnout postranní panel</string>
     <string name="new_category_button">Nová kategorie</string>
     <string name="desktop_new_category_menu">Nová kategorie…</string>
     <string name="desktop_settings_preview_title">Náhled</string>

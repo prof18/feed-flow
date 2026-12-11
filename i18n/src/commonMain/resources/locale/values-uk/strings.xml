@@ -560,7 +560,6 @@
     <string name="menu_window">Вікно</string>
     <string name="menu_minimize">Згорнути вікно</string>
     <string name="menu_zoom">Масштаб</string>
-    <string name="menu_toggle_sidebar">Показати або приховати бічну панель</string>
     <string name="new_category_button">Нова категорія</string>
     <string name="desktop_new_category_menu">Нова категорія…</string>
     <string name="desktop_settings_preview_title">Попередній перегляд</string>

@@ -553,7 +553,6 @@
     <string name="menu_window">Окно</string>
     <string name="menu_minimize">Свернуть</string>
     <string name="menu_zoom">Изменить масштаб</string>
-    <string name="menu_toggle_sidebar">Показать/скрыть боковую панель</string>
     <string name="new_category_button">Новая категория</string>
     <string name="desktop_new_category_menu">Новая категория…</string>
     <string name="desktop_settings_preview_title">Предпросмотр</string>

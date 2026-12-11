@@ -496,7 +496,6 @@
     <string name="menu_window">Fereastră</string>
     <string name="menu_minimize">Micșorează</string>
     <string name="menu_zoom">Mărește</string>
-    <string name="menu_toggle_sidebar">Comută bara laterală</string>
     <string name="desktop_new_category_menu">Categorie nouă…</string>
     <string name="desktop_settings_preview_title">Previzualizare</string>
     <string name="feed_suggestions_empty_catalog">Nu sunt disponibile sugestii de flux.</string>

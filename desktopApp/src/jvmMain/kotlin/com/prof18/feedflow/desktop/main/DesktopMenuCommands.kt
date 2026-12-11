@@ -16,6 +16,7 @@ internal class DesktopMenuCommands {
     var article by mutableStateOf<ArticleMenuCommands?>(null)
     var search by mutableStateOf<(() -> Unit)?>(null)
     var toggleSidebar by mutableStateOf<(() -> Unit)?>(null)
+    var isSidebarVisible by mutableStateOf(false)
 }
 
 /** Actions on the article currently open in the reader. */

@@ -31,30 +31,10 @@ internal fun MenuBarScope.FileMenu(
             },
         )
 
-        if (state.isSyncUploadRequired) {
-            Separator()
-            Item(
-                text = strings.triggerFeedSync,
-                onClick = { actions.onBackupClick() },
-                shortcut = if (isMacOS) {
-                    KeyShortcut(Key.S, meta = true)
-                } else {
-                    KeyShortcut(Key.S, ctrl = true)
-                },
-            )
-        }
-
-        Separator()
-
         Item(
-            text = strings.markAllReadButton,
-            onClick = { actions.onMarkAllReadClick() },
-            enabled = state.commands.bulkActionsEnabled,
-            shortcut = if (isMacOS) {
-                KeyShortcut(Key.A, meta = true, shift = true)
-            } else {
-                KeyShortcut(Key.A, ctrl = true, shift = true)
-            },
+            text = strings.triggerFeedSync,
+            onClick = { actions.onBackupClick() },
+            enabled = state.isSyncUploadRequired,
         )
 
         Separator()
@@ -62,11 +42,6 @@ internal fun MenuBarScope.FileMenu(
         Item(
             text = strings.importExportLabel,
             onClick = actions.onImportExportClick,
-            shortcut = if (isMacOS) {
-                KeyShortcut(Key.I, meta = true)
-            } else {
-                KeyShortcut(Key.I, ctrl = true)
-            },
         )
 
         // No shortcut here: each window handles Cmd+W itself, so one press never reaches two handlers.
@@ -74,7 +49,7 @@ internal fun MenuBarScope.FileMenu(
             Separator()
 
             Item(
-                text = LocalFeedFlowStrings.current.menuClose,
+                text = strings.menuClose,
                 onClick = ::closeActiveWindow,
             )
         }
@@ -86,9 +61,7 @@ internal fun MenuBarScope.FileMenu(
                 onClick = actions.onSettingsClick,
                 shortcut = KeyShortcut(Key.Comma, ctrl = true),
             )
-        }
 
-        if (!isMacOS) {
             Separator()
 
             Item(

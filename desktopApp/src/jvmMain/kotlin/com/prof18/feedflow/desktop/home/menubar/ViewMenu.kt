@@ -28,7 +28,7 @@ internal fun MenuBarScope.ViewMenu(
             shortcut = shortcut(isMacOS, Key.F),
         )
         Item(
-            text = strings.menuToggleSidebar,
+            text = if (commands.isSidebarVisible) strings.menuHideSidebar else strings.menuShowSidebar,
             onClick = { commands.toggleSidebar?.invoke() },
             enabled = commands.toggleSidebar != null,
             shortcut = if (isMacOS) {

@@ -35,6 +35,7 @@ fun FrameWindowScope.FeedFlowMenuBar(
         onAddFeed = { actions.onAddFeedClick() },
         onEditFeed = actions.onEditFeedClick,
         onFeedSuggestionsClick = actions.onFeedSuggestionsClick,
+        onMarkAllReadClick = { actions.onMarkAllReadClick() },
     )
     val viewMenuCallbacks = ViewMenuCallbacks(
         onShowReadItemsToggled = menuBarViewModel::updateShowReadItemsOnTimeline,

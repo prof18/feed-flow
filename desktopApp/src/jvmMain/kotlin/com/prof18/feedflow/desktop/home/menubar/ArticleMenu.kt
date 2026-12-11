@@ -9,6 +9,7 @@ import com.prof18.feedflow.core.utils.DesktopOS
 import com.prof18.feedflow.core.utils.isMacOs
 import com.prof18.feedflow.desktop.main.ArticleMenuCommands
 import com.prof18.feedflow.desktop.ui.LocalFeedFlowStrings
+import java.awt.Desktop
 import java.awt.Frame
 
 /** Commands on the article open in the reader; disabled while no article is open. */
@@ -73,6 +74,16 @@ internal fun MenuBarScope.WindowMenu(window: ComposeWindow) {
             onClick = {
                 val maximized = window.extendedState and Frame.MAXIMIZED_BOTH == Frame.MAXIMIZED_BOTH
                 window.extendedState = if (maximized) Frame.NORMAL else Frame.MAXIMIZED_BOTH
+            },
+        )
+        Separator()
+        Item(
+            text = strings.menuBringAllToFront,
+            onClick = {
+                runCatching {
+                    val desktop = Desktop.getDesktop()
+                    if (desktop.isSupported(Desktop.Action.APP_REQUEST_FOREGROUND)) desktop.requestForeground(true)
+                }
             },
         )
     }

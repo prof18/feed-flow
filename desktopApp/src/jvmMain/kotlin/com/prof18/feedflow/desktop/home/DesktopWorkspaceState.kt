@@ -112,4 +112,8 @@ internal data class DesktopWorkspaceLayout(
     val isSidebarDocked: Boolean get() = sidebarWidth > 0.dp
 }
 
+/** The sidebar counts as shown while it is docked or while the overlay drawer is open. */
+internal fun isSidebarShown(layout: DesktopWorkspaceLayout, isDrawerOpen: Boolean): Boolean =
+    layout.isSidebarDocked || isDrawerOpen
+
 internal val workspaceDividerWidth = 6.dp

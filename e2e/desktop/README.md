@@ -52,7 +52,7 @@ The app reads these properties only in debug builds. A passing test deletes its 
 - The database error window that replaces the main window when the database stops working after startup (storage lost, corruption) has no flow. The database runs in WAL mode, so the connections the app already holds keep working after its data folder is moved or locked; only a write on a thread without a connection fails, and the app's IO threads stay busy (image loading, live queries), so a flow cannot make the next write open a new connection. A moved folder is also recreated by the app, after which SQLite opens a fresh empty database instead of failing. `DatabaseFailureUncaughtHandlerTest` covers which failures open it, including a real driver whose folder was deleted.
 - Article images are inside the clickable row, whose merged semantics drop the image test tags (`article_image_*`), so flows cannot assert that an image is shown or hidden; SM-009 checks the persisted setting instead.
 - SM-004: removing a bookmark from the reader toolbar has no confirmation on desktop (`removeBookmarkDialogMessage` has no desktop caller).
-- SM-005: the article list's footer "Mark all as read" button acts without a confirmation; the confirmation belongs to the File menu entry, which Spectre cannot reach.
+- SM-005: the article list's footer "Mark all as read" button acts without a confirmation; the confirmation belongs to the Feed menu entry, which Spectre cannot reach.
 - SM-007: the desktop reader has no "Listen to article" action (`readerModeTtsListen` has no desktop caller), and the long-press tooltip step is an Android gesture.
 - REG-101: the Add feed window stays open after a successful add, ready for the next feed; the flow closes it.
 - REG-104, REG-129, REG-131, REG-183: desktop has no feed list screen and no article-list "more" menu, so Feed settings opens from the sidebar feed menu. REG-104 does not cover the fetch-failed warning, which no seed profile provides.
@@ -66,7 +66,7 @@ The app reads these properties only in debug builds. A passing test deletes its 
 - REG-109: the feed order is changed in Settings → Feed list → Sort by Date; desktop has no home "Sort & filter" menu.
 - DSK-006: Jewel's Markdown renderer exposes an inline image to accessibility by its Markdown source (`![alt](url)`), so the flow finds the image by its alt text in a node of its own; it cannot check that the image loaded.
 - REG-163: the row merges its title and image into one node, so the flow checks every RTL row renders; it cannot compare image and title positions.
-- REG-169: the Bookmarks footer's Mark all as read acts without the bookmarks-specific confirmation, which belongs to the File menu entry.
+- REG-169: the Bookmarks footer's Mark all as read acts without the bookmarks-specific confirmation, which belongs to the Feed menu entry.
 - REG-184: the large-content articles point at e2e.feedflow.local, so the reader shows "Unable to parse article"; the flow follows the selected row.
 - REG-121: the Reading pane has no Browser row; desktop opens links in the system default browser.
 - REG-123: the Android-only background refresh Wi-Fi and charging restrictions are skipped.
@@ -77,6 +77,7 @@ The app reads these properties only in debug builds. A passing test deletes its 
 - REG-117: the server subscriptions warning is not on desktop (`serverAccountSubscriptionsWarning` has no desktop caller), so its restart step is skipped.
 - REG-120: the CSV rows reference the feed by an id derived from the original OPML URL, so this flow imports the committed OPML unchanged; its e2e.feedflow.local host is an mDNS name that fails locally after Done.
 - REG-133: the home pending-upload action lives only in the native File menu; the flow checks the Back up now button on the linked Dropbox account instead, without running it.
+- Menu bar labels, order, enabled state and shortcuts are covered by DesktopMenuBarStructureTest and DesktopWorkspaceMenuTest, because Spectre cannot reach the native menu bar.
 - REG-134, REG-162, REG-167: the article list scrolls with Spectre's scroll wheel; rows are tall, so a flow scrolls in steps of 30 notches.
 - DSK-001: while a query is active the Settings sidebar lists results instead of panes, and the row highlight is a timed tint with no semantics, so the flow checks the About pane heading and the row.
 - DSK-002: the menu-bar shortcuts do not reach the app (see above); the flow checks the reader's Next button, which backs the same Article menu action.

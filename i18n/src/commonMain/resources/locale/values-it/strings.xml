@@ -503,7 +503,6 @@
     <string name="menu_window">Finestra</string>
     <string name="menu_minimize">Riduci a icona</string>
     <string name="menu_zoom">Ingrandisci</string>
-    <string name="menu_toggle_sidebar">Mostra/nascondi barra laterale</string>
     <string name="desktop_new_category_menu">Nuova categoria…</string>
     <string name="desktop_settings_preview_title">Anteprima</string>
     <string name="feed_suggestions_empty_catalog">Non sono disponibili suggerimenti di feed.</string>

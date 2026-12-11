@@ -543,7 +543,6 @@
     <string name="menu_window">窗口</string>
     <string name="menu_minimize">最小化</string>
     <string name="menu_zoom">缩放</string>
-    <string name="menu_toggle_sidebar">切换侧边栏</string>
     <string name="new_category_button">新建类别</string>
     <string name="desktop_new_category_menu">新建类别…</string>
     <string name="desktop_settings_preview_title">预览</string>

@@ -221,7 +221,7 @@ class ArticleReaderFlowsTest {
     /**
      * Desktop has no home "more" menu. The Bookmarks footer's Mark all as read
      * (ui/components/DesktopArticleList.kt:324) acts without the bookmarks-specific confirmation, which
-     * belongs to the File menu entry (FACT shortcuts). The flow checks the footer marks the bookmarked
+     * belongs to the Feed menu entry (FACT shortcuts). The flow checks the footer marks the bookmarked
      * articles read and keeps them bookmarked.
      */
     @Test

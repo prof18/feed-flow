@@ -457,7 +457,6 @@
     <string name="menu_window">Ablak</string>
     <string name="menu_minimize">Kicsinyítés</string>
     <string name="menu_zoom">Nagyítás</string>
-    <string name="menu_toggle_sidebar">Oldalsáv bekapcsolás</string>
     <string name="desktop_new_category_menu">Új csoport…</string>
     <string name="desktop_settings_preview_title">Előnézet</string>
     <string name="desktop_settings_search_placeholder">Beállítás keresése</string>

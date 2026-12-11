@@ -134,18 +134,8 @@ internal fun DesktopHomeWorkspace(
         SideEffect(currentReaderArticle) {
             if (currentReaderArticle == null && state.isReaderFullscreen) state.toggleReaderFullscreen()
         }
-        val toggleSidebar: () -> Unit = {
-            if (layout.canDockSidebar) {
-                state.toggleDrawer()
-            } else {
-                scope.launch {
-                    if (drawerState.isOpen) drawerState.close() else drawerState.open()
-                }
-            }
-        }
-        val menuCommands = LocalDesktopMenuCommands.current
-        SideEffect { menuCommands.toggleSidebar = toggleSidebar }
-        DisposableEffect(menuCommands) { onDispose { menuCommands.toggleSidebar = null } }
+        val toggleSidebar = sidebarMenuCommands(layout, state, drawerState)
+        val sidebarShown = isSidebarShown(layout, drawerState.isOpen)
         val drawerContent: @Composable () -> Unit = {
             Box(
                 Modifier.fillMaxSize()
@@ -209,7 +199,7 @@ internal fun DesktopHomeWorkspace(
                                 onShowNewArticlesClicked = onShowNewArticlesClicked,
                                 onImportFeedsClick = onImportFeedsClick,
                                 isGridLayoutAllowed = !multiPane,
-                                isDrawerOpen = layout.isSidebarDocked || drawerState.isOpen,
+                                isDrawerOpen = sidebarShown,
                                 onDrawerMenuClick = toggleSidebar,
                                 onAccountsClick = onAccountsClick,
                                 selectedArticleId = currentReaderArticle?.id,
@@ -278,3 +268,31 @@ internal val toolbarHeight = 56.dp
 internal val listPaneTopContentFadeHeight = 30.dp
 internal val listPaneTopContentPadding = 4.dp
 internal val listPaneMaxContentWidth = 720.dp
+
+/** Registers the View menu's sidebar toggle, which follows whether the sidebar is shown, and returns it. */
+@Composable
+private fun sidebarMenuCommands(
+    layout: DesktopWorkspaceLayout,
+    state: DesktopWorkspaceState,
+    drawerState: DrawerState,
+): () -> Unit {
+    val toggleSidebar: () -> Unit = {
+        when {
+            // An overlay left open after the window widened closes before the docked preference changes.
+            drawerState.isOpen && !layout.isSidebarDocked -> drawerState.close()
+            layout.canDockSidebar -> state.toggleDrawer()
+            else -> drawerState.open()
+        }
+    }
+    val menuCommands = LocalDesktopMenuCommands.current
+    SideEffect { menuCommands.toggleSidebar = toggleSidebar }
+    val sidebarShown = isSidebarShown(layout, drawerState.isOpen)
+    SideEffect(sidebarShown) { menuCommands.isSidebarVisible = sidebarShown }
+    DisposableEffect(menuCommands) {
+        onDispose {
+            menuCommands.toggleSidebar = null
+            menuCommands.isSidebarVisible = false
+        }
+    }
+    return toggleSidebar
+}

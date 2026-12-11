@@ -501,7 +501,6 @@
     <string name="menu_window">Fenêtre</string>
     <string name="menu_minimize">Réduire</string>
     <string name="menu_zoom">Zoomer</string>
-    <string name="menu_toggle_sidebar">Activer la barre latérale</string>
     <string name="feed_suggestions_empty_catalog">Aucune suggestion de flux n\'est disponible.</string>
     <string name="feed_suggestions_empty_category">Aucunes suggestions de flux dans cette catégorie.</string>
     <string name="feed_suggestion_add_error">L\'import de se flux n\'a pas pu être terminé. Veuillez ré-essayer.</string>

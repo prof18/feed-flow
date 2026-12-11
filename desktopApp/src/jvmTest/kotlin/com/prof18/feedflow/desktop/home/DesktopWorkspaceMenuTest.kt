@@ -16,6 +16,8 @@ import androidx.compose.ui.window.MenuBar
 import androidx.compose.ui.window.Window
 import com.prof18.feedflow.core.model.FeedFilter
 import com.prof18.feedflow.core.utils.DesktopOS
+import com.prof18.feedflow.desktop.home.menubar.FeedMenu
+import com.prof18.feedflow.desktop.home.menubar.FeedMenuCallbacks
 import com.prof18.feedflow.desktop.home.menubar.FileMenu
 import com.prof18.feedflow.desktop.home.menubar.MenuBarActions
 import com.prof18.feedflow.desktop.home.menubar.MenuBarState
@@ -23,6 +25,7 @@ import com.prof18.feedflow.desktop.ui.DesktopUiEnvironment
 import com.prof18.feedflow.i18n.EnFeedFlowStrings
 import org.junit.Rule
 import org.junit.Test
+import javax.swing.JMenu
 import javax.swing.JMenuItem
 import javax.swing.SwingUtilities
 import kotlin.test.assertEquals
@@ -85,6 +88,16 @@ class DesktopWorkspaceMenuTest {
                             state = MenuBarState(false, FeedFilter.Timeline, false, commands.value),
                             actions = MenuBarActions(refresh, {}, bulk, {}, {}, {}, {}, {}),
                         )
+                        FeedMenu(
+                            os = DesktopOS.MAC,
+                            state = MenuBarState(false, FeedFilter.Timeline, false, commands.value),
+                            callbacks = FeedMenuCallbacks(
+                                onAddFeed = {},
+                                onEditFeed = {},
+                                onFeedSuggestionsClick = {},
+                                onMarkAllReadClick = bulk,
+                            ),
+                        )
                     }
                     BasicTextField(text.value, { text.value = it }, Modifier.testTag("editor"))
                 }
@@ -100,10 +113,11 @@ class DesktopWorkspaceMenuTest {
         }
         SwingUtilities.invokeAndWait {
             val menu = requireNotNull(nativeWindow).jMenuBar.getMenu(0)
-            fun item(label: String): JMenuItem = (0 until menu.itemCount)
-                .mapNotNull(menu::getItem).single { it.text == label }
+            val feedMenu = requireNotNull(nativeWindow).jMenuBar.getMenu(1)
+            fun item(label: String, inMenu: JMenu = menu): JMenuItem = (0 until inMenu.itemCount)
+                .mapNotNull(inMenu::getItem).single { it.text == label }
             item(EnFeedFlowStrings.refreshFeeds).doClick()
-            item(EnFeedFlowStrings.markAllReadButton).doClick()
+            item(EnFeedFlowStrings.markAllReadButton, feedMenu).doClick()
             assertFalse(
                 (0 until menu.itemCount).mapNotNull(menu::getItem)
                     .any { it.text == EnFeedFlowStrings.clearOldArticlesButton },
@@ -127,7 +141,7 @@ class DesktopWorkspaceMenuTest {
             val menu = requireNotNull(nativeWindow).jMenuBar.getMenu(0)
             val gatedLabels = setOf(
                 EnFeedFlowStrings.refreshFeeds,
-                EnFeedFlowStrings.markAllReadButton,
+                EnFeedFlowStrings.triggerFeedSync,
             )
             (0 until menu.itemCount).mapNotNull(menu::getItem).forEach { item ->
                 if (item.text in gatedLabels) {
@@ -137,6 +151,11 @@ class DesktopWorkspaceMenuTest {
                     assertTrue(item.isEnabled, item.text)
                 }
             }
+            val feedMenu = requireNotNull(nativeWindow).jMenuBar.getMenu(1)
+            val markAllRead = (0 until feedMenu.itemCount).mapNotNull(feedMenu::getItem)
+                .single { it.text == EnFeedFlowStrings.markAllReadButton }
+            assertFalse(markAllRead.isEnabled)
+            markAllRead.doClick()
         }
         rule.runOnIdle {
             assertEquals(1, refreshes)

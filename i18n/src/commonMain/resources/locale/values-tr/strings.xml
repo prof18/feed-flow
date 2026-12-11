@@ -324,7 +324,6 @@
     <string name="widget_content_section_title">İçerik</string>
     <string name="article_open_mode_full_article_short">Okuyucu (web sitesi)</string>
     <string name="expand_category_button_content_description">\"%s\" kategorisini genişlet</string>
-    <string name="menu_toggle_sidebar">Kenar çubuğunu aç/kapat</string>
     <string name="settings_clear_downloaded_articles_dialog_title">İndirilen makaleler temizlensin mi?</string>
     <string name="desktop_accounts_backup_services_title">Yedekleme hizmetleri</string>
     <string name="desktop_accounts_local_title">Bu cihazda</string>

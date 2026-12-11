@@ -117,4 +117,16 @@ class DesktopWorkspaceLayoutTest {
         const val firstLegacyProportion = 0.3f
         val legacyCases = listOf(1 to 0.3f, 5 to 0.5f, 9 to 0.7f, 0 to 0.5f, 10 to 0.5f, -1 to 0.5f)
     }
+
+    @Test
+    fun `sidebar counts as shown while docked or while the overlay is open`() {
+        val docked = DesktopWorkspaceLayout(240.dp, 320.dp, 640.dp, canSplit = true, canDockSidebar = true)
+        assertTrue(isSidebarShown(docked, isDrawerOpen = false))
+        assertTrue(isSidebarShown(docked, isDrawerOpen = true))
+        listOf(true, false).forEach { canDock ->
+            val hidden = DesktopWorkspaceLayout(0.dp, 320.dp, 640.dp, canSplit = true, canDockSidebar = canDock)
+            assertTrue(isSidebarShown(hidden, isDrawerOpen = true))
+            assertFalse(isSidebarShown(hidden, isDrawerOpen = false))
+        }
+    }
 }

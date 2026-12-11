@@ -516,7 +516,6 @@
     <string name="menu_window">Jendela</string>
     <string name="menu_minimize">Minimalkan</string>
     <string name="menu_zoom">Perbesar</string>
-    <string name="menu_toggle_sidebar">Tampilkan/sembunyikan bilah samping</string>
     <string name="new_category_button">Kategori baru</string>
     <string name="desktop_new_category_menu">Kategori baru…</string>
     <string name="desktop_settings_preview_title">Pratinjau</string>

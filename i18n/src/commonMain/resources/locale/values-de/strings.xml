@@ -503,7 +503,6 @@
     <string name="menu_window">Fenster</string>
     <string name="menu_minimize">Minimieren</string>
     <string name="menu_zoom">Zoom</string>
-    <string name="menu_toggle_sidebar">Sidebar umschalten</string>
     <string name="desktop_new_category_menu">Neue Kategorie…</string>
     <string name="desktop_settings_preview_title">Voransicht</string>
     <string name="feed_suggestions_empty_catalog">Keine Feedvorschläge verfügbar.</string>

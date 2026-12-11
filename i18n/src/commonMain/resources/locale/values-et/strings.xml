@@ -486,7 +486,6 @@
     <string name="menu_window">Aken</string>
     <string name="menu_minimize">Minimeeri</string>
     <string name="menu_zoom">Suumimine</string>
-    <string name="menu_toggle_sidebar">Lülita külgpaan sisse/välja</string>
     <string name="desktop_new_category_menu">Uus kategooria…</string>
     <string name="desktop_settings_preview_title">Eelvaade</string>
     <string name="feed_suggestions_empty_catalog">Ühtegi uudisvoo soovitust pole saadaval.</string>

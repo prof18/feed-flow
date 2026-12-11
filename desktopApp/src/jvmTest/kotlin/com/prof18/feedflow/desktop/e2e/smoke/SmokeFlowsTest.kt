@@ -131,7 +131,7 @@ class SmokeFlowsTest {
      * Mark all as read: desktop ui/components/DesktopArticleList.kt:324 (footer button)
      *
      * The footer button marks everything read without the confirmation dialog; on desktop the
-     * confirmation (markAllReadDialogMessage, MainWindow.kt:480) belongs to the File menu entry,
+     * confirmation (markAllReadDialogMessage, MainWindow.kt:480) belongs to the Feed menu entry,
      * which Spectre cannot reach (FACT shortcuts).
      */
     @Test

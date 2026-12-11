@@ -523,7 +523,6 @@
     <string name="menu_window">Прозорец</string>
     <string name="menu_minimize">Минимизиране</string>
     <string name="menu_zoom">Мащабиране</string>
-    <string name="menu_toggle_sidebar">Превключване на страничната лента</string>
     <string name="desktop_new_category_menu">Нова категория…</string>
     <string name="desktop_settings_preview_title">Преглед</string>
     <string name="feed_suggestions_empty_catalog">Няма налични предложения за емисии.</string>

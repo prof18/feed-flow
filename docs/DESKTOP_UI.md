@@ -98,15 +98,25 @@ this one writes. The keys hold no monitor, so WinKeep restores on the
 monitor that overlaps the saved bounds most. `DesktopWindowSettingsRepository`
 flushes the same Preferences node that backs `Settings`.
 
-Closing the window runs `MainWindowCloseSequence` in four steps: `saveOnClose()`
+On Windows and Linux, closing the window quits; on macOS it only hides the window
+(`MainWindowVisibility`, after saving its geometry) and FeedFlow stays in the Dock,
+where pending changes still upload when the window loses focus. A Dock click, a
+second launch, a `feed://` or `feedflow://` link and Settings or About in the app
+menu bring it back through `requestMainWindowActivation()`. Secondary windows
+(Add feed, Feed suggestions, Edit feed, Settings) are owned by the main window, so
+they show only while it is on screen; one opened while it is hidden appears with it.
+
+Quitting runs `MainWindowCloseSequence` in four steps: `saveOnClose()`
 while the window still shows; show the sync progress screen; stop scheduled
 refreshes and run the backup, on their own IO scope; the database close;
 then exit. After 5 seconds the progress screen shows Quit now: it stops waiting
 for the backup, skips the database close and exits. Pending changes stay stored
 and upload at the next backup, and the next upload deletes any `cloud-upload-*.db`
-snapshot the quit left behind. The File
-menu's Exit item sends the same close request, and on macOS ⌘Q closes all windows
-(`QuitStrategy.CLOSE_ALL_WINDOWS`) so it takes that path too. While the window is
+snapshot the quit left behind. On Windows and
+Linux the File menu's Exit item sends the same close request. On macOS, ⌘Q, Dock
+Quit and logout reach the app's quit handler (`installMacOsQuitHandler`), which
+runs the sequence without answering the quit request, so logout is never reported
+as cancelled; a close request while it runs keeps the sync screen visible. While the window is
 open, WinKeep saves changes 250 ms after they settle without flushing them, so a
 force-quit can lose the geometry changed since the last flush.
 

@@ -35,6 +35,7 @@ import javax.swing.UIManager
 internal fun FrameWindowScope.AppContent(
     showBackupLoader: Boolean,
     onQuitNow: () -> Unit,
+    isMainWindowShowing: Boolean,
     appConfig: DesktopConfig,
 ) {
     val koin = DI.koin
@@ -80,6 +81,7 @@ internal fun FrameWindowScope.AppContent(
                 MainWindow(
                     showBackupLoader = showBackupLoader,
                     onQuitNow = onQuitNow,
+                    isMainWindowShowing = isMainWindowShowing,
                     isDarkTheme = isDarkTheme,
                     useOledTheme = useOledTheme,
                     appConfig = appConfig,

@@ -1,6 +1,7 @@
 package com.prof18.feedflow.desktop
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -10,6 +11,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
@@ -42,6 +44,9 @@ import com.prof18.feedflow.database.DesktopDatabaseFailure
 import com.prof18.feedflow.desktop.di.DI
 import com.prof18.feedflow.desktop.main.MAIN_WINDOW_MINIMUM_SIZE
 import com.prof18.feedflow.desktop.main.applyMainWindowMinimumSize
+import com.prof18.feedflow.desktop.main.installMacOsQuitHandler
+import com.prof18.feedflow.desktop.main.installMacOsReopenHandler
+import com.prof18.feedflow.desktop.main.uninstallMacOsQuitHandler
 import com.prof18.feedflow.desktop.resources.Res
 import com.prof18.feedflow.desktop.resources.icon
 import com.prof18.feedflow.desktop.startup.AlreadyRunningWindow
@@ -65,6 +70,7 @@ import com.prof18.feedflow.desktop.utils.initSentry
 import com.prof18.feedflow.desktop.utils.integrateAppImageIfNeeded
 import com.prof18.feedflow.desktop.window.FeedFlowWindowStateStore
 import com.prof18.feedflow.desktop.window.MainWindowCloseSequence
+import com.prof18.feedflow.desktop.window.MainWindowVisibility
 import com.prof18.feedflow.shared.data.DesktopWindowSettingsRepository
 import com.prof18.feedflow.shared.data.SettingsRepository
 import com.prof18.feedflow.shared.domain.DatabaseCloser
@@ -84,10 +90,13 @@ import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.jetbrains.compose.resources.painterResource
 import java.awt.Desktop
+import java.awt.event.ComponentAdapter
+import java.awt.event.ComponentEvent
 import java.awt.event.WindowEvent
 import java.io.File
 import java.io.InputStream
@@ -134,6 +143,7 @@ private fun runDesktopApp(args: Array<String>, onConfigReady: (DesktopConfig) ->
     integrateAppImageIfNeeded()
     setupSandboxEnvironment()
     installMacOpenUriHandler()
+    if (getDesktopOS().isMacOs()) installMacOsReopenHandler(::requestMainWindowActivation)
     val launchLink = args.firstOrNull { AddFeedLinkParser.parse(it) != null }
     launchLink?.let(AddFeedLinkParser::parse)?.let(addFeedLinkInbox::offer)
 
@@ -264,6 +274,7 @@ private fun ApplicationScope.MainAppWindow(
         },
     )
     var showBackupLoader by remember { mutableStateOf(false) }
+    val mainWindowVisibility = remember { MainWindowVisibility(hidesOnClose = getDesktopOS().isMacOs()) }
     val closeSequence = remember(winKeepState) {
         MainWindowCloseSequence(
             saveWindowState = { winKeepState.saveOnClose() },
@@ -301,16 +312,41 @@ private fun ApplicationScope.MainAppWindow(
     if (!winKeepState.isReady) return
     val windowState = winKeepState.windowState
     val mainWindow = remember { AtomicReference<ComposeWindow?>(null) }
+    if (getDesktopOS().isMacOs()) {
+        DisposableEffect(closeSequence) {
+            // AWT calls the quit handler on its event thread, which is the UI thread.
+            installMacOsQuitHandler {
+                mainWindowVisibility.onQuitStarted()
+                scope.launch { closeSequence.run() }
+            }
+            onDispose { uninstallMacOsQuitHandler() }
+        }
+    }
     SwingWindow(
-        onCloseRequest = { scope.launch { closeSequence.run() } },
+        onCloseRequest = {
+            scope.launch {
+                when (mainWindowVisibility.onCloseRequest()) {
+                    MainWindowVisibility.CloseAction.Hide -> winKeepState.save()
+                    MainWindowVisibility.CloseAction.Quit -> closeSequence.run()
+                }
+            }
+        },
         title = desktopMainWindowTitle(),
         state = windowState,
         init = { window ->
             mainWindow.set(window)
             window.applyMainWindowMinimumSize()
+            window.addComponentListener(
+                object : ComponentAdapter() {
+                    override fun componentShown(e: ComponentEvent) = mainWindowVisibility.onShown()
+
+                    override fun componentHidden(e: ComponentEvent) = mainWindowVisibility.onHidden()
+                },
+            )
+            if (window.isShowing) mainWindowVisibility.onShown()
         },
         icon = icon,
-        visible = visible,
+        visible = visible && !mainWindowVisibility.isHidden,
         onPreviewKeyEvent = { event ->
             val window = mainWindow.get()
             val isCloseShortcut = isMainWindowCloseShortcut(
@@ -334,7 +370,11 @@ private fun ApplicationScope.MainAppWindow(
         DesktopWindowBackground(window, desktopWindowBackgroundColor(isDarkTheme, themeMode == ThemeMode.OLED))
 
         LaunchedEffect(window) {
-            activationRequests.collect { window.bringToFront(windowState) }
+            activationRequests.collect {
+                mainWindowVisibility.show()
+                snapshotFlow { mainWindowVisibility.isShowing }.first { it }
+                window.bringToFront(windowState)
+            }
         }
 
         LaunchedEffect(Unit) { currentOnComposed() }
@@ -342,6 +382,7 @@ private fun ApplicationScope.MainAppWindow(
         AppContent(
             showBackupLoader = showBackupLoader,
             onQuitNow = closeSequence::quitNow,
+            isMainWindowShowing = mainWindowVisibility.isShowing,
             appConfig = appConfig,
         )
     }
@@ -387,6 +428,10 @@ private val activationRequests = MutableSharedFlow<Unit>(
     extraBufferCapacity = 1,
     onBufferOverflow = BufferOverflow.DROP_OLDEST,
 )
+
+internal fun requestMainWindowActivation() {
+    activationRequests.tryEmit(Unit)
+}
 
 @Composable
 internal fun DesktopStartupSplashWindow(

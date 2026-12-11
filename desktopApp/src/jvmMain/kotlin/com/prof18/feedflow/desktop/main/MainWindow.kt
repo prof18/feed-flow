@@ -60,6 +60,7 @@ import com.prof18.feedflow.desktop.home.menubar.MenuBarActions
 import com.prof18.feedflow.desktop.home.menubar.MenuBarState
 import com.prof18.feedflow.desktop.home.rememberDesktopHomeListStateStore
 import com.prof18.feedflow.desktop.reaadermode.ReaderModeScreen
+import com.prof18.feedflow.desktop.requestMainWindowActivation
 import com.prof18.feedflow.desktop.settings.DesktopSettingsCategory
 import com.prof18.feedflow.desktop.settings.DesktopSettingsSection
 import com.prof18.feedflow.desktop.settings.SettingsWindow
@@ -98,6 +99,7 @@ internal fun FrameWindowScope.MainWindow(
     appConfig: DesktopConfig,
     showBackupLoader: Boolean,
     onQuitNow: () -> Unit,
+    isMainWindowShowing: Boolean,
 ) {
     val snackbarHostState = remember { DesktopFeedbackState() }
 
@@ -116,6 +118,7 @@ internal fun FrameWindowScope.MainWindow(
         MainWindowContent(
             snackbarHostState = snackbarHostState,
             appConfig = appConfig,
+            isMainWindowShowing = isMainWindowShowing,
         )
     }
 }
@@ -240,6 +243,7 @@ private fun MainWindowEffects(
 private fun FrameWindowScope.MainWindowContent(
     snackbarHostState: DesktopFeedbackState,
     appConfig: DesktopConfig,
+    isMainWindowShowing: Boolean,
 ) {
     val homeViewModel = koinViewModel<HomeViewModel>()
     val homeListStateStore = rememberDesktopHomeListStateStore()
@@ -278,7 +282,7 @@ private fun FrameWindowScope.MainWindowContent(
             }
         }
 
-        if (dialogWindowNavigator.isOpen(DesktopDialogWindowDestination.AddFeed)) {
+        if (isMainWindowShowing && dialogWindowNavigator.isOpen(DesktopDialogWindowDestination.AddFeed)) {
             AddFeedScreen(
                 onCloseRequest = { dialogWindowNavigator.close(DesktopDialogWindowDestination.AddFeed) },
                 onFeedAdded = { homeViewModel.getNewFeeds() },
@@ -287,7 +291,7 @@ private fun FrameWindowScope.MainWindowContent(
             )
         }
 
-        if (dialogWindowNavigator.isOpen(DesktopDialogWindowDestination.FeedSuggestions)) {
+        if (isMainWindowShowing && dialogWindowNavigator.isOpen(DesktopDialogWindowDestination.FeedSuggestions)) {
             FeedSuggestionsScreen(
                 activationRequest = dialogWindowNavigator.feedSuggestionsActivationRequest,
                 onCloseRequest = { dialogWindowNavigator.close(DesktopDialogWindowDestination.FeedSuggestions) },
@@ -296,7 +300,7 @@ private fun FrameWindowScope.MainWindowContent(
 
         var feedSourceToEdit: FeedSource? by remember { mutableStateOf(null) }
 
-        if (dialogWindowNavigator.isOpen(DesktopDialogWindowDestination.EditFeed)) {
+        if (isMainWindowShowing && dialogWindowNavigator.isOpen(DesktopDialogWindowDestination.EditFeed)) {
             EditFeedScreen(
                 feedSource = feedSourceToEdit,
                 onCloseRequest = {
@@ -311,7 +315,7 @@ private fun FrameWindowScope.MainWindowContent(
         val loadingState by homeViewModel.loadingState.collectAsState()
         val feedOperation by homeViewModel.feedOperationState.collectAsState()
         val commands = desktopWorkspaceCommandAvailability(loadingState, feedOperation)
-        if (dialogWindowNavigator.isOpen(DesktopDialogWindowDestination.Settings)) {
+        if (isMainWindowShowing && dialogWindowNavigator.isOpen(DesktopDialogWindowDestination.Settings)) {
             SettingsWindow(
                 navigator = dialogWindowNavigator,
                 onCloseRequest = { dialogWindowNavigator.close(DesktopDialogWindowDestination.Settings) },
@@ -399,8 +403,14 @@ private fun FrameWindowScope.MainWindowContent(
             if (getDesktopOS().isMacOs()) {
                 DisposableEffect(dialogWindowNavigator) {
                     installMacOsAppMenuHandlers(
-                        onSettings = { dialogWindowNavigator.openSettings() },
-                        onAbout = { dialogWindowNavigator.openSettings(DesktopSettingsCategory.ABOUT) },
+                        onSettings = {
+                            requestMainWindowActivation()
+                            dialogWindowNavigator.openSettings()
+                        },
+                        onAbout = {
+                            requestMainWindowActivation()
+                            dialogWindowNavigator.openSettings(DesktopSettingsCategory.ABOUT)
+                        },
                     )
                     onDispose { uninstallMacOsAppMenuHandlers() }
                 }

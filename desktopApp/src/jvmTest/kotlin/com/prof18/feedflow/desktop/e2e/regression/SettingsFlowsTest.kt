@@ -63,7 +63,7 @@ class SettingsFlowsTest {
     fun `REG-114 appearance settings`() {
         val flow = e2e.start(Seed.ContentRich)
         flow.awaitText(SEED_NEWEST_TITLE)
-        assertTrue(flow.sidebarCount(flow.strings.drawerTitleTimeline) != null)
+        flow.await("the Timeline count") { flow.sidebarCount(flow.strings.drawerTitleTimeline) }
 
         flow.openSettings(flow.strings.settingsAppTitle)
         flow.choose(SETTINGS(flow), flow.strings.settingsTheme, flow.strings.settingsThemeDark)

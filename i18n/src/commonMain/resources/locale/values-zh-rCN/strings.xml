@@ -649,4 +649,16 @@
     <string name="remove_blocked_word_confirmation_message">包含“%s”的文章将再次显示。</string>
     <string name="remove_blocked_word_button">移除</string>
     <string name="dropbox_auth_retry">Dropbox 不再接受 FeedFlow 的访问。要保持同步，请前往账号，取消关联 Dropbox ，然后重新关联。</string>
+    <string name="delete_named_title">删除 %s？</string>
+    <string name="delete_all_feeds_in_named_category_title">删除 %s 中的所有订阅源？</string>
+    <string name="move_feed_named_title">将 %s 移动到</string>
+    <string name="move_feeds_count_title">将 %d 个订阅源移动到</string>
+    <string name="move_button">移动</string>
+    <string name="clear_button">清除</string>
+    <string name="turn_on_button">开启</string>
+    <string name="remove_button">移除</string>
+    <string name="add_button">添加</string>
+    <string name="settings_about_and_help">关于和帮助</string>
+    <string name="report_issue_email_copied">未找到电子邮件应用。支持地址已复制。</string>
+    <string name="help_menu_about_app">关于 FeedFlow</string>
 </resources>

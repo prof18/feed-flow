@@ -98,8 +98,13 @@ this one writes. The keys hold no monitor, so WinKeep restores on the
 monitor that overlaps the saved bounds most. `DesktopWindowSettingsRepository`
 flushes the same Preferences node that backs `Settings`.
 
-Closing the window runs `MainWindowCloseSequence`: `saveOnClose()` while the
-window still shows, then the backup and database cleanup, then exit. The File
+Closing the window runs `MainWindowCloseSequence` in four steps: `saveOnClose()`
+while the window still shows; show the sync progress screen; stop scheduled
+refreshes and run the backup, on their own IO scope; the database close;
+then exit. After 5 seconds the progress screen shows Quit now: it stops waiting
+for the backup, skips the database close and exits. Pending changes stay stored
+and upload at the next backup, and the next upload deletes any `cloud-upload-*.db`
+snapshot the quit left behind. The File
 menu's Exit item sends the same close request, and on macOS ⌘Q closes all windows
 (`QuitStrategy.CLOSE_ALL_WINDOWS`) so it takes that path too. While the window is
 open, WinKeep saves changes 250 ms after they settle without flushing them, so a

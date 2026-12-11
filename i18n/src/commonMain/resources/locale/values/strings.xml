@@ -454,6 +454,7 @@
     <string name="widget_list_empty">No widgets added yet. Add a FeedFlow widget from your launcher.</string>
     <string name="file_menu">File</string>
     <string name="exit_menu">Exit</string>
+    <string name="desktop_quit_now">Quit now</string>
     <string name="menu_view">View</string>
     <string name="menu_article">Article</string>
     <string name="menu_window">Window</string>

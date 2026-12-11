@@ -34,6 +34,7 @@ import javax.swing.UIManager
 @Composable
 internal fun FrameWindowScope.AppContent(
     showBackupLoader: Boolean,
+    onQuitNow: () -> Unit,
     appConfig: DesktopConfig,
 ) {
     val koin = DI.koin
@@ -78,6 +79,7 @@ internal fun FrameWindowScope.AppContent(
             CompositionLocalProvider(LocalDesktopFeedTreeState provides feedTreeState) {
                 MainWindow(
                     showBackupLoader = showBackupLoader,
+                    onQuitNow = onQuitNow,
                     isDarkTheme = isDarkTheme,
                     useOledTheme = useOledTheme,
                     appConfig = appConfig,

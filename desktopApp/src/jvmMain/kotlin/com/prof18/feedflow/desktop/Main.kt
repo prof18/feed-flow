@@ -77,7 +77,9 @@ import com.prof18.winkeep.WinKeepEffect
 import com.prof18.winkeep.rememberWinKeepState
 import io.sentry.Sentry
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -265,17 +267,25 @@ private fun ApplicationScope.MainAppWindow(
     val closeSequence = remember(winKeepState) {
         MainWindowCloseSequence(
             saveWindowState = { winKeepState.saveOnClose() },
-            cleanup = {
-                showBackupLoader = true
+            prepareBackup = { showBackupLoader = true },
+            // Stopping the scheduler joins a running refresh, so Quit now must be able to skip it too.
+            backup = {
                 try {
                     DI.koin.get<DesktopAutoRefreshScheduler>().stop()
                     DI.koin.get<FeedSyncRepository>().performBackup()
+                } catch (e: Exception) {
+                    DI.koin.get<Logger>().e("Error during backup", e)
+                }
+            },
+            cleanup = {
+                try {
                     DI.koin.get<DatabaseCloser>().close()
                 } catch (e: Exception) {
                     DI.koin.get<Logger>().e("Error during cleanup", e)
                 }
             },
             exit = ::exitApplication,
+            backupScope = CoroutineScope(SupervisorJob() + Dispatchers.IO),
         )
     }
 
@@ -331,6 +341,7 @@ private fun ApplicationScope.MainAppWindow(
 
         AppContent(
             showBackupLoader = showBackupLoader,
+            onQuitNow = closeSequence::quitNow,
             appConfig = appConfig,
         )
     }

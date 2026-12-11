@@ -26,7 +26,9 @@ import com.prof18.feedflow.shared.presentation.model.NextFeedDisplayState
 import kotlinx.collections.immutable.toImmutableList
 import org.junit.Rule
 import org.junit.Test
+import kotlin.math.abs
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 class ArticleRevealTest {
     @get:Rule
@@ -38,27 +40,38 @@ class ArticleRevealTest {
     private var revealedCount = 0
 
     @Test
-    fun `an off-screen article is scrolled into view and acknowledged`() {
+    fun `an off-screen article is centred and acknowledged`() {
         setList()
 
         revealArticleId = revealId(TARGET)
         rule.waitForIdle()
 
         rule.runOnIdle {
-            assertEquals(TARGET, listState.firstVisibleItemIndex)
+            assertCentred(TARGET)
             assertEquals(1, revealedCount)
         }
     }
 
     @Test
-    fun `the list snaps to the article instead of animating even with motion enabled`() {
+    fun `the next article slides to the middle with motion enabled`() {
         setList(reduceMotion = false)
-        rule.mainClock.autoAdvance = false
-
         revealArticleId = revealId(TARGET)
-        repeat(SNAP_FRAMES) { rule.mainClock.advanceTimeByFrame() }
+        rule.waitForIdle()
+        val before = listState.firstVisibleItemScrollOffset to listState.firstVisibleItemIndex
 
-        rule.runOnIdle { assertEquals(TARGET, listState.firstVisibleItemIndex) }
+        rule.mainClock.autoAdvance = false
+        revealArticleId = revealId(TARGET + 1)
+        repeat(SLIDE_FRAMES) { rule.mainClock.advanceTimeByFrame() }
+        val sliding = listState.layoutInfo.visibleItemsInfo.first { it.index == TARGET + 1 }.offset
+        rule.mainClock.autoAdvance = true
+        rule.waitForIdle()
+
+        rule.runOnIdle {
+            assertCentred(TARGET + 1)
+            val centred = listState.layoutInfo.visibleItemsInfo.first { it.index == TARGET + 1 }.offset
+            assertTrue(sliding > centred, "the list jumped instead of sliding: $before, $sliding, $centred")
+            assertEquals(2, revealedCount)
+        }
     }
 
     @Test
@@ -85,6 +98,14 @@ class ArticleRevealTest {
             assertEquals(0, listState.firstVisibleItemIndex)
             assertEquals(1, revealedCount)
         }
+    }
+
+    private fun assertCentred(index: Int) {
+        val info = listState.layoutInfo
+        val item = info.visibleItemsInfo.first { it.index == index }
+        val space = info.viewportEndOffset - info.afterContentPadding
+        val offCentre = item.offset + item.size / 2 - space / 2
+        assertTrue(abs(offCentre) <= TOLERANCE_PX, "article $index is $offCentre px off the middle")
     }
 
     private fun setList(reduceMotion: Boolean = true) {
@@ -137,7 +158,8 @@ class ArticleRevealTest {
     private companion object {
         const val ARTICLE_COUNT = 60
         const val TARGET = 40
-        const val SNAP_FRAMES = 3
+        const val SLIDE_FRAMES = 3
+        const val TOLERANCE_PX = 1
         const val VIEWPORT_WIDTH = 1_000
         const val VIEWPORT_HEIGHT = 600
     }

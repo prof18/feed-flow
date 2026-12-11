@@ -21,6 +21,7 @@ import com.prof18.feedflow.core.utils.getDesktopOS
 import com.prof18.feedflow.core.utils.isMacOs
 import com.prof18.feedflow.desktop.di.DI
 import com.prof18.feedflow.desktop.main.LocalDesktopMenuCommands
+import com.prof18.feedflow.desktop.reaadermode.ReaderFocus
 import com.prof18.feedflow.desktop.reaadermode.ReaderModeScreen
 import com.prof18.feedflow.desktop.ui.DesktopFeedbackState
 import com.prof18.feedflow.desktop.ui.FeedListActions
@@ -51,6 +52,7 @@ internal fun DesktopHomeScaffold(
     onReaderClosed: () -> Unit,
     onAccountsClick: () -> Unit,
     onImportFeedsClick: () -> Unit = {},
+    readerFocus: ReaderFocus = ReaderFocus(),
     searchContent: (@Composable () -> Unit)? = null,
     revealArticleId: String? = null,
     onArticleRevealed: () -> Unit = {},
@@ -69,6 +71,7 @@ internal fun DesktopHomeScaffold(
         pendingNewArticlesCount = pendingNewArticlesCount,
         onShowNewArticlesClicked = onShowNewArticlesClicked,
         currentReaderArticle = currentReaderArticle,
+        readerFocus = readerFocus,
         onReaderClosed = onReaderClosed,
         onAccountsClick = onAccountsClick,
         onImportFeedsClick = onImportFeedsClick,
@@ -97,6 +100,7 @@ internal fun DesktopHomeWorkspace(
     onImportFeedsClick: () -> Unit,
     multiPane: Boolean,
     currentReaderArticle: FeedItemUrlInfo? = null,
+    readerFocus: ReaderFocus = ReaderFocus(),
     onReaderClosed: () -> Unit = {},
     searchContent: (@Composable () -> Unit)? = null,
     revealArticleId: String? = null,
@@ -189,7 +193,12 @@ internal fun DesktopHomeWorkspace(
                             }
                             DesktopHomeScreenContent(
                                 displayState = displayState,
-                                feedListActions = feedListActions,
+                                // An article opened from the keyboard would cover the list when the panes can't split.
+                                feedListActions = if (layout.canSplit) {
+                                    feedListActions
+                                } else {
+                                    feedListActions.copy(previewArticle = null)
+                                },
                                 feedManagementActions = feedManagementActions,
                                 shareBehavior = shareBehavior,
                                 listState = listState,
@@ -220,6 +229,7 @@ internal fun DesktopHomeWorkspace(
                         ) {
                             ReaderPane(
                                 currentReaderArticle = currentReaderArticle,
+                                readerFocus = readerFocus,
                                 onReaderClosed = onReaderClosed,
                                 canSplit = layout.canSplit,
                                 state = state,
@@ -242,6 +252,7 @@ internal fun DesktopHomeWorkspace(
 @Composable
 private fun ReaderPane(
     currentReaderArticle: FeedItemUrlInfo?,
+    readerFocus: ReaderFocus,
     onReaderClosed: () -> Unit,
     canSplit: Boolean,
     state: DesktopWorkspaceState,
@@ -255,6 +266,7 @@ private fun ReaderPane(
             isDetailFullscreen = state.isReaderFullscreen,
             onToggleDetailFullscreen = state::toggleReaderFullscreen.takeIf { canSplit },
             onEscape = onEscape,
+            focus = readerFocus,
         )
     } else {
         ReaderEmptyState()

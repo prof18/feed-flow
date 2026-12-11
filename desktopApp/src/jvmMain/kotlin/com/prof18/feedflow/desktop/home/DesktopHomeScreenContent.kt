@@ -367,6 +367,7 @@ private fun HomeArticleList(
                 onVisibleFeedItemsChanged = feedListActions.onVisibleFeedItemsChanged,
                 requestMoreItems = feedListActions.requestNewData,
                 onFeedItemClick = feedListActions::openAndMarkRead,
+                onKeyboardArticleSelected = feedListActions.previewArticle?.let { feedListActions::previewAndMarkRead },
                 onOpenInBrowser = feedListActions.openInBrowser,
                 onBookmarkClick = feedListActions.updateBookmarkStatus,
                 onReadStatusClick = feedListActions.updateReadStatus,
@@ -414,6 +415,10 @@ private fun FeedLoadingProgress(displayState: HomeDisplayState) {
         )
         Text(LocalFeedFlowStrings.current.loadingFeedMessage(counter))
     }
+}
+
+private fun FeedListActions.previewAndMarkRead(urlInfo: FeedItemUrlInfo) {
+    if (previewArticle?.invoke(urlInfo) == true) markAsRead(FeedItemId(urlInfo.id))
 }
 
 private fun FeedListActions.openAndMarkRead(urlInfo: FeedItemUrlInfo) {

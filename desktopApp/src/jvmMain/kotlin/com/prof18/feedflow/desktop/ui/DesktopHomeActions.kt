@@ -32,6 +32,8 @@ data class FeedListActions(
     val markAllAboveAsRead: (String) -> Unit,
     val markAllBelowAsRead: (String) -> Unit,
     val onNavigateNext: () -> Unit = {},
+    // Opens the article in the reader pane without moving focus there; false when it would open a browser.
+    val previewArticle: ((FeedItemUrlInfo) -> Boolean)? = null,
     val refreshEnabled: Boolean = true,
     val bulkActionsEnabled: Boolean = true,
 )

@@ -655,7 +655,7 @@ private fun buildArticleContextMenu(
     }
 }
 
-private fun FeedItem.toArticleUrlInfo() =
+internal fun FeedItem.toArticleUrlInfo() =
     FeedItemUrlInfo(
         id = id,
         url = url,

@@ -3,15 +3,16 @@ package com.prof18.feedflow.desktop.ui
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.staggeredgrid.LazyStaggeredGridState
 import androidx.compose.runtime.snapshotFlow
+import com.prof18.feedflow.desktop.ui.components.centerItem
 import com.prof18.feedflow.shared.presentation.model.isFullyVisibleInViewport
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.first
 
-// The list sits beside the reader, which lays out the new article in the same frames; an animated
-// scroll gets starved and stutters, so the reveal snaps like a mail client keeping its selection in view.
-suspend fun LazyListState.revealItem(index: Int) {
+// Centres the row in the list. With centre false, a row already fully visible stays where it is, as when focus
+// returns to the list. A user scroll interrupting the slide still counts as revealed.
+suspend fun LazyListState.revealItem(index: Int, centre: Boolean = false, animate: Boolean = false) {
     snapshotFlow { layoutInfo.totalItemsCount > 0 }.first { it }
     val info = layoutInfo
     val item = info.visibleItemsInfo.firstOrNull { it.index == index }
@@ -21,11 +22,11 @@ suspend fun LazyListState.revealItem(index: Int) {
         viewportEndOffset = info.viewportEndOffset,
         afterContentPadding = info.afterContentPadding,
     )
-    if (visible) return
-    revealInterruptibly { scrollToItem(index) }
+    if (visible && !centre) return
+    revealInterruptibly { centerItem(index, animate) }
 }
 
-suspend fun LazyStaggeredGridState.revealItem(index: Int) {
+suspend fun LazyStaggeredGridState.revealItem(index: Int, centre: Boolean = false, animate: Boolean = false) {
     snapshotFlow { layoutInfo.totalItemsCount > 0 }.first { it }
     val info = layoutInfo
     val item = info.visibleItemsInfo.firstOrNull { it.index == index }
@@ -35,8 +36,8 @@ suspend fun LazyStaggeredGridState.revealItem(index: Int) {
         viewportEndOffset = info.viewportEndOffset,
         afterContentPadding = info.afterContentPadding,
     )
-    if (visible) return
-    revealInterruptibly { scrollToItem(index) }
+    if (visible && !centre) return
+    revealInterruptibly { centerItem(index, animate) }
 }
 
 @Suppress("SwallowedException")

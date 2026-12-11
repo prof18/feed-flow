@@ -61,6 +61,7 @@ import com.prof18.feedflow.core.model.SwipeActions
 import com.prof18.feedflow.core.model.VisibleFeedItem
 import com.prof18.feedflow.desktop.ui.LocalFeedFlowStrings
 import com.prof18.feedflow.desktop.ui.LocalReduceMotion
+import com.prof18.feedflow.desktop.ui.LocalSurfaceKeyFallback
 import com.prof18.feedflow.desktop.ui.revealItem
 import com.prof18.feedflow.shared.presentation.model.NextFeedDisplayState
 import kotlinx.collections.immutable.ImmutableList
@@ -116,20 +117,21 @@ internal fun DesktopArticleList(
     onArticleRevealed: () -> Unit = {},
     focusArticleId: String? = null,
     onArticleFocused: () -> Unit = {},
+    onKeyboardArticleSelected: ((FeedItemUrlInfo) -> Unit)? = null,
 ) {
     val ids = remember(feedItems) { feedItems.map { it.id }.toImmutableList() }
     val normalizedLayout = if (feedLayout == FeedLayout.GRID) FeedLayout.BIG_IMAGE else feedLayout
+    val latestItems by rememberUpdatedState(feedItems)
     val latestVisibility by rememberUpdatedState(onVisibleFeedItemsChanged)
     val latestRequestMore by rememberUpdatedState(requestMoreItems)
     val latestIds by rememberUpdatedState(ids)
     val focusRequesters = remember { mutableMapOf<String, FocusRequester>() }
     var focusedId by remember { mutableStateOf<String?>(null) }
+    val pendingOpen = remember { PendingKeyboardOpen() }
+    val focusTracking = remember { ArticleFocusTracking() }
     val latestGridChanged by rememberUpdatedState(onGridArrangementChanged)
 
-    SideEffect(ids) {
-        focusRequesters.keys.retainAll(ids.toSet())
-        if (focusedId !in ids) focusedId = ids.firstOrNull()
-    }
+    SideEffect(ids) { focusRequesters.keys.retainAll(ids.toSet()) }
 
     val listBackground = if (normalizedLayout == FeedLayout.LIST) {
         JewelTheme.globalColors.panelBackground
@@ -150,6 +152,14 @@ internal fun DesktopArticleList(
         )
 
         val visibleKeys = { visibleArticleKeys(useGrid, listState, gridState, latestIds) }
+        FollowRemovedArticleEffect(
+            ids = ids,
+            focusedId = focusedId,
+            onFocusedIdChange = { focusedId = it },
+            focusTracking = focusTracking,
+            focusRequesters = focusRequesters,
+            visibleKeys = visibleKeys,
+        )
         FocusArticleEffect(
             focusArticleId = focusArticleId,
             ids = latestIds,
@@ -158,8 +168,21 @@ internal fun DesktopArticleList(
             listState = listState,
             gridState = gridState,
             focusRequesters = focusRequesters,
-            onFocusTarget = { focusedId = it },
+            onFocusTarget = {
+                focusedId = it
+                focusTracking.gapIndex = null
+            },
             onArticleFocused = onArticleFocused,
+        )
+        SurfaceKeyFallbackEffect(
+            visibleKeys = visibleKeys,
+            focusedId = focusedId,
+            onTarget = { id ->
+                focusedId = id
+                focusTracking.gapIndex = null
+                pendingOpen.id = id
+                focusRequesters[id]?.requestFocus()
+            },
         )
         LaunchedEffect(listState, gridState, useGrid, currentFeedFilter) {
             snapshotFlow { visibleArticles(latestIds, visibleKeys()) }
@@ -182,6 +205,17 @@ internal fun DesktopArticleList(
             visibleKeys = visibleKeys,
             keyScroll = keyScroll,
             onKeyScroll = { keyScroll = it },
+            pendingOpen = pendingOpen,
+            focusTracking = focusTracking,
+            onKeyReleased = onKeyboardArticleSelected?.let { select ->
+                { id: String ->
+                    latestItems.firstOrNull { it.id == id }?.toArticleUrlInfo()?.let { article ->
+                        focusTracking.keyboardOpened = article
+                        select(article)
+                    }
+                }
+            },
+            onOpenArticle = onFeedItemClick,
             requestFocus = { focusRequesters[it]?.requestFocus() },
             listState = listState,
             gridState = gridState,
@@ -220,7 +254,10 @@ internal fun DesktopArticleList(
                     isSelected = item.id == selectedArticleId,
                     modifier = Modifier
                         .focusRequester(requester)
-                        .onFocusChanged { if (it.isFocused) focusedId = item.id },
+                        .onFocusChanged {
+                            focusTracking.rowFocusChanged(item.id, it.isFocused)
+                            if (it.isFocused) focusedId = focusTracking.rowFocused(item.id, focusedId)
+                        },
                 )
             }
         }
@@ -304,6 +341,10 @@ private fun rememberArticleKeyboardModifier(
     visibleKeys: () -> List<Any>,
     keyScroll: Job?,
     onKeyScroll: (Job) -> Unit,
+    pendingOpen: PendingKeyboardOpen,
+    focusTracking: ArticleFocusTracking,
+    onKeyReleased: ((String) -> Unit)?,
+    onOpenArticle: (FeedItemUrlInfo) -> Unit,
     requestFocus: (String) -> Unit,
     listState: LazyListState,
     gridState: LazyStaggeredGridState,
@@ -311,15 +352,27 @@ private fun rememberArticleKeyboardModifier(
     val scope = rememberCoroutineScope()
     val reduceMotion = LocalReduceMotion.current
     val latestIds by rememberUpdatedState(ids)
-    return Modifier.onPreviewKeyEvent { event ->
+    return Modifier.onFocusChanged { focusTracking.listHasFocus = it.hasFocus }.onPreviewKeyEvent { event ->
+        if (event.type == KeyEventType.KeyUp) {
+            val id = pendingOpen.id.takeIf { event.key in ArticleListKeys } ?: return@onPreviewKeyEvent false
+            pendingOpen.id = null
+            onKeyReleased?.invoke(id)
+            return@onPreviewKeyEvent true
+        }
         if (event.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
         if (event.isCtrlPressed || event.isAltPressed || event.isMetaPressed) return@onPreviewKeyEvent false
+        if (event.key == Key.Enter || event.key == Key.NumPadEnter) {
+            val opened = focusTracking.takeArticleLeftOpen() ?: return@onPreviewKeyEvent false
+            onOpenArticle(opened)
+            return@onPreviewKeyEvent true
+        }
         val delta = articleFocusDelta(event.key, visibleArticles(ids, visibleKeys()).size, ids.size)
             ?: return@onPreviewKeyEvent false
-        val nextId = moveArticleFocus(ids, focusedId, delta) ?: return@onPreviewKeyEvent false
+        val nextId = focusTracking.move(ids, focusedId, delta) ?: return@onPreviewKeyEvent false
         val index = ids.indexOf(nextId)
         val animate = !reduceMotion && event.key != Key.MoveHome && event.key != Key.MoveEnd
         onFocusedIdChange(nextId)
+        pendingOpen.id = nextId
         keyScroll?.cancel()
         onKeyScroll(
             scope.launch {
@@ -333,6 +386,54 @@ private fun rememberArticleKeyboardModifier(
             },
         )
         true
+    }
+}
+
+// The article the last list key moved to. It opens once the key is released, so a held key loads only the one it
+// stops on.
+private class PendingKeyboardOpen {
+    var id: String? = null
+}
+
+private class ArticleFocusTracking {
+    // Focus stays in the list for an article a key opened, unlike one opened by a click.
+    var keyboardOpened: FeedItemUrlInfo? = null
+    var listHasFocus = false
+    var shownIds: List<String> = emptyList()
+
+    // Where the focused article was before it left the list; the next key moves from there.
+    var gapIndex: Int? = null
+    var refocusId: String? = null
+
+    private var focusedRowId: String? = null
+
+    fun rowFocusChanged(id: String, isFocused: Boolean) {
+        if (isFocused) {
+            focusedRowId = id
+        } else if (focusedRowId == id) {
+            focusedRowId = null
+        }
+    }
+
+    // Enter on the row that took the opened article's place moves into that article, still open in the reader. Enter
+    // on anything else in the list, such as a footer button, keeps its own action.
+    fun takeArticleLeftOpen(): FeedItemUrlInfo? {
+        if (focusedRowId == null) return null
+        val article = keyboardOpened.takeIf { gapIndex != null } ?: return null
+        gapIndex = null
+        return article
+    }
+
+    // A key that goes nowhere, such as Down below the last row, keeps the gap and the article left open.
+    fun move(ids: List<String>, focusedId: String?, delta: Int): String? {
+        val gap = gapIndex ?: return moveArticleFocus(ids, focusedId, delta)
+        return moveFromArticleGap(ids, gap, delta)?.also { gapIndex = null }
+    }
+
+    // Focus reaching another row, such as by a click, leaves the gap behind.
+    fun rowFocused(id: String, focusedId: String?): String {
+        if (id != focusedId) gapIndex = null
+        return id
     }
 }
 
@@ -416,6 +517,67 @@ private fun FocusArticleEffect(
     DisposableEffect(Unit) { onDispose { latestOnArticleFocused() } }
 }
 
+// Keeps the stored and the real focus in place when the focused article leaves the list. With read articles hidden
+// right away, that happens as soon as a key opens it.
+@Composable
+private fun FollowRemovedArticleEffect(
+    ids: ImmutableList<String>,
+    focusedId: String?,
+    onFocusedIdChange: (String?) -> Unit,
+    focusTracking: ArticleFocusTracking,
+    focusRequesters: Map<String, FocusRequester>,
+    visibleKeys: () -> List<Any>,
+) {
+    val latestVisibleKeys by rememberUpdatedState(visibleKeys)
+    val latestIds by rememberUpdatedState(ids)
+    SideEffect(ids) {
+        if (focusedId !in ids) {
+            val removedIndex = focusTracking.shownIds.indexOf(focusedId)
+            val replacement = ids.getOrNull(removedIndex.coerceAtMost(ids.lastIndex)) ?: ids.firstOrNull()
+            onFocusedIdChange(replacement)
+            val keptFocus = focusTracking.listHasFocus && focusedId == focusTracking.keyboardOpened?.id
+            if (keptFocus && removedIndex >= 0 && replacement != null) {
+                focusTracking.gapIndex = removedIndex
+                focusTracking.refocusId = replacement
+            }
+        }
+        focusTracking.shownIds = ids
+    }
+    LaunchedEffect(ids) {
+        val id = focusTracking.refocusId ?: return@LaunchedEffect
+        focusTracking.refocusId = null
+        // The removed row detaches during the next layout, and a row the slide hasn't reached yet has nothing to focus.
+        snapshotFlow { ArticleKey(id) in latestVisibleKeys() || id !in latestIds }.first { it }
+        withFrameNanos { }
+        focusRequesters[id]?.requestFocus()
+    }
+}
+
+// A list key that reaches the window surface selects the visible article the list last had, or the top one, and opens
+// it like a key moving through the list does.
+@Composable
+private fun SurfaceKeyFallbackEffect(
+    visibleKeys: () -> List<Any>,
+    focusedId: String?,
+    onTarget: (String) -> Unit,
+) {
+    val fallback = LocalSurfaceKeyFallback.current ?: return
+    val latestVisibleKeys by rememberUpdatedState(visibleKeys)
+    val latestFocusedId by rememberUpdatedState(focusedId)
+    val latestOnTarget by rememberUpdatedState(onTarget)
+    DisposableEffect(fallback) {
+        val unregister = fallback.register { key ->
+            if (key !in ArticleListKeys) return@register false
+            val visible = latestVisibleKeys().filterIsInstance<ArticleKey>().map { it.id }
+            val target = latestFocusedId?.takeIf { it in visible } ?: visible.firstOrNull()
+                ?: return@register false
+            latestOnTarget(target)
+            true
+        }
+        onDispose(unregister)
+    }
+}
+
 @Composable
 private fun RevealArticleEffect(
     revealArticleId: String?,
@@ -426,11 +588,18 @@ private fun RevealArticleEffect(
     onArticleRevealed: () -> Unit,
 ) {
     val latestOnArticleRevealed by rememberUpdatedState(onArticleRevealed)
+    val reduceMotion = LocalReduceMotion.current
+    // Previous and next in the reader move the list like the arrow keys do, keeping the open article centred.
     LaunchedEffect(revealArticleId, useGrid) {
         val articleId = revealArticleId ?: return@LaunchedEffect
         val index = ids.indexOf(articleId)
         if (index >= 0) {
-            if (useGrid) gridState.revealItem(index) else listState.revealItem(index)
+            val animate = !reduceMotion
+            if (useGrid) {
+                gridState.revealItem(index, centre = true, animate = animate)
+            } else {
+                listState.revealItem(index, centre = true, animate = animate)
+            }
         }
         latestOnArticleRevealed()
     }

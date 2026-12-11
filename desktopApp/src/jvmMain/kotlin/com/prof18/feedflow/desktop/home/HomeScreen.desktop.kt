@@ -6,6 +6,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -23,6 +24,7 @@ import com.prof18.feedflow.core.model.resolveArticleOpenMode
 import com.prof18.feedflow.desktop.BrowserManager
 import com.prof18.feedflow.desktop.di.DI
 import com.prof18.feedflow.desktop.main.LocalDesktopMenuCommands
+import com.prof18.feedflow.desktop.reaadermode.ReaderFocus
 import com.prof18.feedflow.desktop.search.SearchScreen
 import com.prof18.feedflow.desktop.ui.DesktopFeedbackDuration
 import com.prof18.feedflow.desktop.ui.DesktopFeedbackState
@@ -188,8 +190,26 @@ internal fun HomeScreen(
         )
     }
 
+    // The article last opened with the list's arrow keys; the reader leaves focus in the list for it.
+    var previewedArticleId by remember { mutableStateOf<String?>(null) }
+    // Bumped on every click or Enter, so the reader takes focus even for the article already open.
+    var readerFocusRequest by remember { mutableIntStateOf(0) }
     val openReaderArticle: (FeedItemUrlInfo) -> Unit = remember(readerModeViewModel) {
-        readerModeViewModel::loadReaderContent
+        { urlInfo ->
+            previewedArticleId = null
+            readerFocusRequest++
+            readerModeViewModel.loadReaderContent(urlInfo)
+        }
+    }
+    val previewReaderArticle: (FeedItemUrlInfo) -> Boolean = remember(readerModeViewModel, browserManager) {
+        { urlInfo ->
+            val opensInReader = urlInfo.resolveArticleOpenMode(browserManager.getArticleOpenMode()).isReaderMode()
+            if (opensInReader) {
+                previewedArticleId = urlInfo.id
+                readerModeViewModel.loadReaderContent(urlInfo)
+            }
+            opensInReader
+        }
     }
     val resetReaderArticle: () -> Unit = remember(readerModeViewModel) {
         readerModeViewModel::resetState
@@ -238,6 +258,7 @@ internal fun HomeScreen(
         uriHandler,
         isMultiPaneLayoutEnabled,
         openReaderArticle,
+        previewReaderArticle,
         navigateToReaderMode,
         scope,
         snackbarHostState,
@@ -301,6 +322,7 @@ internal fun HomeScreen(
                 scope.launch { listState.scrollToItem(0) }
                 homeViewModel.onNavigateToNextFeed()
             },
+            previewArticle = previewReaderArticle.takeIf { isMultiPaneLayoutEnabled },
             refreshEnabled = commands.refreshEnabled,
             bulkActionsEnabled = commands.bulkActionsEnabled,
         )
@@ -405,6 +427,7 @@ internal fun HomeScreen(
             shareBehavior = shareBehavior,
             onImportFeedsClick = onImportFeedsClick,
             currentReaderArticle = currentReaderArticle,
+            readerFocus = ReaderFocus(keepOutFor = previewedArticleId, request = readerFocusRequest),
             onReaderClosed = { readerModeViewModel.resetState() },
             onAccountsClick = onAccountsClick,
             revealArticleId = timelineRevealId,

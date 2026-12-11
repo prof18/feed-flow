@@ -102,6 +102,7 @@ Compose:
       - LocalComposeWindow
       - LocalFeedFlowStrings
       - LocalReduceMotion
+      - LocalSurfaceKeyFallback
   UnnecessaryLaunchedEffect:
     # Focus must be requested after the node is attached, which a frame-deferred LaunchedEffect guarantees.
     allowedCallNames:

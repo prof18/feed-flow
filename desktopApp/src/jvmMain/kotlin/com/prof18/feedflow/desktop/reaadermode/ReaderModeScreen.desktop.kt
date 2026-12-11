@@ -58,6 +58,7 @@ import androidx.compose.ui.input.key.type
 import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.platform.UriHandler
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
@@ -92,6 +93,7 @@ import com.prof18.feedflow.desktop.utils.openUriSafely
 import com.prof18.feedflow.shared.presentation.ReaderModeViewModel
 import com.prof18.feedflow.shared.utils.getArchiveISUrl
 import kotlinx.collections.immutable.toPersistentList
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import org.jetbrains.jewel.foundation.theme.JewelTheme
 import org.jetbrains.jewel.ui.component.Icon
@@ -117,6 +119,7 @@ internal fun ReaderModeScreen(
     isDetailFullscreen: Boolean = false,
     onToggleDetailFullscreen: (() -> Unit)? = null,
     onEscape: ((articleId: String?) -> Unit)? = null,
+    focus: ReaderFocus = ReaderFocus(),
 ) {
     val readerModeViewModel = koinViewModel<ReaderModeViewModel>()
     val imageLoader = remember { DI.koin.get<ImageLoader>() }
@@ -136,17 +139,8 @@ internal fun ReaderModeScreen(
     val snackbarHostState = remember { DesktopFeedbackState() }
     val scope = rememberCoroutineScope()
     val uriHandler = LocalUriHandler.current
-    fun openExternalUrl(url: String) {
-        if (!uriHandler.openUriSafely(url)) {
-            scope.launch {
-                snackbarHostState.showFeedback(
-                    message = strings.browserLaunchError,
-                    duration = DesktopFeedbackDuration.Short,
-                    tone = DesktopFeedbackTone.Error,
-                )
-            }
-        }
-    }
+    fun openExternalUrl(url: String) =
+        uriHandler.openOrReport(url, scope, snackbarHostState, strings.browserLaunchError)
 
     val canNavigatePrevious by readerModeViewModel.canNavigateToPreviousState.collectAsState()
     val canNavigateNext by readerModeViewModel.canNavigateToNextState.collectAsState()
@@ -201,8 +195,8 @@ internal fun ReaderModeScreen(
 
     SideEffect(state) { hoveredLink = null }
 
-    LaunchedEffect(articleId) {
-        focusRequester.requestFocus()
+    LaunchedEffect(articleId, focus.request) {
+        if (articleId != focus.keepOutFor) focusRequester.requestFocus()
     }
 
     val readerScrollState = rememberScrollState()
@@ -338,6 +332,22 @@ internal fun ReaderModeScreen(
                 }
             }
         }
+    }
+}
+
+private fun UriHandler.openOrReport(
+    url: String,
+    scope: CoroutineScope,
+    feedbackState: DesktopFeedbackState,
+    errorMessage: String,
+) {
+    if (openUriSafely(url)) return
+    scope.launch {
+        feedbackState.showFeedback(
+            message = errorMessage,
+            duration = DesktopFeedbackDuration.Short,
+            tone = DesktopFeedbackTone.Error,
+        )
     }
 }
 
@@ -730,3 +740,10 @@ private fun ReaderToolbarAction(
         }
     }
 }
+
+// The reader takes focus when it opens an article or [request] changes, except for [keepOutFor]: an article opened
+// with the list's arrow keys leaves focus in the list, so the arrows keep moving.
+internal data class ReaderFocus(
+    val keepOutFor: String? = null,
+    val request: Int = 0,
+)

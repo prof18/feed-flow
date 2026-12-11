@@ -236,13 +236,18 @@ class DesktopOnlyFlowsTest {
 
     /**
      * Reader and article list keyboard: desktop reaadermode/ReaderKeyboardScroll.kt (Page Down, Home),
-     * ReaderModeScreen.desktop.kt (Escape) and ui/components/DesktopArticleList.kt (focusArticleId, Down, Home).
+     * ReaderModeScreen.desktop.kt (Escape) and ui/components/DesktopArticleList.kt (focusArticleId, Up, Home).
+     * Up opens the previous article in the reader on key release while focus stays in the list; Enter then moves
+     * focus into the reader.
      * The long cached article is the one seed article taller than the 1280x800 reader.
      */
     @Test
     fun `DSK-010 reader and article list keyboard`() {
         val flow = e2e.start(Seed.ReaderMode)
         val firstRow = flow.awaitTagPrefix("article_row_").minBy { it.bounds.y }.testTag
+        // Nothing has focus after launch, and the arrow keys still reach the list without a click.
+        flow.key(KeyEvent.VK_DOWN)
+        flow.awaitFocusedArticleRow("the top article row focused without a click") { it == firstRow }
 
         flow.openArticle(READER_LONG_ID)
         flow.awaitText(READER_LONG_PARAGRAPH, exact = false)
@@ -259,8 +264,22 @@ class DesktopOnlyFlowsTest {
         flow.key(KeyEvent.VK_ESCAPE)
         val openRow = flow.articleRow(READER_LONG_ID)
         flow.awaitFocusedArticleRow("the open article's row focused") { it == openRow }
-        flow.key(KeyEvent.VK_DOWN)
-        flow.awaitFocusedArticleRow("another article row focused") { it != openRow }
+        flow.key(KeyEvent.VK_UP)
+        val previousRow = flow.articleRow(READER_FALLBACK_ID)
+        flow.awaitFocusedArticleRow("the previous article row focused") { it == previousRow }
+        val listRight = flow.nodesWithTagPrefix("article_row_").maxOf { it.bounds.x + it.bounds.width }
+        flow.await("the previous article open in the reader") {
+            flow.nodes().firstOrNull {
+                it.isOnScreen && it.texts == listOf(READER_FALLBACK_TITLE) && it.bounds.x >= listRight
+            }
+        }
+        flow.awaitFocusedArticleRow("focus kept in the article list") { it == previousRow }
+        flow.key(KeyEvent.VK_ENTER)
+        flow.await("focus moved into the reader") {
+            Unit.takeIf { flow.nodes().none { it.isFocused && it.testTag?.startsWith("article_row_") == true } }
+        }
+        flow.key(KeyEvent.VK_ESCAPE)
+        flow.awaitFocusedArticleRow("focus back on the previous article's row") { it == previousRow }
         flow.key(KeyEvent.VK_HOME)
         flow.awaitFocusedArticleRow("the first article row focused") { it == firstRow }
     }
@@ -302,6 +321,8 @@ class DesktopOnlyFlowsTest {
         const val READER_PARAGRAPH = "E2E cached reader content loaded from the seed fixture."
         const val READER_IMAGE_ALT = "E2E reader image"
         const val READER_LONG_ID = "e2e-article-reader-long"
+        const val READER_FALLBACK_ID = "e2e-article-reader-fallback"
+        const val READER_FALLBACK_TITLE = "E2E Reader Mode Fallback Article: The Witcher 3"
         const val MAIN_WINDOW_KEY = "window:1:"
         const val READER_LONG_PARAGRAPH = "E2E long reader filler paragraph 01."
         const val READER_LONG_TITLE = "E2E Reader Mode Long Article: Scroll Retention"

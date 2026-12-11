@@ -8,6 +8,23 @@ import kotlin.test.assertNull
 
 class ArticleViewportTest {
     @Test
+    fun `moving from a removed article's gap reaches the rows on both sides of it`() {
+        val ids = listOf("a", "c", "d")
+        // "b" sat at index 1 before it left the list.
+        assertEquals("c", moveFromArticleGap(ids, gapIndex = 1, delta = 1))
+        assertEquals("d", moveFromArticleGap(ids, gapIndex = 1, delta = 2))
+        assertEquals("a", moveFromArticleGap(ids, gapIndex = 1, delta = -1))
+        assertEquals("d", moveFromArticleGap(ids, gapIndex = 1, delta = ids.size))
+        // The removed article was the last one: nothing lies below it.
+        assertNull(moveFromArticleGap(ids, gapIndex = 3, delta = 1))
+        assertEquals("d", moveFromArticleGap(ids, gapIndex = 3, delta = -1))
+        // The removed article was the first one: nothing lies above it.
+        assertNull(moveFromArticleGap(ids, gapIndex = 0, delta = -1))
+        assertNull(moveFromArticleGap(ids, gapIndex = 0, delta = -ids.size))
+        assertEquals("a", moveFromArticleGap(ids, gapIndex = 0, delta = 1))
+    }
+
+    @Test
     fun `footer cannot be mistaken for an article with the same id`() {
         val ids = listOf("footer", "second")
         assertEquals(

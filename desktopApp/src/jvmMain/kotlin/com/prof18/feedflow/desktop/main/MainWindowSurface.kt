@@ -5,6 +5,7 @@ import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -15,6 +16,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.input.key.onKeyEvent
+import com.prof18.feedflow.desktop.ui.LocalSurfaceKeyFallback
+import com.prof18.feedflow.desktop.ui.SurfaceKeyFallback
 import com.prof18.feedflow.desktop.ui.components.desktopSearchShortcuts
 import org.jetbrains.jewel.foundation.theme.JewelTheme
 
@@ -27,9 +31,14 @@ internal fun MainWindowSurface(
 ) {
     val focusRequester = remember { FocusRequester() }
     var hasFocus by remember { mutableStateOf(false) }
+    var isFocused by remember { mutableStateOf(false) }
+    val keyFallback = remember { SurfaceKeyFallback() }
     var focusDeferred by remember { mutableStateOf(false) }
     val shortcutModifier = if (onSearch != null) {
-        Modifier.desktopSearchShortcuts(onSearch).focusRequester(focusRequester).focusable()
+        Modifier.desktopSearchShortcuts(onSearch)
+            .onKeyEvent { isFocused && keyFallback.handle(it) }
+            .focusRequester(focusRequester)
+            .focusable()
     } else {
         Modifier
     }
@@ -46,9 +55,13 @@ internal fun MainWindowSurface(
     }
     Box(
         modifier = modifier
-            .onFocusChanged { hasFocus = it.hasFocus }
+            .onFocusChanged {
+                hasFocus = it.hasFocus
+                isFocused = it.isFocused
+            }
             .then(shortcutModifier)
             .background(JewelTheme.globalColors.panelBackground),
-        content = content,
-    )
+    ) {
+        CompositionLocalProvider(LocalSurfaceKeyFallback provides keyFallback) { content() }
+    }
 }

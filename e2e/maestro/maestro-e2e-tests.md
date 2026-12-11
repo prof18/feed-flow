@@ -169,6 +169,7 @@ Flows for features only the desktop app has. They live in `desktopApp/src/jvmTes
 | DSK-006 | `DesktopOnlyFlowsTest` | Markdown reader rendering: the cached `reader-mode` article (stored as Markdown on desktop) shows its paragraph as text and its image by alt text, with no HTML source on screen. |
 | DSK-007 | `DesktopOnlyFlowsTest` | A category with no feeds shows "No feeds yet. Drag a feed here." under its sidebar header and no expand or collapse chevron; selecting it shows "No feeds in this category" with Add feed and no Refresh feeds. |
 | DSK-008 | `DesktopOnlyFlowsTest` | Cmd+W closes Settings and then Add feed, each with one press, and the main window stays open with its timeline. |
+| DSK-009 | `DesktopOnlyFlowsTest` | In Settings → Feeds → Blocked words, Escape returns to the Feeds page, and a second Escape on the top-level page leaves Settings open (macOS). |
 
 ## Known Limitations
 

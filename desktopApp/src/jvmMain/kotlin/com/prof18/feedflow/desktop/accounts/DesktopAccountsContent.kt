@@ -1,7 +1,6 @@
 package com.prof18.feedflow.desktop.accounts
 
 import androidx.compose.foundation.ScrollState
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -13,7 +12,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.outlined.Computer
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
@@ -27,7 +25,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.disabled
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -35,6 +32,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.prof18.feedflow.core.model.SyncAccounts
+import com.prof18.feedflow.desktop.settings.BACK_DEPTH_DETAIL
 import com.prof18.feedflow.desktop.settings.SettingsActionRow
 import com.prof18.feedflow.desktop.settings.SettingsBackLink
 import com.prof18.feedflow.desktop.settings.SettingsPage
@@ -176,21 +174,7 @@ private fun AccountDetailPage(
 ) {
     val strings = LocalFeedFlowStrings.current
     Column(Modifier.fillMaxSize().padding(start = 16.dp, end = 16.dp, top = 8.dp)) {
-        Row(
-            modifier = Modifier
-                .padding(top = 8.dp)
-                .clickable(role = Role.Button, onClick = onBack)
-                .padding(vertical = 4.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Icon(
-                Icons.AutoMirrored.Filled.KeyboardArrowLeft,
-                contentDescription = null,
-                tint = JewelTheme.globalColors.outlines.focused,
-                modifier = Modifier.size(18.dp),
-            )
-            Text(strings.desktopAccountsBackToServices, color = JewelTheme.globalColors.outlines.focused)
-        }
+        SettingsBackLink(label = strings.desktopAccountsBackToServices, onBack = onBack, depth = BACK_DEPTH_DETAIL)
         Row(
             modifier = Modifier.widthIn(max = DETAIL_MAX_WIDTH).fillMaxWidth().padding(top = 16.dp, bottom = 8.dp),
             verticalAlignment = Alignment.CenterVertically,

@@ -45,6 +45,7 @@ import androidx.compose.material.icons.outlined.Sync
 import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.SideEffect
@@ -766,7 +767,15 @@ internal fun SettingsBackLink(
     label: String,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
+    depth: Int = BACK_DEPTH_SECTION,
 ) {
+    val dispatcher = LocalSettingsBackDispatcher.current
+    val currentOnBack by rememberUpdatedState(onBack)
+    DisposableEffect(dispatcher, depth) {
+        val entry = SettingsBackDispatcher.Entry(depth) { currentOnBack() }
+        dispatcher?.register(entry)
+        onDispose { dispatcher?.unregister(entry) }
+    }
     val color = JewelTheme.globalColors.outlines.focused
     Row(
         modifier = modifier

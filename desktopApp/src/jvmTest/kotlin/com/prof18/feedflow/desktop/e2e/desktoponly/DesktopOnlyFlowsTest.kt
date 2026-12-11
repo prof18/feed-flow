@@ -7,7 +7,9 @@ import com.prof18.feedflow.desktop.e2e.harness.Seed
 import com.prof18.feedflow.desktop.e2e.harness.awaitReaderTitle
 import com.prof18.feedflow.desktop.e2e.harness.awaitTagIn
 import com.prof18.feedflow.desktop.e2e.harness.awaitTextIn
+import com.prof18.feedflow.desktop.e2e.harness.clickIn
 import com.prof18.feedflow.desktop.e2e.harness.clickSidebar
+import com.prof18.feedflow.desktop.e2e.harness.closeWindow
 import com.prof18.feedflow.desktop.e2e.harness.isOnScreen
 import com.prof18.feedflow.desktop.e2e.harness.nodesIn
 import com.prof18.feedflow.desktop.e2e.harness.openAddFeed
@@ -17,6 +19,7 @@ import com.prof18.feedflow.desktop.e2e.harness.pressCloseShortcut
 import com.prof18.feedflow.desktop.e2e.harness.scrollInWindow
 import com.prof18.feedflow.desktop.e2e.harness.sidebarRow
 import com.prof18.feedflow.desktop.e2e.harness.visibleArticleRows
+import com.prof18.feedflow.desktop.settings.blocked.BlockedWordsE2eIds
 import com.prof18.feedflow.desktop.testing.FeedFormE2eIds
 import org.junit.Rule
 import org.junit.Test
@@ -207,6 +210,27 @@ class DesktopOnlyFlowsTest {
 
         assertTrue(flow.windows().any { it.title == flow.strings.appName && it.isShowing })
         flow.awaitText(SEED_NEWEST_TITLE)
+    }
+
+    @Test
+    fun `DSK-009 Escape in Settings goes back and keeps Settings open`() {
+        val flow = e2e.start(Seed.ContentRich)
+        flow.awaitText(SEED_NEWEST_TITLE)
+
+        flow.openSettings(flow.strings.feedsTitle)
+        flow.clickIn(flow.strings.settingsTitle, flow.strings.settingsBlockedWords)
+        flow.awaitTag(BlockedWordsE2eIds.INPUT)
+
+        flow.key(KeyEvent.VK_ESCAPE)
+        flow.awaitTagGone(BlockedWordsE2eIds.INPUT)
+        flow.awaitText(flow.strings.settingsBlockedWords)
+        flow.awaitWindow(flow.strings.settingsTitle)
+
+        flow.key(KeyEvent.VK_ESCAPE)
+        flow.awaitWindow(flow.strings.settingsTitle)
+        flow.awaitText(flow.strings.settingsBlockedWords)
+
+        flow.closeWindow(flow.strings.settingsTitle)
     }
 
     private fun com.prof18.feedflow.desktop.e2e.harness.Flow.treeRows(): List<String> =

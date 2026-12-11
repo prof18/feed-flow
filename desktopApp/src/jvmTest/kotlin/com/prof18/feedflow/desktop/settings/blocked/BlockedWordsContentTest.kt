@@ -4,6 +4,7 @@ package com.prof18.feedflow.desktop.settings.blocked
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.mutableStateOf
@@ -39,6 +40,8 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.prof18.feedflow.desktop.settings.DesktopSettingsDialog
+import com.prof18.feedflow.desktop.settings.SettingsBackDispatcher
+import com.prof18.feedflow.desktop.settings.settingsEscapeKeyHandler
 import com.prof18.feedflow.desktop.ui.LocalFeedFlowStrings
 import com.prof18.feedflow.desktop.ui.components.FeedFlowTheme
 import com.prof18.feedflow.i18n.EnFeedFlowStrings
@@ -185,13 +188,25 @@ class BlockedWordsContentTest {
     }
 
     @Test
-    fun `native Escape dismisses the blocked words window without adding its draft`() {
+    fun `Escape keeps Settings open while the blocked word draft has text`() {
         val visible = mutableStateOf(true)
         var mutations = 0
+        val draft = BlockedWordDraft(TextFieldState())
+        val search = TextFieldState()
+        val back = SettingsBackDispatcher()
         content {
             if (visible.value) {
-                DesktopSettingsDialog(onCloseRequest = { visible.value = false }) {
-                    Words(onAdd = { mutations++ })
+                DesktopSettingsDialog(
+                    onCloseRequest = { visible.value = false },
+                    onKeyEvent = settingsEscapeKeyHandler(
+                        searchState = search,
+                        backDispatcher = back,
+                        isMacOs = false,
+                        hasUnsavedInput = { draft.field.text.isNotEmpty() },
+                        onClose = { visible.value = false },
+                    ),
+                ) {
+                    Words(onAdd = { mutations++ }, draft = draft)
                 }
             }
         }
@@ -210,8 +225,10 @@ class BlockedWordsContentTest {
             val event = KeyEvent(input, KeyEvent.KEY_PRESSED, System.currentTimeMillis(), 0, KeyEvent.VK_ESCAPE)
             input.keyListeners.forEach { it.keyPressed(event) }
         }
-        rule.waitUntil(timeoutMillis = 5_000) { !visible.value }
-        rule.runOnIdle { assertEquals(0, mutations) }
+        rule.runOnIdle {
+            assertTrue(visible.value)
+            assertEquals(0, mutations)
+        }
     }
 
     private fun awaitConfirmation(word: String) {
@@ -250,7 +267,8 @@ class BlockedWordsContentTest {
         onAdd: (String) -> Unit = {},
         onRemove: (String) -> Unit = {},
         onClose: () -> Unit = {},
+        draft: BlockedWordDraft = rememberBlockedWordDraft(),
     ) {
-        BlockedWordsContent(words, onAdd, onRemove, onClose)
+        BlockedWordsContent(words, onAdd, onRemove, onClose, draft = draft)
     }
 }

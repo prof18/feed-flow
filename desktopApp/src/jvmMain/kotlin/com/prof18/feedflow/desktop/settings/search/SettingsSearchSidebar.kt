@@ -190,7 +190,7 @@ internal fun SettingsSearchResults(
     }
 }
 
-// Clears a non-empty query and reports whether it did, so Escape on an empty query still closes the window.
+// Clears a non-empty query and reports whether it did, so Escape on an empty query goes on to the Settings window.
 internal fun TextFieldState.clearSettingsSearch(): Boolean {
     if (text.isEmpty()) return false
     setTextAndPlaceCursorAtEnd("")

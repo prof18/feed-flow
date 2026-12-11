@@ -403,7 +403,7 @@
     <string name="add_word_placeholder">Adaugă cuvânt</string>
     <string name="blocked_words_empty_state">Nu există încă cuvinte blocate</string>
     <string name="blocked_words_description">Articolele care conțin aceste cuvinte în titlu sau în descriere vor fi ascunse.</string>
-    <string name="feed_suggestions_title">Sugestii de fluxuri</string>
+    <string name="feed_suggestions_title">Sugestii de Fluxuri</string>
     <string name="feed_suggestions_description">Răsfoiește și adaugă fluxuri în colecția ta</string>
     <string name="mark_all_read_dialog_message">Sigur vrei să marchezi toate articolele drept citite?</string>
     <string name="mark_all_bookmarks_read_dialog_message">Sigur vrei să marchezi toate articolele salvate drept citite?</string>
@@ -640,4 +640,24 @@
     <string name="settings_read_articles_right_away_disabled_note">Ascunde imediat este indisponibilă cât timp este activată opțiunea „Marchează drept citit la derulare”, astfel încât articolele rămân pe loc la derulare.</string>
     <string name="settings_notification_mode_article_desc">Afișează o notificare pentru fiecare articol nou, cu titlul și imaginea sa când sunt disponibile.</string>
     <string name="dropbox_auth_retry">Dropbox nu mai acceptă accesul FeedFlow. Pentru a continua sincronizarea, accesează Conturi, deconectează Dropbox și conectează-l din nou.</string>
+    <string name="no_feeds_yet_title">Încă nu există fluxuri</string>
+    <string name="sync_with_account_button">Sincronizează cu un cont</string>
+    <string name="feed_suggestions_link">Sugestii de fluxuri</string>
+    <string name="import_from_opml_button">Importă din OPML</string>
+    <string name="remove_blocked_word">Elimină %s</string>
+    <string name="remove_blocked_word_confirmation_title">Elimini cuvântul blocat?</string>
+    <string name="remove_blocked_word_confirmation_message">Articolele care conțin „%s” vor apărea din nou.</string>
+    <string name="remove_blocked_word_button">Elimină</string>
+    <string name="delete_named_title">Ștergi %s?</string>
+    <string name="delete_all_feeds_in_named_category_title">Ștergi toate fluxurile din %s?</string>
+    <string name="move_feed_named_title">Mută %s în</string>
+    <string name="move_feeds_count_title">Mută %d fluxuri în</string>
+    <string name="move_button">Mută</string>
+    <string name="clear_button">Curăță</string>
+    <string name="turn_on_button">Pornește</string>
+    <string name="remove_button">Elimină</string>
+    <string name="add_button">Adaugă</string>
+    <string name="settings_about_and_help">Despre și ajutor</string>
+    <string name="report_issue_email_copied">Nu s-a găsit nicio aplicație de e-mail. Adresa de asistență a fost copiată.</string>
+    <string name="help_menu_about_app">Despre FeedFlow</string>
 </resources>

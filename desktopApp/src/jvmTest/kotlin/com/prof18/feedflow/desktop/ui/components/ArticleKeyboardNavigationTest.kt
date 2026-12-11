@@ -10,7 +10,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsFocused
-import androidx.compose.ui.test.assertIsNotFocused
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
@@ -139,7 +139,7 @@ class ArticleKeyboardNavigationTest(private val layout: FeedLayout) {
         row(ITEM_COUNT - 1).performKeyInput { pressKey(Key.MoveHome) }
         row(0).assertIsDisplayed().assertIsFocused()
         row(0).performKeyInput { pressKey(Key.PageDown) }
-        row(0).assertIsNotFocused()
+        rule.onNode(hasTestTag("article_row_keyboard_0") and isFocused()).assertDoesNotExist()
         rule.onNode(isFocused()).performKeyInput { pressKey(Key.MoveHome) }
         row(0).assertIsDisplayed().assertIsFocused()
     }

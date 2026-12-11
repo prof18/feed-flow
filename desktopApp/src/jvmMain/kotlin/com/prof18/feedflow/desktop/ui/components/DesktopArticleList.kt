@@ -1,6 +1,9 @@
 package com.prof18.feedflow.desktop.ui.components
 
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.BringIntoViewSpec
+import androidx.compose.foundation.gestures.LocalBringIntoViewSpec
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -19,6 +22,7 @@ import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridCells
 import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridItemSpan
 import androidx.compose.foundation.lazy.staggeredgrid.rememberLazyStaggeredGridState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
@@ -35,6 +39,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.isAltPressed
 import androidx.compose.ui.input.key.isCtrlPressed
@@ -55,17 +60,21 @@ import com.prof18.feedflow.core.model.FeedLayout
 import com.prof18.feedflow.core.model.SwipeActions
 import com.prof18.feedflow.core.model.VisibleFeedItem
 import com.prof18.feedflow.desktop.ui.LocalFeedFlowStrings
+import com.prof18.feedflow.desktop.ui.LocalReduceMotion
 import com.prof18.feedflow.desktop.ui.revealItem
 import com.prof18.feedflow.shared.presentation.model.NextFeedDisplayState
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.toImmutableList
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import org.jetbrains.jewel.foundation.theme.JewelTheme
 import org.jetbrains.jewel.ui.component.OutlinedButton
 import org.jetbrains.jewel.ui.component.Text
 import androidx.compose.foundation.lazy.staggeredgrid.items as gridItems
 
+@OptIn(ExperimentalFoundationApi::class)
 @Suppress("LongMethod")
 @Composable
 internal fun DesktopArticleList(
@@ -110,7 +119,6 @@ internal fun DesktopArticleList(
 ) {
     val ids = remember(feedItems) { feedItems.map { it.id }.toImmutableList() }
     val normalizedLayout = if (feedLayout == FeedLayout.GRID) FeedLayout.BIG_IMAGE else feedLayout
-    val latestItems by rememberUpdatedState(feedItems)
     val latestVisibility by rememberUpdatedState(onVisibleFeedItemsChanged)
     val latestRequestMore by rememberUpdatedState(requestMoreItems)
     val latestIds by rememberUpdatedState(ids)
@@ -164,13 +172,16 @@ internal fun DesktopArticleList(
                 .collect { if (it != null) latestRequestMore() }
         }
 
+        var keyScroll by remember { mutableStateOf<Job?>(null) }
+        val bringIntoViewSpec = remember { KeyboardBringIntoViewSpec { keyScroll?.isActive == true } }
         val keyboardModifier = rememberArticleKeyboardModifier(
             ids = ids,
             focusedId = focusedId,
             onFocusedIdChange = { focusedId = it },
             useGrid = useGrid,
             visibleKeys = visibleKeys,
-            latestItems = latestItems,
+            keyScroll = keyScroll,
+            onKeyScroll = { keyScroll = it },
             requestFocus = { focusRequesters[it]?.requestFocus() },
             listState = listState,
             gridState = gridState,
@@ -214,49 +225,55 @@ internal fun DesktopArticleList(
             }
         }
 
-        if (useGrid) {
-            LazyVerticalStaggeredGrid(
-                modifier = keyboardModifier.fillMaxSize(),
-                columns = StaggeredGridCells.Adaptive(minSize = GridCellWidth),
-                state = gridState,
-                contentPadding = PaddingValues(
-                    start = 16.dp,
-                    top = contentPadding.calculateTopPadding(),
-                    end = 16.dp,
-                    bottom = contentPadding.calculateBottomPadding(),
-                ),
-                horizontalArrangement = Arrangement.spacedBy(16.dp),
-                verticalItemSpacing = 16.dp,
-            ) {
-                // Unkeyed on purpose, like Android: the list keeps its position by index, so it stays at the
-                // top when the filter changes or a refresh prepends newer articles.
-                gridItems(feedItems, contentType = { normalizedLayout }) { Article(it) }
-                if (showFooter) {
-                    item(span = StaggeredGridItemSpan.FullLine) {
-                        ArticleFooter(
-                            currentFeedFilter,
-                            showNextFeedButton,
-                            nextFeedState,
-                            markAllAsRead,
-                            onNavigateNext,
-                            markAllAsReadEnabled,
-                        )
+        CompositionLocalProvider(LocalBringIntoViewSpec provides bringIntoViewSpec) {
+            if (useGrid) {
+                LazyVerticalStaggeredGrid(
+                    modifier = keyboardModifier.fillMaxSize(),
+                    columns = StaggeredGridCells.Adaptive(minSize = GridCellWidth),
+                    state = gridState,
+                    contentPadding = PaddingValues(
+                        start = 16.dp,
+                        top = contentPadding.calculateTopPadding(),
+                        end = 16.dp,
+                        bottom = contentPadding.calculateBottomPadding(),
+                    ),
+                    horizontalArrangement = Arrangement.spacedBy(16.dp),
+                    verticalItemSpacing = 16.dp,
+                ) {
+                    // Unkeyed on purpose, like Android: the list keeps its position by index, so it stays at the
+                    // top when the filter changes or a refresh prepends newer articles.
+                    gridItems(feedItems, contentType = { normalizedLayout }) { Article(it) }
+                    if (showFooter) {
+                        item(span = StaggeredGridItemSpan.FullLine) {
+                            ArticleFooter(
+                                currentFeedFilter,
+                                showNextFeedButton,
+                                nextFeedState,
+                                markAllAsRead,
+                                onNavigateNext,
+                                markAllAsReadEnabled,
+                            )
+                        }
                     }
                 }
-            }
-        } else {
-            LazyColumn(modifier = keyboardModifier.fillMaxSize(), state = listState, contentPadding = contentPadding) {
-                items(feedItems, contentType = { normalizedLayout }) { Article(it) }
-                if (showFooter) {
-                    item {
-                        ArticleFooter(
-                            currentFeedFilter,
-                            showNextFeedButton,
-                            nextFeedState,
-                            markAllAsRead,
-                            onNavigateNext,
-                            markAllAsReadEnabled,
-                        )
+            } else {
+                LazyColumn(
+                    modifier = keyboardModifier.fillMaxSize(),
+                    state = listState,
+                    contentPadding = contentPadding,
+                ) {
+                    items(feedItems, contentType = { normalizedLayout }) { Article(it) }
+                    if (showFooter) {
+                        item {
+                            ArticleFooter(
+                                currentFeedFilter,
+                                showNextFeedButton,
+                                nextFeedState,
+                                markAllAsRead,
+                                onNavigateNext,
+                                markAllAsReadEnabled,
+                            )
+                        }
                     }
                 }
             }
@@ -285,32 +302,44 @@ private fun rememberArticleKeyboardModifier(
     onFocusedIdChange: (String?) -> Unit,
     useGrid: Boolean,
     visibleKeys: () -> List<Any>,
-    latestItems: ImmutableList<FeedItem>,
+    keyScroll: Job?,
+    onKeyScroll: (Job) -> Unit,
     requestFocus: (String) -> Unit,
     listState: LazyListState,
     gridState: LazyStaggeredGridState,
 ): Modifier {
     val scope = rememberCoroutineScope()
-    val currentItems by rememberUpdatedState(latestItems)
+    val reduceMotion = LocalReduceMotion.current
+    val latestIds by rememberUpdatedState(ids)
     return Modifier.onPreviewKeyEvent { event ->
         if (event.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
         if (event.isCtrlPressed || event.isAltPressed || event.isMetaPressed) return@onPreviewKeyEvent false
         val delta = articleFocusDelta(event.key, visibleArticles(ids, visibleKeys()).size, ids.size)
             ?: return@onPreviewKeyEvent false
         val nextId = moveArticleFocus(ids, focusedId, delta) ?: return@onPreviewKeyEvent false
+        val index = ids.indexOf(nextId)
+        val animate = !reduceMotion && event.key != Key.MoveHome && event.key != Key.MoveEnd
         onFocusedIdChange(nextId)
-        scope.launch {
-            if (ArticleKey(nextId) !in visibleKeys()) {
-                val index = currentItems.indexOfFirst { it.id == nextId }
-                if (index >= 0) {
-                    if (useGrid) gridState.scrollToItem(index) else listState.scrollToItem(index)
+        keyScroll?.cancel()
+        onKeyScroll(
+            scope.launch {
+                launch {
+                    // Stops waiting if the article leaves the list before the slide reaches it.
+                    snapshotFlow { ArticleKey(nextId) in visibleKeys() || nextId !in latestIds }.first { it }
+                    withFrameNanos { }
+                    requestFocus(nextId)
                 }
-            }
-            withFrameNanos { }
-            requestFocus(nextId)
-        }
+                if (useGrid) gridState.centerItem(index, animate) else listState.centerItem(index, animate)
+            },
+        )
         true
     }
+}
+
+// Focusing a row makes the list reveal it, which would fight the keyboard slide towards the middle.
+private class KeyboardBringIntoViewSpec(private val isKeyScrolling: () -> Boolean) : BringIntoViewSpec {
+    override fun calculateScrollDistance(offset: Float, size: Float, containerSize: Float): Float =
+        if (isKeyScrolling()) 0f else super.calculateScrollDistance(offset, size, containerSize)
 }
 
 @Composable

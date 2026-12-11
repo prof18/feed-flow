@@ -641,4 +641,13 @@
     <string name="settings_feed_list_scale_default">Mặc định</string>
     <string name="settings_reading_title">Đọc</string>
     <string name="settings_notification_mode_article_desc">Hiện thông báo cho mỗi một bài viết mới, kèm tựa đề và hình ảnh nếu có.</string>
+    <string name="no_feeds_yet_title">Chưa có nguồn tin nào</string>
+    <string name="sync_with_account_button">Đồng bộ bằng một tài khoản</string>
+    <string name="feed_suggestions_link">Nguồn tin gợi ý</string>
+    <string name="import_from_opml_button">Nhập từ OPML</string>
+    <string name="remove_blocked_word">Gỡ %s</string>
+    <string name="remove_blocked_word_confirmation_title">Bỏ từ khóa đã chặn?</string>
+    <string name="remove_blocked_word_confirmation_message">Những bài viết có chứa “%s” sẽ hiển thị trở lại.</string>
+    <string name="remove_blocked_word_button">Bỏ</string>
+    <string name="dropbox_auth_retry">Dropbox hiện không còn chấp nhận truy cập từ FeedFlow. Để tiếp tục đồng bộ hóa, hãy vào mục Tài khoản, hủy liên kết Dropbox rồi liên kết lại.</string>
 </resources>

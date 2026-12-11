@@ -77,12 +77,13 @@ The app reads these properties only in debug builds. A passing test deletes its 
 - REG-117: the server subscriptions warning is not on desktop (`serverAccountSubscriptionsWarning` has no desktop caller), so its restart step is skipped.
 - REG-120: the CSV rows reference the feed by an id derived from the original OPML URL, so this flow imports the committed OPML unchanged; its e2e.feedflow.local host is an mDNS name that fails locally after Done.
 - REG-133: the home pending-upload action lives only in the native File menu; the flow checks the Back up now button on the linked Dropbox account instead, without running it.
+- The toolbar double-click does nothing beyond two scroll-to-top taps; DesktopWorkspaceActionsTest covers it, because a refresh that finds no new articles leaves nothing a Spectre flow can observe.
 - Menu bar labels, order, enabled state and shortcuts are covered by DesktopMenuBarStructureTest and DesktopWorkspaceMenuTest, because Spectre cannot reach the native menu bar.
 - REG-134, REG-162, REG-167: the article list scrolls with Spectre's scroll wheel; rows are tall, so a flow scrolls in steps of 30 notches.
 - DSK-001: while a query is active the Settings sidebar lists results instead of panes, and the row highlight is a timed tint with no semantics, so the flow checks the About pane heading and the row.
 - DSK-002: the menu-bar shortcuts do not reach the app (see above); the flow checks the reader's Next button, which backs the same Article menu action.
 - Help → About FeedFlow has no flow: it exists only on Windows and Linux, and the suite runs on macOS, where About lives in the native application menu that Spectre cannot reach. DSK-005 and REG-125 cover the About & help page it opens.
-- Settings has no in-window button; flows open it through the sidebar's add menu ("Import feed from OPML"), then pick the pane.
+- Settings has no in-window button; flows answer the file picker with a cancel, open Settings through the sidebar's add menu ("Import feed from OPML"), then pick the pane.
 
 ## Not applicable on desktop
 

@@ -50,7 +50,6 @@ internal fun HomeToolbar(
     isDrawerOpen: Boolean,
     onDrawerMenuClick: () -> Unit,
     onClick: () -> Unit,
-    onDoubleClick: () -> Unit,
     onSearchClick: () -> Unit,
     onRefreshClick: () -> Unit,
     isRefreshing: Boolean,
@@ -59,8 +58,6 @@ internal fun HomeToolbar(
 ) {
     val strings = LocalFeedFlowStrings.current
     val currentOnClick by rememberUpdatedState(onClick)
-    val currentOnDoubleClick by rememberUpdatedState(onDoubleClick)
-    val canRefresh by rememberUpdatedState(refreshEnabled && !isRefreshing)
     val isMacOS = getDesktopOS().isMacOs()
     val refreshDescription = strings.refreshFeeds + if (isMacOS) " (⌘R)" else " (F5)"
     Row(
@@ -69,10 +66,7 @@ internal fun HomeToolbar(
             .height(toolbarHeight)
             .background(JewelTheme.globalColors.panelBackground)
             .pointerInput(Unit) {
-                detectTapGestures(
-                    onTap = { currentOnClick() },
-                    onDoubleTap = { if (canRefresh) currentOnDoubleClick() else currentOnClick() },
-                )
+                detectTapGestures(onTap = { currentOnClick() })
             }
             .padding(horizontal = 12.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),

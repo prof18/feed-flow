@@ -136,8 +136,12 @@ fun Flow.openAddFeed() {
     awaitWindow(strings.addFeed)
 }
 
-/** Opens Settings (through the sidebar's import entry, the only in-window route) on the given pane. */
+/**
+ * Opens Settings on the given pane through the sidebar's import entry, the only in-window route.
+ * The entry also starts the file picker, which is cancelled at once and leaves Settings open.
+ */
 fun Flow.openSettings(pane: String) {
+    respondToFileDialog(null)
     openAddMenuItem(strings.importFeedButton)
     awaitWindow(strings.settingsTitle)
     clickIn(strings.settingsTitle, pane)

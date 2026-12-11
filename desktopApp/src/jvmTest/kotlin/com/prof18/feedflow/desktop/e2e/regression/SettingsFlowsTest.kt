@@ -386,6 +386,7 @@ class SettingsFlowsTest {
 
     /** Opens Settings on a pane when the UI is in Italian. */
     private fun Flow.openSettingsIn(settingsTitle: String, pane: String) {
+        respondToFileDialog(null)
         openAddMenuItem(
             ItFeedFlowStrings.importFeedButton,
             addButtonDescription = ItFeedFlowStrings.desktopAddFeedsButton,

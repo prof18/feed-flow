@@ -59,7 +59,6 @@ internal fun HomeScreen(
     homeViewModel: HomeViewModel,
     listStateStore: DesktopHomeListStateStore,
     snackbarHostState: DesktopFeedbackState,
-    onImportExportClick: () -> Unit,
     onImportFeedsClick: () -> Unit,
     onSearchClick: () -> Unit,
     onAccountsClick: () -> Unit,
@@ -333,7 +332,7 @@ internal fun HomeScreen(
         resetReaderArticle,
         onAddFeedClick,
         onFeedSuggestionsClick,
-        onImportExportClick,
+        onImportFeedsClick,
         onEditFeedClick,
         changeFeedCategoryViewModel,
         uriHandler,
@@ -380,7 +379,7 @@ internal fun HomeScreen(
                 homeViewModel.markAllReadForCategory(category)
             },
             onFeedSuggestionsClick = onFeedSuggestionsClick,
-            onImportFeedsClick = onImportExportClick,
+            onImportFeedsClick = onImportFeedsClick,
         )
     }
 

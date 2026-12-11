@@ -346,6 +346,7 @@ class AccountsDataFlowsTest {
     /** The sidebar's import entry opens Settings with the import and export section expanded. */
     private fun Flow.openImportExport() {
         awaitTag(MAIN_SURFACE_TAG)
+        respondToFileDialog(null)
         openAddMenuItem(strings.importFeedButton)
         awaitTagIn(SETTINGS, ImportExportE2eIds.IMPORT_FEEDS)
     }

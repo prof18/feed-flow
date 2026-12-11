@@ -28,7 +28,7 @@ class DesktopWorkspaceActionsTest {
     val rule = createComposeRule()
 
     @Test
-    fun `refresh dispatches once and loading also gates header double click`() {
+    fun `header click scrolls and only the refresh button refreshes`() {
         val refreshing = mutableStateOf(false)
         var refreshes = 0
         var scrolls = 0
@@ -43,10 +43,6 @@ class DesktopWorkspaceActionsTest {
                         isDrawerOpen = false,
                         onDrawerMenuClick = {},
                         onClick = { scrolls++ },
-                        onDoubleClick = {
-                            scrolls++
-                            refreshes++
-                        },
                         onSearchClick = {},
                         onRefreshClick = { refreshes++ },
                         isRefreshing = refreshing.value,
@@ -61,14 +57,15 @@ class DesktopWorkspaceActionsTest {
         rule.runOnIdle { assertEquals(1, refreshes) }
         rule.onNodeWithTag("toolbar").performMouseInput { doubleClick(Offset(x = 200f, y = 28f)) }
         rule.runOnIdle {
-            assertEquals(2, refreshes)
+            assertEquals(1, refreshes)
+            assertEquals(2, scrolls)
             refreshing.value = true
         }
         refresh.assertIsNotEnabled()
         rule.onNodeWithTag("toolbar").performMouseInput { doubleClick(Offset(x = 200f, y = 28f)) }
         rule.runOnIdle {
-            assertEquals(2, refreshes)
-            assertEquals(2, scrolls)
+            assertEquals(1, refreshes)
+            assertEquals(4, scrolls)
         }
     }
 
@@ -86,7 +83,6 @@ class DesktopWorkspaceActionsTest {
                         isDrawerOpen = false,
                         onDrawerMenuClick = {},
                         onClick = {},
-                        onDoubleClick = { refreshes++ },
                         onSearchClick = {},
                         onRefreshClick = { refreshes++ },
                         isRefreshing = false,

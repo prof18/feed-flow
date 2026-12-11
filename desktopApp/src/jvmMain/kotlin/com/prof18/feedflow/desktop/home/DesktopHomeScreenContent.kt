@@ -142,10 +142,6 @@ internal fun DesktopHomeScreenContent(
             isDrawerOpen = isDrawerOpen,
             onDrawerMenuClick = onDrawerMenuClick,
             onClick = { scrollToTop() },
-            onDoubleClick = {
-                scrollToTop()
-                feedListActions.refreshData()
-            },
             onSearchClick = onSearchClick,
             onRefreshClick = feedListActions.refreshData,
             isRefreshing = displayState.feedUpdateStatus.isLoading(),

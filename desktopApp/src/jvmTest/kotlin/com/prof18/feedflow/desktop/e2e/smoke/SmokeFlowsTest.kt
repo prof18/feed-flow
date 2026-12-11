@@ -312,11 +312,10 @@ class SmokeFlowsTest {
         val flow = e2e.start(Seed.Empty)
         flow.awaitText(flow.strings.emptyFeedMessage)
 
+        flow.respondToFileDialog(flow.fixtureOpml(VALID_OPML))
         flow.openAddMenuItem(flow.strings.importFeedButton)
         val settings = flow.strings.settingsTitle
         flow.awaitWindow(settings)
-        flow.respondToFileDialog(flow.fixtureOpml(VALID_OPML))
-        flow.click(flow.awaitTagIn(settings, ImportExportE2eIds.IMPORT_FEEDS))
         flow.awaitTagIn(settings, ImportExportE2eIds.FEED_IMPORT_SUCCESS)
         flow.click(flow.awaitTagIn(settings, ImportExportE2eIds.DONE))
 

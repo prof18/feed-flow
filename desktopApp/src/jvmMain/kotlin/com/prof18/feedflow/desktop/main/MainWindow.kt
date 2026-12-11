@@ -510,12 +510,6 @@ private fun EntryProviderScope<NavKey>.screens(
             homeViewModel = homeViewModel,
             listStateStore = homeListStateStore,
             snackbarHostState = snackbarHostState,
-            onImportExportClick = {
-                dialogWindowNavigator.openSettings(
-                    DesktopSettingsCategory.FEEDS,
-                    DesktopSettingsSection.IMPORT_EXPORT,
-                )
-            },
             onImportFeedsClick = dialogWindowNavigator::openFeedImport,
             onSearchClick = { backStack.add(Search) },
             onAccountsClick = onAccountsRequested,

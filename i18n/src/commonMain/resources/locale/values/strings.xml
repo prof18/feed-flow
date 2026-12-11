@@ -182,9 +182,10 @@
     <string name="desktop_search_loading">Searching for %s…</string>
     <string name="desktop_search_error">Couldn’t search your articles. Please try again.</string>
     <string name="desktop_search_result_context">Results for %s</string>
-    <string name="search_hint_title">Start typing…</string>
-    <string name="search_hint_subtitle">the results will appear automatically</string>
+    <string name="search_empty_title">Search titles and descriptions</string>
+    <string name="search_empty_subtitle">Results update as you type</string>
     <string name="search_filter_all">All</string>
+    <string name="search_filter_unread">Unread</string>
     <string name="search_filter_read">Read</string>
     <string name="search_filter_bookmarks">Bookmarks</string>
     <string name="link_copied_success">Link successfully copied!</string>
@@ -453,11 +454,13 @@
     <string name="widget_list_empty">No widgets added yet. Add a FeedFlow widget from your launcher.</string>
     <string name="file_menu">File</string>
     <string name="exit_menu">Exit</string>
+    <string name="desktop_quit_now">Quit now</string>
     <string name="menu_view">View</string>
     <string name="menu_article">Article</string>
     <string name="menu_window">Window</string>
     <string name="menu_minimize">Minimize</string>
     <string name="menu_zoom">Zoom</string>
+    <string name="menu_close">Close</string>
     <string name="menu_toggle_sidebar">Toggle sidebar</string>
     <string name="new_category_button">New category</string>
     <string name="desktop_new_category_menu">New category…</string>

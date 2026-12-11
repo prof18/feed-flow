@@ -42,6 +42,7 @@ import androidx.compose.ui.unit.dp
 import com.mikepenz.aboutlibraries.Libs
 import com.mikepenz.aboutlibraries.entity.Library
 import com.mikepenz.aboutlibraries.entity.License
+import com.prof18.feedflow.desktop.settings.SETTINGS_BACK_LINK_TAG
 import com.prof18.feedflow.desktop.ui.LocalFeedFlowStrings
 import com.prof18.feedflow.desktop.ui.components.FeedFlowTheme
 import com.prof18.feedflow.i18n.EnFeedFlowStrings
@@ -58,13 +59,13 @@ class DesktopLicensesTest {
     val rule = createComposeRule()
 
     @Test
-    fun `inline details Back restores selected library and Done leaves licenses`() {
+    fun `inline details back link restores selected library and list back link leaves licenses`() {
         var closes = 0
         content { LicensesContent(fixtures(), { closes++ }) }
         rule.onNodeWithText("Fixture library · 1.0").assertIsFocused()
         click("Fixture library · 1.0")
-        rule.waitUntilExactlyOneExists(hasTestTag(DesktopLicensesE2eIds.DETAILS_DONE), timeoutMillis = 5_000)
-        rule.onNodeWithTag(DesktopLicensesE2eIds.DETAILS_DONE).assertIsFocused()
+        rule.waitUntilExactlyOneExists(detailsBack, timeoutMillis = 5_000)
+        rule.onNode(detailsBack).assertIsFocused()
         rule.onNodeWithTag(DesktopLicensesE2eIds.row("Fixture library")).assertDoesNotExist()
         rule.runOnIdle {
             assertTrue(
@@ -72,13 +73,13 @@ class DesktopLicensesTest {
                     .none { it.isVisible && it.title == "Fixture library" },
             )
         }
-        rule.onNodeWithTag(DesktopLicensesE2eIds.DETAILS_DONE)
+        rule.onNode(detailsBack)
             .performSemanticsAction(SemanticsActions.OnClick) { it() }
-        rule.waitUntilDoesNotExist(hasTestTag(DesktopLicensesE2eIds.DETAILS_DONE), timeoutMillis = 5_000)
-        rule.onNodeWithTag(DesktopLicensesE2eIds.DETAILS_DONE).assertDoesNotExist()
+        rule.waitUntilDoesNotExist(hasTestTag(DesktopLicensesE2eIds.DETAILS), timeoutMillis = 5_000)
+        rule.onNodeWithTag(DesktopLicensesE2eIds.DETAILS).assertDoesNotExist()
         rule.onNodeWithText("Fixture library · 1.0").assertIsFocused().assertIsSelected()
         rule.runOnIdle { assertEquals(0, closes) }
-        rule.onNodeWithTag(DesktopLicensesE2eIds.LIST_DONE)
+        rule.onNode(listBack)
             .performSemanticsAction(SemanticsActions.OnClick) { it() }
         rule.runOnIdle { assertEquals(1, closes) }
     }
@@ -88,8 +89,21 @@ class DesktopLicensesTest {
         var closes = 0
         content { LicensesContent(null, { closes++ }, loadFailed = true) }
         rule.onNodeWithText(EnFeedFlowStrings.readerModeNoContentTitle).assertIsDisplayed()
-        click(EnFeedFlowStrings.actionDone)
+        rule.onNode(listBack).performSemanticsAction(SemanticsActions.OnClick) { it() }
         rule.runOnIdle { assertEquals(1, closes) }
+    }
+
+    @Test
+    fun `licenses back links return one level at a time`() {
+        var backs = 0
+        content { LicensesContent(fixtures(), { backs++ }) }
+        click("Fixture library · 1.0")
+        rule.onNode(detailsBack).performSemanticsAction(SemanticsActions.OnClick) { it() }
+        rule.waitUntilDoesNotExist(hasTestTag(DesktopLicensesE2eIds.DETAILS), timeoutMillis = 5_000)
+        rule.onNodeWithText("Fixture library · 1.0").assertIsDisplayed()
+        rule.runOnIdle { assertEquals(0, backs) }
+        rule.onNode(listBack).performSemanticsAction(SemanticsActions.OnClick) { it() }
+        rule.runOnIdle { assertEquals(1, backs) }
     }
 
     @Test
@@ -112,14 +126,14 @@ class DesktopLicensesTest {
         listOf(first, second).forEach { library ->
             rule.onNodeWithContentDescription("Annotation · 1.0\n${library.uniqueId}")
                 .performSemanticsAction(SemanticsActions.OnClick) { it() }
-            rule.waitUntilExactlyOneExists(hasTestTag(DesktopLicensesE2eIds.DETAILS_DONE), timeoutMillis = 5_000)
+            rule.waitUntilExactlyOneExists(detailsBack, timeoutMillis = 5_000)
             rule.onNodeWithTag(DesktopLicensesE2eIds.ARTIFACT_ID).assertIsDisplayed().assertTextEquals(library.uniqueId)
             library.licenses.forEach { license ->
                 rule.onNodeWithText(requireNotNull(license.licenseContent)).assertIsDisplayed()
             }
-            rule.onNodeWithTag(DesktopLicensesE2eIds.DETAILS_DONE)
+            rule.onNode(detailsBack)
                 .performSemanticsAction(SemanticsActions.OnClick) { it() }
-            rule.waitUntilDoesNotExist(hasTestTag(DesktopLicensesE2eIds.DETAILS_DONE), timeoutMillis = 5_000)
+            rule.waitUntilDoesNotExist(hasTestTag(DesktopLicensesE2eIds.DETAILS), timeoutMillis = 5_000)
         }
     }
 
@@ -131,7 +145,7 @@ class DesktopLicensesTest {
             rule.onNodeWithTag(DesktopLicensesE2eIds.LIST).performScrollToIndex(index)
             rule.onNodeWithTag(DesktopLicensesE2eIds.row(library.uniqueId))
                 .assertIsDisplayed().performSemanticsAction(SemanticsActions.OnClick) { it() }
-            rule.waitUntilExactlyOneExists(hasTestTag(DesktopLicensesE2eIds.DETAILS_DONE), timeoutMillis = 5_000)
+            rule.waitUntilExactlyOneExists(detailsBack, timeoutMillis = 5_000)
             rule.onNodeWithTag(DesktopLicensesE2eIds.ARTIFACT_ID).assertIsDisplayed().assertTextEquals(library.uniqueId)
             if (library.licenses.isEmpty()) {
                 rule.onNodeWithText(EnFeedFlowStrings.readerModeNoContentTitle).assertExists()
@@ -141,9 +155,9 @@ class DesktopLicensesTest {
                     ?: EnFeedFlowStrings.readerModeNoContentTitle
                 rule.onNodeWithText(notice).assertExists()
             }
-            rule.onNodeWithTag(DesktopLicensesE2eIds.DETAILS_DONE)
+            rule.onNode(detailsBack)
                 .performSemanticsAction(SemanticsActions.OnClick) { it() }
-            rule.waitUntilDoesNotExist(hasTestTag(DesktopLicensesE2eIds.DETAILS_DONE), timeoutMillis = 5_000)
+            rule.waitUntilDoesNotExist(hasTestTag(DesktopLicensesE2eIds.DETAILS), timeoutMillis = 5_000)
         }
     }
 
@@ -183,27 +197,27 @@ class DesktopLicensesTest {
     }
 
     @Test
-    fun `Done closes details and leaves the library list available`() {
+    fun `back link closes details and leaves the library list available`() {
         content { LicensesContent(fixtures(), {}) }
         click("Fixture library · 1.0")
-        rule.onNodeWithTag(DesktopLicensesE2eIds.DETAILS_DONE)
+        rule.onNode(detailsBack)
             .performSemanticsAction(SemanticsActions.OnClick) { it() }
         rule.onNodeWithText("First complete license", substring = true).assertDoesNotExist()
         rule.onNodeWithText("Fixture library · 1.0").assertIsDisplayed()
     }
 
     @Test
-    fun `long license has a scrolling body and a readable pinned Done action`() {
+    fun `long license has a scrolling body and a readable back link`() {
         content { LicensesContent(fixtures(longText = true), {}) }
         click("Fixture library · 1.0")
         val license = hasText("First complete license", substring = true)
         rule.onNode(hasScrollAction() and (license or hasAnyDescendant(license)))
             .performSemanticsAction(SemanticsActions.ScrollBy) { it(0f, LICENSE_SCROLL_DISTANCE) }
-        rule.onNodeWithTag(DesktopLicensesE2eIds.DETAILS_DONE).assertIsDisplayed()
+        rule.onNode(detailsBack).assertIsDisplayed()
     }
 
     @Test
-    fun `large RTL list keeps its close action readable at compact size`() {
+    fun `large RTL list keeps its back link readable at compact size`() {
         rule.setContent {
             val density = LocalDensity.current
             CompositionLocalProvider(
@@ -218,9 +232,9 @@ class DesktopLicensesTest {
                 }
             }
         }
-        rule.onNodeWithText(EnFeedFlowStrings.actionDone).assertIsDisplayed()
+        rule.onNode(listBack).assertIsDisplayed()
         val layouts = mutableListOf<TextLayoutResult>()
-        rule.onNodeWithText(EnFeedFlowStrings.actionDone)
+        rule.onNode(listBack)
             .performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(layouts) }
         assertTrue(!layouts.single().hasVisualOverflow)
     }
@@ -298,6 +312,8 @@ class DesktopLicensesTest {
 
     private companion object {
         const val LICENSE_SCROLL_DISTANCE = 400f
+        val detailsBack = hasTestTag(SETTINGS_BACK_LINK_TAG) and hasText(EnFeedFlowStrings.openSourceLicenses)
+        val listBack = hasTestTag(SETTINGS_BACK_LINK_TAG) and hasText(EnFeedFlowStrings.settingsAboutAndHelp)
     }
 }
 

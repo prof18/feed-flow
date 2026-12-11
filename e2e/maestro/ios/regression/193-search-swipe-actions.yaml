@@ -1,0 +1,35 @@
+appId: com.prof18.feedflow.dev
+---
+- launchApp
+- openLink: feedflow://e2e/reset-and-seed?profile=swipe-actions
+- tapOn:
+    text: "^Open$"
+    optional: true
+- assertVisible:
+    id: e2e_seed_complete
+- stopApp
+- launchApp
+- tapOn:
+    id: home_search_button
+- inputText: "Newest"
+- assertVisible:
+    id: article_row_e2e_article_newest_unread
+# Left swipe marks the result as read. A full-width swipe, like 107: one from the row's
+# centre only reveals the action button.
+- swipe:
+    start: "90%, 22%"
+    end: "5%, 22%"
+    duration: 1000
+- waitForAnimationToEnd
+- tapOn:
+    id: search_filter_read
+- assertVisible: "E2E Newest Unread Article.*"
+# Right swipe bookmarks it.
+- swipe:
+    start: "10%, 22%"
+    end: "95%, 22%"
+    duration: 1000
+- waitForAnimationToEnd
+- tapOn:
+    id: search_filter_bookmarks
+- assertVisible: "E2E Newest Unread Article.*"

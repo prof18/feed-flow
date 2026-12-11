@@ -68,6 +68,40 @@ class SearchUiTest {
     }
 
     @Test
+    fun `unread filter is offered and selects the unread scope`() {
+        val filter = mutableStateOf(SearchFilter.All)
+        rule.setContent {
+            CompositionLocalProvider(LocalFeedFlowStrings provides EnFeedFlowStrings) {
+                FeedFlowTheme(darkTheme = false) {
+                    DesktopSearchScreenContent(
+                        searchState = SearchState.EmptyState,
+                        searchQuery = "",
+                        searchFilter = filter.value,
+                        currentFeedFilter = FeedFilter.Timeline,
+                        feedFontSizes = FeedFontSizes(),
+                        shareMenuLabel = EnFeedFlowStrings.menuCopyLink,
+                        shareCommentsMenuLabel = EnFeedFlowStrings.menuCopyLinkComments,
+                        updateSearchQuery = {},
+                        onSearchFilterSelected = { filter.value = it },
+                        navigateBack = {},
+                        onFeedItemClick = {},
+                        onBookmarkClick = { _, _ -> },
+                        onReadStatusClick = { _, _ -> },
+                        onMarkAllAboveAsRead = {},
+                        onMarkAllBelowAsRead = {},
+                        onCommentClick = {},
+                        onShareClick = {},
+                        onOpenFeedSettings = {},
+                        onOpenFeedWebsite = {},
+                    )
+                }
+            }
+        }
+        rule.onNodeWithText(EnFeedFlowStrings.searchFilterUnread).performClick()
+        rule.runOnIdle { assertEquals(SearchFilter.Unread, filter.value) }
+    }
+
+    @Test
     fun `done key clears focus from the search query`() {
         val query = mutableStateOf("")
         rule.setContent {

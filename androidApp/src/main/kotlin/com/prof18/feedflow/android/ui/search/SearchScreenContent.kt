@@ -28,6 +28,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.rounded.Clear
+import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
@@ -45,6 +46,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
@@ -55,9 +57,12 @@ import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.TextFieldValue
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import com.prof18.feedflow.android.ui.home.components.list.FeedItemContainer
 import com.prof18.feedflow.android.ui.home.components.list.FeedItemView
+import com.prof18.feedflow.android.ui.home.components.list.FeedListItem
 import com.prof18.feedflow.android.ui.home.components.list.FeedListMaxContentWidth
 import com.prof18.feedflow.android.ui.style.Spacing
 import com.prof18.feedflow.android.ui.utils.ConditionalAnimatedVisibility
@@ -73,6 +78,7 @@ import com.prof18.feedflow.core.model.FeedItemUrlTitle
 import com.prof18.feedflow.core.model.FeedLayout
 import com.prof18.feedflow.core.model.SearchFilter
 import com.prof18.feedflow.core.model.SearchState
+import com.prof18.feedflow.core.model.SwipeActions
 import com.prof18.feedflow.i18n.FeedFlowStrings
 import kotlinx.coroutines.delay
 import kotlin.time.Duration.Companion.milliseconds
@@ -106,6 +112,8 @@ fun SearchScreenContent(
     onShareClick: (FeedItemUrlTitle) -> Unit,
     onOpenFeedSettings: (com.prof18.feedflow.core.model.FeedSource) -> Unit,
     onOpenFeedWebsite: (String) -> Unit,
+    swipeActions: SwipeActions,
+    onOpenInBrowser: (FeedItemUrlInfo) -> Unit,
     modifier: Modifier = Modifier,
     isGridLayoutEnabled: Boolean = true,
     feedItemDisplaySettings: FeedItemDisplaySettings = FeedItemDisplaySettings(),
@@ -225,7 +233,12 @@ fun SearchScreenContent(
                     LazyColumn(state = listState) {
                         when (searchState) {
                             is SearchState.EmptyState -> {
-                                // No-op
+                                // The state stays empty while a typed query is still debouncing.
+                                if (searchQuery.isBlank()) {
+                                    item {
+                                        SearchEmptyHint()
+                                    }
+                                }
                             }
 
                             is SearchState.NoDataFound -> {
@@ -236,14 +249,16 @@ fun SearchScreenContent(
 
                             is SearchState.DataFound -> {
                                 itemsIndexed(searchState.items) { _, item ->
-                                    SearchFeedItem(
+                                    FeedListItem(
                                         item = item,
-                                        feedFontSizes = feedFontSizes,
+                                        feedFontSize = feedFontSizes,
                                         feedLayout = itemFeedLayout,
-                                        currentFeedFilter = currentFeedFilter,
+                                        currentFeedFilter = currentFeedFilter ?: FeedFilter.Timeline,
                                         shareCommentsMenuLabel = shareCommentsMenuLabel,
                                         shareMenuLabel = shareMenuLabel,
+                                        swipeActions = swipeActions,
                                         onFeedItemClick = onFeedItemClick,
+                                        onOpenInBrowser = onOpenInBrowser,
                                         onBookmarkClick = onBookmarkClick,
                                         onReadStatusClick = onReadStatusClick,
                                         onCommentClick = onCommentClick,
@@ -328,6 +343,37 @@ private fun FeedLayout.searchGridMinContentWidth(): Dp =
     searchGridMinCellWidth() * 2 + Spacing.regular
 
 @Composable
+private fun SearchEmptyHint() {
+    val strings = LocalFeedFlowStrings.current
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(top = Spacing.xlarge)
+            .padding(horizontal = Spacing.regular),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(Spacing.small),
+    ) {
+        Icon(
+            imageVector = Icons.Rounded.Search,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.size(32.dp),
+        )
+        Text(
+            text = strings.searchEmptyTitle,
+            style = MaterialTheme.typography.titleMedium,
+            textAlign = TextAlign.Center,
+        )
+        Text(
+            text = strings.searchEmptySubtitle,
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center,
+        )
+    }
+}
+
+@Composable
 private fun NoDataFoundView(
     state: SearchState.NoDataFound,
 ) {
@@ -378,13 +424,13 @@ private fun SearchBar(
         value = searchQuery,
         singleLine = true,
         keyboardActions = KeyboardActions(
-            onDone = {
+            onSearch = {
                 clearFocus()
             },
         ),
         keyboardOptions = KeyboardOptions(
             keyboardType = KeyboardType.Text,
-            imeAction = ImeAction.Done,
+            imeAction = ImeAction.Search,
         ),
         onValueChange = onSearchQueryChange,
         trailingIcon = {
@@ -425,6 +471,7 @@ private fun SearchFilterChipsRow(
                 add(SearchFilter.CurrentFeed)
             }
             add(SearchFilter.All)
+            add(SearchFilter.Unread)
             add(SearchFilter.Read)
             add(SearchFilter.Bookmarks)
         }
@@ -479,6 +526,7 @@ private fun SearchFilter.getLabel(strings: FeedFlowStrings, currentFeedLabel: St
     return when (this) {
         SearchFilter.CurrentFeed -> currentFeedLabel ?: strings.searchFilterAll
         SearchFilter.All -> strings.searchFilterAll
+        SearchFilter.Unread -> strings.searchFilterUnread
         SearchFilter.Read -> strings.searchFilterRead
         SearchFilter.Bookmarks -> strings.searchFilterBookmarks
     }

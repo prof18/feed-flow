@@ -56,8 +56,8 @@ class DesktopSearchJourneyTest {
     fun `idle search gives the user a prompt`() {
         show(query = "", requestState = SearchRequestState.Idle)
 
-        rule.onNodeWithText(EnFeedFlowStrings.searchHintTitle).assertIsDisplayed()
-        rule.onNodeWithText(EnFeedFlowStrings.searchHintSubtitle).assertIsDisplayed()
+        rule.onNodeWithText(EnFeedFlowStrings.searchEmptyTitle).assertIsDisplayed()
+        rule.onNodeWithText(EnFeedFlowStrings.searchEmptySubtitle).assertIsDisplayed()
     }
 
     @Test

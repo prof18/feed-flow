@@ -1,0 +1,41 @@
+appId: com.prof18.feedflow.debug
+---
+- launchApp
+- openLink: feedflow://e2e/reset-and-seed?profile=swipe-actions
+- extendedWaitUntil:
+    visible:
+      id: e2e_seed_complete
+    timeout: 30000
+- tapOn:
+    id: e2e_open_app
+- tapOn:
+    id: home_search_button
+- tapOn:
+    id: search_query_field
+- inputText: Newest
+# The keyboard Search key closes the keyboard without leaving the screen.
+- pressKey: Enter
+- assertVisible:
+    id: search_filter_read
+- assertVisible:
+    id: article_row_e2e_article_newest_unread
+# Left swipe marks the result as read.
+- swipe:
+    from:
+      id: article_row_e2e_article_newest_unread
+    direction: LEFT
+    duration: 700
+- waitForAnimationToEnd
+- tapOn:
+    id: search_filter_read
+- assertVisible: "E2E Newest Unread Article.*"
+# Right swipe bookmarks it.
+- swipe:
+    from:
+      id: article_row_e2e_article_newest_unread
+    direction: RIGHT
+    duration: 700
+- waitForAnimationToEnd
+- tapOn:
+    id: search_filter_bookmarks
+- assertVisible: "E2E Newest Unread Article.*"

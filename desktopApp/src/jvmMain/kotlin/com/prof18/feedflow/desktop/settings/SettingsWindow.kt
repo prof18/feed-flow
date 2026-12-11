@@ -2,15 +2,14 @@ package com.prof18.feedflow.desktop.settings
 
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEvent
-import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.isCtrlPressed
 import androidx.compose.ui.input.key.isMetaPressed
 import androidx.compose.ui.input.key.key
@@ -34,7 +33,6 @@ import com.prof18.feedflow.desktop.main.DesktopDialogWindowNavigator
 import com.prof18.feedflow.desktop.settings.blocked.BlockedWordDraft
 import com.prof18.feedflow.desktop.settings.blocked.BlockedWordsScreen
 import com.prof18.feedflow.desktop.settings.blocked.rememberBlockedWordDraft
-import com.prof18.feedflow.desktop.settings.search.clearSettingsSearch
 import com.prof18.feedflow.desktop.settings.search.isSettingsSearchShortcut
 import com.prof18.feedflow.desktop.settings.search.settingsSearchIndex
 import com.prof18.feedflow.desktop.ui.LocalFeedFlowStrings
@@ -67,6 +65,7 @@ internal fun DesktopSettingsDialog(
         resizable = true,
         extendBehindTitleBar = true,
         activationRequest = activationRequest,
+        modalityType = java.awt.Dialog.ModalityType.MODELESS,
         onPreviewKeyEvent = onPreviewKeyEvent,
         onKeyEvent = onKeyEvent,
     ) { modifier -> content(modifier) }
@@ -83,6 +82,9 @@ internal fun SettingsWindow(
     val searchFocusRequester = remember { FocusRequester() }
     val searchState = rememberTextFieldState()
     val isMacOs = remember { getDesktopOS().isMacOs() }
+    val accountDrafts = rememberAccountDrafts()
+    val blockedWordDraft = rememberBlockedWordDraft()
+    val backDispatcher = remember { SettingsBackDispatcher() }
     DesktopSettingsDialog(
         onCloseRequest = onCloseRequest,
         activationRequest = navigator.settingsActivationRequest,
@@ -90,18 +92,20 @@ internal fun SettingsWindow(
             isSettingsSearchShortcut(event.key, event.type, event.isMetaPressed, event.isCtrlPressed, isMacOs)
                 .also { if (it) searchFocusRequester.requestFocus() }
         },
-        // Runs after focused controls (an open dropdown, a text field) had their chance, before Escape closes Settings.
-        onKeyEvent = { event ->
-            event.type == KeyEventType.KeyDown && event.key == Key.Escape && searchState.clearSettingsSearch()
-        },
+        // Runs after focused controls (an open dropdown, the search field) had their chance.
+        onKeyEvent = settingsEscapeKeyHandler(
+            searchState = searchState,
+            backDispatcher = backDispatcher,
+            isMacOs = isMacOs,
+            hasUnsavedInput = { accountDrafts.hasUnsavedInput() || blockedWordDraft.field.text.isNotEmpty() },
+            onClose = onCloseRequest,
+        ),
     ) { modifier ->
         val menuBarViewModel = koinViewModel<MenuBarViewModel>()
         val feedListSettingsViewModel = koinViewModel<FeedListSettingsViewModel>()
         val desktopHomeSettingsRepository = remember { DI.koin.get<DesktopHomeSettingsRepository>() }
         val settingsRepository = remember { DI.koin.get<SettingsRepository>() }
         val readerFonts by settingsRepository.readerFontSettingsState.collectAsState()
-        val accountDrafts = rememberAccountDrafts()
-        val blockedWordDraft = rememberBlockedWordDraft()
         val pickerState = rememberImportExportFilePickerState()
         val importExportViewModel = koinViewModel<ImportExportViewModel>()
         ImportExportFilePickers(window, pickerState, importExportViewModel)
@@ -132,108 +136,109 @@ internal fun SettingsWindow(
                 isGridToggleVisible = isGridToggleVisible,
             )
         }
-        SettingsContent(
-            initialCategory = navigator.settingsCategory,
-            sectionKey = navigator.settingsSection?.name,
-            onCategorySelected = navigator::selectSettingsCategory,
-            onSectionSelected = navigator::selectSettingsSection,
-            modifier = modifier,
-            searchEntries = searchEntries,
-            searchState = searchState,
-            searchFocusRequester = searchFocusRequester,
-        ) { category ->
-            when (category) {
-                DesktopSettingsCategory.GENERAL -> GeneralPane(
-                    themeMode = settingsState.themeMode,
-                    onThemeModeSelected = menuBarViewModel::updateThemeMode,
-                    isMultiPaneEnabled = isMultiPaneEnabled,
-                    onMultiPaneToggled = desktopHomeSettingsRepository::setMultiPaneLayoutEnabled,
-                    isReduceMotionEnabled = settingsState.isReduceMotionEnabled,
-                    onReduceMotionToggled = menuBarViewModel::updateReduceMotionEnabled,
-                    isForceEnglishEnabled = isForceEnglishEnabled,
-                    onForceEnglishToggled = settingsRepository::setForceEnglishEnabled,
-                    isHideUnreadCountEnabled = settingsState.isHideUnreadCountEnabled,
-                    onHideUnreadCountToggled = menuBarViewModel::updateHideUnreadCount,
-                )
-                DesktopSettingsCategory.SYNC -> SyncCategory(
-                    section = navigator.settingsSection,
-                    onSectionSelected = navigator::selectSettingsSection,
-                    accountDrafts = accountDrafts,
-                    currentAccountTitle = currentAccount.desktopTitle(strings),
-                    isRefreshFeedsOnLaunchEnabled = settingsState.isRefreshFeedsOnLaunchEnabled,
-                    syncPeriod = settingsState.syncPeriod,
-                    onRefreshFeedsOnLaunchToggled = menuBarViewModel::updateRefreshFeedsOnLaunch,
-                    onSyncPeriodSelected = menuBarViewModel::updateSyncPeriod,
-                )
-                DesktopSettingsCategory.FEED_LIST -> FeedListPane(
-                    fontSizesState = fontSizesState,
-                    settingsState = feedListSettingsState,
-                    feedOrder = settingsState.feedOrder,
-                    onFontScaleUpdate = feedListSettingsViewModel::updateFontScale,
-                    onFeedLayoutUpdate = feedListSettingsViewModel::updateFeedLayout,
-                    onGridLayoutEnabledUpdate = feedListSettingsViewModel::updateGridLayoutEnabled,
-                    onHideDescriptionUpdate = feedListSettingsViewModel::updateHideDescription,
-                    onHideImagesUpdate = feedListSettingsViewModel::updateHideImages,
-                    onHideDateUpdate = feedListSettingsViewModel::updateHideDate,
-                    onRemoveTitleFromDescUpdate = feedListSettingsViewModel::updateRemoveTitleFromDescription,
-                    onDateFormatUpdate = feedListSettingsViewModel::updateDateFormat,
-                    onTimeFormatUpdate = feedListSettingsViewModel::updateTimeFormat,
-                    onSwipeActionUpdate = feedListSettingsViewModel::updateSwipeAction,
-                    onFeedOrderSelected = menuBarViewModel::updateFeedOrder,
-                    onHideUnreadDotUpdate = feedListSettingsViewModel::updateHideUnreadDot,
-                    onHideFeedSourceUpdate = feedListSettingsViewModel::updateHideFeedSource,
-                    onDescriptionLineLimitUpdate = feedListSettingsViewModel::updateDescriptionLineLimit,
-                )
-                DesktopSettingsCategory.READING -> ReadingPane(
-                    articleOpenMode = settingsState.articleOpenMode,
-                    isSaveReaderModeContentEnabled = settingsState.isSaveReaderModeContentEnabled,
-                    isPrefetchArticleContentEnabled = settingsState.isPrefetchArticleContentEnabled,
-                    isMarkReadWhenScrollingEnabled = settingsState.isMarkReadWhenScrollingEnabled,
-                    onArticleOpenModeSelected = menuBarViewModel::updateArticleOpenMode,
-                    onSaveReaderModeContentToggled = menuBarViewModel::updateSaveReaderModeContent,
-                    onPrefetchToggled = menuBarViewModel::updatePrefetchArticleContent,
-                    onMarkReadWhenScrollingToggled = menuBarViewModel::updateMarkReadWhenScrolling,
-                    readArticlesVisibility = settingsState.readArticlesVisibility,
-                    onReadArticlesVisibilitySelected = menuBarViewModel::updateReadArticlesVisibility,
-                    readerFontSize = readerFonts.fontSize,
-                    readerLineHeight = readerFonts.lineHeight,
-                    onReaderFontSizeChanged = settingsRepository::setReaderModeFontSize,
-                    onReaderLineHeightChanged = settingsRepository::setReaderModeLineHeight,
-                    readerHeadlineFont = readerFonts.headlineFont,
-                    readerBodyFont = readerFonts.bodyFont,
-                    onReaderHeadlineFontChanged = settingsRepository::setReaderModeHeadlineFont,
-                    onReaderBodyFontChanged = settingsRepository::setReaderModeBodyFont,
-                    readerTitleFontSize = readerFonts.titleFontSize,
-                    onReaderTitleFontSizeChanged = settingsRepository::setReaderModeTitleFontSize,
-                )
-                DesktopSettingsCategory.FEEDS -> FeedsCategory(
-                    section = navigator.settingsSection,
-                    onSectionSelected = navigator::selectSettingsSection,
-                    blockedWordDraft = blockedWordDraft,
-                    importExport = {
-                        ImportExportScreen(
-                            onCloseRequest = { navigator.selectSettingsSection(null) },
-                            triggerFeedFetch = triggerFeedFetch,
-                            pickerState = pickerState,
-                            viewModel = importExportViewModel,
-                        )
-                    },
-                )
-                DesktopSettingsCategory.STORAGE -> StoragePane(
-                    autoDeletePeriod = settingsState.autoDeletePeriod,
-                    onAutoDeletePeriodSelected = menuBarViewModel::updateAutoDeletePeriod,
-                    onClearDownloadedArticles = menuBarViewModel::clearDownloadedArticleContent,
-                    downloadedArticlesCleared = menuBarViewModel.downloadedArticlesCleared,
-                    onClearOldArticles = onClearOldArticles,
-                    canClearOldArticles = canClearOldArticles,
-                )
-                DesktopSettingsCategory.ABOUT -> AboutPane(
-                    isCrashReportingEnabled = settingsState.isCrashReportingEnabled,
-                    onCrashReportingToggled = { enabled ->
-                        menuBarViewModel.updateCrashReporting(enabled)
-                        updateDesktopCrashReporting(enabled)
-                    },
-                )
+        CompositionLocalProvider(LocalSettingsBackDispatcher provides backDispatcher) {
+            SettingsContent(
+                initialCategory = navigator.settingsCategory,
+                sectionKey = navigator.settingsSection?.name,
+                onCategorySelected = navigator::selectSettingsCategory,
+                onSectionSelected = navigator::selectSettingsSection,
+                modifier = modifier,
+                searchEntries = searchEntries,
+                searchState = searchState,
+                searchFocusRequester = searchFocusRequester,
+            ) { category ->
+                when (category) {
+                    DesktopSettingsCategory.GENERAL -> GeneralPane(
+                        themeMode = settingsState.themeMode,
+                        onThemeModeSelected = menuBarViewModel::updateThemeMode,
+                        isMultiPaneEnabled = isMultiPaneEnabled,
+                        onMultiPaneToggled = desktopHomeSettingsRepository::setMultiPaneLayoutEnabled,
+                        isReduceMotionEnabled = settingsState.isReduceMotionEnabled,
+                        onReduceMotionToggled = menuBarViewModel::updateReduceMotionEnabled,
+                        isForceEnglishEnabled = isForceEnglishEnabled,
+                        onForceEnglishToggled = settingsRepository::setForceEnglishEnabled,
+                        isHideUnreadCountEnabled = settingsState.isHideUnreadCountEnabled,
+                        onHideUnreadCountToggled = menuBarViewModel::updateHideUnreadCount,
+                    )
+                    DesktopSettingsCategory.SYNC -> SyncCategory(
+                        section = navigator.settingsSection,
+                        onSectionSelected = navigator::selectSettingsSection,
+                        accountDrafts = accountDrafts,
+                        currentAccountTitle = currentAccount.desktopTitle(strings),
+                        isRefreshFeedsOnLaunchEnabled = settingsState.isRefreshFeedsOnLaunchEnabled,
+                        syncPeriod = settingsState.syncPeriod,
+                        onRefreshFeedsOnLaunchToggled = menuBarViewModel::updateRefreshFeedsOnLaunch,
+                        onSyncPeriodSelected = menuBarViewModel::updateSyncPeriod,
+                    )
+                    DesktopSettingsCategory.FEED_LIST -> FeedListPane(
+                        fontSizesState = fontSizesState,
+                        settingsState = feedListSettingsState,
+                        feedOrder = settingsState.feedOrder,
+                        onFontScaleUpdate = feedListSettingsViewModel::updateFontScale,
+                        onFeedLayoutUpdate = feedListSettingsViewModel::updateFeedLayout,
+                        onGridLayoutEnabledUpdate = feedListSettingsViewModel::updateGridLayoutEnabled,
+                        onHideDescriptionUpdate = feedListSettingsViewModel::updateHideDescription,
+                        onHideImagesUpdate = feedListSettingsViewModel::updateHideImages,
+                        onHideDateUpdate = feedListSettingsViewModel::updateHideDate,
+                        onRemoveTitleFromDescUpdate = feedListSettingsViewModel::updateRemoveTitleFromDescription,
+                        onDateFormatUpdate = feedListSettingsViewModel::updateDateFormat,
+                        onTimeFormatUpdate = feedListSettingsViewModel::updateTimeFormat,
+                        onSwipeActionUpdate = feedListSettingsViewModel::updateSwipeAction,
+                        onFeedOrderSelected = menuBarViewModel::updateFeedOrder,
+                        onHideUnreadDotUpdate = feedListSettingsViewModel::updateHideUnreadDot,
+                        onHideFeedSourceUpdate = feedListSettingsViewModel::updateHideFeedSource,
+                        onDescriptionLineLimitUpdate = feedListSettingsViewModel::updateDescriptionLineLimit,
+                    )
+                    DesktopSettingsCategory.READING -> ReadingPane(
+                        articleOpenMode = settingsState.articleOpenMode,
+                        isSaveReaderModeContentEnabled = settingsState.isSaveReaderModeContentEnabled,
+                        isPrefetchArticleContentEnabled = settingsState.isPrefetchArticleContentEnabled,
+                        isMarkReadWhenScrollingEnabled = settingsState.isMarkReadWhenScrollingEnabled,
+                        onArticleOpenModeSelected = menuBarViewModel::updateArticleOpenMode,
+                        onSaveReaderModeContentToggled = menuBarViewModel::updateSaveReaderModeContent,
+                        onPrefetchToggled = menuBarViewModel::updatePrefetchArticleContent,
+                        onMarkReadWhenScrollingToggled = menuBarViewModel::updateMarkReadWhenScrolling,
+                        readArticlesVisibility = settingsState.readArticlesVisibility,
+                        onReadArticlesVisibilitySelected = menuBarViewModel::updateReadArticlesVisibility,
+                        readerFontSize = readerFonts.fontSize,
+                        readerLineHeight = readerFonts.lineHeight,
+                        onReaderFontSizeChanged = settingsRepository::setReaderModeFontSize,
+                        onReaderLineHeightChanged = settingsRepository::setReaderModeLineHeight,
+                        readerHeadlineFont = readerFonts.headlineFont,
+                        readerBodyFont = readerFonts.bodyFont,
+                        onReaderHeadlineFontChanged = settingsRepository::setReaderModeHeadlineFont,
+                        onReaderBodyFontChanged = settingsRepository::setReaderModeBodyFont,
+                        readerTitleFontSize = readerFonts.titleFontSize,
+                        onReaderTitleFontSizeChanged = settingsRepository::setReaderModeTitleFontSize,
+                    )
+                    DesktopSettingsCategory.FEEDS -> FeedsCategory(
+                        section = navigator.settingsSection,
+                        onSectionSelected = navigator::selectSettingsSection,
+                        blockedWordDraft = blockedWordDraft,
+                        importExport = {
+                            ImportExportScreen(
+                                triggerFeedFetch = triggerFeedFetch,
+                                pickerState = pickerState,
+                                viewModel = importExportViewModel,
+                            )
+                        },
+                    )
+                    DesktopSettingsCategory.STORAGE -> StoragePane(
+                        autoDeletePeriod = settingsState.autoDeletePeriod,
+                        onAutoDeletePeriodSelected = menuBarViewModel::updateAutoDeletePeriod,
+                        onClearDownloadedArticles = menuBarViewModel::clearDownloadedArticleContent,
+                        downloadedArticlesCleared = menuBarViewModel.downloadedArticlesCleared,
+                        onClearOldArticles = onClearOldArticles,
+                        canClearOldArticles = canClearOldArticles,
+                    )
+                    DesktopSettingsCategory.ABOUT -> AboutPane(
+                        isCrashReportingEnabled = settingsState.isCrashReportingEnabled,
+                        onCrashReportingToggled = { enabled ->
+                            menuBarViewModel.updateCrashReporting(enabled)
+                            updateDesktopCrashReporting(enabled)
+                        },
+                    )
+                }
             }
         }
     }

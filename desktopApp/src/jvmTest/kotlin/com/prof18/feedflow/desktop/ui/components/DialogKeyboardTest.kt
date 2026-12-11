@@ -103,6 +103,26 @@ class DialogKeyboardTest {
     }
 
     @Test
+    fun `native close shortcut closes the dialog`() {
+        var closed = 0
+        rule.setContent {
+            CompositionLocalProvider(LocalFeedFlowStrings provides EnFeedFlowStrings) {
+                FeedFlowTheme(darkTheme = false, useOledTheme = false) {
+                    Dialog(title = "Fixture", onCloseRequest = { closed++ }) {
+                        OutlinedButton(onClick = {}, modifier = Modifier.testTag("close-shortcut-fixture")) {
+                            Text("Close shortcut fixture")
+                        }
+                    }
+                }
+            }
+        }
+        rule.onNodeWithTag("close-shortcut-fixture").requestFocus()
+        val mask = if (getDesktopOS().isMacOs()) KeyEvent.META_DOWN_MASK else KeyEvent.CTRL_DOWN_MASK
+        press(dialog("Fixture"), KeyEvent.VK_W, mask)
+        rule.runOnIdle { assertEquals(1, closed) }
+    }
+
+    @Test
     fun `caller consuming Escape keeps its native dialog open`() {
         var dismissed = false
         rule.setContent {

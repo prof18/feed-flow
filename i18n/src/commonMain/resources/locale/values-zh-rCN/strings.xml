@@ -28,8 +28,6 @@
     <string name="about_menu_contribute_translations">帮助翻译</string>
     <string name="in_app_browser">应用内浏览器</string>
     <string name="search_placeholder">搜索…</string>
-    <string name="search_hint_title">开始输入…</string>
-    <string name="search_hint_subtitle">结果将自动显示</string>
     <string name="search_no_data">%s 没有匹配项。</string>
     <string name="settings_title_feed">订阅源</string>
     <string name="settings_accounts">账号</string>

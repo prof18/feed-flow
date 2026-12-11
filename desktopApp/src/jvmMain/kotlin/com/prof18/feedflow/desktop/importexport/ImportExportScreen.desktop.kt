@@ -27,7 +27,6 @@ import java.io.File
 
 @Composable
 internal fun ImportExportScreen(
-    onCloseRequest: () -> Unit,
     triggerFeedFetch: () -> Unit,
     pickerState: ImportExportFilePickerState,
     viewModel: ImportExportViewModel,
@@ -37,7 +36,6 @@ internal fun ImportExportScreen(
     ImportExportContent(
         modifier = modifier,
         isFilePickerOpen = pickerState.request != null,
-        onCloseClick = onCloseRequest,
         feedImportExportState = state,
         onDoneClick = {
             if (state is FeedImportExportState.ImportSuccess || state is FeedImportExportState.ArticleImportSuccess) {

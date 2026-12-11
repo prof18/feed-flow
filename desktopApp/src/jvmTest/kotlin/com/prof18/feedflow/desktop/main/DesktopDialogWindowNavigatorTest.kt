@@ -11,6 +11,17 @@ import kotlin.test.assertTrue
 class DesktopDialogWindowNavigatorTest {
 
     @Test
+    fun `opening feed suggestions again keeps it open and raises it`() {
+        val navigator = DesktopDialogWindowNavigator()
+
+        navigator.openFeedSuggestions()
+        navigator.openFeedSuggestions()
+
+        assertTrue(navigator.isOpen(DesktopDialogWindowDestination.FeedSuggestions))
+        assertEquals(2, navigator.feedSuggestionsActivationRequest)
+    }
+
+    @Test
     fun `opening add feed with a url opens the dialog pre-filled`() {
         val navigator = DesktopDialogWindowNavigator()
 

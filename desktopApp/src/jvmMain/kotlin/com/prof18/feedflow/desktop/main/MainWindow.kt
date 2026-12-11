@@ -60,6 +60,7 @@ import com.prof18.feedflow.desktop.home.menubar.MenuBarActions
 import com.prof18.feedflow.desktop.home.menubar.MenuBarState
 import com.prof18.feedflow.desktop.home.rememberDesktopHomeListStateStore
 import com.prof18.feedflow.desktop.reaadermode.ReaderModeScreen
+import com.prof18.feedflow.desktop.requestMainWindowActivation
 import com.prof18.feedflow.desktop.settings.DesktopSettingsCategory
 import com.prof18.feedflow.desktop.settings.DesktopSettingsSection
 import com.prof18.feedflow.desktop.settings.SettingsWindow
@@ -79,13 +80,16 @@ import com.prof18.feedflow.shared.domain.feedsync.FeedSyncRepository
 import com.prof18.feedflow.shared.presentation.HomeViewModel
 import com.prof18.feedflow.shared.presentation.ReaderModeViewModel
 import com.prof18.feedflow.shared.presentation.model.ArticleListSource
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import org.jetbrains.jewel.foundation.theme.JewelTheme
 import org.jetbrains.jewel.ui.component.CircularProgressIndicator
+import org.jetbrains.jewel.ui.component.OutlinedButton
 import org.jetbrains.jewel.ui.component.Text
 import org.koin.compose.viewmodel.koinViewModel
 import java.awt.event.WindowEvent
 import java.awt.event.WindowFocusListener
+import kotlin.time.Duration.Companion.seconds
 
 @Suppress("ViewModelForwarding")
 @Composable
@@ -94,6 +98,8 @@ internal fun FrameWindowScope.MainWindow(
     useOledTheme: Boolean,
     appConfig: DesktopConfig,
     showBackupLoader: Boolean,
+    onQuitNow: () -> Unit,
+    isMainWindowShowing: Boolean,
 ) {
     val snackbarHostState = remember { DesktopFeedbackState() }
 
@@ -106,20 +112,28 @@ internal fun FrameWindowScope.MainWindow(
         BackupInProgressScreen(
             isDarkTheme = isDarkTheme,
             useOledTheme = useOledTheme,
+            onQuitNow = onQuitNow,
         )
     } else {
         MainWindowContent(
             snackbarHostState = snackbarHostState,
             appConfig = appConfig,
+            isMainWindowShowing = isMainWindowShowing,
         )
     }
 }
 
 @Composable
-private fun BackupInProgressScreen(
+internal fun BackupInProgressScreen(
     isDarkTheme: Boolean,
     useOledTheme: Boolean,
+    onQuitNow: () -> Unit,
 ) {
+    var showQuitNow by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        delay(QUIT_NOW_DELAY)
+        showQuitNow = true
+    }
     FeedFlowTheme(
         darkTheme = isDarkTheme,
         useOledTheme = useOledTheme,
@@ -134,6 +148,14 @@ private fun BackupInProgressScreen(
                 modifier = Modifier.padding(top = DesktopDesignTokens.spaceSection),
                 text = LocalFeedFlowStrings.current.feedSyncInProgress,
             )
+            if (showQuitNow) {
+                OutlinedButton(
+                    onClick = onQuitNow,
+                    modifier = Modifier.padding(top = DesktopDesignTokens.spaceSection).testTag(QUIT_NOW_TAG),
+                ) {
+                    Text(LocalFeedFlowStrings.current.desktopQuitNow)
+                }
+            }
         }
     }
 }
@@ -221,6 +243,7 @@ private fun MainWindowEffects(
 private fun FrameWindowScope.MainWindowContent(
     snackbarHostState: DesktopFeedbackState,
     appConfig: DesktopConfig,
+    isMainWindowShowing: Boolean,
 ) {
     val homeViewModel = koinViewModel<HomeViewModel>()
     val homeListStateStore = rememberDesktopHomeListStateStore()
@@ -259,7 +282,7 @@ private fun FrameWindowScope.MainWindowContent(
             }
         }
 
-        if (dialogWindowNavigator.isOpen(DesktopDialogWindowDestination.AddFeed)) {
+        if (isMainWindowShowing && dialogWindowNavigator.isOpen(DesktopDialogWindowDestination.AddFeed)) {
             AddFeedScreen(
                 onCloseRequest = { dialogWindowNavigator.close(DesktopDialogWindowDestination.AddFeed) },
                 onFeedAdded = { homeViewModel.getNewFeeds() },
@@ -268,15 +291,16 @@ private fun FrameWindowScope.MainWindowContent(
             )
         }
 
-        if (dialogWindowNavigator.isOpen(DesktopDialogWindowDestination.FeedSuggestions)) {
+        if (isMainWindowShowing && dialogWindowNavigator.isOpen(DesktopDialogWindowDestination.FeedSuggestions)) {
             FeedSuggestionsScreen(
+                activationRequest = dialogWindowNavigator.feedSuggestionsActivationRequest,
                 onCloseRequest = { dialogWindowNavigator.close(DesktopDialogWindowDestination.FeedSuggestions) },
             )
         }
 
         var feedSourceToEdit: FeedSource? by remember { mutableStateOf(null) }
 
-        if (dialogWindowNavigator.isOpen(DesktopDialogWindowDestination.EditFeed)) {
+        if (isMainWindowShowing && dialogWindowNavigator.isOpen(DesktopDialogWindowDestination.EditFeed)) {
             EditFeedScreen(
                 feedSource = feedSourceToEdit,
                 onCloseRequest = {
@@ -291,7 +315,7 @@ private fun FrameWindowScope.MainWindowContent(
         val loadingState by homeViewModel.loadingState.collectAsState()
         val feedOperation by homeViewModel.feedOperationState.collectAsState()
         val commands = desktopWorkspaceCommandAvailability(loadingState, feedOperation)
-        if (dialogWindowNavigator.isOpen(DesktopDialogWindowDestination.Settings)) {
+        if (isMainWindowShowing && dialogWindowNavigator.isOpen(DesktopDialogWindowDestination.Settings)) {
             SettingsWindow(
                 navigator = dialogWindowNavigator,
                 onCloseRequest = { dialogWindowNavigator.close(DesktopDialogWindowDestination.Settings) },
@@ -379,8 +403,14 @@ private fun FrameWindowScope.MainWindowContent(
             if (getDesktopOS().isMacOs()) {
                 DisposableEffect(dialogWindowNavigator) {
                     installMacOsAppMenuHandlers(
-                        onSettings = { dialogWindowNavigator.openSettings() },
-                        onAbout = { dialogWindowNavigator.openSettings(DesktopSettingsCategory.ABOUT) },
+                        onSettings = {
+                            requestMainWindowActivation()
+                            dialogWindowNavigator.openSettings()
+                        },
+                        onAbout = {
+                            requestMainWindowActivation()
+                            dialogWindowNavigator.openSettings(DesktopSettingsCategory.ABOUT)
+                        },
                     )
                     onDispose { uninstallMacOsAppMenuHandlers() }
                 }
@@ -431,7 +461,7 @@ private fun FrameWindowScope.MainWindowContent(
                         window.dispatchEvent(WindowEvent(window, WindowEvent.WINDOW_CLOSING))
                     },
                     onFeedSuggestionsClick = {
-                        dialogWindowNavigator.open(DesktopDialogWindowDestination.FeedSuggestions)
+                        dialogWindowNavigator.openFeedSuggestions()
                     },
                     onAboutClick = {
                         dialogWindowNavigator.openSettings(DesktopSettingsCategory.ABOUT)
@@ -489,7 +519,7 @@ private fun EntryProviderScope<NavKey>.screens(
             onAddFeedClick = { dialogWindowNavigator.open(DesktopDialogWindowDestination.AddFeed) },
             onEditFeedClick = onEditFeedRequested,
             onFeedSuggestionsClick = {
-                dialogWindowNavigator.open(DesktopDialogWindowDestination.FeedSuggestions)
+                dialogWindowNavigator.openFeedSuggestions()
             },
         )
     }
@@ -537,3 +567,6 @@ private fun MacOsTitleBarPadding(content: @Composable () -> Unit) {
         content()
     }
 }
+
+private val QUIT_NOW_DELAY = 5.seconds
+internal const val QUIT_NOW_TAG = "desktop_quit_now"

@@ -11,6 +11,7 @@ object SearchE2eIds {
         when (filter) {
             SearchFilter.CurrentFeed -> "search_filter_current_feed"
             SearchFilter.All -> "search_filter_all"
+            SearchFilter.Unread -> "search_filter_unread"
             SearchFilter.Read -> "search_filter_read"
             SearchFilter.Bookmarks -> "search_filter_bookmarks"
         }

@@ -71,8 +71,6 @@
     <string name="in_app_browser">Peramban dalam aplikasi</string>
     <string name="search_no_data">Tidak ada kecocokan untuk %s.</string>
     <string name="search_placeholder">Mencari…</string>
-    <string name="search_hint_title">Mulai mengetik…</string>
-    <string name="search_hint_subtitle">hasilnya akan muncul secara otomatis</string>
     <string name="link_copied_success">Tautan berhasil disalin!</string>
     <string name="settings_title_feed">Umpan</string>
     <string name="settings_accounts">Akun</string>

@@ -82,10 +82,8 @@
     <string name="settings_app_title">אפליקציה</string>
     <string name="drawer_title_timeline">ציר זמן</string>
     <string name="backup_button">גיבוי</string>
-    <string name="search_hint_title">התחל להקליד…</string>
     <string name="icloud_sync_success">חשבון iCloud שלך חובר בהצלחה</string>
     <string name="read_articles_empty_screen_message">אין כאן כלום, הגיע הזמן להתחיל לקרוא!</string>
-    <string name="search_hint_subtitle">התוצאות יופיעו אוטומטית</string>
     <string name="about_app_version">גרסת אפליקציה: %s</string>
     <string name="menu_add_to_bookmark">הוסף לסימניות</string>
     <string name="menu_mark_as_read">סמן כנקרא</string>

@@ -63,7 +63,6 @@
     <string name="rename_feed_source_name_button">Перейменувати</string>
     <string name="search_no_data">Немає збігів для %s.</string>
     <string name="search_placeholder">Шукати…</string>
-    <string name="search_hint_title">Почніть вводити текст…</string>
     <string name="link_copied_success">Посилання скопійовано!</string>
     <string name="settings_title_feed">Стрічка</string>
     <string name="settings_accounts">Облікові записи</string>
@@ -106,7 +105,6 @@
     <string name="menu_add_to_bookmark">Додати до закладок</string>
     <string name="menu_remove_from_bookmark">Вилучити із закладок</string>
     <string name="drawer_title_bookmarks">Закладки</string>
-    <string name="search_hint_subtitle">результати з’являтимуться автоматично</string>
     <string name="accounts_description">Підключіть обліковий запис, щоб синхронізувати стрічки, категорії, прочитані статті та статті в закладках між своїми пристроями.\n\nЦя функція перебуває на етапі бета-тестування, тому можливі помилки (наприклад, стан прочитання статей може синхронізуватися не повністю). У майбутньому з’явиться підтримка інших сервісів.\n\nОдночасно можна підключити лише один обліковий запис.</string>
     <string name="dropbox_sync_desktop_description">Натисніть «Підключити», щоб перейти на вебсайт Dropbox. Після підключення облікового запису скопіюйте код авторизації та введіть його в цьому застосунку</string>
     <string name="read_articles_empty_screen_message">Тут нічого немає, час починати читати!</string>

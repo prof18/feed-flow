@@ -1,14 +1,13 @@
 package com.prof18.feedflow.desktop.about
 
 import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -38,13 +37,14 @@ import com.mikepenz.aboutlibraries.Libs
 import com.mikepenz.aboutlibraries.entity.Library
 import com.prof18.feedflow.core.utils.DispatcherProvider
 import com.prof18.feedflow.desktop.di.DI
+import com.prof18.feedflow.desktop.settings.BACK_DEPTH_DETAIL
+import com.prof18.feedflow.desktop.settings.SettingsBackLink
 import com.prof18.feedflow.desktop.ui.LocalFeedFlowStrings
 import com.prof18.feedflow.desktop.ui.components.DesktopDesignTokens
 import com.prof18.feedflow.desktop.ui.components.FeedFlowVerticalScrollbar
 import kotlinx.coroutines.withContext
 import org.jetbrains.jewel.foundation.theme.JewelTheme
 import org.jetbrains.jewel.ui.component.CircularProgressIndicator
-import org.jetbrains.jewel.ui.component.DefaultButton
 import org.jetbrains.jewel.ui.component.SimpleListItem
 import org.jetbrains.jewel.ui.component.Text
 import org.jetbrains.jewel.ui.component.Tooltip
@@ -84,11 +84,20 @@ internal fun LicensesContent(
     LaunchedEffect(details) {
         if (details == null) selectedFocus?.requestFocus()
     }
-    Column(
-        modifier = modifier.fillMaxSize().padding(DesktopDesignTokens.spacePanel),
-        verticalArrangement = Arrangement.spacedBy(DesktopDesignTokens.spaceSection),
-    ) {
-        if (details == null) {
+    if (details != null) {
+        LicenseDetails(
+            library = requireNotNull(details),
+            onClose = { details = null },
+            modifier = modifier.testTag(DesktopLicensesE2eIds.DETAILS),
+        )
+        return
+    }
+    Column(modifier.fillMaxSize()) {
+        SettingsBackLink(label = strings.settingsAboutAndHelp, onBack = onBack)
+        Column(
+            modifier = Modifier.fillMaxSize().padding(DesktopDesignTokens.spacePanel),
+            verticalArrangement = Arrangement.spacedBy(DesktopDesignTokens.spaceSection),
+        ) {
             Text(
                 strings.openSourceNavBar,
                 style = JewelTheme.defaultTextStyle.copy(
@@ -146,20 +155,6 @@ internal fun LicensesContent(
                     }
                 }
             }
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                DefaultButton(
-                    onClick = onBack,
-                    modifier = Modifier.heightIn(min = actionHeight).testTag(DesktopLicensesE2eIds.LIST_DONE),
-                ) {
-                    Text(strings.actionDone)
-                }
-            }
-        } else {
-            LicenseDetails(
-                library = requireNotNull(details),
-                onClose = { details = null },
-                modifier = Modifier.testTag(DesktopLicensesE2eIds.DETAILS),
-            )
         }
     }
 }
@@ -169,10 +164,23 @@ internal fun LicenseDetails(library: Library, onClose: () -> Unit, modifier: Mod
     val strings = LocalFeedFlowStrings.current
     val scrollState = rememberScrollState()
     val closeFocus = remember { FocusRequester() }
-    val actionHeight = with(LocalDensity.current) { JewelTheme.defaultTextStyle.lineHeight.toDp() } + 16.dp
     LaunchedEffect(Unit) { closeFocus.requestFocus() }
+    Column(modifier.fillMaxSize()) {
+        SettingsBackLink(
+            label = strings.openSourceLicenses,
+            onBack = onClose,
+            modifier = Modifier.focusRequester(closeFocus),
+            depth = BACK_DEPTH_DETAIL,
+        )
+        LicenseDetailsBody(library, scrollState)
+    }
+}
+
+@Composable
+private fun LicenseDetailsBody(library: Library, scrollState: ScrollState) {
+    val strings = LocalFeedFlowStrings.current
     Column(
-        modifier = modifier.fillMaxSize().padding(DesktopDesignTokens.spacePanel),
+        modifier = Modifier.fillMaxSize().padding(DesktopDesignTokens.spacePanel),
         verticalArrangement = Arrangement.spacedBy(DesktopDesignTokens.spaceSection),
     ) {
         Box(Modifier.fillMaxWidth().weight(1f)) {
@@ -199,21 +207,12 @@ internal fun LicenseDetails(library: Library, onClose: () -> Unit, modifier: Mod
             }
             FeedFlowVerticalScrollbar(scrollState)
         }
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-            DefaultButton(
-                onClick = onClose,
-                modifier = Modifier.heightIn(min = actionHeight).focusRequester(closeFocus)
-                    .testTag(DesktopLicensesE2eIds.DETAILS_DONE),
-            ) { Text(strings.desktopSearchBackButton) }
-        }
     }
 }
 
 internal object DesktopLicensesE2eIds {
     const val LIST = "desktop_licenses_list"
     const val DETAILS = "desktop_license_details"
-    const val LIST_DONE = "desktop_licenses_done"
-    const val DETAILS_DONE = "desktop_license_details_done"
     const val ARTIFACT_ID = "desktop_license_artifact_id"
 
     fun row(uniqueId: String): String = "desktop_license_$uniqueId"

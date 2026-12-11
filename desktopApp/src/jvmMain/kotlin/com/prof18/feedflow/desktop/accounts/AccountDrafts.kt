@@ -10,6 +10,10 @@ internal class AccountDrafts(private val scope: CoroutineScope) {
     private val drafts = mutableMapOf<SyncAccounts, CredentialsState>()
 
     fun forAccount(account: SyncAccounts): CredentialsState = drafts.getOrPut(account) { CredentialsState(scope) }
+
+    fun hasUnsavedInput(): Boolean = drafts.values.any { draft ->
+        listOf(draft.serverUrl, draft.username, draft.password, draft.authCode).any { it.text.isNotEmpty() }
+    }
 }
 
 @Composable

@@ -119,6 +119,7 @@ internal class FeedSyncJvmWorker(
                             accountSpecificUpload(databaseFile, uploadAccount)
                         }
                     } else {
+                        deleteStaleUploadSnapshots(syncDirectory)
                         snapshot = File.createTempFile("cloud-upload-", ".db", syncDirectory)
                         feedSyncer.withClosedDatabase {
                             databaseFile.copyTo(requireNotNull(snapshot), overwrite = true)
@@ -435,4 +436,11 @@ internal class FeedSyncJvmWorker(
 
     private suspend fun emitSuccessMessage() =
         feedSyncMessageQueue.emitResult(SyncResult.Success)
+}
+
+// Quit now can end the app while an upload snapshot exists. Uploads run under the sync lock in a single app
+// instance, so no other upload is using a leftover snapshot when a new one starts.
+internal fun deleteStaleUploadSnapshots(syncDirectory: File) {
+    syncDirectory.listFiles { file -> file.name.startsWith("cloud-upload-") && file.name.endsWith(".db") }
+        ?.forEach { it.delete() }
 }

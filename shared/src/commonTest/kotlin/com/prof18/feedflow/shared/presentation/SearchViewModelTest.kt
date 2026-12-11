@@ -13,7 +13,10 @@ import com.prof18.feedflow.core.model.FeedSyncError
 import com.prof18.feedflow.core.model.ParsedFeedSource
 import com.prof18.feedflow.core.model.SearchFilter
 import com.prof18.feedflow.core.model.SearchState
+import com.prof18.feedflow.core.model.SwipeActionType
+import com.prof18.feedflow.core.model.SwipeDirection
 import com.prof18.feedflow.database.DatabaseHelper
+import com.prof18.feedflow.shared.data.FeedAppearanceSettingsRepository
 import com.prof18.feedflow.shared.domain.feed.ArticleNavigationRepository
 import com.prof18.feedflow.shared.domain.feed.ArticlePosition
 import com.prof18.feedflow.shared.domain.feed.FeedStateRepository
@@ -398,6 +401,86 @@ class SearchViewModelTest : KoinTestBase() {
 
         assertEquals("", viewModel.searchQueryState.value)
         assertEquals(SearchState.EmptyState, viewModel.searchState.value)
+    }
+
+    @Test
+    fun `updateSearchFilter shows only unread items for Unread`() = runTest(testDispatcher) {
+        val viewModel = getViewModel()
+        val databaseHelper = getDatabaseHelper()
+
+        val feedSource = createFeedSource(id = "source-unread", title = "Source Unread")
+        insertFeedSources(databaseHelper, feedSource)
+
+        val readItem = createFeedItem(
+            id = "item-unread-filter-read",
+            title = "Filter Match",
+            feedSource = feedSource,
+            pubDateMillis = 2000,
+        )
+        val unreadItem = createFeedItem(
+            id = "item-unread-filter-unread",
+            title = "Filter Match",
+            feedSource = feedSource,
+            pubDateMillis = 1000,
+        )
+        databaseHelper.insertFeedItems(listOf(readItem, unreadItem), lastSyncTimestamp = 0)
+        databaseHelper.updateReadStatus(FeedItemId(readItem.id), true)
+
+        viewModel.updateSearchQuery("Filter")
+        advanceTimeBy(500.milliseconds)
+        advanceUntilIdle()
+
+        viewModel.updateSearchFilter(SearchFilter.Unread)
+        advanceUntilIdle()
+
+        val state = viewModel.searchState.value as SearchState.DataFound
+        assertEquals(listOf(unreadItem.id), state.items.map { it.id })
+    }
+
+    @Test
+    fun `Unread search keeps a result after it is marked read`() = runTest(testDispatcher) {
+        val viewModel = getViewModel()
+        val databaseHelper = getDatabaseHelper()
+
+        val feedSource = createFeedSource(id = "source-unread-keep", title = "Source Unread Keep")
+        insertFeedSources(databaseHelper, feedSource)
+
+        val firstItem = createFeedItem(
+            id = "item-unread-keep-first",
+            title = "Keep Match",
+            feedSource = feedSource,
+            pubDateMillis = 2000,
+        )
+        val secondItem = createFeedItem(
+            id = "item-unread-keep-second",
+            title = "Keep Match",
+            feedSource = feedSource,
+            pubDateMillis = 1000,
+        )
+        databaseHelper.insertFeedItems(listOf(firstItem, secondItem), lastSyncTimestamp = 0)
+
+        viewModel.updateSearchFilter(SearchFilter.Unread)
+        viewModel.updateSearchQuery("Keep")
+        advanceTimeBy(500.milliseconds)
+        advanceUntilIdle()
+
+        viewModel.onReadStatusClick(FeedItemId(firstItem.id), read = true)
+        advanceUntilIdle()
+
+        val state = viewModel.searchState.value as SearchState.DataFound
+        assertEquals(listOf(firstItem.id, secondItem.id), state.items.map { it.id })
+        assertEquals(true, state.items.first { it.id == firstItem.id }.isRead)
+        assertEquals(true, viewModel.isCurrentSearchResult(firstItem.id))
+    }
+
+    @Test
+    fun `swipeActions follows the appearance settings`() = runTest(testDispatcher) {
+        val viewModel = getViewModel()
+        val appearanceSettings: FeedAppearanceSettingsRepository = get()
+
+        appearanceSettings.setSwipeAction(SwipeDirection.LEFT, SwipeActionType.TOGGLE_BOOKMARK_STATUS)
+
+        assertEquals(SwipeActionType.TOGGLE_BOOKMARK_STATUS, viewModel.swipeActions.value.leftSwipeAction)
     }
 
     @Test

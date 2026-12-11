@@ -160,6 +160,22 @@ class FeedSuggestionOperationTest : KoinTestBase() {
         assertEquals(0, calls)
     }
 
+    @Test
+    fun `a feed deleted elsewhere after adding goes back to add and drops its undo offer`() = runTest(testDispatcher) {
+        val model = viewModel()
+
+        model.addFeed(feedA, "Tech", undoTimeoutMillis = 30_000)
+        runCurrent()
+        assertEquals(FeedSuggestionOperationStatus.Added, model.status(feedA))
+        assertNotNull(model.undoOfferState.value)
+
+        get<DatabaseHelper>().deleteFeedSource(feedA.url.hashCode().toString())
+        runCurrent()
+
+        assertNull(model.operationStates.value[feedA.url])
+        assertNull(model.undoOfferState.value)
+    }
+
     private fun TestScope.viewModel(
         add: suspend (SuggestedFeed, String) -> Unit = { feed, _ -> subscribe(feed) },
     ): FeedSuggestionsViewModel = FeedSuggestionsViewModel(

@@ -68,7 +68,6 @@ internal fun ImportExportContent(
     onExportArticlesClick: (ArticleExportFilter) -> Unit,
     modifier: Modifier = Modifier,
     isFilePickerOpen: Boolean = false,
-    onCloseClick: () -> Unit = {},
 ) {
     var showFilterDialog by rememberSaveable { mutableStateOf(false) }
     var filter by rememberSaveable { mutableStateOf(ArticleExportFilter.All) }
@@ -79,7 +78,6 @@ internal fun ImportExportContent(
     val exportFeeds by rememberUpdatedState(onExportClick)
     val importArticles by rememberUpdatedState(onImportArticlesClick)
     val exportArticles by rememberUpdatedState(onExportArticlesClick)
-    val close by rememberUpdatedState(onCloseClick)
     LaunchedEffect(isFilePickerOpen, showFilterDialog, feedImportExportState) {
         if (!isFilePickerOpen && !showFilterDialog) {
             requestPending = false
@@ -115,12 +113,6 @@ internal fun ImportExportContent(
             lastAction = lastAction,
             focusRevision = focusRevision,
             onAction = dispatch,
-            onClose = {
-                if (!isFilePickerOpen && !requestPending && !showFilterDialog) {
-                    requestPending = true
-                    close()
-                }
-            },
             modifier = modifier,
         )
     } else {
@@ -228,24 +220,15 @@ private fun ImportExportIdleContent(
     lastAction: ImportExportAction?,
     focusRevision: Int,
     onAction: (ImportExportAction) -> Unit,
-    onClose: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val strings = LocalFeedFlowStrings.current
     val listState = rememberLazyListState()
     val focus = remember { ImportExportAction.entries.associateWith { FocusRequester() } }
-    val actionHeight = importExportActionHeight()
     LaunchedEffect(enabled, focusRevision) {
         if (enabled) focus.getValue(lastAction ?: ImportExportAction.ImportFeeds).requestFocus()
     }
-    ImportExportPanel(
-        modifier = modifier,
-        footer = {
-            DefaultButton(onClick = onClose, enabled = enabled, modifier = Modifier.heightIn(min = actionHeight)) {
-                Text(strings.actionDone)
-            }
-        },
-    ) {
+    ImportExportPanel(modifier = modifier) {
         LazyColumn(
             state = listState,
             modifier = Modifier.fillMaxSize().padding(end = DesktopDesignTokens.spaceSection),
@@ -548,8 +531,8 @@ private fun ResultView(
 
 @Composable
 private fun ImportExportPanel(
-    footer: @Composable () -> Unit,
     modifier: Modifier = Modifier,
+    footer: (@Composable () -> Unit)? = null,
     body: @Composable BoxScope.() -> Unit,
 ) {
     Column(
@@ -557,11 +540,13 @@ private fun ImportExportPanel(
         verticalArrangement = Arrangement.spacedBy(DesktopDesignTokens.spaceSection),
     ) {
         Box(Modifier.fillMaxWidth().weight(1f), content = body)
-        FlowRow(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(DesktopDesignTokens.spaceMedium, Alignment.End),
-            verticalArrangement = Arrangement.spacedBy(DesktopDesignTokens.spaceMedium),
-        ) { footer() }
+        if (footer != null) {
+            FlowRow(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(DesktopDesignTokens.spaceMedium, Alignment.End),
+                verticalArrangement = Arrangement.spacedBy(DesktopDesignTokens.spaceMedium),
+            ) { footer() }
+        }
     }
 }
 

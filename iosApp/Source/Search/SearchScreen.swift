@@ -17,6 +17,8 @@ struct SearchScreen: View {
 
     @State private var feedFontSizes: FeedFontSizes = defaultFeedFontSizes()
 
+    @State private var swipeActions: SwipeActions = .init(leftSwipeAction: .none, rightSwipeAction: .none)
+
     @State private var articleReveal: ArticleRevealRequest?
 
     @State private var feedItemDisplaySettings = FeedItemDisplaySettings(
@@ -43,6 +45,7 @@ struct SearchScreen: View {
             searchFilter: searchFilter,
             currentFeedFilter: currentFeedFilter,
             feedFontSizes: feedFontSizes,
+            swipeActions: swipeActions,
             feedItemDisplaySettings: feedItemDisplaySettings,
             readerModeViewModel: readerModeViewModel,
             onReaderModeNavigate: onReaderModeNavigate,
@@ -87,6 +90,11 @@ struct SearchScreen: View {
         .task {
             for await state in vmStoreOwner.instance.feedFontSizeState {
                 self.feedFontSizes = state
+            }
+        }
+        .task {
+            for await state in vmStoreOwner.instance.swipeActions {
+                self.swipeActions = state
             }
         }
         .task {

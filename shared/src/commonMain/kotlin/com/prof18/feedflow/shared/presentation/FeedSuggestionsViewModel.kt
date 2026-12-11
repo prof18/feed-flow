@@ -68,6 +68,7 @@ class FeedSuggestionsViewModel internal constructor(
     init {
         viewModelScope.launch {
             feedSourcesRepository.getFeedSources().collect { sources ->
+                forgetRemovedSubscriptions(sources)
                 subscribedSources = sources
                 publishRows()
                 isLoadingMutableState.value = false
@@ -151,6 +152,17 @@ class FeedSuggestionsViewModel internal constructor(
         undoExpiry?.cancel()
         undoExpiry = null
         undoOfferMutableState.value = null
+    }
+
+    // A feed deleted elsewhere (for example from the desktop sidebar) while this visit is open can be added again.
+    private fun forgetRemovedSubscriptions(sources: List<FeedSource>) {
+        val currentUrls = sources.mapTo(mutableSetOf()) { it.url }
+        val removedUrls = subscribedSources.map { it.url }.filterNot { it in currentUrls }
+        removedUrls.forEach { url ->
+            pendingStatuses.remove(url)
+            addedCategories.remove(url)
+        }
+        if (undoOfferMutableState.value?.feedUrl in removedUrls) clearUndoOffer()
     }
 
     private fun publishRows() {

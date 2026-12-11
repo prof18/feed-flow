@@ -58,8 +58,6 @@
     <string name="empty_screen_back_to_timeline">Retour au fil principal</string>
     <string name="search_no_data">Aucune correspondance pour %s.</string>
     <string name="search_placeholder">Recherche…</string>
-    <string name="search_hint_title">Commencez à écrire…</string>
-    <string name="search_hint_subtitle">Les résultats apparaîtront automatiquement</string>
     <string name="settings_title_feed">Flux</string>
     <string name="settings_accounts">Comptes</string>
     <string name="accounts_description">Connectez un compte pour synchroniser les flux, les catégories, les articles lus et les articles favoris entre vos appareils.\n\nLa fonctionnalité est en version bêta, des problèmes peuvent survenir (par exemple, les articles lus pourraient ne pas être entièrement synchronisés). D’autres services seront pris en charge ultérieurement.\n\nSeul un compte à la fois est pris en charge.</string>

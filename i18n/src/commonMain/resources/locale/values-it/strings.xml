@@ -75,10 +75,8 @@
     <string name="rename_feed_source_name_button">Rinomina</string>
     <string name="in_app_browser">Browser integrato</string>
     <string name="search_no_data">Impossibile trovare \"%s\".</string>
-    <string name="search_hint_subtitle">i risultati appariranno automaticamente</string>
     <string name="link_copied_success">Link copiato!</string>
     <string name="search_placeholder">Cerca…</string>
-    <string name="search_hint_title">Inizia a scrivere…</string>
     <string name="settings_help_title">Aiuto</string>
     <string name="account_connect_button">Connetti</string>
     <string name="account_disconnect_button">Disconnetti</string>

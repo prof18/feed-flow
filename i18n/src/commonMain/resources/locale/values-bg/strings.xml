@@ -38,8 +38,6 @@
     <string name="rename_feed_source_name_button">Преименуване</string>
     <string name="in_app_browser">Вграден браузър</string>
     <string name="search_placeholder">Търсене…</string>
-    <string name="search_hint_title">Започнете да пишете…</string>
-    <string name="search_hint_subtitle">резултатите ще се появят автоматично</string>
     <string name="link_copied_success">Връзката е копирана успешно!</string>
     <string name="settings_title_feed">Емисия</string>
     <string name="settings_accounts">Профили</string>

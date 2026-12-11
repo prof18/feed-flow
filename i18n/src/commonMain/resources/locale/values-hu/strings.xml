@@ -84,8 +84,6 @@
     <string name="menu_copy_link_comments">Megjegyzések hivatkozásának másolása</string>
     <string name="search_no_data">Nincs találat erre: %s.</string>
     <string name="search_placeholder">Keresés…</string>
-    <string name="search_hint_title">Gépeljen ide…</string>
-    <string name="search_hint_subtitle">a találatok automatikusan meg fognak jelenni</string>
     <string name="settings_help_title">Súgó</string>
     <string name="settings_crash_reporting">Hibajelentések küldése összeomlásokról névtelenül</string>
     <string name="account_connect_button">Összekapcsolás</string>

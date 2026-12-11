@@ -18,6 +18,8 @@ import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertTextEquals
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -240,6 +242,15 @@ class FeedSubmissionTest {
         content { DeleteFeedConfirmation(true, "Example", {}, { deleted++ }) }
         activateTwice(EnFeedFlowStrings.deleteFeed)
         rule.runOnIdle { assertEquals(1, deleted) }
+    }
+
+    @Test
+    fun `feed delete confirmation starts with focus on Cancel`() {
+        content { DeleteFeedConfirmation(true, "Feed", {}, {}) }
+        rule.waitUntil(timeoutMillis = 5_000L) {
+            rule.onAllNodes(hasText(EnFeedFlowStrings.cancelButton) and isFocused())
+                .fetchSemanticsNodes().isNotEmpty()
+        }
     }
 
     @Test

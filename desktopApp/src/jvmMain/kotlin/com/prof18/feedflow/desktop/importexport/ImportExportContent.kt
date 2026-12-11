@@ -48,6 +48,7 @@ import com.prof18.feedflow.desktop.testing.ImportExportE2eIds
 import com.prof18.feedflow.desktop.ui.LocalFeedFlowStrings
 import com.prof18.feedflow.desktop.ui.components.DesktopDesignTokens
 import com.prof18.feedflow.desktop.ui.components.Dialog
+import com.prof18.feedflow.desktop.ui.components.DialogActionButtons
 import com.prof18.feedflow.desktop.ui.components.FeedFlowVerticalScrollbar
 import org.jetbrains.jewel.foundation.theme.JewelTheme
 import org.jetbrains.jewel.ui.component.CircularProgressIndicator
@@ -378,12 +379,26 @@ internal fun ArticleExportFilterContent(
     ImportExportPanel(
         modifier = modifier,
         footer = {
-            OutlinedButton(onClick = onDismiss, enabled = enabled, modifier = Modifier.heightIn(min = actionHeight)) {
-                Text(strings.cancelButton)
-            }
-            DefaultButton(onClick = onExport, enabled = enabled, modifier = Modifier.heightIn(min = actionHeight)) {
-                Text(strings.confirmButton)
-            }
+            DialogActionButtons(
+                cancel = {
+                    OutlinedButton(
+                        onClick = onDismiss,
+                        enabled = enabled,
+                        modifier = Modifier.heightIn(min = actionHeight),
+                    ) {
+                        Text(strings.cancelButton)
+                    }
+                },
+                primary = {
+                    DefaultButton(
+                        onClick = onExport,
+                        enabled = enabled,
+                        modifier = Modifier.heightIn(min = actionHeight),
+                    ) {
+                        Text(strings.confirmButton)
+                    }
+                },
+            )
         },
     ) {
         Column(

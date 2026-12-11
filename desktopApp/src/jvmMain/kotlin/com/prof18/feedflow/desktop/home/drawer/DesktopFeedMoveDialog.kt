@@ -33,6 +33,7 @@ import com.prof18.feedflow.desktop.ui.LocalFeedFlowStrings
 import com.prof18.feedflow.desktop.ui.components.DesktopChoiceList
 import com.prof18.feedflow.desktop.ui.components.DesktopDesignTokens
 import com.prof18.feedflow.desktop.ui.components.Dialog
+import com.prof18.feedflow.desktop.ui.components.DialogActionButtons
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.toPersistentList
 import org.jetbrains.jewel.foundation.theme.JewelTheme
@@ -114,14 +115,20 @@ internal fun DesktopFeedMoveDialog(
                 horizontalArrangement = Arrangement.spacedBy(DesktopDesignTokens.spaceMedium, Alignment.End),
                 verticalArrangement = Arrangement.spacedBy(DesktopDesignTokens.spaceMedium),
             ) {
-                OutlinedButton(onClick = onDismiss, modifier = Modifier.heightIn(min = actionHeight)) {
-                    Text(strings.cancelButton)
-                }
-                DefaultButton(
-                    onClick = { onMove(sourcesToMove, selectedCategory) },
-                    enabled = sourcesToMove.isNotEmpty(),
-                    modifier = Modifier.heightIn(min = actionHeight),
-                ) { Text(strings.moveButton) }
+                DialogActionButtons(
+                    cancel = {
+                        OutlinedButton(onClick = onDismiss, modifier = Modifier.heightIn(min = actionHeight)) {
+                            Text(strings.cancelButton)
+                        }
+                    },
+                    primary = {
+                        DefaultButton(
+                            onClick = { onMove(sourcesToMove, selectedCategory) },
+                            enabled = sourcesToMove.isNotEmpty(),
+                            modifier = Modifier.heightIn(min = actionHeight),
+                        ) { Text(strings.moveButton) }
+                    },
+                )
             }
         }
     }

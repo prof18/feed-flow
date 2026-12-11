@@ -130,7 +130,7 @@ Keyboard reading: in the reader, Space and Shift+Space, Page Up/Down, Home/End, 
 
 In the multi-pane layout, search opens inline in the article-list pane: the sidebar and reader stay visible, results open in the reader pane, and Back or Escape returns to the list. The single-pane layout keeps search as its own screen.
 
-Add and Edit feed pick the category with an inline dropdown that ends with "New category…"; renaming and deleting categories happens from the sidebar. Both forms have Cancel next to the primary action, and Edit feed keeps Delete feed on the leading side. Changing a single feed's category uses the same move dialog as moving a selection. Feed suggestions use a category list on the left and feeds on the right; below 560dp the categories collapse into a dropdown.
+Add and Edit feed pick the category with an inline dropdown that ends with "New category…"; renaming and deleting categories happens from the sidebar. Both forms have Cancel next to the primary action, and Edit feed keeps Delete feed on the leading side. Changing a single feed's category uses the same move dialog as moving a selection. Feed suggestions use a category list on the left and feeds on the right; below 560dp the categories collapse into a dropdown. Dialog footers come from `DialogActionButtons`: Cancel comes before the primary action on macOS and Linux and after it on Windows.
 
 ## Migration and verification
 

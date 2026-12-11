@@ -108,29 +108,38 @@ internal fun ConfirmationContent(
         ) {
             // Return activates the focused button, so the filled button is always the focused one:
             // Cancel for destructive actions, the action itself otherwise.
-            if (destructive) {
-                DefaultButton(
-                    onClick = onDismiss,
-                    enabled = enabled,
-                    modifier = buttonModifier.focusRequester(initialFocus),
-                ) {
-                    Text(strings.cancelButton)
-                }
-                OutlinedButton(onClick = onConfirm, enabled = enabled, modifier = buttonModifier) {
-                    ConfirmLabel(confirmLabel, confirmBusy, color = JewelTheme.globalColors.text.error)
-                }
-            } else {
-                OutlinedButton(onClick = onDismiss, enabled = enabled, modifier = buttonModifier) {
-                    Text(strings.cancelButton)
-                }
-                DefaultButton(
-                    onClick = onConfirm,
-                    enabled = enabled,
-                    modifier = buttonModifier.focusRequester(initialFocus),
-                ) {
-                    ConfirmLabel(confirmLabel, confirmBusy)
-                }
-            }
+            DialogActionButtons(
+                cancel = {
+                    if (destructive) {
+                        DefaultButton(
+                            onClick = onDismiss,
+                            enabled = enabled,
+                            modifier = buttonModifier.focusRequester(initialFocus),
+                        ) {
+                            Text(strings.cancelButton)
+                        }
+                    } else {
+                        OutlinedButton(onClick = onDismiss, enabled = enabled, modifier = buttonModifier) {
+                            Text(strings.cancelButton)
+                        }
+                    }
+                },
+                primary = {
+                    if (destructive) {
+                        OutlinedButton(onClick = onConfirm, enabled = enabled, modifier = buttonModifier) {
+                            ConfirmLabel(confirmLabel, confirmBusy, color = JewelTheme.globalColors.text.error)
+                        }
+                    } else {
+                        DefaultButton(
+                            onClick = onConfirm,
+                            enabled = enabled,
+                            modifier = buttonModifier.focusRequester(initialFocus),
+                        ) {
+                            ConfirmLabel(confirmLabel, confirmBusy)
+                        }
+                    }
+                },
+            )
         }
     }
 }

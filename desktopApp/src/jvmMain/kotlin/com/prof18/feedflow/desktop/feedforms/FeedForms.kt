@@ -56,6 +56,7 @@ import com.prof18.feedflow.desktop.ui.LocalFeedFlowStrings
 import com.prof18.feedflow.desktop.ui.components.ConfirmationContent
 import com.prof18.feedflow.desktop.ui.components.DesktopDesignTokens
 import com.prof18.feedflow.desktop.ui.components.Dialog
+import com.prof18.feedflow.desktop.ui.components.DialogActionButtons
 import com.prof18.feedflow.desktop.ui.components.InlineFeedbackStatus
 import kotlinx.collections.immutable.toPersistentList
 import org.jetbrains.jewel.foundation.ExperimentalJewelApi
@@ -145,20 +146,31 @@ internal fun AddFeedForm(
                 }
             },
             actions = {
-                onCancel?.let { cancel ->
-                    OutlinedButton(
-                        onClick = cancel,
-                        modifier = Modifier.heightIn(min = actionHeight),
-                    ) { Text(strings.cancelButton) }
-                }
-                DefaultButton(
-                    onClick = submit,
-                    modifier = Modifier.heightIn(min = actionHeight)
-                        .then(if (forceRequired) Modifier.testTag(ForceAddFeedTag) else Modifier),
-                    enabled = urlValue.text.isNotBlank() && !submission.busy && (!forceRequired || forceAcknowledged),
-                ) {
-                    FeedSubmitLabel(if (forceRequired) strings.addFeedAnywayButton else strings.addFeed, showLoading)
-                }
+                DialogActionButtons(
+                    cancel = onCancel?.let { cancel ->
+                        {
+                            OutlinedButton(
+                                onClick = cancel,
+                                modifier = Modifier.heightIn(min = actionHeight),
+                            ) { Text(strings.cancelButton) }
+                        }
+                    },
+                    primary = {
+                        DefaultButton(
+                            onClick = submit,
+                            modifier = Modifier.heightIn(min = actionHeight)
+                                .then(if (forceRequired) Modifier.testTag(ForceAddFeedTag) else Modifier),
+                            enabled = urlValue.text.isNotBlank() &&
+                                !submission.busy &&
+                                (!forceRequired || forceAcknowledged),
+                        ) {
+                            FeedSubmitLabel(
+                                if (forceRequired) strings.addFeedAnywayButton else strings.addFeed,
+                                showLoading,
+                            )
+                        }
+                    },
+                )
             },
             leadingAction = feedbackState?.let { state -> { InlineFeedbackStatus(state) } },
         )
@@ -320,17 +332,23 @@ internal fun EditFeedForm(
             ) { Text(strings.deleteFeedButton, color = JewelTheme.globalColors.text.error) }
         },
         actions = {
-            onCancel?.let { cancel ->
-                OutlinedButton(
-                    onClick = cancel,
-                    modifier = Modifier.heightIn(min = actionHeight),
-                ) { Text(strings.cancelButton) }
-            }
-            DefaultButton(
-                onClick = submit,
-                modifier = Modifier.heightIn(min = actionHeight),
-                enabled = canSave && !submission.busy,
-            ) { FeedSubmitLabel(strings.actionSave, showLoading) }
+            DialogActionButtons(
+                cancel = onCancel?.let { cancel ->
+                    {
+                        OutlinedButton(
+                            onClick = cancel,
+                            modifier = Modifier.heightIn(min = actionHeight),
+                        ) { Text(strings.cancelButton) }
+                    }
+                },
+                primary = {
+                    DefaultButton(
+                        onClick = submit,
+                        modifier = Modifier.heightIn(min = actionHeight),
+                        enabled = canSave && !submission.busy,
+                    ) { FeedSubmitLabel(strings.actionSave, showLoading) }
+                },
+            )
         },
     )
     DeleteFeedConfirmation(showDeleteDialog, savedFeedName, onDismissDeleteDialog, onConfirmDelete)
@@ -629,24 +647,30 @@ internal fun CategoryNameDialog(
                 horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                OutlinedButton(
-                    onClick = dismiss,
-                    enabled = !settled,
-                    modifier = Modifier.heightIn(min = actionHeight),
-                ) {
-                    Text(strings.cancelButton)
-                }
-                DefaultButton(
-                    onClick = save,
-                    enabled = valid && enabled && !settled,
-                    modifier = Modifier.heightIn(min = actionHeight).testTag(
-                        if (categoryId == null) {
-                            FeedFormE2eIds.CATEGORY_ADD_CONFIRM
-                        } else {
-                            FeedFormE2eIds.CATEGORY_RENAME_SAVE
-                        },
-                    ),
-                ) { Text(if (categoryId == null) strings.addButton else strings.actionSave) }
+                DialogActionButtons(
+                    cancel = {
+                        OutlinedButton(
+                            onClick = dismiss,
+                            enabled = !settled,
+                            modifier = Modifier.heightIn(min = actionHeight),
+                        ) {
+                            Text(strings.cancelButton)
+                        }
+                    },
+                    primary = {
+                        DefaultButton(
+                            onClick = save,
+                            enabled = valid && enabled && !settled,
+                            modifier = Modifier.heightIn(min = actionHeight).testTag(
+                                if (categoryId == null) {
+                                    FeedFormE2eIds.CATEGORY_ADD_CONFIRM
+                                } else {
+                                    FeedFormE2eIds.CATEGORY_RENAME_SAVE
+                                },
+                            ),
+                        ) { Text(if (categoryId == null) strings.addButton else strings.actionSave) }
+                    },
+                )
             }
         }
     }

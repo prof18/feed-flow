@@ -653,4 +653,6 @@
     <string name="move_feed_named_title">Verschiebe %s nach</string>
     <string name="move_feeds_count_title">Verschiebe %d Feeds nach</string>
     <string name="move_button">Verschieben</string>
+    <string name="clear_button">Bereinigen</string>
+    <string name="turn_on_button">Einschalten</string>
 </resources>

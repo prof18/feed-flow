@@ -7,7 +7,7 @@
 */ -}}
 {{- $lang := .Language.Lang -}}
 {{- $enFAQ := false -}}
-{{- range .Site.Sites -}}
+{{- range hugo.Sites -}}
   {{- if eq .Language.Lang "en" -}}
     {{- with .GetPage "/faq" -}}{{- $enFAQ = . -}}{{- end -}}
   {{- end -}}

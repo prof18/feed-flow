@@ -7,7 +7,7 @@
 
     <div class="platforms-grid">
 
-      {{ range .Site.Data.downloads.platforms }}
+      {{ range hugo.Data.downloads.platforms }}
       {{- $slug := lower .name | replaceRE "[^a-z0-9]" "-" -}}
       {{- $storeLink := index .links 0 -}}
 

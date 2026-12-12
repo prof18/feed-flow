@@ -19,7 +19,7 @@
     <p id="add-feed-invalid" hidden>This link has no valid feed URL.</p>
     <h2>Get FeedFlow</h2>
     <ul>
-      {{ range .Site.Data.downloads.platforms }}
+      {{ range hugo.Data.downloads.platforms }}
         {{ $platform := .name }}
         {{ range .links }}
           <li><a href="{{ .url }}">{{ $platform }}: {{ .title }}</a></li>

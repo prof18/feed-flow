@@ -16,7 +16,7 @@
 
 {{- /* hreflang */}}
 {{ range .AllTranslations -}}
-<link rel="alternate" hreflang="{{ .Site.Language.LanguageCode | default .Site.Language.Lang }}" href="{{ .Permalink }}">
+<link rel="alternate" hreflang="{{ .Site.Language.Locale | default .Site.Language.Lang }}" href="{{ .Permalink }}">
 {{ end -}}
 <link rel="alternate" hreflang="x-default" href="{{ .Site.Home.Permalink }}">
 

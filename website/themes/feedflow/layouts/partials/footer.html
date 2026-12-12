@@ -13,7 +13,7 @@
       <div class="footer-col" id="footer-downloads">
         <h4>Download</h4>
         <div class="footer-download-groups">
-          {{ range .Site.Data.downloads.platforms -}}
+          {{ range hugo.Data.downloads.platforms -}}
           <section class="footer-download-group" aria-labelledby="download-{{ lower .name | replaceRE `[^a-z0-9]` `-` }}">
             <h5 class="footer-download-group-title" id="download-{{ lower .name | replaceRE `[^a-z0-9]` `-` }}">{{ .name }}</h5>
             <ul class="footer-links" role="list">

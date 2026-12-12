@@ -18,8 +18,8 @@ theme = "feedflow"
 # Multilingual configuration
 [languages]
   [languages.en]
-    languageCode = "en"
-    languageName = "English"
+    locale = "en"
+    label = "English"
     contentDir = "content/en"
     weight = 1
     title = "FeedFlow — Minimal RSS Reader"
@@ -27,204 +27,204 @@ theme = "feedflow"
       description = "Minimal RSS reader for people who want a clean, chronological timeline — no algorithms, no clutter, no noise. Available on Android, iOS, macOS, Windows, and Linux."
 
   [languages.it]
-    languageCode = "it"
-    languageName = "Italiano"
+    locale = "it"
+    label = "Italiano"
     contentDir = "content/it"
     weight = 2
     title = "FeedFlow — Lettore RSS Minimale"
 
   [languages.de]
-    languageCode = "de"
-    languageName = "Deutsch"
+    locale = "de"
+    label = "Deutsch"
     contentDir = "content/de"
     weight = 3
     title = "FeedFlow — Minimaler RSS-Reader"
 
   [languages.ru]
-    languageCode = "ru"
-    languageName = "Русский"
+    locale = "ru"
+    label = "Русский"
     contentDir = "content/ru"
     weight = 4
     title = "FeedFlow — RSS Читалка"
 
   [languages.et]
-    languageCode = "et"
-    languageName = "Eesti"
+    locale = "et"
+    label = "Eesti"
     contentDir = "content/et"
     weight = 5
     title = "FeedFlow — RSS lugeja"
 
   [languages.fa]
-    languageCode = "fa"
-    languageName = "فارسی"
+    locale = "fa"
+    label = "فارسی"
     contentDir = "content/fa"
     weight = 6
     title = "FeedFlow — خواننده RSS"
 
   [languages.gl]
-    languageCode = "gl"
-    languageName = "Galego"
+    locale = "gl"
+    label = "Galego"
     contentDir = "content/gl"
     weight = 7
     title = "FeedFlow — Lector RSS"
 
   [languages.id]
-    languageCode = "id"
-    languageName = "Indonesia"
+    locale = "id"
+    label = "Indonesia"
     contentDir = "content/id"
     weight = 8
     title = "FeedFlow — Pembaca RSS"
 
   [languages.lv]
-    languageCode = "lv"
-    languageName = "Latviešu"
+    locale = "lv"
+    label = "Latviešu"
     contentDir = "content/lv"
     weight = 9
     title = "FeedFlow — RSS lasītājs"
 
   [languages.zh_Hans]
-    languageCode = "zh-Hans"
-    languageName = "简体中文"
+    locale = "zh-Hans"
+    label = "简体中文"
     contentDir = "content/zh_Hans"
     weight = 10
     title = "FeedFlow — RSS 阅读器"
 
   [languages.zh_Hant]
-    languageCode = "zh-Hant"
-    languageName = "繁體中文"
+    locale = "zh-Hant"
+    label = "繁體中文"
     contentDir = "content/zh_Hant"
     weight = 11
     title = "FeedFlow — RSS 閱讀器"
 
   [languages.ar]
-    languageCode = "ar"
-    languageName = "العربية"
+    locale = "ar"
+    label = "العربية"
     contentDir = "content/ar"
     weight = 12
 
   [languages.bg]
-    languageCode = "bg"
-    languageName = "Български"
+    locale = "bg"
+    label = "Български"
     contentDir = "content/bg"
     weight = 13
 
   [languages.ca]
-    languageCode = "ca"
-    languageName = "Català"
+    locale = "ca"
+    label = "Català"
     contentDir = "content/ca"
     weight = 14
 
   [languages.cs]
-    languageCode = "cs"
-    languageName = "Čeština"
+    locale = "cs"
+    label = "Čeština"
     contentDir = "content/cs"
     weight = 15
 
   [languages.da]
-    languageCode = "da"
-    languageName = "Dansk"
+    locale = "da"
+    label = "Dansk"
     contentDir = "content/da"
     weight = 16
 
   [languages.el]
-    languageCode = "el"
-    languageName = "Ελληνικά"
+    locale = "el"
+    label = "Ελληνικά"
     contentDir = "content/el"
     weight = 17
 
   [languages.es]
-    languageCode = "es"
-    languageName = "Español"
+    locale = "es"
+    label = "Español"
     contentDir = "content/es"
     weight = 18
 
   [languages.fi]
-    languageCode = "fi"
-    languageName = "Suomi"
+    locale = "fi"
+    label = "Suomi"
     contentDir = "content/fi"
     weight = 19
 
   [languages.fr]
-    languageCode = "fr"
-    languageName = "Français"
+    locale = "fr"
+    label = "Français"
     contentDir = "content/fr"
     weight = 20
 
   [languages.he]
-    languageCode = "he"
-    languageName = "עברית"
+    locale = "he"
+    label = "עברית"
     contentDir = "content/he"
     weight = 21
 
   [languages.hu]
-    languageCode = "hu"
-    languageName = "Magyar"
+    locale = "hu"
+    label = "Magyar"
     contentDir = "content/hu"
     weight = 22
 
   [languages.ja]
-    languageCode = "ja"
-    languageName = "日本語"
+    locale = "ja"
+    label = "日本語"
     contentDir = "content/ja"
     weight = 23
 
   [languages.nl]
-    languageCode = "nl"
-    languageName = "Nederlands"
+    locale = "nl"
+    label = "Nederlands"
     contentDir = "content/nl"
     weight = 24
 
   [languages.pl]
-    languageCode = "pl"
-    languageName = "Polski"
+    locale = "pl"
+    label = "Polski"
     contentDir = "content/pl"
     weight = 25
 
   [languages.pt]
-    languageCode = "pt"
-    languageName = "Português"
+    locale = "pt"
+    label = "Português"
     contentDir = "content/pt"
     weight = 26
 
   [languages.ro]
-    languageCode = "ro"
-    languageName = "Română"
+    locale = "ro"
+    label = "Română"
     contentDir = "content/ro"
     weight = 27
 
   [languages.sk]
-    languageCode = "sk"
-    languageName = "Slovenčina"
+    locale = "sk"
+    label = "Slovenčina"
     contentDir = "content/sk"
     weight = 28
 
   [languages.sq]
-    languageCode = "sq"
-    languageName = "Shqip"
+    locale = "sq"
+    label = "Shqip"
     contentDir = "content/sq"
     weight = 29
 
   [languages.ta]
-    languageCode = "ta"
-    languageName = "தமிழ்"
+    locale = "ta"
+    label = "தமிழ்"
     contentDir = "content/ta"
     weight = 30
 
   [languages.tr]
-    languageCode = "tr"
-    languageName = "Türkçe"
+    locale = "tr"
+    label = "Türkçe"
     contentDir = "content/tr"
     weight = 31
 
   [languages.uk]
-    languageCode = "uk"
-    languageName = "Українська"
+    locale = "uk"
+    label = "Українська"
     contentDir = "content/uk"
     weight = 32
 
   [languages.vi]
-    languageCode = "vi"
-    languageName = "Tiếng Việt"
+    locale = "vi"
+    label = "Tiếng Việt"
     contentDir = "content/vi"
     weight = 33
 

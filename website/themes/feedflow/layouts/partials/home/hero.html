@@ -4,7 +4,7 @@
 {{- $macURL     := "" -}}
 {{- $winURL     := "" -}}
 {{- $linuxURL   := "" -}}
-{{- range .Site.Data.downloads.platforms -}}
+{{- range hugo.Data.downloads.platforms -}}
   {{- if eq .name "iOS"     -}}{{- $iosURL     = (index .links 0).url -}}{{- end -}}
   {{- if eq .name "Android" -}}{{- $androidURL = (index .links 0).url -}}{{- end -}}
   {{- if eq .name "macOS"   -}}{{- $macURL     = (index .links 0).url -}}{{- end -}}

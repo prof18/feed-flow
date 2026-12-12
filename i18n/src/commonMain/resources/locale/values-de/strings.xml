@@ -655,4 +655,8 @@
     <string name="move_button">Verschieben</string>
     <string name="clear_button">Bereinigen</string>
     <string name="turn_on_button">Einschalten</string>
+    <string name="remove_button">Entfernen</string>
+    <string name="add_button">Hinzufügen</string>
+    <string name="settings_about_and_help">Über &amp; Hilfe</string>
+    <string name="report_issue_email_copied">Keine E-Mail-App gefunden. Die Supportadresse wurde kopiert.</string>
 </resources>

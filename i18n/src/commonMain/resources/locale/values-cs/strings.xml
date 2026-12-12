@@ -97,7 +97,7 @@
     <string name="open_another_feed">Otevřít další zdroj</string>
     <string name="settings_feed_list_title">Seznam zdrojů</string>
     <string name="settings_feed_list_scale_title">Textové měřítko</string>
-    <string name="settings_font_scale_feed_source_example">Název zdroje</string>
+    <string name="settings_font_scale_feed_source_example">Zdroj</string>
     <string name="deleting_feed_dialog_title">Odstraňování…</string>
     <string name="add_feed_generic_error">Při přidávání zdroje došlo k chybě. Zkuste to prosím znovu</string>
     <string name="edit_feed_generic_error">Při úpravě zdroje se něco pokazilo. Zkuste to prosím znovu.</string>
@@ -133,7 +133,8 @@
     <string name="export_dialog_title">Uložit soubor OPML</string>
     <string name="loading_feed_message">Načítání zdrojů %s</string>
     <string name="feeds_export_done_message">Export dokončen</string>
-    <string name="import_feed_button">Importovat z OPML</string>
+    <string name="import_feed_button">Importovat zdroj z OPML</string>
+    <string name="search_hint_title">Začněte psát…</string>
     <string name="dropbox_sync_desktop_description">Kliknutím na tlačítko Připojit budete přesměrováni na webovou stránku služby Dropbox. Po připojení účtu zkopírujte autorizační kód a zadejte jej zde v aplikaci</string>
     <string name="bookmarked_articles_empty_screen_message">Nic tu není, je čas si něco založit!</string>
     <string name="delete_category_confirmation_message">Opravdu chcete tuto kategorii odstranit? Kanály v této kategorii budou přesunuty do kategorie Uncategorized.</string>
@@ -587,7 +588,7 @@
     <string name="no_feeds_yet_title">Zatím žádné zdroje</string>
     <string name="sync_with_account_button">Synchronizovat s účtem</string>
     <string name="feed_suggestions_link">Návrhy na zdroje</string>
-    <string name="import_from_opml_button">Importovat z OPML</string>
+    <string name="import_from_opml_button">Import z OPML</string>
     <string name="settings_read_articles_title">Přečtené články</string>
     <string name="settings_read_articles_keep">Uchovávejte v seznamu</string>
     <string name="settings_read_articles_hide_on_refresh">Skrýt při příštím obnovení stránky</string>
@@ -601,7 +602,7 @@
     <string name="settings_show_images">Obrázek</string>
     <string name="settings_show_date">Datum</string>
     <string name="settings_show_unread_dot">Indikátor nepřečtených zpráv</string>
-    <string name="settings_show_feed_source">Název zdroje</string>
+    <string name="settings_show_feed_source">Název</string>
     <string name="settings_requires_description">Chcete-li to změnit, zapněte funkci „Popis“.</string>
     <string name="settings_requires_date">Chcete-li to změnit, zapněte funkci „Datum“.</string>
     <string name="settings_feed_list_section_layout">Rozvržení</string>

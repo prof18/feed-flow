@@ -643,4 +643,14 @@
     <string name="no_feeds_yet_title">Noch keine Feeds</string>
     <string name="sync_with_account_button">Mit einem Konto synchronisieren</string>
     <string name="feed_suggestions_link">Feed-Vorschläge</string>
+    <string name="import_from_opml_button">Aus OPML importieren</string>
+    <string name="remove_blocked_word">%s entfernen</string>
+    <string name="remove_blocked_word_confirmation_title">Blockiertes Wort entfernen?</string>
+    <string name="remove_blocked_word_confirmation_message">Artikel mit Inhalt \"%s\" werden wieder angezeigt.</string>
+    <string name="remove_blocked_word_button">Entfernen</string>
+    <string name="delete_named_title">%s löschen?</string>
+    <string name="delete_all_feeds_in_named_category_title">Alle Feeds in %s löschen?</string>
+    <string name="move_feed_named_title">Verschiebe %s nach</string>
+    <string name="move_feeds_count_title">Verschiebe %d Feeds nach</string>
+    <string name="move_button">Verschieben</string>
 </resources>

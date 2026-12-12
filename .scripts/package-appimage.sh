@@ -31,7 +31,7 @@ OUTPUT_APPIMAGE="$DIST_DIR/$APP_NAME-$VERSION-$ARCH.AppImage"
 
 if [[ ! -d "$STAGE_DIR" ]]; then
   echo "Missing staged app image: $STAGE_DIR" >&2
-  echo "Run ./gradlew --quiet --console=plain :desktopApp:packageReleaseAppImage first." >&2
+  echo "Run ./gradlew --quiet --console=plain :desktopApp:createReleaseDistributable first." >&2
   exit 1
 fi
 

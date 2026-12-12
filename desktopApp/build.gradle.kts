@@ -285,7 +285,10 @@ compose {
                     "jdk.charsets",
                 )
 
-                val distributionFormats = mutableListOf(
+                // No TargetFormat.AppImage: since Compose 1.13 packageAppImage writes into the
+                // createDistributable directory that packageDeb/packageRpm read, which Gradle rejects.
+                // .scripts/package-appimage.sh packages the createReleaseDistributable output instead.
+                targetFormats(
                     TargetFormat.Dmg,
                     TargetFormat.Pkg,
                     TargetFormat.Msi,
@@ -293,10 +296,6 @@ compose {
                     TargetFormat.Deb,
                     TargetFormat.Rpm,
                 )
-                if (isLinux) {
-                    distributionFormats += TargetFormat.AppImage
-                }
-                targetFormats(*distributionFormats.toTypedArray())
                 packageName = "FeedFlow"
                 packageVersion = appVersionName()
 

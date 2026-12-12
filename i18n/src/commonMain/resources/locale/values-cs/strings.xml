@@ -584,4 +584,9 @@
     <string name="feed_verification_checking_body">Jakmile bude obsah připraven, FeedFlow bude automaticky pokračovat.</string>
     <string name="feed_verification_check_again">Zkontrolujte to ještě jednou</string>
     <string name="feed_verification_retry_body">Obsah se nepodařilo načíst. Zkuste to znovu, nebo tuto obrazovku zavřete a zkuste to znovu.</string>
+    <string name="no_feeds_yet_title">Zatím žádné zdroje</string>
+    <string name="sync_with_account_button">Synchronizovat s účtem</string>
+    <string name="feed_suggestions_link">Návrhy na zdroje</string>
+    <string name="import_from_opml_button">Importovat z OPML</string>
+    <string name="settings_read_articles_title">Přečtené články</string>
 </resources>

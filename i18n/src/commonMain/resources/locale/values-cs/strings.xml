@@ -166,7 +166,7 @@
     <string name="settings_notification_no_feed">Vypadá to, že jste dosud nepřidali žádné zdroje. Přidejte nějaké, abyste začali odebírat upozornění!</string>
     <string name="settings_notifications_enable_all_title">Povolit všechna upozornění</string>
     <string name="notification_channel_description">Oznámení o nových článcích ve vašich zdrojích</string>
-    <string name="settings_notifications_permission_request_button">Žádost o povolení</string>
+    <string name="settings_notifications_permission_request_button">Povolit oznámení</string>
     <string name="new_articles_notification_title">Dostupné nové články</string>
     <string name="notification_channel_name">Nové články</string>
     <string name="marking_all_read_dialog_title">Označit vše jako přečtené...</string>
@@ -187,7 +187,7 @@
     <string name="settings_sync_period_one_day">Každý den</string>
     <string name="settings_feed_layout_list">Seznam</string>
     <string name="settings_feed_layout_card">Jako karty</string>
-    <string name="feed_layout_title">Způsob zobrazení časové osy</string>
+    <string name="feed_layout_title">Rozložení zdrojů</string>
     <string name="settings_feed_order_title">Seřadit podle data</string>
     <string name="settings_feed_order_newest_first">Nejdříve nejnovější</string>
     <string name="settings_feed_order_oldest_first">Nejdříve nejstarší</string>
@@ -212,8 +212,8 @@
     <string name="confirm_button">Potvrdit</string>
     <string name="cancel_button">Zrušit</string>
     <string name="about_menu_faq">FAQ (často kladené dotazy)</string>
-    <string name="settings_save_reader_mode_content">Uchovejte offline kopie článků, které otevřete</string>
-    <string name="settings_prefetch_article_content">Vytvořte offline kopie při obnovování zdrojů</string>
+    <string name="settings_save_reader_mode_content">Uchovejte offline kopie článků</string>
+    <string name="settings_prefetch_article_content">Vytvořte offline kopie při obnovení</string>
     <string name="settings_prefetch_article_content_warning">Povolení této možnosti zpomalí obnovování a zvýší využití dat, protože celý obsah článku z každé webové stránky bude stažen během aktualizace zdrojů. Pokud máte velké množství článků, může to také ovlivnit výkon. Zapněte to pouze v případě, že potřebujete číst články bez připojení.</string>
     <string name="settings_auto_delete_period_one_day">Automatické mazání den starých článků</string>
     <string name="time_format_title">Formát času</string>
@@ -307,7 +307,7 @@
     <string name="google_drive_auth_retry">Abyste mohli nadále používat synchronizaci Disku Google, je nutné projít opětovným přihlášením. Přejděte do sekce Účty, odpojte účty a znovu je propojte.</string>
     <string name="notification_category_body">Máte nové články v %s</string>
     <string name="notification_grouped_body">Máte nové články připravené ke čtení!</string>
-    <string name="settings_notification_mode">Seskupování oznámení</string>
+    <string name="settings_notification_mode">Styl oznámení</string>
     <string name="settings_notification_mode_desc">Zobrazit oznámení podle jednotlivých článků, podle zdroje, podle kategorie nebo zobrazení jednoho kombinovaného oznámení.</string>
     <string name="settings_notification_mode_feed_source">Podle zdroje</string>
     <string name="settings_notification_mode_category">Podle kategorie</string>
@@ -330,13 +330,13 @@
     <string name="date_format_iso">Rok-Měsíc-Den</string>
     <string name="next">Následující</string>
     <string name="delete_category">Smazat kategorii</string>
-    <string name="settings_sync_period">Synchronizace na pozadí</string>
-    <string name="settings_background_sync_restrictions_title">Podmínky synchronizace na pozadí</string>
-    <string name="settings_background_sync_restrictions_description">Použijte jednu nebo obě možnosti k omezení běhu synchronizace na pozadí.</string>
-    <string name="settings_background_sync_wifi_only">Synchronizace na pozadí pouze přes Wi-Fi</string>
-    <string name="settings_background_sync_charging_only">Synchronizovat na pozadí pouze při nabíjení</string>
-    <string name="widget_configuration_description">Widget se aktualizuje na základě nastavení synchronizace na pozadí v sekci Synchronizace a Úložiště.</string>
-    <string name="widget_background_sync_disabled_warning">Synchronizace na pozadí je v současné době vypnuta, takže se widget automaticky neobnoví.</string>
+    <string name="settings_sync_period">Obnovení na pozadí</string>
+    <string name="settings_background_sync_restrictions_title">Podmínky obnovení na pozadí</string>
+    <string name="settings_background_sync_restrictions_description">Použijte jednu nebo obě možnosti k omezení běhu obnovení na pozadí.</string>
+    <string name="settings_background_sync_wifi_only">Obnovení na pozadí pouze přes Wi-Fi</string>
+    <string name="settings_background_sync_charging_only">Obnovit na pozadí pouze při nabíjení</string>
+    <string name="widget_configuration_description">Widget se aktualizuje na základě nastavení obnovení na pozadí v sekci Synchronizace a obnovení.</string>
+    <string name="widget_background_sync_disabled_warning">Obnovení na pozadí je v současné době vypnuto, takže se widget automaticky neobnoví.</string>
     <string name="widget_background_color_brightness">Jas</string>
     <string name="widget_background_color_hex_label">Hex barva</string>
     <string name="widget_background_color_hex_hint">Použití #RRGGBB</string>
@@ -347,7 +347,7 @@
     <string name="widget_text_color_dark">Tmavý</string>
     <string name="widget_preview_note">Náhled barvy může vypadat různě na skutečné domovské obrazovce, protože tapety, téma a pozadí launcheru může mít vliv na konečný výsledek.</string>
     <string name="widget_preview_toggle_background">Přepnout náhled pozadí</string>
-    <string name="settings_swipe_action_open_in_browser">Otevřete v preferovaném prohlížeči</string>
+    <string name="settings_swipe_action_open_in_browser">Otevřete v prohlížeči</string>
     <string name="delete_all_feeds_in_category">Smazat všechny krmiva</string>
     <string name="delete_all_feeds_confirmation_message">Přejete si skutečně odstranit všechny zdroje v této kategorii? Tuto akci nelze zrušit.</string>
     <string name="about_the_app">FeedFlow je minimalistická čtečka RSS pro čistou, chronologicky řazenou časovou osu - žádný algoritmus, žádný balast. Otevírejte články v oblíbeném prohlížeči, nebo je čtěte bez jakéhokoli rozptylování v módu čtenářově. Uchovejte si celé články pro čtení bez připojení, a to odkudkoliv. \nSynchronizujte své kanály, stav přečtení a záložky přes Android, iOS, macOS, Windows a Linux pomocí iCloud, Dropbox, Disk Google, FreshRSS, Miniflux, Feedbin nebo BazQux. Organizujte zdroje do kategorií, blokujte klíčová slova a importujte nebo exportujte vše pomocí souborů OPML.</string>

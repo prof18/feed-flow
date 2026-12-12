@@ -640,4 +640,7 @@
     <string name="settings_read_articles_right_away_disabled">Nicht verfügbar, wenn \'Beim Scrollen als gelesen markieren\' aktiv ist; somit bleiben Artikel beim Scrollen an ihrem Platz.</string>
     <string name="settings_read_articles_right_away_disabled_note">\'Sofort verbergen\' ist nicht verfügbar, wenn \'Beim Scrollen als gelesen markieren\' aktiv ist; somit bleiben Artikel beim Scrollen an ihrem Platz.</string>
     <string name="settings_notification_mode_article_desc">Zeigt eine Benachrichtigung für jeden neuen Artikel, mit Titel und Bild, sofern verfügbar.</string>
+    <string name="no_feeds_yet_title">Noch keine Feeds</string>
+    <string name="sync_with_account_button">Mit einem Konto synchronisieren</string>
+    <string name="feed_suggestions_link">Feed-Vorschläge</string>
 </resources>

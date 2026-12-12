@@ -659,4 +659,5 @@
     <string name="add_button">Hinzufügen</string>
     <string name="settings_about_and_help">Über &amp; Hilfe</string>
     <string name="report_issue_email_copied">Keine E-Mail-App gefunden. Die Supportadresse wurde kopiert.</string>
+    <string name="help_menu_about_app">Über FeedFlow</string>
 </resources>

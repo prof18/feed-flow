@@ -589,4 +589,6 @@
     <string name="feed_suggestions_link">Návrhy na zdroje</string>
     <string name="import_from_opml_button">Importovat z OPML</string>
     <string name="settings_read_articles_title">Přečtené články</string>
+    <string name="settings_read_articles_keep">Uchovávejte v seznamu</string>
+    <string name="settings_read_articles_hide_on_refresh">Skrýt při příštím obnovení stránky</string>
 </resources>

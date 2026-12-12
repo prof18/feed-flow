@@ -16,7 +16,7 @@ description: Investigate and fix FeedFlow crashes from Sentry triage notes. Use 
    - Prefer the Sentry MCP tools when available; if they are deferred, load them through the agent's tool search first.
    - Fetch the issue with `get_sentry_resource` or `get_issue_details`.
    - Fetch the specific event when the note includes an event ID.
-   - Use `search_issue_events`/`search_events` only when you need recurrence, release, environment, or tag distribution.
+   - Use `search_issue_events` (one issue) or `search_errors` (across issues) only when you need recurrence, release, environment, or tag distribution.
    - If MCP is unavailable, use the installed Sentry skill/CLI helper if present. If CLI auth is missing, ask the user to set `SENTRY_AUTH_TOKEN`; never ask them to paste the token into chat.
 
 3. Explain the crash in concrete terms.
@@ -80,7 +80,7 @@ Use these patterns when the matching tools are available:
 ```text
 get_sentry_resource(url="<sentry issue url>")
 get_sentry_resource(resourceType="event", organizationSlug="<org>", resourceId="<event id>")
-search_issue_events(issueUrl="<sentry issue url>", query="environment:production", statsPeriod="30d")
+search_issue_events(issueUrl="<sentry issue url>", query="environment:production", period="30d")
 update_issue(issueUrl="<sentry issue url>", status="resolved", reason="<commit and fix summary>")
 ```
 

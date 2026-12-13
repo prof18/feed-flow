@@ -1,5 +1,6 @@
 package com.prof18.feedflow.android.ui.home.components.list
 
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Forum
 import androidx.compose.material.icons.filled.KeyboardDoubleArrowDown
@@ -20,11 +21,15 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.PopupProperties
 import com.prof18.feedflow.android.ui.components.ConfirmationDialog
 import com.prof18.feedflow.android.ui.home.components.ShareCommentsIcon
 import com.prof18.feedflow.android.ui.icons.BookmarkIcon
 import com.prof18.feedflow.android.ui.icons.BookmarkOffIcon
+import com.prof18.feedflow.android.ui.style.Spacing
 import com.prof18.feedflow.android.ui.utils.LocalFeedFlowStrings
 import com.prof18.feedflow.core.model.ArticleOpenMode
 import com.prof18.feedflow.core.model.FeedItem
@@ -62,6 +67,60 @@ internal fun FeedItemContextMenu(
             dismissOnClickOutside = true,
         ),
     ) {
+        ChangeReadStatusMenuItem(
+            feedItem = feedItem,
+            onReadStatusClick = onReadStatusClick,
+            closeMenu = closeMenu,
+        )
+
+        ChangeBookmarkStatusMenuItem(
+            feedItem = feedItem,
+            onBookmarkClick = onBookmarkClick,
+            closeMenu = closeMenu,
+        )
+
+        if (feedItem.url.isNotBlank()) {
+            ShareMenuItem(
+                feedItem = feedItem,
+                shareMenuLabel = shareMenuLabel,
+                onShareClick = onShareClick,
+                closeMenu = closeMenu,
+            )
+        }
+
+        MenuDivider()
+
+        if (feedItem.commentsUrl != null) {
+            OpenCommentsMenuItem(
+                feedItem = feedItem,
+                closeMenu = closeMenu,
+                onCommentClick = onCommentClick,
+            )
+
+            ShareCommentsMenuItem(
+                feedItem = feedItem,
+                shareCommentsMenuLabel = shareCommentsMenuLabel,
+                onShareClick = onShareClick,
+                closeMenu = closeMenu,
+            )
+
+            MenuDivider()
+        }
+
+        MarkAllAboveAsReadMenuItem(
+            feedItem = feedItem,
+            onMarkAllAboveAsRead = { showMarkAllAboveConfirmation = true },
+            closeMenu = closeMenu,
+        )
+
+        MarkAllBelowAsReadMenuItem(
+            feedItem = feedItem,
+            onMarkAllBelowAsRead = { showMarkAllBelowConfirmation = true },
+            closeMenu = closeMenu,
+        )
+
+        MenuDivider()
+
         DropdownMenuItem(
             text = { Text(LocalFeedFlowStrings.current.openFeedSettings) },
             leadingIcon = { Icon(imageVector = Icons.Default.Settings, contentDescription = null) },
@@ -82,60 +141,6 @@ internal fun FeedItemContextMenu(
                 },
             )
         }
-
-        HorizontalDivider()
-
-        MarkAllAboveAsReadMenuItem(
-            feedItem = feedItem,
-            onMarkAllAboveAsRead = { showMarkAllAboveConfirmation = true },
-            closeMenu = closeMenu,
-        )
-
-        MarkAllBelowAsReadMenuItem(
-            feedItem = feedItem,
-            onMarkAllBelowAsRead = { showMarkAllBelowConfirmation = true },
-            closeMenu = closeMenu,
-        )
-
-        HorizontalDivider()
-
-        if (feedItem.commentsUrl != null) {
-            ShareCommentsMenuItem(
-                feedItem = feedItem,
-                shareCommentsMenuLabel = shareCommentsMenuLabel,
-                onShareClick = onShareClick,
-                closeMenu = closeMenu,
-            )
-
-            OpenCommentsMenuItem(
-                feedItem = feedItem,
-                closeMenu = closeMenu,
-                onCommentClick = onCommentClick,
-            )
-
-            HorizontalDivider()
-        }
-
-        if (feedItem.url.isNotBlank()) {
-            ShareMenuItem(
-                feedItem = feedItem,
-                shareMenuLabel = shareMenuLabel,
-                onShareClick = onShareClick,
-                closeMenu = closeMenu,
-            )
-        }
-
-        ChangeBookmarkStatusMenuItem(
-            feedItem = feedItem,
-            onBookmarkClick = onBookmarkClick,
-            closeMenu = closeMenu,
-        )
-
-        ChangeReadStatusMenuItem(
-            feedItem = feedItem,
-            onReadStatusClick = onReadStatusClick,
-            closeMenu = closeMenu,
-        )
     }
 
     if (showMarkAllAboveConfirmation) {
@@ -340,6 +345,15 @@ private fun ChangeReadStatusMenuItem(
             )
             closeMenu()
         },
+    )
+}
+
+@Composable
+private fun MenuDivider() {
+    HorizontalDivider(
+        modifier = Modifier.padding(horizontal = 12.dp, vertical = Spacing.xsmall),
+        thickness = 0.2.dp,
+        color = Color.Gray,
     )
 }
 

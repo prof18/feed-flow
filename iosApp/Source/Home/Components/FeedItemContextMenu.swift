@@ -18,49 +18,38 @@ struct FeedItemContextMenu: View {
     let onOpenFeedSettings: (FeedSource) -> Void
 
     var body: some View {
-        // 1. Feed settings
+        makeReadUnreadButton(feedItem: feedItem)
+
+        makeBookmarkButton(feedItem: feedItem)
+
+        // URL-less items have no link to share
+        if let shareableUrl = ShareableURL.make(from: feedItem.url) {
+            makeShareButton(url: shareableUrl, title: feedItem.title)
+        }
+
+        Divider()
+
+        if let commentUrl = feedItem.commentsUrl {
+            makeCommentsButton(feedItem: feedItem)
+
+            if let shareableCommentsUrl = ShareableURL.make(from: commentUrl) {
+                makeShareCommentsButton(commentsUrl: shareableCommentsUrl)
+            }
+
+            Divider()
+        }
+
+        makeMarkAllAboveAsReadButton(feedItem: feedItem)
+
+        makeMarkAllBelowAsReadButton(feedItem: feedItem)
+
+        Divider()
+
         makeFeedSettingsButton(feedItem: feedItem)
 
         if let websiteUrl = feedItem.feedSource.websiteUrlFallback() {
             makeOpenWebsiteButton(websiteUrl: websiteUrl)
         }
-
-        // Separator
-        Divider()
-
-        // 2. Mark all above as read
-        makeMarkAllAboveAsReadButton(feedItem: feedItem)
-
-        // 3. Mark all below as read
-        makeMarkAllBelowAsReadButton(feedItem: feedItem)
-
-        // Separator
-        Divider()
-
-        // Comments section (only if comments are available)
-        if let commentUrl = feedItem.commentsUrl {
-            // 4. Open comments
-            makeCommentsButton(feedItem: feedItem)
-
-            // 5. Share comments
-            if let shareableCommentsUrl = ShareableURL.make(from: commentUrl) {
-                makeShareCommentsButton(commentsUrl: shareableCommentsUrl)
-            }
-
-            // Separator after comments section
-            Divider()
-        }
-
-        // 6. Share (URL-less items have no link to share)
-        if let shareableUrl = ShareableURL.make(from: feedItem.url) {
-            makeShareButton(url: shareableUrl, title: feedItem.title)
-        }
-
-        // 7. Add to bookmarks
-        makeBookmarkButton(feedItem: feedItem)
-
-        // 8. Mark as read (most frequent - at bottom for thumb reach)
-        makeReadUnreadButton(feedItem: feedItem)
     }
 
     @ViewBuilder

@@ -28,6 +28,7 @@ struct SearchScreenContent: View {
     @State private var pendingMarkAllFeedItemId: String = ""
     @State private var showMarkAllAboveConfirmation = false
     @State private var showMarkAllBelowConfirmation = false
+    @State private var feedSourceToEdit: EditFeedSheetItem?
 
     let readerModeViewModel: ReaderModeViewModel
     let onReaderModeNavigate: (() -> Void)?
@@ -87,6 +88,13 @@ struct SearchScreenContent: View {
                 onMarkAllBelowAsRead(pendingMarkAllFeedItemId)
             }
         )
+        .sheet(item: $feedSourceToEdit) { item in
+            EditFeedScreen(feedSource: item.feedSource)
+                .environment(appState)
+                .environment(browserSelector)
+                .toggleStyle(BlueToggleStyle())
+                .snackbarPresentationSurface()
+        }
     }
 
     func makeSearchContent() -> some View {
@@ -191,9 +199,24 @@ struct SearchScreenContent: View {
             )
         )
         .contextMenu {
-            makeSearchItemContextMenu(feedItem: feedItem)
-                .environment(browserSelector)
-                .environment(appState)
+            FeedItemContextMenu(
+                feedItem: feedItem,
+                onBookmarkClick: onBookmarkClick,
+                onReadStatusClick: onReadStatusClick,
+                onMarkAllAboveAsRead: { feedItemId in
+                    pendingMarkAllFeedItemId = feedItemId
+                    showMarkAllAboveConfirmation = true
+                },
+                onMarkAllBelowAsRead: { feedItemId in
+                    pendingMarkAllFeedItemId = feedItemId
+                    showMarkAllBelowConfirmation = true
+                },
+                onOpenFeedSettings: { feedSource in
+                    feedSourceToEdit = EditFeedSheetItem(feedSource: feedSource)
+                }
+            )
+            .environment(browserSelector)
+            .environment(appState)
         }
     }
 
@@ -257,88 +280,6 @@ struct SearchScreenContent: View {
             navigate()
         } else {
             appState.navigate(route: CommonViewRoute.readerMode)
-        }
-    }
-
-    @ViewBuilder
-    private func makeSearchItemContextMenu(feedItem: FeedItem) -> some View {
-        VStack {
-            makeMarkAllAboveAsReadButton(feedItem: feedItem)
-            makeMarkAllBelowAsReadButton(feedItem: feedItem)
-            Divider()
-            if feedItem.commentsUrl != nil {
-                makeCommentsButton(feedItem: feedItem)
-                Divider()
-            }
-            makeBookmarkButton(feedItem: feedItem)
-            makeReadUnreadButton(feedItem: feedItem)
-        }
-    }
-
-    @ViewBuilder
-    private func makeReadUnreadButton(feedItem: FeedItem) -> some View {
-        Button {
-            onReadStatusClick(FeedItemId(id: feedItem.id), !feedItem.isRead)
-        } label: {
-            if feedItem.isRead {
-                Label(feedFlowStrings.menuMarkAsUnread, systemImage: "envelope.badge")
-            } else {
-                Label(feedFlowStrings.menuMarkAsRead, systemImage: "envelope.open")
-            }
-        }
-    }
-
-    @ViewBuilder
-    private func makeMarkAllAboveAsReadButton(feedItem: FeedItem) -> some View {
-        Button {
-            pendingMarkAllFeedItemId = feedItem.id
-            showMarkAllAboveConfirmation = true
-        } label: {
-            Label(feedFlowStrings.menuMarkAllAboveAsRead, systemImage: "chevron.up.2")
-        }
-    }
-
-    @ViewBuilder
-    private func makeMarkAllBelowAsReadButton(feedItem: FeedItem) -> some View {
-        Button {
-            pendingMarkAllFeedItemId = feedItem.id
-            showMarkAllBelowConfirmation = true
-        } label: {
-            Label(feedFlowStrings.menuMarkAllBelowAsRead, systemImage: "chevron.down.2")
-        }
-    }
-
-    @ViewBuilder
-    private func makeBookmarkButton(feedItem: FeedItem) -> some View {
-        Button {
-            onBookmarkClick(FeedItemId(id: feedItem.id), !feedItem.isBookmarked)
-        } label: {
-            if feedItem.isBookmarked {
-                Label(feedFlowStrings.menuRemoveFromBookmark, systemImage: "bookmark.slash")
-            } else {
-                Label(feedFlowStrings.menuAddToBookmark, systemImage: "bookmark")
-            }
-        }
-    }
-
-    @ViewBuilder
-    private func makeCommentsButton(feedItem: FeedItem) -> some View {
-        if let commentsUrl = feedItem.commentsUrl {
-            Button {
-                if browserSelector.openInAppBrowser() {
-                    if let url = URL(string: commentsUrl) {
-                        if browserSelector.isValidForInAppBrowser(url) {
-                            appState.openInAppBrowser(url: url)
-                        } else {
-                            openURL(browserSelector.getUrlForDefaultBrowser(stringUrl: commentsUrl))
-                        }
-                    }
-                } else {
-                    openURL(browserSelector.getUrlForDefaultBrowser(stringUrl: commentsUrl))
-                }
-            } label: {
-                Label(feedFlowStrings.menuOpenComments, systemImage: "bubble.left.and.bubble.right")
-            }
         }
     }
 }

@@ -113,18 +113,18 @@ class ArticleKeyboardNavigationTest(private val layout: FeedLayout) {
         rule.runOnIdle { assertEquals(listOf(items.last().id), opened.map { it.id }) }
 
         last.performKeyInput { pressKey(Key.Menu) }
-        val settings = rule.onNodeWithText(EnFeedFlowStrings.openFeedSettings)
-        settings.assertIsDisplayed().performKeyInput { pressKey(Key.DirectionDown) }
-        settings.assertIsFocused().performKeyInput { pressKey(Key.DirectionDown) }
-        val website = rule.onNodeWithText(EnFeedFlowStrings.openFeedWebsiteButton)
-        website.assertIsFocused().performKeyInput { pressKey(Key.Enter) }
-        settings.assertDoesNotExist()
+        val markRead = rule.onNodeWithText(EnFeedFlowStrings.menuMarkAsRead)
+        markRead.assertIsDisplayed().performKeyInput { pressKey(Key.DirectionDown) }
+        markRead.assertIsFocused().performKeyInput { pressKey(Key.DirectionDown) }
+        val bookmark = rule.onNodeWithText(EnFeedFlowStrings.menuAddToBookmark)
+        bookmark.assertIsFocused().performKeyInput { pressKey(Key.Enter) }
+        markRead.assertDoesNotExist()
         last.assertIsFocused()
         rule.runOnIdle {
-            assertEquals(listOf(items.last().feedSource.websiteUrl), websites)
+            assertEquals(listOf(FeedItemId(items.last().id) to true), bookmarks)
             assertEquals(listOf(items.last().id), opened.map { it.id })
             assertEquals(emptyList(), feedSettings)
-            assertEquals(emptyList(), bookmarks)
+            assertEquals(emptyList(), websites)
         }
 
         for (index in ITEM_COUNT - 2 downTo 0) {

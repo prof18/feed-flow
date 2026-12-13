@@ -55,41 +55,12 @@ The committed profiles in `androidApp/src/main/generated/baselineProfiles/` (`ba
 
 ### Running & validating the Android app
 
-Use the [Android CLI](https://developer.android.com/tools/agents/android-cli) (`android`, installed globally; SDK at `~/Library/Android/sdk`) as the default tool to deploy, run, and validate Android.
+Deploy and check Android changes with the `android` CLI, following the `android-device-validation` skill: it covers the device lease, the resizable emulator, layout comparison and selector taps. For FeedFlow:
 
-**Auto-update on session start.** The first time `android` is invoked in a session, check its output for a notice like `A new version of Android CLI is available (<version>). Please run 'android update' to install it.` If you see it, run `android update` immediately, then tell the user which version was installed and continue with the original task. Don't ask for permission — this is a routine self-update.
-
-**Precondition — Android CLI must be installed.** Before running any of the commands below, verify it is available with `command -v android`. If it is not installed, stop and ask the user to install it:
-
-> The `android` CLI is required to deploy and validate the app. Install it by following the official guide: https://developer.android.com/tools/agents/android-cli
-> After installation, install the companion skill so agents (Claude Code, codex) know how to drive it:
-> ```
-> android init
-> ```
-> Restart your shell and confirm with `android --version`, then re-run the task.
-
-**Precondition — a device.** Lease it through ATC (see the `atc` skill) instead of picking one from `adb devices`. A real device or an emulator are both fine; when neither is free, use the resizable emulator `Resizable_API37` (`android emulator list` shows the AVD names on this machine). Pass the leased serial as `--device=<serial>`.
-
-Devices are shared with other worktrees and agents, and every debug build installs over the same app. A build whose database schema is older than the installed one crashes on launch with `Can't downgrade database from version N to M`. If the user says a device is in use, pick another one. Before clearing the app's data to install an older-schema build, ask, then restore the development feeds afterwards. iOS simulators are shared the same way and can also hold preference values an older checkout can't parse; validate an older checkout in a dedicated simulator instead of wiping a shared one.
-
-**Resizable emulator display mode.** When testing with the resizable emulator and the task needs a specific form factor, set it before building/running:
-
-```bash
-adb emu resize-display 0 # phone
-adb emu resize-display 1 # foldable
-adb emu resize-display 2 # tablet
-```
-
-Validate a UI change end to end:
-1. Build + deploy: `./gradlew --quiet --console=plain :androidApp:assembleGooglePlayDebug`, then `android run --apks=androidApp/build/outputs/apk/googlePlay/debug/androidApp-googlePlay-debug.apk` (`--device=<serial>` to pick a device; `.scripts/run-android.sh` covers the routine install+launch loop).
-2. Inspect structure/text/state with `android layout --pretty`. To confirm a specific change, save the layout before and after the change with `android layout --pretty --output=<file>.json` and compare the two files (`--diff` is a deprecated no-op).
-3. For purely visual changes the layout tree can't show (color, spacing, fonts), use `android screen capture --output=ui.png --annotate`. Use `android screen resolve --screenshot=ui.png --string="input tap #<n>"` to turn a labeled element into tap coordinates when you need to drive the UI to the screen under test.
-
-When the user asks to deploy "with my usual feeds" (or "classic set of feeds"), install the build and then run `feedflow-restore-dev-feeds --platform android` (or `--platform ios`). It loads the development subscriptions, categories included, through the debug seeder; `.scripts/add-android-feed.sh` is only for adding individual URLs.
-
-For Android API/library questions, `android docs search '<query>'` before falling back to web search.
-
-For anything deeper — SDK package management (`android sdk ...`), device interaction, or journey/UI tests — consult the globally-installed `android-cli` skill instead of expanding this section.
+- APK: `./gradlew --quiet --console=plain :androidApp:assembleGooglePlayDebug`, then `android run --apks=androidApp/build/outputs/apk/googlePlay/debug/androidApp-googlePlay-debug.apk --device=<serial>`. `.scripts/run-android.sh` covers the routine install and launch.
+- Device: a leased real device or emulator; when neither is free, the resizable emulator `Resizable_API37`.
+- Every debug build installs over the same app on a shared device. A build whose database schema is older than the installed one crashes on launch with `Can't downgrade database from version N to M`. If the user says a device is in use, pick another one. Before clearing the app's data to install an older-schema build, ask, then restore the development feeds afterwards. iOS simulators are shared the same way and can also hold preference values an older checkout can't parse; validate an older checkout in a dedicated simulator instead of wiping a shared one.
+- When the user asks to deploy "with my usual feeds" (or "classic set of feeds"), install the build and then run `feedflow-restore-dev-feeds --platform android` (or `--platform ios`). It loads the development subscriptions, categories included, through the debug seeder; `.scripts/add-android-feed.sh` is only for adding individual URLs.
 
 ### Running & validating the Desktop app
 

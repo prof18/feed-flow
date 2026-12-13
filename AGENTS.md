@@ -68,7 +68,7 @@ Use the [Android CLI](https://developer.android.com/tools/agents/android-cli) (`
 > ```
 > Restart your shell and confirm with `android --version`, then re-run the task.
 
-**Precondition — a device/emulator must be running.** Check with `adb devices`. Do not assume an emulator: use the first device returned by `adb devices` (real device or emulator — both are fine). If none is connected, default to the resizable emulator: `android emulator start Resizable_Experimental` (verify the exact AVD name with `android emulator list` if it fails).
+**Precondition — a device.** Lease it through ATC (see the `atc` skill) instead of picking one from `adb devices`. A real device or an emulator are both fine; when neither is free, use the resizable emulator `Resizable_API37` (`android emulator list` shows the AVD names on this machine). Pass the leased serial as `--device=<serial>`.
 
 Devices are shared with other worktrees and agents, and every debug build installs over the same app. A build whose database schema is older than the installed one crashes on launch with `Can't downgrade database from version N to M`. If the user says a device is in use, pick another one. Before clearing the app's data to install an older-schema build, ask, then restore the development feeds afterwards. iOS simulators are shared the same way and can also hold preference values an older checkout can't parse; validate an older checkout in a dedicated simulator instead of wiping a shared one.
 

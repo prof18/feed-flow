@@ -72,7 +72,7 @@ final class NotificationImageAttachmentLoader {
     static func request(for url: URL) -> ImageRequest {
         var request = ImageRequest(url: url)
         request.thumbnail = ImageRequest.ThumbnailOptions(
-            maxPixelSize: Float(ArticleNotificationPolicy.shared.IMAGE_EDGE_PX)
+            maxPixelSize: CGFloat(ArticleNotificationPolicy.shared.IMAGE_EDGE_PX)
         )
         return request
     }

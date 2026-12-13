@@ -309,7 +309,7 @@ struct FeedListView: View {
     }
 
     @ViewBuilder private var footerButtons: some View {
-        if !(currentFeedFilter is FeedFilter.Read) {
+        if !(currentFeedFilter is FeedFilter.Read) && !(currentFeedFilter is FeedFilter.Bookmarks) {
             Button(
                 action: {
                     onMarkAllAsReadClick()

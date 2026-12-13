@@ -218,10 +218,9 @@ class ArticleReaderFlowsTest {
     }
 
     /**
-     * Desktop has no home "more" menu. The Bookmarks footer's Mark all as read
-     * (ui/components/DesktopArticleList.kt:324) acts without the bookmarks-specific confirmation, which
-     * belongs to the Feed menu entry (FACT shortcuts). The flow checks the footer marks the bookmarked
-     * articles read and keeps them bookmarked.
+     * Desktop has no home "more" menu, and the Bookmarks footer has no Mark all as read
+     * (ui/components/DesktopArticleList.kt ArticleFooter). Marking bookmarks read is left to the Feed
+     * menu entry, which Spectre cannot reach (FACT shortcuts).
      */
     @Test
     fun `REG-169 bookmarks mark all read confirmation`() {
@@ -230,11 +229,8 @@ class ArticleReaderFlowsTest {
 
         flow.clickSidebar(flow.strings.drawerTitleBookmarks)
         flow.awaitText(SEED_BOOKMARKED_UNREAD_TITLE)
-        flow.click(flow.scrollToText(flow.strings.markAllReadButton))
-        flow.clickSidebar(flow.strings.drawerTitleRead)
-        flow.scrollToText(SEED_BOOKMARKED_UNREAD_TITLE)
-        flow.clickSidebar(flow.strings.drawerTitleBookmarks)
-        flow.awaitText(SEED_BOOKMARKED_UNREAD_TITLE)
+        flow.scrollToText(SEED_BOOKMARKED_READ_TITLE)
+        flow.assertAbsent(flow.strings.markAllReadButton)
     }
 
     // fallback article, browser action, Text Settings: desktop reaadermode/ReaderModeScreen.desktop.kt

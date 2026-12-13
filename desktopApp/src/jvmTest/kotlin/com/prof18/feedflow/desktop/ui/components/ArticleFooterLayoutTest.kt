@@ -104,6 +104,18 @@ class ArticleFooterLayoutTest(private val layout: FeedLayout) {
         mark.assertDoesNotExist()
     }
 
+    @Test
+    fun `bookmarks footer hides mark all read`() {
+        setFooterContent()
+        val mark = rule.onNodeWithText(EnFeedFlowStrings.markAllReadButton)
+        val next = rule.onNodeWithText(EnFeedFlowStrings.nextFeedButton(NEXT_SOURCE_TITLE))
+        rule.runOnIdle { filter.value = FeedFilter.Bookmarks }
+        mark.assertDoesNotExist()
+        next.assertIsDisplayed()
+        rule.runOnIdle { showNext.value = false }
+        next.assertDoesNotExist()
+    }
+
     private fun setFooterContent(
         nextSourceTitle: String = NEXT_SOURCE_TITLE,
         onMarkAll: () -> Unit = {},

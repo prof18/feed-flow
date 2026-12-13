@@ -10,10 +10,12 @@ import androidx.compose.ui.unit.dp
 import coil3.SingletonImageLoader
 import coil3.compose.LocalPlatformContext
 import com.prof18.feedflow.core.model.AutoDeletePeriod
+import com.prof18.feedflow.core.model.FeedFilter
 import com.prof18.feedflow.desktop.ui.DesktopFeedbackState
 import com.prof18.feedflow.desktop.ui.DesktopFeedbackTone
 import com.prof18.feedflow.desktop.ui.LocalFeedFlowStrings
 import com.prof18.feedflow.desktop.ui.components.InlineFeedbackStatus
+import com.prof18.feedflow.shared.presentation.model.clearOldArticlesConfirmationTitle
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
@@ -67,8 +69,8 @@ internal fun StoragePane(
         SettingsSection(title = strings.settingsClearDataTitle) {
             ConfirmationSetting(
                 title = strings.clearOldArticlesButton,
-                dialogTitle = strings.clearOldArticlesButton,
-                dialogMessage = strings.clearOldArticlesDialogMessage,
+                dialogTitle = strings.clearOldArticlesConfirmationTitle(FeedFilter.Read),
+                dialogMessage = strings.clearOldArticlesConfirmationMessage,
                 confirmLabel = strings.deleteFeed,
                 onConfirm = onClearOldArticles,
                 enabled = canClearOldArticles,

@@ -92,6 +92,8 @@ appId: com.prof18.feedflow.debug
 - longPressOn:
     id: drawer_feed_source_e2e_feed_android_weekly
 - tapOn: "Mark all as read"
+- assertVisible: "Mark all articles in Android Central RSS Feed as read?"
+- tapOn: "Mark as read"
 - assertVisible:
     id: drawer_feed_source_e2e_feed_android_weekly
 

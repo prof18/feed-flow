@@ -78,7 +78,7 @@ extension SidebarDrawer {
                     openURL(browserSelector.getUrlForDefaultBrowser(stringUrl: url))
                 }
             },
-            onMarkAllRead: onMarkAllReadForFeedSource
+            onMarkAllRead: { requestMarkAllRead(FeedFilter.Source(feedSource: $0)) }
         )
         .tag(SidebarSelection.feedSource(id: drawerItem.feedSource.id))
         .modifier(SidebarRowSelectionModifier(
@@ -307,7 +307,7 @@ extension SidebarDrawer {
 
         if categoryItem.unreadCount > 0 {
             Button {
-                onMarkAllReadForCategory(categoryItem.category)
+                requestMarkAllRead(FeedFilter.Category(feedCategory: categoryItem.category))
             } label: {
                 Label(feedFlowStrings.markAllReadButton, systemImage: "checkmark.circle")
             }

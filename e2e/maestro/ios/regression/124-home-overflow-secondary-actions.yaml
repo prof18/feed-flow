@@ -23,14 +23,14 @@ appId: com.prof18.feedflow.dev
 - tapOn:
     id: home_more_menu_button
 - tapOn: "Delete week-old articles"
-- assertVisible: "Are you sure you want to delete old articles?"
+- assertVisible: "Delete week-old articles in Timeline?"
 - tapOn: "Cancel"
 - assertVisible:
     text: "E2E Old Article Eligible For Delete.*"
 - tapOn:
     id: home_more_menu_button
 - tapOn: "Delete week-old articles"
-- assertVisible: "Are you sure you want to delete old articles?"
+- assertVisible: "Delete week-old articles in Timeline?"
 - tapOn: "Delete"
 - assertNotVisible:
     text: "E2E Old Article Eligible For Delete.*"
@@ -45,3 +45,36 @@ appId: com.prof18.feedflow.dev
 - assertVisible: "Refresh feeds"
 - assertNotVisible:
     id: home_mark_all_read_menu_item
+
+# Close the Read menu, then check the scoped delete title in the News category.
+- tapOn:
+    point: "50%,6%"
+- tapOn:
+    id: drawer_menu_button
+- scrollUntilVisible:
+    element:
+      id: drawer_category_e2e_category_news
+    direction: DOWN
+    timeout: 10000
+- tapOn:
+    id: drawer_category_e2e_category_news
+- tapOn:
+    id: home_more_menu_button
+- tapOn: "Delete week-old articles"
+- assertVisible: "Delete week-old articles in News?"
+- tapOn: "Cancel"
+
+# Bookmarks offers no delete week-old articles and no footer Mark all as read.
+- tapOn:
+    id: drawer_menu_button
+- tapOn:
+    id: drawer_bookmarks
+- tapOn:
+    id: home_more_menu_button
+- assertVisible: "Refresh feeds"
+- assertNotVisible: "Delete week-old articles"
+- tapOn:
+    point: "50%,6%"
+- assertVisible:
+    text: "E2E Bookmarked Unread Article.*"
+- assertNotVisible: "Mark all as read"

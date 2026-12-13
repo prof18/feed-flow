@@ -284,8 +284,6 @@
     <string name="blocked_words_description">Artikel yang memuat kata-kata ini pada judul atau deskripsi akan disembunyikan.</string>
     <string name="feed_suggestions_title">Saran Feed</string>
     <string name="feed_suggestions_description">Jelajahi dan tambahkan feed ke koleksi Anda</string>
-    <string name="mark_all_read_dialog_message">Apakah Anda yakin ingin menandai semua artikel sebagai sudah dibaca?</string>
-    <string name="clear_old_articles_dialog_message">Apakah Anda yakin ingin menghapus artikel lama?</string>
     <string name="confirm_button">Konfirmasi</string>
     <string name="cancel_button">Batal</string>
     <string name="reset_button">Atur ulang</string>
@@ -537,7 +535,6 @@
     <string name="blocked_word_refreshing">Memperbarui artikel…</string>
     <string name="blocked_word_added">Kata yang diblokir ditambahkan.</string>
     <string name="blocked_word_removed">Kata yang diblokir dihapus.</string>
-    <string name="mark_all_bookmarks_read_dialog_message">Yakin ingin menandai semua artikel yang dimarkahi sebagai sudah dibaca?</string>
     <string name="remove_bookmark_dialog_message">Yakin ingin menghapus artikel ini dari Markah?</string>
     <string name="article_report_action">Laporkan artikel bermasalah</string>
     <string name="article_report_disclosure">Kirim tautan artikel ini, versi aplikasi, dan versi sistem operasi kepada pengembang? Konten artikel atau detail akun tidak akan dikirim.</string>

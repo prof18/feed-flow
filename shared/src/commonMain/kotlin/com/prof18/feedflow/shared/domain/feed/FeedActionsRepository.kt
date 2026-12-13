@@ -260,10 +260,6 @@ internal class FeedActionsRepository(
         }
     }
 
-    suspend fun markAllCurrentFeedAsRead() {
-        markAllFeedAsRead(feedStateRepository.getCurrentFeedFilter())
-    }
-
     suspend fun markAllFeedAsRead(feedFilter: FeedFilter) {
         feedStateRepository.runUserWrite(onDatabaseFailure = Unit) {
             when (accountsRepository.getCurrentSyncAccount()) {
@@ -299,12 +295,11 @@ internal class FeedActionsRepository(
         }
     }
 
-    suspend fun deleteOldFeeds() {
+    suspend fun deleteOldFeeds(feedFilter: FeedFilter) {
         // One week
         val threshold = Clock.System.now().minus(7.days).toEpochMilliseconds()
-        val currentFilter = feedStateRepository.getCurrentFeedFilter()
-        val oldFeedIds = databaseHelper.getOldFeedItem(threshold, currentFilter)
-        databaseHelper.deleteOldFeedItems(threshold, currentFilter)
+        val oldFeedIds = databaseHelper.getOldFeedItem(threshold, feedFilter)
+        databaseHelper.deleteOldFeedItems(threshold, feedFilter)
         feedSyncRepository.deleteFeedItems(oldFeedIds)
         feedStateRepository.getFeeds()
     }

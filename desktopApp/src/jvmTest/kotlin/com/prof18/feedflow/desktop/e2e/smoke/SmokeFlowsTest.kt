@@ -1,5 +1,6 @@
 package com.prof18.feedflow.desktop.e2e.smoke
 
+import com.prof18.feedflow.core.model.FeedFilter
 import com.prof18.feedflow.desktop.e2e.harness.DesktopE2eRule
 import com.prof18.feedflow.desktop.e2e.harness.SEED_BOOKMARKED_READ_TITLE
 import com.prof18.feedflow.desktop.e2e.harness.SEED_BOOKMARKED_UNREAD_TITLE
@@ -35,6 +36,7 @@ import com.prof18.feedflow.desktop.e2e.harness.visibleArticleRows
 import com.prof18.feedflow.desktop.settings.blocked.BlockedWordsE2eIds
 import com.prof18.feedflow.desktop.testing.FeedFormE2eIds
 import com.prof18.feedflow.desktop.testing.ImportExportE2eIds
+import com.prof18.feedflow.shared.presentation.model.markAllReadConfirmationTitle
 import org.junit.Rule
 import org.junit.Test
 import java.io.File
@@ -130,9 +132,8 @@ class SmokeFlowsTest {
     /**
      * Mark all as read: desktop ui/components/DesktopArticleList.kt:324 (footer button)
      *
-     * The footer button marks everything read without the confirmation dialog; on desktop the
-     * confirmation (markAllReadDialogMessage, MainWindow.kt:480) belongs to the Feed menu entry,
-     * which Spectre cannot reach (FACT shortcuts).
+     * The footer button asks first with the scoped title, like the Feed menu entry, which Spectre
+     * cannot reach (FACT shortcuts).
      */
     @Test
     fun `SM-005 mark all read`() {
@@ -140,6 +141,10 @@ class SmokeFlowsTest {
         flow.awaitText(SEED_NEWEST_TITLE)
 
         flow.click(flow.scrollToText(flow.strings.markAllReadButton))
+        val confirmation = flow.strings.markAllReadConfirmationTitle(FeedFilter.Timeline)
+        flow.awaitWindow(confirmation)
+        flow.clickIn(confirmation, flow.strings.menuMarkAsRead)
+        flow.awaitWindowGone(confirmation)
         flow.awaitText(flow.strings.emptyFeedMessage)
 
         flow.clickSidebar(flow.strings.drawerTitleRead)

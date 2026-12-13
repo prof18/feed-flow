@@ -63,6 +63,17 @@ class FeedFooterButtonsTest {
         compose.onNodeWithText(EnFeedFlowStrings.markAllReadButton).assertDoesNotExist()
     }
 
+    @Test
+    fun `bookmarks filter keeps the next feed button without mark all as read`() {
+        setFooter(
+            feedFilter = FeedFilter.Bookmarks,
+            nextFeedState = NextFeedDisplayEnabledState(title = "Next"),
+        )
+
+        compose.onNodeWithTag(NEXT_FEED_BUTTON_TAG).assertExists()
+        compose.onNodeWithText(EnFeedFlowStrings.markAllReadButton).assertDoesNotExist()
+    }
+
     private fun setFooter(
         feedFilter: FeedFilter,
         nextFeedState: NextFeedDisplayState,

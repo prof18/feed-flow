@@ -41,6 +41,7 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.PopupProperties
+import com.prof18.feedflow.android.ui.components.ConfirmationDialog
 import com.prof18.feedflow.android.ui.components.DeleteAllFeedsInCategoryDialog
 import com.prof18.feedflow.android.ui.components.DeleteCategoryDialog
 import com.prof18.feedflow.android.ui.components.EditCategoryNameDialog
@@ -56,6 +57,7 @@ import com.prof18.feedflow.core.model.FeedFilter
 import com.prof18.feedflow.core.model.FeedSource
 import com.prof18.feedflow.core.model.FeedSourceCategory
 import com.prof18.feedflow.core.model.NavDrawerState
+import com.prof18.feedflow.shared.presentation.model.markAllReadConfirmationTitle
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.toImmutableList
 
@@ -173,6 +175,7 @@ internal fun AndroidDrawerFeedSourceByCategoryItem(
     var showDeleteAllFeedsDialog by remember { mutableStateOf(false) }
 
     val category = feedSourceCategoryWrapper.feedSourceCategory
+    var showMarkAllReadDialog by remember(category?.id) { mutableStateOf(false) }
     val unreadCount: Long = remember(drawerFeedSources) {
         drawerFeedSources.sumOf { it.unreadCount }
     }
@@ -316,7 +319,7 @@ internal fun AndroidDrawerFeedSourceByCategoryItem(
                         text = { Text(strings.markAllReadButton) },
                         onClick = {
                             showMenu = false
-                            onMarkAllReadForCategoryClick(category)
+                            showMarkAllReadDialog = true
                         },
                     )
                 }
@@ -343,6 +346,16 @@ internal fun AndroidDrawerFeedSourceByCategoryItem(
                         showMenu = false
                         showDeleteDialog = true
                     },
+                )
+            }
+
+            if (showMarkAllReadDialog) {
+                ConfirmationDialog(
+                    title = strings.markAllReadConfirmationTitle(FeedFilter.Category(category)),
+                    message = strings.markAllReadConfirmationMessage,
+                    onConfirm = { onMarkAllReadForCategoryClick(category) },
+                    onDismiss = { showMarkAllReadDialog = false },
+                    confirmButtonText = strings.menuMarkAsRead,
                 )
             }
 

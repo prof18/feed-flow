@@ -35,6 +35,7 @@ import com.prof18.feedflow.desktop.ui.LocalFeedFlowStrings
 import com.prof18.feedflow.desktop.ui.LocalReduceMotion
 import com.prof18.feedflow.desktop.ui.ShareBehavior
 import com.prof18.feedflow.desktop.ui.components.DesktopLoadingOperationOverlay
+import com.prof18.feedflow.desktop.ui.components.MarkAllReadDialog
 import com.prof18.feedflow.desktop.ui.desktopExternalLinkAction
 import com.prof18.feedflow.desktop.ui.scrollToItemConditionally
 import com.prof18.feedflow.desktop.utils.copyToClipboard
@@ -227,8 +228,10 @@ internal fun HomeScreen(
         }
     }
 
+    var pendingMarkAllReadFilter by remember(currentFeedFilter) { mutableStateOf<FeedFilter?>(null) }
     val feedListActions = remember(
         homeViewModel,
+        currentFeedFilter,
         resetReaderArticle,
         browserManager,
         uriHandler,
@@ -246,8 +249,7 @@ internal fun HomeScreen(
             onClearOldArticlesClicked = desktopWorkspaceAction(
                 DesktopWorkspaceCommand.BulkAction,
                 homeViewModel::desktopWorkspaceCommandAvailability,
-                homeViewModel::deleteOldFeedItems,
-            ),
+            ) { homeViewModel.deleteOldFeedItems(currentFeedFilter) },
             onDeleteDatabaseClick = desktopWorkspaceAction(
                 DesktopWorkspaceCommand.BulkAction,
                 homeViewModel::desktopWorkspaceCommandAvailability,
@@ -259,11 +261,7 @@ internal fun HomeScreen(
                 homeViewModel::refreshFeeds,
             ),
             requestNewData = { homeViewModel.requestNewFeedsPage() },
-            markAllRead = desktopWorkspaceAction(
-                DesktopWorkspaceCommand.BulkAction,
-                homeViewModel::desktopWorkspaceCommandAvailability,
-                homeViewModel::markAllRead,
-            ),
+            markAllRead = { pendingMarkAllReadFilter = currentFeedFilter },
             onBackToTimelineClick = {
                 resetReaderArticle()
                 homeViewModel.onFeedFilterSelected(FeedFilter.Timeline)
@@ -375,6 +373,17 @@ internal fun HomeScreen(
             shareCommentsTitle = strings.menuCopyLinkComments,
         )
     }
+
+    MarkAllReadDialog(
+        feedFilter = pendingMarkAllReadFilter,
+        onDismiss = { pendingMarkAllReadFilter = null },
+        onConfirm = { filter ->
+            desktopWorkspaceAction(
+                DesktopWorkspaceCommand.BulkAction,
+                homeViewModel::desktopWorkspaceCommandAvailability,
+            ) { homeViewModel.markAllRead(filter) }()
+        },
+    )
 
     if (isMultiPaneLayoutEnabled) {
         DesktopHomeScaffold(

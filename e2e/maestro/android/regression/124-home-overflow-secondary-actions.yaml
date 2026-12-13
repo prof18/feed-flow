@@ -19,5 +19,33 @@ appId: com.prof18.feedflow.debug
 - tapOn:
     id: home_more_menu_button
 - tapOn: "Delete week-old articles"
-- assertVisible: "Are you sure you want to delete old articles?"
+- assertVisible: "Delete week-old articles in Timeline?"
 - tapOn: "Cancel"
+- back
+
+# A category scopes the delete to its own feeds.
+- tapOn:
+    id: drawer_menu_button
+- scrollUntilVisible:
+    element:
+      id: drawer_category_e2e_category_news
+    direction: DOWN
+    timeout: 10000
+- tapOn:
+    id: drawer_category_e2e_category_news
+- tapOn:
+    id: home_more_menu_button
+- tapOn: "Delete week-old articles"
+- assertVisible: "Delete week-old articles in News?"
+- tapOn: "Cancel"
+- back
+
+# Bookmarks offers no delete week-old articles.
+- tapOn:
+    id: drawer_menu_button
+- tapOn:
+    id: drawer_bookmarks
+- tapOn:
+    id: home_more_menu_button
+- assertVisible: "Refresh feeds"
+- assertNotVisible: "Delete week-old articles"

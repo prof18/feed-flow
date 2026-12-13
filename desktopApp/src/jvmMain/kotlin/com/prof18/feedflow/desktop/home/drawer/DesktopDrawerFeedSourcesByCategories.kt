@@ -70,6 +70,7 @@ import com.prof18.feedflow.desktop.ui.LocalFeedFlowStrings
 import com.prof18.feedflow.desktop.ui.components.DesktopDesignTokens
 import com.prof18.feedflow.desktop.ui.components.DesktopPopupMenu
 import com.prof18.feedflow.desktop.ui.components.DesktopPopupMenuEntry
+import com.prof18.feedflow.desktop.ui.components.MarkAllReadDialog
 import com.prof18.feedflow.desktop.ui.conditionalAnimateFloatAsState
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.ImmutableSet
@@ -236,6 +237,7 @@ internal fun DesktopDrawerFeedSourceByCategoryItem(
     var showDeleteAllFeedsDialog by remember { mutableStateOf(false) }
 
     val category = feedSourceCategoryWrapper.feedSourceCategory
+    var markAllReadFilter by remember(category?.id) { mutableStateOf<FeedFilter?>(null) }
     val unreadCount = remember(drawerFeedSources) {
         drawerFeedSources.sumOf { it.unreadCount }
     }
@@ -433,7 +435,7 @@ internal fun DesktopDrawerFeedSourceByCategoryItem(
                         onClick = {
                             showMenu = false
                             menuPositionInWindow = null
-                            onMarkAllReadForCategoryClick(category)
+                            markAllReadFilter = FeedFilter.Category(category)
                         },
                     ),
                 )
@@ -461,6 +463,12 @@ internal fun DesktopDrawerFeedSourceByCategoryItem(
                 showMenu = false
                 menuPositionInWindow = null
             },
+        )
+
+        MarkAllReadDialog(
+            feedFilter = markAllReadFilter,
+            onDismiss = { markAllReadFilter = null },
+            onConfirm = { onMarkAllReadForCategoryClick(category) },
         )
 
         DrawerDeleteCategoryDialog(

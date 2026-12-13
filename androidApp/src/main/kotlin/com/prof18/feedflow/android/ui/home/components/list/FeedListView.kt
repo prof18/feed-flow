@@ -440,9 +440,10 @@ internal fun FeedFooterButtons(
     onNavigateNext: () -> Unit,
 ) {
     val hasNextFeed = nextFeedState is NextFeedDisplayEnabledState
-    if (currentFeedFilter is FeedFilter.Read && !hasNextFeed) return
+    val showsMarkAllRead = currentFeedFilter !is FeedFilter.Read && currentFeedFilter !is FeedFilter.Bookmarks
+    if (!showsMarkAllRead && !hasNextFeed) return
     Column(modifier = Modifier.navigationBarsPadding()) {
-        if (currentFeedFilter !is FeedFilter.Read) {
+        if (showsMarkAllRead) {
             MarkAllReadButton(
                 nextFeedState = nextFeedState,
                 onClick = markAllAsRead,

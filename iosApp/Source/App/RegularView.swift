@@ -83,12 +83,6 @@ struct RegularView: View {
                     preferredCompactColumn = .detail
                     homeViewModel.onFeedFilterSelected(selectedFeedFilter: feedFilter)
                 },
-                onMarkAllReadClick: {
-                    homeViewModel.markAllRead()
-                },
-                onDeleteOldFeedClick: {
-                    homeViewModel.deleteOldFeedItems()
-                },
                 deleteAllFeeds: {
                     homeViewModel.deleteAllFeeds()
                 },

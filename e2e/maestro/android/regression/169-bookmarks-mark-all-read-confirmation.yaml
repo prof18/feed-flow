@@ -19,7 +19,7 @@ appId: com.prof18.feedflow.debug
 - tapOn:
     id: home_more_menu_button
 - tapOn: "Mark all as read"
-- assertVisible: "Are you sure you want to mark all bookmarked articles as read?"
+- assertVisible: "Mark all bookmarks as read?"
 - tapOn: "Cancel"
 - back
 - longPressOn:
@@ -27,37 +27,15 @@ appId: com.prof18.feedflow.debug
 - assertVisible: "Mark as read"
 - back
 
-# The list footer has the same confirmation and marks only saved articles read.
+# The list footer offers no Mark all as read in Bookmarks.
 - scrollUntilVisible:
     element:
-      text: "Mark all as read"
+      id: article_row_e2e_article_bookmarked_read
     direction: DOWN
     timeout: 10000
-- tapOn: "Mark all as read"
-- assertVisible: "Are you sure you want to mark all bookmarked articles as read?"
-- tapOn: "Cancel"
-- longPressOn:
-    id: article_row_e2e_article_bookmarked_unread
-- assertVisible: "Mark as read"
-- back
-- tapOn: "Mark all as read"
-- assertVisible: "Are you sure you want to mark all bookmarked articles as read?"
-- tapOn: "Mark as read"
-- assertNotVisible: "Are you sure you want to mark all bookmarked articles as read?"
-- assertVisible:
-    id: article_row_e2e_article_bookmarked_unread
-- longPressOn:
-    id: article_row_e2e_article_bookmarked_unread
-- assertVisible: "Mark as unread"
-- assertVisible: "Remove from bookmarks"
-- back
-- longPressOn:
-    id: article_row_e2e_article_bookmarked_read
-- assertVisible: "Mark as unread"
-- assertVisible: "Remove from bookmarks"
-- back
+- assertNotVisible: "Mark all as read"
 
-# Reset and confirm through the toolbar too.
+# Confirm through the toolbar.
 - openLink: feedflow://e2e/reset-and-seed?profile=content-rich
 - extendedWaitUntil:
     visible:
@@ -72,7 +50,7 @@ appId: com.prof18.feedflow.debug
 - tapOn:
     id: home_more_menu_button
 - tapOn: "Mark all as read"
-- assertVisible: "Are you sure you want to mark all bookmarked articles as read?"
+- assertVisible: "Mark all bookmarks as read?"
 - tapOn: "Mark as read"
 - longPressOn:
     id: article_row_e2e_article_bookmarked_unread

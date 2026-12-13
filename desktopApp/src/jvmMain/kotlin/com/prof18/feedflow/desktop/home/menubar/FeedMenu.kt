@@ -29,7 +29,7 @@ internal fun MenuBarScope.FeedMenu(
         Item(
             text = strings.markAllReadButton,
             onClick = callbacks.onMarkAllReadClick,
-            enabled = state.commands.bulkActionsEnabled,
+            enabled = state.commands.bulkActionsEnabled && state.feedFilter !is FeedFilter.Read,
             shortcut = DesktopMenuShortcut.MarkAllRead.keyShortcut(os),
         )
 

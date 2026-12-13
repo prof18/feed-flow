@@ -205,8 +205,6 @@
     <string name="settings_blocked_words">Blockierte Wörter</string>
     <string name="add_word_placeholder">Wort hinzufügen</string>
     <string name="blocked_words_empty_state">Derzeit keine blockierten Wörter</string>
-    <string name="mark_all_read_dialog_message">Möchtest du wirklich alle Artikel als gelesen markieren?</string>
-    <string name="clear_old_articles_dialog_message">Möchtest du wirklich alte Artikel löschen?</string>
     <string name="confirm_button">Bestätigen</string>
     <string name="cancel_button">Abbrechen</string>
     <string name="reader_mode_comments_button_content_description">Kommentare öffnen</string>
@@ -401,7 +399,6 @@
     <string name="settings_force_english">Englisch erzwingen</string>
     <string name="settings_force_english_description">Englisch anstelle der Gerätesprache für die App-Schnittstelle erzwingen.</string>
     <string name="feed_fetch_refused_error">Feed konnte nicht erreicht werden. Vielleicht blockiert die Webseite RSS-Reader. Bitte versuchen sie es später erneut.</string>
-    <string name="mark_all_bookmarks_read_dialog_message">Möchten sie wirklich alle Artikel mit Lesezeichen als gelesen markieren?</string>
     <string name="remove_bookmark_dialog_message">Möchten sie wirklich diesen Artikel aus den Lesezeichen entfernen?</string>
     <string name="widget_preview_info">Über diese Voransicht</string>
     <string name="widget_sync_disabled">Automatische Updates aus</string>

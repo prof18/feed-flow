@@ -225,7 +225,6 @@
     <string name="bazqux_login_subscription_expired">Giriş başarısız: aboneliğinizin süresi dolmuş</string>
     <string name="delete_all_feeds_in_category">Tüm akışları sil</string>
     <string name="widget_preview_info">Bu önizleme hakkında</string>
-    <string name="mark_all_read_dialog_message">Tüm makaleleri okundu olarak işaretlemek istediğinizden emin misiniz?</string>
     <string name="widget_content_no_categories">Henüz kategori yok. Burada kullanmak için FeedFlow\'da bir kategori oluşturun.</string>
     <string name="audio_open_failed">Ses bağlantısı açılamadı.</string>
     <string name="article_report_disclosure">Bu makalenin bağlantısı, uygulama sürümü ve işletim sistemi sürümü geliştiriciye gönderilsin mi? Hiçbir makale içeriği veya hesap ayrıntısı gönderilmeyecektir.</string>
@@ -400,7 +399,6 @@
     <string name="greader_bad_token_sync_error_message">Sunucu eşitleme belirtecini reddetti. Google Reader uyumlu servisiniz bir ters proxy arkasındaysa, Authorization üstbilgisini ilettiğinden emin olun.</string>
     <string name="desktop_search_clear_button">Aramayı temizle</string>
     <string name="invalid_opml_import_title">Bu dosya içe aktarılamıyor</string>
-    <string name="mark_all_bookmarks_read_dialog_message">Yer imlerine eklenen tüm makaleleri okundu olarak işaretlemek istediğinizden emin misiniz?</string>
     <string name="notification_grouped_body">Okunmaya hazır yeni makaleleriniz var!</string>
     <string name="audio_episode_label">Ses</string>
     <string name="articles_export_filter_all">Tüm makaleler</string>
@@ -422,7 +420,6 @@
     <string name="select_article_to_read">Okumak için bir makale seçin</string>
     <string name="desktop_delete_selected_feeds_message">Seçilen %d akış ve makaleleri silinsin mi? Bu işlem geri alınamaz.</string>
     <string name="widget_show_header_title">Başlık metnini göster</string>
-    <string name="clear_old_articles_dialog_message">Eski makaleleri silmek istediğinizden emin misiniz?</string>
     <string name="widget_content_feed_source">Akış kaynağı</string>
     <string name="desktop_accounts_single_provider_explanation">FeedFlow aynı anda yalnızca bir eşitleme hesabını destekler. Farklı bir hizmet bağlamak için mevcut hesabınızın bağlantısını kesin.</string>
     <string name="notification_category_body">\"%s\" kategorisinde yeni makaleleriniz var</string>

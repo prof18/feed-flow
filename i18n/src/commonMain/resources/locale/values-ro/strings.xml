@@ -402,10 +402,7 @@
     <string name="blocked_words_description">Articolele care conțin aceste cuvinte în titlu sau în descriere vor fi ascunse.</string>
     <string name="feed_suggestions_title">Sugestii de Fluxuri</string>
     <string name="feed_suggestions_description">Răsfoiește și adaugă fluxuri în colecția ta</string>
-    <string name="mark_all_read_dialog_message">Sigur vrei să marchezi toate articolele drept citite?</string>
-    <string name="mark_all_bookmarks_read_dialog_message">Sigur vrei să marchezi toate articolele salvate drept citite?</string>
     <string name="remove_bookmark_dialog_message">Ești sigur că vrei să elimini acest articol din Marcaje?</string>
-    <string name="clear_old_articles_dialog_message">Ești sigur că vrei să ștergi articolele vechi?</string>
     <string name="confirm_button">Confirmă</string>
     <string name="cancel_button">Anulare</string>
     <string name="reset_button">Resetează</string>

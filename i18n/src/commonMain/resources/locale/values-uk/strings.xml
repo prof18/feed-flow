@@ -205,8 +205,6 @@
     <string name="add_word_placeholder">Додати слово</string>
     <string name="blocked_words_empty_state">Поки що немає заблокованих слів</string>
     <string name="blocked_words_description">Статті, що містять ці слова в назві або описі, будуть приховані.</string>
-    <string name="mark_all_read_dialog_message">Ви впевнені, що хочете позначити всі статті як прочитані?</string>
-    <string name="clear_old_articles_dialog_message">Ви впевнені, що хочете видалити старі статті?</string>
     <string name="confirm_button">Підтвердити</string>
     <string name="cancel_button">Скасувати</string>
     <string name="reader_mode_comments_button_content_description">Відкрити коментарі</string>
@@ -415,7 +413,6 @@
     <string name="widget_list_item_title">Віджет %s</string>
     <string name="widget_list_item_description">Віджет %s · %s</string>
     <string name="widget_list_empty">Віджетів поки немає. Додайте віджет FeedFlow із головного екрана.</string>
-    <string name="mark_all_bookmarks_read_dialog_message">Позначити всі статті в закладках як прочитані?</string>
     <string name="remove_bookmark_dialog_message">Вилучити цю статтю із закладок?</string>
     <string name="audio_episode_badge_content_description">Аудіоепізод</string>
     <string name="audio_episode_label">Аудіо</string>

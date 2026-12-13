@@ -55,8 +55,8 @@ struct HomeContent: View {
     @State private var showViewOptionsSheet = false
 
     let onRefresh: () -> Void
-    let onMarkAllReadClick: () -> Void
-    let onDeleteOldFeedClick: () -> Void
+    let onMarkAllReadClick: (FeedFilter) -> Void
+    let onDeleteOldFeedClick: (FeedFilter) -> Void
     let deleteAllFeeds: () -> Void
     let requestNewPage: () -> Void
     let onItemClick: (FeedItemUrlInfo) -> Void
@@ -126,22 +126,32 @@ struct HomeContent: View {
                 keepsLoadingHeaderSpace = false
             }
         }
-        .alert(feedFlowStrings.markAllReadButton, isPresented: $showMarkAllReadDialog) {
+        .alert(
+            BulkActionConfirmationsKt.markAllReadConfirmationTitle(feedFlowStrings, feedFilter: currentFeedFilter),
+            isPresented: $showMarkAllReadDialog
+        ) {
             Button(feedFlowStrings.cancelButton, role: .cancel) {}
             Button(feedFlowStrings.menuMarkAsRead) {
-                onMarkAllReadClick()
+                onMarkAllReadClick(currentFeedFilter)
             }
             .accessibilityIdentifier(HomeAlertAccessibilityIdentifiers.markAllReadConfirmButton)
         } message: {
-            Text(feedFlowStrings.markAllReadDialogMessage)
+            Text(feedFlowStrings.markAllReadConfirmationMessage)
         }
-        .alert(feedFlowStrings.clearOldArticlesButton, isPresented: $showClearOldArticlesDialog) {
+        .alert(
+            BulkActionConfirmationsKt.clearOldArticlesConfirmationTitle(feedFlowStrings, feedFilter: currentFeedFilter),
+            isPresented: $showClearOldArticlesDialog
+        ) {
             Button(feedFlowStrings.cancelButton, role: .cancel) {}
             Button(feedFlowStrings.deleteFeed, role: .destructive) {
-                onDeleteOldFeedClick()
+                onDeleteOldFeedClick(currentFeedFilter)
             }
         } message: {
-            Text(feedFlowStrings.clearOldArticlesDialogMessage)
+            Text(feedFlowStrings.clearOldArticlesConfirmationMessage)
+        }
+        .onChange(of: currentFeedFilter) {
+            showMarkAllReadDialog = false
+            showClearOldArticlesDialog = false
         }
         .onChange(of: appState.redrawAfterFeedSourceEdit) {
             onRefresh()
@@ -166,7 +176,9 @@ struct HomeContent: View {
             onRefresh()
         }
         .onReceive(NotificationCenter.default.publisher(for: .feedFlowMarkAllRead)) { _ in
-            showMarkAllReadDialog = true
+            if !(currentFeedFilter is FeedFilter.Read) {
+                showMarkAllReadDialog = true
+            }
         }
         .onReceive(NotificationCenter.default.publisher(
             for: .didReceiveNotificationDeepLink,
@@ -175,7 +187,9 @@ struct HomeContent: View {
             sheetToShow = nil
         }
         .onReceive(NotificationCenter.default.publisher(for: .feedFlowClearOldArticles)) { _ in
-            showClearOldArticlesDialog = true
+            if !(currentFeedFilter is FeedFilter.Bookmarks) {
+                showClearOldArticlesDialog = true
+            }
         }
         .onReceive(NotificationCenter.default.publisher(for: .feedFlowAddFeed)) { _ in
             sheetToShow = .addFeed
@@ -223,7 +237,7 @@ private extension HomeContent {
             onMarkAllBelowAsRead: onMarkAllBelowAsRead,
             onBackToTimelineClick: onBackToTimelineClick,
             onNavigateToNextFeed: onNavigateToNextFeed,
-            onMarkAllAsReadClick: onMarkAllReadClick,
+            onMarkAllAsReadClick: { requestMarkAllReadConfirmation() },
             openDrawer: showDrawer,
             onOpenFeedSettings: { feedSource in
                 sheetToShow = .editFeed(feedSource)

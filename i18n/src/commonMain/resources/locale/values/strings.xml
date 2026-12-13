@@ -621,10 +621,14 @@
     <string name="blocked_word_refreshing">Updating articles…</string>
     <string name="blocked_word_added">Blocked word added.</string>
     <string name="blocked_word_removed">Blocked word removed.</string>
-    <string name="mark_all_read_dialog_message">Are you sure you want to mark all articles as read?</string>
-    <string name="mark_all_bookmarks_read_dialog_message">Are you sure you want to mark all bookmarked articles as read?</string>
+    <string name="mark_all_read_confirmation_title_all">Mark all articles as read?</string>
+    <string name="mark_all_read_confirmation_title_scoped">Mark all articles in %s as read?</string>
+    <string name="mark_all_read_confirmation_title_bookmarks">Mark all bookmarks as read?</string>
+    <string name="mark_all_read_confirmation_message">You can still mark articles as unread one at a time.</string>
+    <string name="clear_old_articles_confirmation_title_all">Delete week-old articles from all feeds?</string>
+    <string name="clear_old_articles_confirmation_title_scoped">Delete week-old articles in %s?</string>
+    <string name="clear_old_articles_confirmation_message">Articles older than a week are deleted, including unread ones. Bookmarked articles are kept.</string>
     <string name="remove_bookmark_dialog_message">Are you sure you want to remove this article from Bookmarks?</string>
-    <string name="clear_old_articles_dialog_message">Are you sure you want to delete old articles?</string>
     <string name="confirm_button">Confirm</string>
     <string name="cancel_button">Cancel</string>
     <string name="delete_named_title">Delete %s?</string>

@@ -345,8 +345,6 @@
     <string name="blocked_words_description">Artigos contendo essas palavras em seus títulos ou descrição serão ocultados.</string>
     <string name="feed_suggestions_title">Sugestões de Feeds</string>
     <string name="feed_suggestions_description">Navegue e adicione feeds à sua coleção</string>
-    <string name="mark_all_read_dialog_message">Você tem certeza que quer marcar todos os artigos como lidos?</string>
-    <string name="clear_old_articles_dialog_message">Você tem certeza que quer apagar artigos antigos?</string>
     <string name="confirm_button">Confirmar</string>
     <string name="cancel_button">Cancelar</string>
     <string name="reset_button">Reiniciar</string>

@@ -364,10 +364,10 @@ class HomeViewModel internal constructor(
         }
     }
 
-    fun markAllRead() {
+    fun markAllRead(feedFilter: FeedFilter) {
         launchAfterFlushingScrollReadState {
             feedOperationMutableState.update { FeedOperation.MarkingAllRead }
-            feedActionsRepository.markAllCurrentFeedAsRead()
+            feedActionsRepository.markAllFeedAsRead(feedFilter)
             feedOperationMutableState.update { FeedOperation.None }
             feedStateRepository.getFeeds()
         }
@@ -413,10 +413,20 @@ class HomeViewModel internal constructor(
         }
     }
 
-    fun deleteOldFeedItems() {
+    fun deleteOldFeedItems(feedFilter: FeedFilter) {
+        if (feedFilter is FeedFilter.Bookmarks) return
         launchAfterFlushingScrollReadState {
             feedOperationMutableState.update { FeedOperation.Deleting }
-            feedActionsRepository.deleteOldFeeds()
+            feedActionsRepository.deleteOldFeeds(feedFilter)
+            feedOperationMutableState.update { FeedOperation.None }
+        }
+    }
+
+    fun deleteOldFeedItemsFromAllFeeds() {
+        launchAfterFlushingScrollReadState {
+            feedOperationMutableState.update { FeedOperation.Deleting }
+            // Read applies no feed, category or hidden-feed predicate to old-item deletion
+            feedActionsRepository.deleteOldFeeds(FeedFilter.Read)
             feedOperationMutableState.update { FeedOperation.None }
         }
     }

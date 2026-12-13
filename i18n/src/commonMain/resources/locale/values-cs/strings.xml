@@ -205,8 +205,6 @@
     <string name="add_word_placeholder">Přidat slovo</string>
     <string name="blocked_words_empty_state">Žádná zablokovaná slova</string>
     <string name="blocked_words_description">Články obsahující tato slova v názvu nebo popisu budou skryty.</string>
-    <string name="mark_all_read_dialog_message">Přejete si skutečně označit všechny články jako přečtené?</string>
-    <string name="clear_old_articles_dialog_message">Přejete si skutečně odstranit staré články?</string>
     <string name="confirm_button">Potvrdit</string>
     <string name="cancel_button">Zrušit</string>
     <string name="about_menu_faq">FAQ (často kladené dotazy)</string>
@@ -546,7 +544,6 @@
     <string name="blocked_word_refreshing">Aktualizace článků…</string>
     <string name="blocked_word_added">Bylo přidáno blokované slovo.</string>
     <string name="blocked_word_removed">Blokované slovo bylo odstraněno.</string>
-    <string name="mark_all_bookmarks_read_dialog_message">Opravdu chcete označit všechny články v záložkách jako přečtené?</string>
     <string name="remove_bookmark_dialog_message">Opravdu chcete tento článek odstranit ze záložek?</string>
     <string name="article_report_action">Nahlásit nefunkční článek</string>
     <string name="article_report_disclosure">Chcete odeslat vývojáři odkaz na tento článek, verzi aplikace a verzi operačního systému? Obsah článku ani údaje o účtu nebudou odeslány.</string>

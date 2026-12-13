@@ -206,8 +206,6 @@
     <string name="add_word_placeholder">Добавить слово</string>
     <string name="blocked_words_empty_state">Пока нет заблокированных слов</string>
     <string name="blocked_words_description">Статьи, содержащие эти слова в заголовке или описании, будут скрыты.</string>
-    <string name="mark_all_read_dialog_message">Вы уверены, что хотите отметить все статьи прочитанными?</string>
-    <string name="clear_old_articles_dialog_message">Вы уверены, что хотите удалить старые статьи?</string>
     <string name="confirm_button">Подтвердить</string>
     <string name="cancel_button">Отменить</string>
     <string name="settings_save_reader_mode_content">Сохранять открытые статьи для чтения офлайн</string>
@@ -582,7 +580,6 @@
     <string name="blocked_word_refreshing">Обновление статей…</string>
     <string name="blocked_word_added">Заблокированное слово добавлено.</string>
     <string name="blocked_word_removed">Заблокированное слово удалено.</string>
-    <string name="mark_all_bookmarks_read_dialog_message">Вы уверены, что хотите отметить все статьи в закладках как прочитанные?</string>
     <string name="remove_bookmark_dialog_message">Вы уверены, что хотите удалить эту статью из закладок?</string>
     <string name="settings_clear_data_title">Очистить данные</string>
     <string name="article_report_action">Сообщить о сломанной статье</string>

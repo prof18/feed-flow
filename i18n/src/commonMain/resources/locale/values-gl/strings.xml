@@ -206,8 +206,6 @@
     <string name="blocked_words_empty_state">Non tes palabras bloqueadas</string>
     <string name="blocked_words_description">Os artigos que conteñan estas palabras no título ou descrición estarán ocultos.</string>
     <string name="reader_mode_comments_button_content_description">Abrir comentarios</string>
-    <string name="mark_all_read_dialog_message">Tes certeza de querer marcar todos os artigos como lidos?</string>
-    <string name="clear_old_articles_dialog_message">Tes certeza de querer eliiminar todos os artigos antigos?</string>
     <string name="confirm_button">Confirmar</string>
     <string name="cancel_button">Cancelar</string>
     <string name="settings_save_reader_mode_content">Gardar contido do artigo ao abrir para lectura sen conexión</string>
@@ -401,6 +399,5 @@
     <string name="support_paywall_title">Axuda a FeedFlow 💙</string>
     <string name="support_purchase_thank_you_title">Es moi amable! 🎉</string>
     <string name="support_purchase_thank_you_message">A túa aportación permite que FeedFlow siga mellorando 💙 Grazas por apoiar o desenvolvemento, as melloras incorporadas e arranxo de problemas. 🙏</string>
-    <string name="mark_all_bookmarks_read_dialog_message">Tes certeza de querer marcar todos os artigos marcados como lidos?</string>
     <string name="remove_bookmark_dialog_message">Tes certeza de querer eliminar este artigo dos Marcadores?</string>
 </resources>

@@ -205,8 +205,6 @@
     <string name="add_word_placeholder">Szó hozzáadása</string>
     <string name="blocked_words_empty_state">Még nincsenek letiltott szavak</string>
     <string name="blocked_words_description">Azok a cikkek, amelyek a címükben vagy a leírásukban tartalmazzák ezeket a szavakat, el lesznek rejtve.</string>
-    <string name="mark_all_read_dialog_message">Biztosan meg szeretné jelölni az összes cikket olvasottként?</string>
-    <string name="clear_old_articles_dialog_message">Biztosan törölni szeretné a régi cikkeket?</string>
     <string name="confirm_button">Megerősítés</string>
     <string name="cancel_button">Mégse</string>
     <string name="reader_mode_comments_button_content_description">Megjegyzések megnyitása</string>
@@ -507,7 +505,6 @@
     <string name="blocked_word_refreshing">Cikkek frissítése…</string>
     <string name="blocked_word_added">Blokkolt szó hozzáadva.</string>
     <string name="blocked_word_removed">Blokkolt szó eltávolítva.</string>
-    <string name="mark_all_bookmarks_read_dialog_message">Biztosan olvasottnak jelölöd az összes könyvjelzőhöz adott cikket?</string>
     <string name="remove_bookmark_dialog_message">Biztosan eltávolítod a Könyjelzők közül a cikket?</string>
     <string name="reset_button">Újraindítás</string>
     <string name="article_report_action">Hibás cikk jelentése</string>

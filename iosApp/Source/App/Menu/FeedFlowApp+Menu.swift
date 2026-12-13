@@ -28,7 +28,6 @@ extension FeedFlowApp {
             Button(feedFlowStrings.clearOldArticlesButton) {
                 NotificationCenter.default.post(name: .feedFlowClearOldArticles, object: nil)
             }
-            .keyboardShortcut("d", modifiers: [.command, .shift])
         }
 
         CommandMenu(feedFlowStrings.feedsTitle) {

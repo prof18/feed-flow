@@ -331,8 +331,6 @@
     <string name="blocked_words_description">Artykuły zawierające te słowa w tytule lub opisie zostaną ukryte.</string>
     <string name="feed_suggestions_title">Propozycje kanałów</string>
     <string name="feed_suggestions_description">Przeglądaj i dodawaj kanały do swojej kolekcji</string>
-    <string name="mark_all_read_dialog_message">Czy na pewno chcesz oznaczyć wszystkie artykuły jako przeczytane?</string>
-    <string name="clear_old_articles_dialog_message">Czy na pewno chcesz usunąć stare artykuły?</string>
     <string name="confirm_button">Potwierdź</string>
     <string name="cancel_button">Anuluj</string>
     <string name="reset_button">Zresetuj</string>

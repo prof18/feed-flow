@@ -47,12 +47,14 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
+import com.prof18.feedflow.core.model.FeedFilter
 import com.prof18.feedflow.core.model.FeedSource
 import com.prof18.feedflow.desktop.ui.LocalFeedFlowStrings
 import com.prof18.feedflow.desktop.ui.components.ConfirmationDialog
 import com.prof18.feedflow.desktop.ui.components.DesktopDesignTokens
 import com.prof18.feedflow.desktop.ui.components.DesktopPopupMenu
 import com.prof18.feedflow.desktop.ui.components.DesktopPopupMenuEntry
+import com.prof18.feedflow.desktop.ui.components.MarkAllReadDialog
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.toImmutableList
 import org.jetbrains.jewel.foundation.theme.JewelTheme
@@ -85,6 +87,7 @@ internal fun DesktopFeedSourceDrawerItem(
     var showFeedMenu by remember(feedSource.id) { mutableStateOf(false) }
     var menuPositionInWindow by remember(feedSource.id) { mutableStateOf<Offset?>(null) }
     var showDeleteDialog by remember(feedSource.id) { mutableStateOf(false) }
+    var markAllReadFilter by remember(feedSource.id) { mutableStateOf<FeedFilter?>(null) }
     var itemPosition by remember(feedSource.id) { mutableStateOf(Offset.Zero) }
     val strings = LocalFeedFlowStrings.current
     val itemShape = drawerItemVisualStyle.itemShape
@@ -94,7 +97,7 @@ internal fun DesktopFeedSourceDrawerItem(
         feedSource = feedSource,
         unreadCount = unreadCount,
         websiteUrl = websiteUrl,
-        onMarkAllRead = { onMarkAllReadForFeedSourceClick(feedSource) },
+        onMarkAllRead = { markAllReadFilter = FeedFilter.Source(feedSource) },
         onOpenWebsite = onOpenWebsite,
         onEditFeed = { onEditFeedClick(feedSource) },
         onChangeCategory = { onChangeFeedCategoryClick(feedSource) },
@@ -194,6 +197,11 @@ internal fun DesktopFeedSourceDrawerItem(
             destructive = true,
         )
     }
+    MarkAllReadDialog(
+        feedFilter = markAllReadFilter,
+        onDismiss = { markAllReadFilter = null },
+        onConfirm = { onMarkAllReadForFeedSourceClick(feedSource) },
+    )
 }
 
 private fun feedSourceBackground(

@@ -278,8 +278,6 @@
     <string name="blocked_words_description">Gli articoli che contengono queste parole nel titolo o nella descrizione saranno nascosti.</string>
     <string name="feed_suggestions_title">Suggerimenti feed</string>
     <string name="feed_suggestions_description">Sfoglia e aggiungi feed alla tua collezione</string>
-    <string name="mark_all_read_dialog_message">Sei sicuro di voler segnare tutti gli articoli come letti?</string>
-    <string name="clear_old_articles_dialog_message">Sei sicuro di voler eliminare i vecchi articoli?</string>
     <string name="confirm_button">Conferma</string>
     <string name="cancel_button">Annulla</string>
     <string name="reset_button">Ripristina</string>
@@ -399,7 +397,6 @@
     <string name="server_account_replace_and_connect_button">Sostituisci e connetti</string>
     <string name="feed_already_exists_message">%s è già presente nei tuoi feed.</string>
     <string name="feed_fetch_refused_error">Impossibile raggiungere questo feed. Il sito potrebbe bloccare i lettori RSS. Riprova più tardi.</string>
-    <string name="mark_all_bookmarks_read_dialog_message">Sei sicuro di voler contrassegnare come letti tutti gli articoli salvati nei segnalibri?</string>
     <string name="remove_bookmark_dialog_message">Sei sicuro di voler rimuovere questo articolo dai segnalibri?</string>
     <string name="settings_force_english">Forza inglese</string>
     <string name="settings_force_english_description">Utilizza l\'inglese per l\'interfaccia dell\'apparato invece della lingua del dispositivo.</string>

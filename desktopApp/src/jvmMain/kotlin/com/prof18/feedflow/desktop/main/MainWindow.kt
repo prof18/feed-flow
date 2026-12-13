@@ -35,6 +35,7 @@ import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.ui.NavDisplay
 import com.prof18.feedflow.core.model.ArticleOpenMode
+import com.prof18.feedflow.core.model.FeedFilter
 import com.prof18.feedflow.core.model.FeedItemUrlInfo
 import com.prof18.feedflow.core.model.FeedSource
 import com.prof18.feedflow.core.model.SyncResult
@@ -73,9 +74,9 @@ import com.prof18.feedflow.desktop.ui.DesktopFeedbackState
 import com.prof18.feedflow.desktop.ui.DesktopFeedbackTone
 import com.prof18.feedflow.desktop.ui.LocalFeedFlowStrings
 import com.prof18.feedflow.desktop.ui.LocalReduceMotion
-import com.prof18.feedflow.desktop.ui.components.ConfirmationDialog
 import com.prof18.feedflow.desktop.ui.components.DesktopDesignTokens
 import com.prof18.feedflow.desktop.ui.components.FeedFlowTheme
+import com.prof18.feedflow.desktop.ui.components.MarkAllReadDialog
 import com.prof18.feedflow.desktop.ui.components.SnackbarHost
 import com.prof18.feedflow.shared.domain.feedsync.FeedSyncRepository
 import com.prof18.feedflow.shared.presentation.HomeViewModel
@@ -277,19 +278,18 @@ private fun FrameWindowScope.MainWindowContent(
     ) {
         val reduceMotionEnabled = LocalReduceMotion.current
 
-        var showMarkAllReadDialog by remember { mutableStateOf(false) }
+        val currentFeedFilter by homeViewModel.currentFeedFilter.collectAsState()
+        var pendingMarkAllReadFilter by remember(currentFeedFilter) { mutableStateOf<FeedFilter?>(null) }
         val dialogWindowNavigator = rememberDesktopDialogWindowNavigator()
 
         MarkAllReadDialog(
-            visible = showMarkAllReadDialog,
-            onDismiss = { showMarkAllReadDialog = false },
-            onConfirm = {
+            feedFilter = pendingMarkAllReadFilter,
+            onDismiss = { pendingMarkAllReadFilter = null },
+            onConfirm = { filter ->
                 desktopWorkspaceAction(
                     DesktopWorkspaceCommand.BulkAction,
                     homeViewModel::desktopWorkspaceCommandAvailability,
-                    homeViewModel::markAllRead,
-                )()
-                showMarkAllReadDialog = false
+                ) { homeViewModel.markAllRead(filter) }()
             },
         )
 
@@ -324,7 +324,6 @@ private fun FrameWindowScope.MainWindowContent(
             )
         }
 
-        val currentFeedFilter by homeViewModel.currentFeedFilter.collectAsState()
         val isSyncUploadRequired by homeViewModel.isSyncUploadRequired.collectAsState()
         val loadingState by homeViewModel.loadingState.collectAsState()
         val feedOperation by homeViewModel.feedOperationState.collectAsState()
@@ -337,7 +336,7 @@ private fun FrameWindowScope.MainWindowContent(
                 onClearOldArticles = desktopWorkspaceAction(
                     DesktopWorkspaceCommand.BulkAction,
                     homeViewModel::desktopWorkspaceCommandAvailability,
-                    homeViewModel::deleteOldFeedItems,
+                    homeViewModel::deleteOldFeedItemsFromAllFeeds,
                 ),
                 canClearOldArticles = commands.bulkActionsEnabled,
             )
@@ -454,7 +453,7 @@ private fun FrameWindowScope.MainWindowContent(
                         DesktopWorkspaceCommand.BulkAction,
                         homeViewModel::desktopWorkspaceCommandAvailability,
                     ) {
-                        showMarkAllReadDialog = true
+                        pendingMarkAllReadFilter = currentFeedFilter
                     },
                     onImportExportClick = {
                         dialogWindowNavigator.openSettings(
@@ -490,23 +489,6 @@ private fun FrameWindowScope.MainWindowContent(
                 ),
             )
         }
-    }
-}
-
-@Composable
-private fun MarkAllReadDialog(
-    visible: Boolean,
-    onDismiss: () -> Unit,
-    onConfirm: () -> Unit,
-) {
-    if (visible) {
-        ConfirmationDialog(
-            title = LocalFeedFlowStrings.current.markAllReadButton,
-            message = LocalFeedFlowStrings.current.markAllReadDialogMessage,
-            onConfirm = onConfirm,
-            onDismiss = onDismiss,
-            confirmLabel = LocalFeedFlowStrings.current.menuMarkAsRead,
-        )
     }
 }
 

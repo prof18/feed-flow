@@ -94,11 +94,11 @@ struct HomeScreen: View {
             onRefresh: { [homeViewModel] in
                 homeViewModel.refreshCurrentFilter()
             },
-            onMarkAllReadClick: { [homeViewModel] in
-                homeViewModel.markAllRead()
+            onMarkAllReadClick: { [homeViewModel] feedFilter in
+                homeViewModel.markAllRead(feedFilter: feedFilter)
             },
-            onDeleteOldFeedClick: { [homeViewModel] in
-                homeViewModel.deleteOldFeedItems()
+            onDeleteOldFeedClick: { [homeViewModel] feedFilter in
+                homeViewModel.deleteOldFeedItems(feedFilter: feedFilter)
             },
             deleteAllFeeds: { [homeViewModel] in
                 homeViewModel.deleteAllFeeds()

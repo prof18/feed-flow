@@ -74,6 +74,7 @@ import com.prof18.feedflow.core.model.FeedOrder
 import com.prof18.feedflow.core.model.NoFeedSourcesStatus
 import com.prof18.feedflow.shared.presentation.model.HomeDisplayState
 import com.prof18.feedflow.shared.presentation.model.HomeViewMenuState
+import com.prof18.feedflow.shared.presentation.model.markAllReadConfirmationTitle
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
@@ -391,30 +392,23 @@ fun AndroidHomeScreenContent(
 }
 
 @Composable
-private fun rememberMarkAllReadWithConfirmation(
+internal fun rememberMarkAllReadWithConfirmation(
     feedFilter: FeedFilter,
-    onMarkAllRead: () -> Unit,
+    onMarkAllRead: (FeedFilter) -> Unit,
 ): () -> Unit {
-    var showMarkBookmarksReadDialog by remember(feedFilter) { mutableStateOf(false) }
-    if (showMarkBookmarksReadDialog) {
+    var showMarkAllReadDialog by remember(feedFilter) { mutableStateOf(false) }
+    if (showMarkAllReadDialog) {
         val strings = LocalFeedFlowStrings.current
         ConfirmationDialog(
-            title = strings.markAllReadButton,
-            message = strings.markAllBookmarksReadDialogMessage,
-            onConfirm = onMarkAllRead,
-            onDismiss = { showMarkBookmarksReadDialog = false },
+            title = strings.markAllReadConfirmationTitle(feedFilter),
+            message = strings.markAllReadConfirmationMessage,
+            onConfirm = { onMarkAllRead(feedFilter) },
+            onDismiss = { showMarkAllReadDialog = false },
             confirmButtonText = strings.menuMarkAsRead,
+            confirmButtonTestTag = HomeToolbarE2eIds.MARK_ALL_READ_CONFIRM_BUTTON,
         )
     }
-    return remember(feedFilter, onMarkAllRead) {
-        {
-            if (feedFilter is FeedFilter.Bookmarks) {
-                showMarkBookmarksReadDialog = true
-            } else {
-                onMarkAllRead()
-            }
-        }
-    }
+    return remember(feedFilter) { { showMarkAllReadDialog = true } }
 }
 
 // Removing the loader space while scrolled away would shift the whole list,

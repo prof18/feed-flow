@@ -216,8 +216,6 @@
     <string name="add_word_placeholder">新增字眼</string>
     <string name="blocked_words_empty_state">尚無任何濾除字眼</string>
     <string name="blocked_words_description">標題或描述中包含這些字眼的文章將被隱藏。</string>
-    <string name="mark_all_read_dialog_message">是否確定要將所有文章標記為已讀？</string>
-    <string name="clear_old_articles_dialog_message">是否確定要刪除舊文章？</string>
     <string name="confirm_button">確認</string>
     <string name="cancel_button">取消</string>
     <string name="settings_clear_downloaded_articles">清除已下載的文章</string>

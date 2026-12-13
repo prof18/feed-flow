@@ -386,6 +386,11 @@ class LibraryFlowsTest {
         }
 
         flow.openSidebarMenu(ANDROID_CENTRAL)
+        flow.clickMenuItem(flow.strings.markAllReadButton)
+        flow.awaitWindow("Mark all articles in Android Central RSS Feed as read?")
+        flow.cancelDialog()
+
+        flow.openSidebarMenu(ANDROID_CENTRAL)
         flow.clickMenuItem(flow.strings.menuRemoveFromPinned)
         flow.openSidebarMenu(ANDROID_CENTRAL)
         flow.awaitText(flow.strings.menuAddToPinned)
@@ -430,6 +435,8 @@ class LibraryFlowsTest {
 
         flow.openSidebarMenu(TECHNOLOGY)
         flow.clickMenuItem(flow.strings.markAllReadButton)
+        flow.awaitWindow("Mark all articles in Technology as read?")
+        flow.confirmDialog()
         flow.clickSidebar(TECHNOLOGY)
         flow.awaitText(flow.strings.emptyFeedMessage)
     }
@@ -582,6 +589,8 @@ class LibraryFlowsTest {
         flow.clickSidebar(PINNED_FEED)
         flow.awaitText(PINNED_ARTICLE)
         flow.click(flow.scrollToText(flow.strings.markAllReadButton))
+        flow.awaitWindow("Mark all articles in Ars Technica as read?")
+        flow.confirmDialog()
         flow.awaitText(flow.strings.emptyFeedMessage)
         val (next, nextFeed) = flow.nextFeedButton()
         assertNotEquals(PINNED_FEED, nextFeed)

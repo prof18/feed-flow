@@ -206,8 +206,6 @@
     <string name="blocked_words_empty_state">Aucun mot bloqué pour le moment</string>
     <string name="blocked_words_description">Les articles contenant ces mots dans leur titre ou leur description seront cachés.</string>
     <string name="reader_mode_comments_button_content_description">Ouvrir les commentaires</string>
-    <string name="mark_all_read_dialog_message">Voulez-vous vraiment marquer tous les articles comme lus ?</string>
-    <string name="clear_old_articles_dialog_message">Voulez-vous vraiment supprimer les articles anciens ?</string>
     <string name="confirm_button">Confirmer</string>
     <string name="cancel_button">Annuler</string>
     <string name="trigger_feed_sync">Sauvegarder maintenant</string>
@@ -401,7 +399,6 @@
     <string name="settings_force_english">Forcer l\'anglais</string>
     <string name="settings_force_english_description">Utiliser l\'anglais comme langue d\'interface au lieu de la langue du système.</string>
     <string name="feed_fetch_refused_error">Impossible d\'atteindre ce flux. Le site bloque peut être les lecteurs RSS. Veuillez réessayer plus tard.</string>
-    <string name="mark_all_bookmarks_read_dialog_message">Êtes-vous sûr de vouloir marquer tous les articles sauvegardés comme lus ?</string>
     <string name="remove_bookmark_dialog_message">Êtes-vous sûr de vouloir supprimer cet articles des favoris ?</string>
     <string name="widget_preview_info">À propos de cette prévisualisation</string>
     <string name="widget_sync_disabled">Mises à jours automatiques désactivées</string>

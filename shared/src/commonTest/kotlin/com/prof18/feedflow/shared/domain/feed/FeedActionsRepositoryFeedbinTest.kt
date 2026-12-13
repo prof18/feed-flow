@@ -187,7 +187,7 @@ class FeedActionsRepositoryFeedbinTest : KoinTestBase() {
     }
 
     @Test
-    fun `markAllCurrentFeedAsRead should mark all items in current feed as read`() = runTest(testDispatcher) {
+    fun `markAllFeedAsRead should mark all items in the feed as read`() = runTest(testDispatcher) {
         setupFeedbinAccount()
         val feedSource = createFeedSource("source-1", "Test Feed")
         databaseHelper.insertFeedSourceWithCategory(feedSource)
@@ -206,7 +206,7 @@ class FeedActionsRepositoryFeedbinTest : KoinTestBase() {
         feedStateRepository.updateFeedSourceFilter(feedSource.id)
         advanceUntilIdle()
 
-        feedActionsRepository.markAllCurrentFeedAsRead()
+        feedActionsRepository.markAllFeedAsRead(FeedFilter.Source(feedSource))
         advanceUntilIdle()
 
         val dbFeedSource = databaseHelper.getFeedSource(feedSource.id)

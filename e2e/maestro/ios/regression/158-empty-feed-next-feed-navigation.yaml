@@ -29,6 +29,8 @@ appId: com.prof18.feedflow.dev
       id: article_row_e2e_article_pinned
     timeout: 10000
 - tapOn: "Mark all as read"
+- assertVisible: "Mark all articles in Ars Technica as read?"
+- tapOn: "Mark as read"
 - assertVisible: "Nothing else to read here!"
 
 # The NextFeedButton renders below Refresh feeds / Open another feed with

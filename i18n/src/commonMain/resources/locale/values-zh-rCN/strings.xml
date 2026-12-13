@@ -205,8 +205,6 @@
     <string name="add_word_placeholder">添加词</string>
     <string name="blocked_words_empty_state">尚无屏蔽词</string>
     <string name="blocked_words_description">标题或描述中包含这些词的文章将被隐藏。</string>
-    <string name="mark_all_read_dialog_message">确定要将所有文章标记为已读吗？</string>
-    <string name="clear_old_articles_dialog_message">确定要删除旧文章吗？</string>
     <string name="confirm_button">确认</string>
     <string name="cancel_button">取消</string>
     <string name="reader_mode_comments_button_content_description">打开评论</string>
@@ -399,7 +397,6 @@
     <string name="server_account_replace_local_message">连接会将当前存储在此设备上的订阅源替换为来自服务器的订阅源。稍后断开连接不会恢复本地订阅源。如果要保留副本，请先将其导出为 OPML 格式。</string>
     <string name="feed_already_exists_message">%s 已在您的订阅源中。</string>
     <string name="feed_fetch_refused_error">无法访问此订阅源。该网站可能正在屏蔽 RSS 阅读器。请稍后重试。</string>
-    <string name="mark_all_bookmarks_read_dialog_message">确定要将所有已加书签的文章标记为已读吗？</string>
     <string name="remove_bookmark_dialog_message">确定要将此文章从书签中移除吗？</string>
     <string name="settings_force_english">强制使用英语</string>
     <string name="settings_force_english_description">应用界面使用英语，而不是设备语言。</string>

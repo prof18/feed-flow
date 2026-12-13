@@ -1086,7 +1086,7 @@ class HomeViewModelTest : KoinTestBase() {
         viewModel.feedOperationState.test {
             assertEquals(FeedOperation.None, awaitItem())
 
-            viewModel.markAllRead()
+            viewModel.markAllRead(FeedFilter.Timeline)
             assertEquals(FeedOperation.MarkingAllRead, awaitItem())
             assertEquals(FeedOperation.None, awaitItem())
         }
@@ -1117,7 +1117,7 @@ class HomeViewModelTest : KoinTestBase() {
             viewModel.onFeedFilterSelected(FeedFilter.Bookmarks)
             advanceUntilIdle()
 
-            viewModel.markAllRead()
+            viewModel.markAllRead(FeedFilter.Bookmarks)
             advanceUntilIdle()
 
             val items = getDbItems().associateBy { it.url_hash }
@@ -1430,13 +1430,114 @@ class HomeViewModelTest : KoinTestBase() {
 
         viewModel.feedOperationState.test {
             awaitItem()
-            viewModel.deleteOldFeedItems()
+            viewModel.deleteOldFeedItems(FeedFilter.Timeline)
             assertEquals(FeedOperation.Deleting, awaitItem())
             assertEquals(FeedOperation.None, awaitItem())
         }
 
         val dbItems = getDbItems().map { it.url_hash }
         assertEquals(listOf("item-new"), dbItems)
+    }
+
+    @Test
+    fun `deleteOldFeedItems does nothing for Bookmarks`() = runTest(testDispatcher) {
+        val source = createFeedSource(id = "source-1", title = "Source 1")
+        insertFeedSources(source)
+        val now = Clock.System.now().toEpochMilliseconds()
+        databaseHelper.insertFeedItems(
+            listOf(buildFeedItem("item-old", "Old", now - 8.days.inWholeMilliseconds, source)),
+            lastSyncTimestamp = 0,
+        )
+
+        val viewModel = getViewModel()
+        advanceUntilIdle()
+        viewModel.deleteOldFeedItems(FeedFilter.Bookmarks)
+        advanceUntilIdle()
+
+        assertEquals(listOf("item-old"), getDbItems(FeedFilter.Source(source)).map { it.url_hash })
+    }
+
+    @Test
+    fun `markAllRead uses the passed filter instead of the selected one`() = runTest(testDispatcher) {
+        val (categoryA, categoryB) = insertTwoCategorySources()
+
+        val viewModel = getViewModel()
+        advanceUntilIdle()
+        viewModel.onFeedFilterSelected(FeedFilter.Category(categoryB))
+        advanceUntilIdle()
+
+        viewModel.markAllRead(FeedFilter.Category(categoryA))
+        advanceUntilIdle()
+
+        assertTrue(getDbItems(FeedFilter.Category(categoryA)).all { it.is_read })
+        assertTrue(getDbItems(FeedFilter.Category(categoryB)).none { it.is_read })
+    }
+
+    @Test
+    fun `deleteOldFeedItems uses the passed filter instead of the selected one`() = runTest(testDispatcher) {
+        val (categoryA, categoryB) = insertTwoCategorySources()
+
+        val viewModel = getViewModel()
+        advanceUntilIdle()
+        viewModel.onFeedFilterSelected(FeedFilter.Category(categoryB))
+        advanceUntilIdle()
+
+        viewModel.deleteOldFeedItems(FeedFilter.Category(categoryA))
+        advanceUntilIdle()
+
+        assertEquals(listOf("a-new"), getDbItems(FeedFilter.Category(categoryA)).map { it.url_hash })
+        assertEquals(
+            setOf("b-old", "b-new"),
+            getDbItems(FeedFilter.Category(categoryB)).map { it.url_hash }.toSet(),
+        )
+    }
+
+    @Test
+    fun `deleteOldFeedItemsFromAllFeeds ignores the selected filter`() = runTest(testDispatcher) {
+        val (categoryA, categoryB) = insertTwoCategorySources()
+        databaseHelper.insertFeedSourcePreference(
+            feedSourceId = "source-b",
+            articleOpenMode = ArticleOpenMode.DEFAULT,
+            isHidden = true,
+            isPinned = false,
+            isNotificationEnabled = false,
+            isHideImagesEnabled = false,
+        )
+
+        val viewModel = getViewModel()
+        advanceUntilIdle()
+        viewModel.onFeedFilterSelected(FeedFilter.Category(categoryA))
+        advanceUntilIdle()
+
+        viewModel.feedOperationState.test {
+            awaitItem()
+            viewModel.deleteOldFeedItemsFromAllFeeds()
+            assertEquals(FeedOperation.Deleting, awaitItem())
+            assertEquals(FeedOperation.None, awaitItem())
+        }
+
+        assertEquals(listOf("a-new"), getDbItems(FeedFilter.Category(categoryA)).map { it.url_hash })
+        assertEquals(listOf("b-new"), getDbItems(FeedFilter.Category(categoryB)).map { it.url_hash })
+    }
+
+    private suspend fun insertTwoCategorySources(): Pair<FeedSourceCategory, FeedSourceCategory> {
+        val categoryA = FeedSourceCategory(id = "category-a", title = "A")
+        val categoryB = FeedSourceCategory(id = "category-b", title = "B")
+        val sourceA = createFeedSource(id = "source-a", title = "Source A", category = categoryA)
+        val sourceB = createFeedSource(id = "source-b", title = "Source B", category = categoryB)
+        insertFeedSources(sourceA, sourceB)
+        val now = Clock.System.now().toEpochMilliseconds()
+        val old = now - 8.days.inWholeMilliseconds
+        databaseHelper.insertFeedItems(
+            listOf(
+                buildFeedItem("a-old", "A old", old, sourceA),
+                buildFeedItem("a-new", "A new", now, sourceA),
+                buildFeedItem("b-old", "B old", old, sourceB),
+                buildFeedItem("b-new", "B new", now, sourceB),
+            ),
+            lastSyncTimestamp = 0,
+        )
+        return categoryA to categoryB
     }
 
     @Test

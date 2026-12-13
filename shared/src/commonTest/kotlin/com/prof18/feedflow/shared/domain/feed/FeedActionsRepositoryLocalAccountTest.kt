@@ -204,7 +204,7 @@ class FeedActionsRepositoryLocalAccountTest : KoinTestBase() {
     }
 
     @Test
-    fun `markAllCurrentFeedAsRead marks pending notifications as sent`() = runTest(testDispatcher) {
+    fun `markAllFeedAsRead marks pending notifications as sent`() = runTest(testDispatcher) {
         val feedSource = createFeedSource("source-1", "Test Feed")
         databaseHelper.insertFeedSourceWithCategory(feedSource)
         databaseHelper.updateNotificationEnabledStatus(feedSource.id, true)
@@ -219,7 +219,7 @@ class FeedActionsRepositoryLocalAccountTest : KoinTestBase() {
 
         assertTrue(databaseHelper.getFeedSourceToNotify().isNotEmpty())
 
-        feedActionsRepository.markAllCurrentFeedAsRead()
+        feedActionsRepository.markAllFeedAsRead(FeedFilter.Source(feedSource))
         advanceUntilIdle()
 
         val updatedItems = databaseHelper.getFeedItems(

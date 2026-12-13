@@ -27,8 +27,6 @@ struct SidebarDrawer: View {
         Deps.shared.getChangeFeedCategoryViewModel()
     )
 
-    @State private var showMarkAllReadDialog = false
-    @State private var showClearOldArticlesDialog = false
     @State private var expandedCategoryIds: Set<String> = []
     @State private var showDeleteCategoryDialog = false
     @State private var categoryToDelete: FeedSourceCategory?
@@ -40,14 +38,13 @@ struct SidebarDrawer: View {
     @State private var feedToDelete: FeedSource?
     @State private var showDeleteAllFeedsDialog = false
     @State private var categoryToDeleteAllFeeds: FeedSourceCategory?
+    @State private var pendingMarkAllReadFilter: FeedFilter?
 
     let navDrawerState: NavDrawerState
     // The sidebar column reports a compact size class even when the split view shows it next to the detail,
     // so the caller passes the split view's own layout.
     let isCompactPhone: Bool
     let onFeedFilterSelected: (FeedFilter) -> Void
-    let onMarkAllReadClick: () -> Void
-    let onDeleteOldFeedClick: () -> Void
     let deleteAllFeeds: () -> Void
     let onShowSettingsClick: () -> Void
     let onAddFeedClick: () -> Void
@@ -155,22 +152,24 @@ struct SidebarDrawer: View {
                     .accessibilityIdentifier(FeedSuggestionsIds.menuButton)
                 }
             }
-            .alert(feedFlowStrings.markAllReadButton, isPresented: $showMarkAllReadDialog) {
-                Button(feedFlowStrings.cancelButton, role: .cancel) {}
-                Button(feedFlowStrings.menuMarkAsRead) {
-                    onMarkAllReadClick()
+            .confirmationDialog(
+                title: pendingMarkAllReadFilter.map {
+                    BulkActionConfirmationsKt.markAllReadConfirmationTitle(feedFlowStrings, feedFilter: $0)
+                } ?? "",
+                message: feedFlowStrings.markAllReadConfirmationMessage,
+                confirmLabel: feedFlowStrings.menuMarkAsRead,
+                isPresented: Binding(
+                    get: { pendingMarkAllReadFilter != nil },
+                    set: { isPresented in
+                        if !isPresented {
+                            pendingMarkAllReadFilter = nil
+                        }
+                    }
+                ),
+                onConfirm: { [pendingMarkAllReadFilter] in
+                    confirmMarkAllRead(pendingMarkAllReadFilter)
                 }
-            } message: {
-                Text(feedFlowStrings.markAllReadDialogMessage)
-            }
-            .alert(feedFlowStrings.clearOldArticlesButton, isPresented: $showClearOldArticlesDialog) {
-                Button(feedFlowStrings.cancelButton, role: .cancel) {}
-                Button(feedFlowStrings.deleteFeed, role: .destructive) {
-                    onDeleteOldFeedClick()
-                }
-            } message: {
-                Text(feedFlowStrings.clearOldArticlesDialogMessage)
-            }
+            )
             .background(
                 DeleteCategoryDialog(
                     isPresented: $showDeleteCategoryDialog,
@@ -228,6 +227,18 @@ struct SidebarDrawer: View {
     func requestCategoryChange(for feedSource: FeedSource) {
         categoryVMStoreOwner.instance.loadFeedSource(feedSource: feedSource)
         showChangeCategorySheet = true
+    }
+
+    func requestMarkAllRead(_ feedFilter: FeedFilter) {
+        pendingMarkAllReadFilter = feedFilter
+    }
+
+    private func confirmMarkAllRead(_ feedFilter: FeedFilter?) {
+        if let source = feedFilter as? FeedFilter.Source {
+            onMarkAllReadForFeedSource(source.feedSource)
+        } else if let category = feedFilter as? FeedFilter.Category {
+            onMarkAllReadForCategory(category.feedCategory)
+        }
     }
 
     func requestFeedDeletion(_ feedSource: FeedSource) {

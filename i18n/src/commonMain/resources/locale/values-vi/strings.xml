@@ -205,8 +205,6 @@
     <string name="add_word_placeholder">Thêm từ</string>
     <string name="blocked_words_empty_state">Chưa lọc từ khóa nào</string>
     <string name="blocked_words_description">Những bài viết có chứa từ khóa này trong tựa đề hoặc mô tả sẽ bị ẩn.</string>
-    <string name="mark_all_read_dialog_message">Bạn có chắc muốn đánh dấu tất cả bài viết là đã đọc?</string>
-    <string name="clear_old_articles_dialog_message">Bạn có chắc muốn xóa những bài viết cũ?</string>
     <string name="confirm_button">Xác nhận</string>
     <string name="cancel_button">Hủy bỏ</string>
     <string name="reader_mode_comments_button_content_description">Mở bình luận</string>
@@ -399,7 +397,6 @@
     <string name="support_purchase_thank_you_message">Tiền ủng hộ của bạn giúp FeedFlow tiếp tục phát triển 💙 Cảm ơn bạn đã hỗ trợ quá trình phát triển không ngừng, cải tiến chu đáo và sửa lỗi. 🙏</string>
     <string name="feed_already_exists_message">%s đã có sẵn trong nguồn tin của bạn.</string>
     <string name="feed_fetch_refused_error">Không thể truy cập nguồn tin này. Trang web có thể đang chặn các trình đọc RSS. Vui lòng thử lại sau.</string>
-    <string name="mark_all_bookmarks_read_dialog_message">Bạn có chắc muốn đánh dấu tất cả các bài viết đã lưu là đã đọc?</string>
     <string name="remove_bookmark_dialog_message">Bạn có chắc muốn xóa bài viết này khỏi mục Đã lưu?</string>
     <string name="settings_force_english">Dùng Tiếng Anh</string>
     <string name="settings_force_english_description">Dùng tiếng Anh cho giao diện ứng dụng thay vì ngôn ngữ của thiết bị.</string>

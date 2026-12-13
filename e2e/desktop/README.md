@@ -53,7 +53,7 @@ The app reads these properties only in debug builds. A passing test deletes its 
 - The database error window that replaces the main window when the database stops working after startup (storage lost, corruption) has no flow. The database runs in WAL mode, so the connections the app already holds keep working after its data folder is moved or locked; only a write on a thread without a connection fails, and the app's IO threads stay busy (image loading, live queries), so a flow cannot make the next write open a new connection. A moved folder is also recreated by the app, after which SQLite opens a fresh empty database instead of failing. `DatabaseFailureUncaughtHandlerTest` covers which failures open it, including a real driver whose folder was deleted.
 - Article images are inside the clickable row, whose merged semantics drop the image test tags (`article_image_*`), so flows cannot assert that an image is shown or hidden; SM-009 checks the persisted setting instead.
 - SM-004: removing a bookmark from the reader toolbar has no confirmation on desktop (`removeBookmarkDialogMessage` has no desktop caller).
-- SM-005: the article list's footer "Mark all as read" button acts without a confirmation; the confirmation belongs to the Feed menu entry, which Spectre cannot reach.
+- SM-005: the article list's footer "Mark all as read" button asks first with the scoped title, like the Feed menu entry; the flow confirms through the footer, because Spectre cannot reach the Feed menu.
 - SM-007: the desktop reader has no "Listen to article" action (`readerModeTtsListen` has no desktop caller), and the long-press tooltip step is an Android gesture.
 - REG-101: the Add feed window stays open after a successful add, ready for the next feed, and its Cancel button becomes Done; the flow closes it with Done.
 - REG-104, REG-129, REG-131, REG-183: desktop has no feed list screen and no article-list "more" menu, so Feed settings opens from the sidebar feed menu. REG-104 does not cover the fetch-failed warning, which no seed profile provides.
@@ -67,7 +67,7 @@ The app reads these properties only in debug builds. A passing test deletes its 
 - REG-109: the feed order is changed in Settings → Feed list → Sort by Date; desktop has no home "Sort & filter" menu.
 - DSK-006: Jewel's Markdown renderer exposes an inline image to accessibility by its Markdown source (`![alt](url)`), so the flow finds the image by its alt text in a node of its own; it cannot check that the image loaded.
 - REG-163: the row merges its title and image into one node, so the flow checks every RTL row renders; it cannot compare image and title positions.
-- REG-169: the Bookmarks footer's Mark all as read acts without the bookmarks-specific confirmation, which belongs to the Feed menu entry.
+- REG-169: the Bookmarks footer has no Mark all as read button; marking bookmarks read is left to the Feed menu entry, which Spectre cannot reach, so the flow only checks the button is absent.
 - REG-184: the large-content articles point at e2e.feedflow.local, so the reader shows "Unable to parse article"; the flow follows the selected row.
 - REG-121: the Reading pane has no Browser row; desktop opens links in the system default browser.
 - REG-123: the Android-only background refresh Wi-Fi and charging restrictions are skipped.

@@ -36,11 +36,14 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.PopupProperties
 import com.prof18.feedflow.android.feedsourcelist.FeedSourceMenuItems
+import com.prof18.feedflow.android.ui.components.ConfirmationDialog
 import com.prof18.feedflow.android.ui.components.DeleteFeedSourceDialog
 import com.prof18.feedflow.android.ui.feedsourcelist.singleAndLongClickModifier
 import com.prof18.feedflow.android.ui.style.Spacing
 import com.prof18.feedflow.android.ui.utils.LocalFeedFlowStrings
+import com.prof18.feedflow.core.model.FeedFilter
 import com.prof18.feedflow.core.model.FeedSource
+import com.prof18.feedflow.shared.presentation.model.markAllReadConfirmationTitle
 
 @Composable
 internal fun AndroidFeedSourceDrawerItem(
@@ -62,6 +65,7 @@ internal fun AndroidFeedSourceDrawerItem(
 ) {
     var showFeedMenu by remember { mutableStateOf(false) }
     var showDeleteDialog by remember { mutableStateOf(false) }
+    var showMarkAllReadDialog by remember(feedSource.id) { mutableStateOf(false) }
     val itemShape = drawerItemVisualStyle.itemShape
     val itemColors = drawerItemColors(drawerItemVisualStyle)
 
@@ -160,7 +164,7 @@ internal fun AndroidFeedSourceDrawerItem(
                     onTogglePin = { onPinFeedClick(feedSource) },
                     onDelete = { showDeleteDialog = true },
                     onMarkAllRead = if (unreadCount > 0) {
-                        { onMarkAllReadForFeedSourceClick(feedSource) }
+                        { showMarkAllReadDialog = true }
                     } else {
                         null
                     },
@@ -175,6 +179,17 @@ internal fun AndroidFeedSourceDrawerItem(
                         showDeleteDialog = false
                     },
                     onDismiss = { showDeleteDialog = false },
+                )
+            }
+
+            if (showMarkAllReadDialog) {
+                val strings = LocalFeedFlowStrings.current
+                ConfirmationDialog(
+                    title = strings.markAllReadConfirmationTitle(FeedFilter.Source(feedSource)),
+                    message = strings.markAllReadConfirmationMessage,
+                    onConfirm = { onMarkAllReadForFeedSourceClick(feedSource) },
+                    onDismiss = { showMarkAllReadDialog = false },
+                    confirmButtonText = strings.menuMarkAsRead,
                 )
             }
         }

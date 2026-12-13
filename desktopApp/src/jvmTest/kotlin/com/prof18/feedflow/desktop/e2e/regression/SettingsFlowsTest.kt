@@ -1,5 +1,6 @@
 package com.prof18.feedflow.desktop.e2e.regression
 
+import com.prof18.feedflow.core.model.FeedFilter
 import com.prof18.feedflow.desktop.e2e.harness.DesktopE2eRule
 import com.prof18.feedflow.desktop.e2e.harness.Flow
 import com.prof18.feedflow.desktop.e2e.harness.SEED_NEWEST_TITLE
@@ -23,6 +24,7 @@ import com.prof18.feedflow.desktop.e2e.harness.sidebarRow
 import com.prof18.feedflow.desktop.e2e.harness.switchIn
 import com.prof18.feedflow.desktop.e2e.harness.typeIntoFocused
 import com.prof18.feedflow.i18n.ItFeedFlowStrings
+import com.prof18.feedflow.shared.presentation.model.clearOldArticlesConfirmationTitle
 import org.junit.Rule
 import org.junit.Test
 import kotlin.test.assertFalse
@@ -203,8 +205,9 @@ class SettingsFlowsTest {
         flow.choose(SETTINGS(flow), flow.strings.settingsReadArticlesTitle, flow.strings.settingsReadArticlesKeep)
         flow.clickIn(SETTINGS(flow), flow.strings.settingsStorage)
         flow.clickSettingsButton(flow.strings.clearOldArticlesButton)
-        flow.awaitTextIn(flow.dialogTitle(), flow.strings.clearOldArticlesDialogMessage, exact = false)
-        flow.cancelDialog(flow.dialogTitle())
+        val clearOldTitle = flow.strings.clearOldArticlesConfirmationTitle(FeedFilter.Read)
+        flow.awaitWindow(clearOldTitle)
+        flow.cancelDialog(clearOldTitle)
         flow.closeWindow(SETTINGS(flow))
         flow.scrollToText(OLD_ARTICLE_TITLE)
         flow.scrollToText(SEED_READ_TITLE)

@@ -39,7 +39,6 @@
     <string name="icloud_sync_description">Yhdistä iCloud -tilisi, jotta syötteiden tilaukset, kategoriat sekä luetut ja kirjanmerkkeihin tallennetut artikkelit synkronoituvat iOS-, iPadOS- ja macOS -laitteiden välillä. Tiedot tallennetaan sovelluskohtaiseen kansioon joten FeedFlow ei ole pääse mihinkään tiedostoihisi</string>
     <string name="marking_all_read_dialog_title">Merkitään kaikki luetuksi...</string>
     <string name="article_bookmarked_content_description">Lisätty kirjanmerkkeihin</string>
-    <string name="mark_all_read_dialog_message">Oletko varma, että haluat merkitä kaikki artikkelit luetuksi?</string>
     <string name="feed_added_message">Syöte %s lisätty</string>
     <string name="feeds_import_done_message">Tuonti valmis</string>
     <string name="export_started_message">Generoidaan vientitiedostoa</string>

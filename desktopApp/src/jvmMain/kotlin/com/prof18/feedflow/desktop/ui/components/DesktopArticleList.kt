@@ -452,14 +452,15 @@ private fun ArticleFooter(
     onNavigateNext: () -> Unit,
     markAllAsReadEnabled: Boolean,
 ) {
-    if (currentFeedFilter is FeedFilter.Read && !showNextFeedButton) return
+    val showsMarkAllRead = currentFeedFilter !is FeedFilter.Read && currentFeedFilter !is FeedFilter.Bookmarks
+    if (!showsMarkAllRead && !showNextFeedButton) return
     val wrappingStyle = rememberWrappingOutlinedButtonStyle()
     Column(
         modifier = Modifier.fillMaxWidth().padding(vertical = 16.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        if (currentFeedFilter !is FeedFilter.Read) {
+        if (showsMarkAllRead) {
             OutlinedButton(
                 onClick = markAllAsRead,
                 enabled = markAllAsReadEnabled,

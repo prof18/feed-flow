@@ -162,7 +162,6 @@
     <string name="about_menu_faq">BUJ (Biežāk uzdotie jautājumi)</string>
     <string name="widget_latest_items">Visjaunākie raksti</string>
     <string name="no_feeds_found_message">Nav atrasta neviena ziņu plūsma. Lūdzu, pievienojiet jaunu ziņu plūsmu!</string>
-    <string name="clear_old_articles_dialog_message">Vai tiešām vēlaties izdzēst vecos rakstus?</string>
     <string name="widget_configuration_confirm">Pievienot logrīku</string>
     <string name="settings_notifications_permission_request_button">Pieprasīt atļauju</string>
     <string name="delete_feed_button">Dzēst ziņu plūsmu</string>
@@ -295,6 +294,5 @@
     <string name="widget_content_bookmarks_description">Jūsu saglabāto rakstu kolekcija</string>
     <string name="desktop_accounts_backup_description">Dublē ziņu plūsmas, rakstu lasīšanas statusus un saglabāto rakstu kolekciju.</string>
     <string name="remove_bookmark_dialog_message">Vai tiešām vēlaties noņemt šo rakstu no saglabātajiem rakstiem?</string>
-    <string name="mark_all_bookmarks_read_dialog_message">Vai tiešām vēlaties visus saglabātos rakstus atzīmēt kā lasītus?</string>
     <string name="account_disconnect_server_message">Ziņu plūsmas, raksti, saglabātie raksti un rakstu lasīšanas statuss tiks noņemti no šīs ierīces. Jūsu konts serverī netiks mainīts, un, atkārtoti izveidojot savienojumu, dati tiks lejupielādēti no jauna. Ziņu plūsmas, kas tika aizstātas savienojuma laikā, netiks atjaunotas.</string>
 </resources>

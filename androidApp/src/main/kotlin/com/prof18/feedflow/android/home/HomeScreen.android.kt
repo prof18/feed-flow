@@ -192,7 +192,7 @@ internal fun HomeScreen(
         context,
     ) {
         FeedListActions(
-            onClearOldArticlesClicked = { homeViewModel.deleteOldFeedItems() },
+            onClearOldArticlesClicked = homeViewModel::deleteOldFeedItems,
             onDeleteDatabaseClick = { homeViewModel.deleteAllFeeds() },
             refreshData = { homeViewModel.refreshCurrentFilter() },
             requestNewData = { homeViewModel.requestNewFeedsPage() },

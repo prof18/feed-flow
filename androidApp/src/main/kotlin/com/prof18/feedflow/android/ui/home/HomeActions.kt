@@ -15,11 +15,11 @@ import com.prof18.feedflow.core.model.VisibleFeedItem
 
 @Stable
 data class FeedListActions(
-    val onClearOldArticlesClicked: () -> Unit,
+    val onClearOldArticlesClicked: (FeedFilter) -> Unit,
     val onDeleteDatabaseClick: () -> Unit,
     val refreshData: () -> Unit,
     val requestNewData: () -> Unit,
-    val markAllRead: () -> Unit,
+    val markAllRead: (FeedFilter) -> Unit,
     val onBackToTimelineClick: () -> Unit,
     val onVisibleFeedItemsChanged: (List<VisibleFeedItem>) -> Unit,
     val markAsRead: (FeedItemId) -> Unit,

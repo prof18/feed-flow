@@ -276,12 +276,14 @@ extension HomeContent {
             }
         }
 
-        Divider()
+        if !(currentFeedFilter is FeedFilter.Bookmarks) {
+            Divider()
 
-        Button(role: .destructive) {
-            requestClearOldArticlesConfirmation()
-        } label: {
-            Label(feedFlowStrings.clearOldArticlesButton, systemImage: "trash")
+            Button(role: .destructive) {
+                requestClearOldArticlesConfirmation()
+            } label: {
+                Label(feedFlowStrings.clearOldArticlesButton, systemImage: "trash")
+            }
         }
 
         #if DEBUG

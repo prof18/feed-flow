@@ -205,8 +205,6 @@
     <string name="add_word_placeholder">Добавяне на дума</string>
     <string name="blocked_words_empty_state">Все още няма добавени думи за скриване.</string>
     <string name="blocked_words_description">Статиите, чиито заглавия или описания съдържат някоя от тези думи, ще бъдат скрити.</string>
-    <string name="mark_all_read_dialog_message">Сигурни ли сте, че искате да маркирате всички статии като прочетени?</string>
-    <string name="clear_old_articles_dialog_message">Сигурни ли сте, че искате да изтриете старите статии?</string>
     <string name="confirm_button">Потвърждаване</string>
     <string name="cancel_button">Отказ</string>
     <string name="reader_mode_comments_button_content_description">Отваряне на коментари</string>
@@ -399,7 +397,6 @@
     <string name="server_account_replace_and_connect_button">Сменете и свържете</string>
     <string name="feed_already_exists_message">%s вече е във вашите емисии.</string>
     <string name="feed_fetch_refused_error">Емисията не може да бъде достигната. Възможно е уебсайтът да блокира четците на RSS емисии. Опитайте отново по-късно.</string>
-    <string name="mark_all_bookmarks_read_dialog_message">Сигурни ли сте, че искате да маркирате всички статии в отметките като прочетени?</string>
     <string name="remove_bookmark_dialog_message">Сигурни ли сте, че искате да премахнете тази статия от отметките?</string>
     <string name="settings_force_english">Английски език</string>
     <string name="settings_force_english_description">Използвайте английския език за интерфейса на приложението вместо езика на устройството.</string>

@@ -20,11 +20,13 @@ All the business logic is shared via Kotlin Multiplatform.
 - **desktopApp/**: Desktop-owned Jewel UI for Windows, Linux, and macOS; ordinary JVM source/test sets
 - **website/**: Hugo-based website
 
+## Docs
+
+`docs/` describes how the project works today; [docs/README.md](docs/README.md) lists every page. Open the page before changing the area it covers. Agent workflows are in `.ai/skills/`.
+
 ## Build, Test, and Development Commands
 
 ### Build Commands
-All Gradle commands in this section should be run with `--quiet --console=plain`.
-
 - `./gradlew --quiet --console=plain detekt allTests` -> Run all checks including tests and linting for Shared code, Android and Desktop
 - `.scripts/ci.sh` -> Run the local equivalent of `.github/workflows/code-checks.yaml` (SwiftLint, Gradle checks, Android/Desktop/iOS builds)
 - `./gradlew --quiet --console=plain detekt` -> Run static analysis with Detekt for Shared code, Android and Desktop
@@ -50,7 +52,7 @@ The committed profiles in `androidApp/src/main/generated/baselineProfiles/` (`ba
 - `./gradlew --quiet --console=plain :androidApp:generateBaselineProfile` -> Regenerate the profiles; needs a connected device or emulator on API 33+ (or rooted). Commit the updated files.
 - `./gradlew --quiet --console=plain :benchmarks:connectedGooglePlayBenchmarkReleaseAndroidTest` -> Run the `StartupBenchmark` macrobenchmark (compares startup with/without the profile; run on a physical device for meaningful numbers)
 - Regenerate before releases or when startup/feed-list code paths change significantly; a slightly stale profile is still effective.
-- The `nonMinifiedRelease`/`benchmarkRelease` build types created by the baseline profile plugin need a `google-services.json` in `androidApp/src/nonMinifiedRelease/` and `androidApp/src/benchmarkRelease/` (see Initial Setup).
+- The `nonMinifiedRelease`/`benchmarkRelease` build types created by the baseline profile plugin need a `google-services.json` in `androidApp/src/nonMinifiedRelease/` and `androidApp/src/benchmarkRelease/` (see [docs/SETUP.md](docs/SETUP.md)).
 - The E2E seed deep links are debug-only, so the generator journey is cold start plus a guarded feed-list scroll on the release-like build.
 
 ### Running & validating the Android app
@@ -63,23 +65,12 @@ Deploy and check Android changes with the `android` CLI, following the `android-
 
 ### Running & validating the Desktop app
 
-When you need to run the Desktop app for testing, UI iteration, or user-visible validation, start it yourself, in the background:
+Start the app yourself, in the background, with the Gradle daemon so repeated runs stay fast: `./gradlew --quiet --console=plain :desktopApp:hotRunJvm` (or `desktopApp:run`).
 
-```bash
-./gradlew --quiet --console=plain :desktopApp:hotRunJvm
-```
-
-Keep the Compose Hot Reload MCP server (`:desktopApp:hotMcpServerJvm`) out of `.mcp.json`: an entry there starts it in every session opened in this folder, as a cold `--no-daemon` Gradle JVM that never exits, paid for even by sessions that never touch the desktop app and left behind when the session ends. Drive the app with `.scripts/desktop-ax.sh` and sigillum instead (below), or fall back to `./gradlew --quiet --console=plain desktopApp:run`.
-
-If a piece of desktop work really needs the MCP tools (status, reload, list windows, semantic tree, click/type/scroll, resize), add the server back to `.mcp.json` for that session and revert it afterwards. It only attaches to an app launched with hot reload, reports `connected: true` once the app writes `desktopApp/build/run/jvmMain/jvmMain.pid`, and never sees dialog windows (Add feed, Settings, Feed suggestions), because Compose Hot Reload skips a dialog's entry point as nested in the main window's. Starting `hotMcpServerJvm` by hand launches no app and leaves `status` at `connected: false`.
-
-Use the Gradle daemon for manual local runs so repeated desktop iterations stay fast.
-
-For dialogs, use `.scripts/desktop-ax.sh`, which reads and presses elements of any app window through macOS Accessibility, in the background and without a computer-use grant: `.scripts/desktop-ax.sh dump "Add feed"` lists the elements, and `.scripts/desktop-ax.sh press "Add feed" AXButton:Cancel` presses one (the optional `AXRole:` prefix picks among same-named elements). It cannot type: Compose ignores Accessibility value writes and drops key events sent to a background window, so a flow that needs text in a dialog field still needs the user.
-
-For visual proof, record the window with sigillum while driving it: `sigillum record start desktop --window-title FeedFlow` (or the dialog's title), act, then `sigillum record stop desktop`. It captures the window itself even when it is covered, and needs no computer-use grant. Don't request computer-use access to drive the app.
-
-Desktop compiles, tests and packages with JBR 25; Gradle and shared/mobile toolchains remain on Java 21. Desktop controls use Jewel, with Material icon vectors allowed; shared/core remain independent of platform UI. See `docs/DESKTOP_UI.md`.
+- Drive it with `.scripts/desktop-ax.sh`, which reads and presses elements of any app window through macOS Accessibility, without a computer-use grant: `dump "Add feed"` lists the elements, `press "Add feed" AXButton:Cancel` presses one (the optional `AXRole:` prefix picks among same-named elements). It cannot type: Compose ignores Accessibility value writes and drops key events sent to a background window, so a flow that needs text in a dialog field still needs the user.
+- For visual proof, record the window with sigillum while driving it: `sigillum record start desktop --window-title FeedFlow` (or the dialog's title), act, then `sigillum record stop desktop`. It captures the window even when covered. Don't request computer-use access to drive the app.
+- Keep the Compose Hot Reload MCP server (`:desktopApp:hotMcpServerJvm`) out of `.mcp.json`: an entry there starts a cold Gradle JVM that never exits in every session opened in this folder. If a task really needs its tools, add it for that session and revert it afterwards. It attaches only to an app launched with hot reload and never sees dialog windows (Add feed, Settings, Feed suggestions).
+- Desktop compiles, tests and packages with JBR 25; Gradle and the shared/mobile toolchains stay on Java 21. Desktop controls use Jewel, with Material icon vectors allowed; shared/core stay independent of platform UI. See [docs/DESKTOP_UI.md](docs/DESKTOP_UI.md).
 
 ### Local Klead development
 
@@ -91,13 +82,7 @@ When writing or running Maestro E2E tests, follow `e2e/maestro/maestro-e2e-guide
 The full catalog of existing flows lives in `e2e/maestro/maestro-e2e-tests.md`; do not mark a test done until the required Maestro flow passes.
 When changing a user-visible feature, add or update Maestro coverage if the behavior can be exercised with existing app UI, debug seed deep links, fixtures, or test tooling without adding production-only code paths. If Maestro coverage is not feasible, document the limitation in `e2e/maestro/maestro-e2e-tests.md`.
 
-Quick local smoke checks:
-- `e2e/scripts/run-android-smoke.sh`
-- `e2e/scripts/run-ios-smoke.sh`
-
-Full automated E2E checks before release:
-- `e2e/scripts/run-android.sh`
-- `e2e/scripts/run-ios.sh`
+Smoke checks: `e2e/scripts/run-android-smoke.sh`, `e2e/scripts/run-ios-smoke.sh`. Full runs before release: `e2e/scripts/run-android.sh`, `e2e/scripts/run-ios.sh`.
 
 When the user asks for the full E2E release gate (Maestro or desktop) or a failure summary, use the repo-local `run-e2e-release-tests` skill. Its runner builds/installs Android and iOS, runs the desktop suite too, runs smoke + regression flows, continues after failures, and writes `report.html`, `report.md`, and logs under `.tmp/e2e-release-tests/<timestamp>/`.
 Each Maestro flow has a three-minute limit and the runner retries only driver/transport failures (up to three attempts). Treat a timeout or device-server failure as infrastructure first; inspect the archived per-attempt logs before changing app code.
@@ -121,27 +106,14 @@ The iOS Xcode project (`iosApp/FeedFlow.xcodeproj`) is generated from `iosApp/pr
 cd iosApp && ./.scripts/generate-project.sh
 ```
 
-This requires XcodeGen installed (`brew install xcodegen`, or `mint bootstrap` using `iosApp/Mintfile` which pins the version). Regenerate whenever `project.yml`, iOS source folder structure, xcconfigs, entitlements, or SPM dependencies change. The wrapper script also creates `Assets/Config-Debug.xcconfig` from the tracked template when it is missing, post-fixes `lastKnownFileType` for iOS 26 `.icon` bundles, and injects `wasCreatedForAppExtension="YES"` into the Widget/Share extension schemes (XcodeGen drops this when the scheme also launches the host app — yonaskolb/XcodeGen#1523). SPM pins are managed via `exactVersion:` entries in `project.yml`; no `Package.resolved` is tracked.
+It needs XcodeGen (`brew install xcodegen`, or `mint bootstrap` with the pinned `iosApp/Mintfile`). Regenerate whenever `project.yml`, the iOS folder structure, xcconfigs, entitlements or SPM dependencies change. Always go through the wrapper script: it post-fixes what XcodeGen gets wrong (`.icon` file types, `wasCreatedForAppExtension` on the extension schemes). SPM pins are `exactVersion:` entries in `project.yml`; no `Package.resolved` is tracked.
 
 ### Building for iOS Simulator
 
 - If using XcodeBuildMCP, use the installed XcodeBuildMCP skill before calling XcodeBuildMCP tools.
 - The xcodeproj must exist locally and match the checkout. Run `cd iosApp && ./.scripts/generate-project.sh` before building after a pull or branch switch: a project generated from an older checkout misses newly added Swift files and fails to compile.
 - Under Xcode 27.1 and 27.2, XcodeBuildMCP `snapshot_ui` and `axe` HID taps fail silently (SimulatorKit moved to `Contents/SharedFrameworks`). `axe describe-ui` still reads the UI tree; drive input through Maestro instead.
-- XcodeBuildMCP has repo-local defaults in `.xcodebuildmcp/config.yaml`; prefer the current CLI shape:
-
-```bash
-xcodebuildmcp simulator build
-```
-
-To build and launch in one step:
-```bash
-xcodebuildmcp simulator build-and-run
-```
-
-If the MCP server is registered in the current agent session, use the equivalent `simulator/build` or `simulator/build-and-run` tool; do not use the old `build_sim_name_proj` tool name.
-Do not set `derivedDataPath` in `.xcodebuildmcp/config.yaml` by default. Leaving it unset lets XcodeBuildMCP use its external per-workspace DerivedData path, which avoids branch-local artifacts and avoids sharing mutable Xcode build products across concurrent worktrees. Set it only for a temporary cache investigation or an explicit reproducibility test.
-
+- XcodeBuildMCP has repo-local defaults in `.xcodebuildmcp/config.yaml`: use `xcodebuildmcp simulator build` or `simulator build-and-run` (or the matching MCP tools), not the old `build_sim_name_proj`. Leave `derivedDataPath` unset there, so concurrent worktrees don't share mutable build products.
 
 ### Running Specific Tests
 - `./gradlew --quiet --console=plain :shared:allTests` -> Run all shared module tests across supported targets
@@ -149,13 +121,9 @@ Do not set `derivedDataPath` in `.xcodebuildmcp/config.yaml` by default. Leaving
 - `./gradlew --quiet --console=plain :shared:iosSimulatorArm64Test` -> Run shared tests on iOS simulator
 - `xcodebuild -project iosApp/FeedFlow.xcodeproj -scheme WidgetTests -destination 'platform=iOS Simulator,name=iPhone 18 Pro' test -quiet` -> Run one Swift test target (each has a scheme of its own)
 
-### Build Verification Process
-
-After editing code, build the platform you changed (only that one, to save time) and fix compilation errors before moving on.
-
 ## Handing off
 
-Before handing off you must:
+While iterating, compile only the platform you changed (the quick compile tasks above). Before handing off you must:
 1. Run `./gradlew --quiet --console=plain detekt allTests` to ensure Kotlin/shared/Android/Desktop checks pass - don't run it if you modified only swift files
 2. Run `.scripts/ios-format.sh` to format iOS code - only run if you made changes on the iOS app
 3. If you changed iOS code, run `xcodebuild -project iosApp/FeedFlow.xcodeproj -scheme FeedFlow -destination 'platform=iOS Simulator,name=iPhone 18 Pro' build -quiet` before handoff; rerun without `-quiet` only if you need the full diagnostics
@@ -164,30 +132,9 @@ Before handing off you must:
 6. If you added or changed a user-visible feature, add or update its Maestro flows and, when the feature exists on desktop, its desktop E2E flow (see "Maestro E2E tests" and "Desktop E2E tests"), and run the flows you touched
 7. Fix any issues found during the above steps
 
-### Initial Setup (for building from scratch)
-```bash
-# Android: Copy dummy google-services.json
-cp config/dummy-google-services.json androidApp/src/debug/google-services.json
-cp config/dummy-google-services.json androidApp/src/release/google-services.json
+### Fresh checkout or worktree
 
-# Android: baseline profile build types also need it (profile generation/benchmarks)
-mkdir -p androidApp/src/nonMinifiedRelease androidApp/src/benchmarkRelease
-cp config/dummy-google-services.json androidApp/src/nonMinifiedRelease/google-services.json
-cp config/dummy-google-services.json androidApp/src/benchmarkRelease/google-services.json
-
-# iOS: Copy dummy GoogleService-Info.plist
-cp config/dummy-google-service.plist iosApp/GoogleService-Info-dev.plist
-cp config/dummy-google-service.plist iosApp/GoogleService-Info.plist
-
-# iOS: Create Config.xcconfig
-cp iosApp/Assets/Config.xcconfig.template iosApp/Assets/Config.xcconfig
-```
-
-For compile-only local/CI iOS builds without real sync credentials, you can use `cp config/dummy-config.xcconfig iosApp/Assets/Config.xcconfig` instead.
-
-A fresh git worktree has none of these gitignored files. Before the first build or gate run there, copy `local.properties`, `keystore.properties`, the `google-services.json` files, both `GoogleService-Info*.plist` files and `iosApp/Assets/Config.xcconfig` from the main checkout, or create them with the commands above. Without the iOS files, `allTests` fails in `generate-project.sh`'s XcodeGen spec validation. Without `keystore.properties`, debug builds have no RevenueCat test-store key, so Settings hides Support the project, and no Dropbox key.
-
-To read the live Google Play listing locally, run `gplay metadata pull --package com.prof18.feedflow --dir "$(mktemp -d)"` (PollyGlot/google-play-cli; the service account is in the macOS Keychain and no key file is kept on disk). CI still publishes through Gradle Play Publisher with the `PLAY_CONFIG` secret. Run `FEEDFLOW_PLAY_CONFIG_JSON=/path/to/play_config.json ./gradlew --quiet --console=plain :androidApp:bootstrapGooglePlayReleaseListing` only when you deliberately want to overwrite `androidApp/src/googlePlay/play/` from the live store: it resets that directory, including tracked graphics and release notes. Do not assume an uncommitted repo-root `play_config.json` exists in automation worktrees.
+A new clone or worktree lacks the gitignored config files (`local.properties`, `keystore.properties`, `google-services.json`, `GoogleService-Info*.plist`, `iosApp/Assets/Config.xcconfig`). Copy them from the main checkout or create them as [docs/SETUP.md](docs/SETUP.md) shows before the first build: without the iOS files `allTests` fails in XcodeGen spec validation.
 
 ## Adding a feature
 
@@ -205,19 +152,9 @@ Generic patterns (Screen/ScreenContent split, ViewModel shape, events, SwiftUI f
 
 ## Testing
 
-Project documentation lives in **`docs/`**; start with [the documentation index](docs/README.md). Keep agent skills in `.ai/skills/`.
+When writing tests, follow [docs/TESTING.md](docs/TESTING.md): tests extend `KoinTestBase`, use Turbine for Flows and fakes rather than mocking libraries. Sync service tests use the `feedSync/test-utils` module.
 
-When writing tests, follow the comprehensive testing guide at **`docs/TESTING.md`**.
-
-Key points:
-- All tests extend `KoinTestBase` for dependency injection
-- Use Turbine for Flow testing
-- Prefer fakes over mocking libraries
-- Use data generators from `shared/src/commonTest/.../test/generators/`
-- For sync service tests, use the `feedSync/test-utils` module (provides mock HTTP engines and Koin modules for GReader/Feedbin)
-- Run specific test classes with `--tests "fully.qualified.ClassName"` to iterate quickly
-
-For Sentry crash notes, Sentry issue URLs, or event IDs, use the repo-local `sentry-note-crash-fix` skill. Confirm the live Sentry event when possible, identify the first relevant first-party frame, inspect dependency versions and affected platform code, then validate the narrow fix with the affected platform build before the full gate.
+For Sentry crash notes, issue URLs or event IDs, use the repo-local `sentry-note-crash-fix` skill.
 
 For Miniflux/GReader sync failures, compare FeedFlow's exact requests and headers against the upstream service behavior before changing protocol logic. Miniflux bad sync tokens are detected from the `X-Reader-Google-Bad-Token` header and mapped to `FeedSyncError.GReaderBadToken` (`FS11`); cover changes with `feedSync/test-utils` mocks.
 
@@ -228,9 +165,8 @@ For Miniflux/GReader sync failures, compare FeedFlow's exact requests and header
 - Write comments only where the code is not self-explanatory, not on every function or class.
 - If you touch or create any business logic, ensure it's thoroughly tested with unit tests.
 - Put try/catch only at the top caller or the bottom callers, not around every function.
-- Run Gradle tasks with `--quiet --console=plain`.
 - Prefer keeping data classes and other simple model types at the bottom of a file, or in a dedicated model file when they are shared by multiple classes.
-- Android app modules use AGP 9's built-in Kotlin support; do not re-add `org.jetbrains.kotlin.android`. Android and Desktop app version values come from the `com.feedflow.versioning` convention plugin, not `versioning.gradle.kts`.
+- Android app modules use AGP 9's built-in Kotlin support; do not re-add `org.jetbrains.kotlin.android`. Android and Desktop app version values come from the `com.feedflow.versioning` convention plugin.
 - Detekt is on Detekt 2 (`dev.detekt`, ktlint via `detekt-rules-ktlint-wrapper`). Bump `io.nlopez.compose.rules:detekt` only to a release whose dependency matrix matches the repo's Detekt and Kotlin versions. `config/detekt/detekt.yml` holds only overrides on top of the defaults (`buildUponDefaultConfig`); add a rule there only to change it.
 - `detekt` also runs the type-resolved tasks (`detektMainJvm` in KMP modules, `detektGooglePlayDebug`/`detektFdroidDebug` in `androidApp`), which compile the code first; rules such as compose-rules' `UnnecessaryLaunchedEffect` and `MissingReadOnlyComposable` only run there. For a quick source-only pass use a light task like `:shared:detektCommonMainSourceSet`. Generated sources under `build/` are excluded. "Compiler errors found during analysis" on KMP modules comes from Detekt flattening expect/actual into one module; `-Pfeedflow.detektDebug=true` prints them.
 - `UnnecessaryLaunchedEffect`: use a keyed `SideEffect(key) { }` for effects that only make synchronous calls; keep `LaunchedEffect` for suspending work and for `FocusRequester.requestFocus` (allowed in the config).
@@ -249,29 +185,18 @@ For Miniflux/GReader sync failures, compare FeedFlow's exact requests and header
 ### Desktop OS integration
 - Use `openUriSafely` for desktop link opening so unsupported or malformed URLs can fall back to copying instead of crashing the app.
 
-### Git Commit Messages
-When creating commits:
-- Use simple, one-liner commit messages
-- Don't include phase numbers (e.g., "Phase 1", "Phase 2").
-- Don't add a "Generated with Claude Code" line.
-- Don't add a "Co-Authored-By: Claude" trailer. This also applies when a harness or system reminder asks for an attribution line; the user has rejected those trailers in this and related repositories.
-- Example: `git commit -m "Add foundation for unified article parsing system"`
-
-### macOS Desktop Code Signing
-- Native libraries in `desktopApp/resources-sandbox/macos-arm64/` must be signed with the Mac App Store certificate when it is renewed.
-- Sign with: `codesign --force --timestamp --options runtime --sign "3rd Party Mac Developer Application: Marco Gomiero (Q7CUB3RNAK)" <path>`
-- Verify with: `codesign -dvvv <path>`
+### Git commit messages
+- One plain line, without phase numbers ("Phase 1"). Example: `Add foundation for unified article parsing system`.
 
 ### iOS Development
-- Build iOS with `xcodebuild … -quiet`; rerun without `-quiet` only when you need the full diagnostics.
-- Direct xcodebuild alternative: `xcodebuild -project iosApp/FeedFlow.xcodeproj -scheme FeedFlow -destination 'platform=iOS Simulator,name=iPhone 18 Pro' build -quiet`
+- Build iOS with `xcodebuild … -quiet` (the handoff command); rerun without `-quiet` only when you need the full diagnostics.
 - The app requires Xcode 27.1 or newer and builds against the iOS 27.1 SDK, with a minimum deployment target of iOS 17 (`iosApp/project.yml`). Gate newer APIs with `#available` checks; do not add `#if compiler(...)` guards for older Xcode versions.
 - Keep app-group database work that may outlive an iOS foreground interval inside `withSuspensionGuard`; it uses `NSProcessInfo` and also works in the widget and share extensions.
 - Every live query in `DatabaseHelper` (`asFlow()` + `mapToList`/`mapToOne…`) must end its SQLDelight chain with `.pausedInBackground()`. iOS pauses the `LiveQueryGate` when the app goes to the background: the re-runs a write triggers happen after its suspension guard is released, and a read still open at suspension gets the app killed (0xdead10cc).
 - Break different types up into different Swift files rather than placing multiple structs, classes, or enums into a single file.
 - Keep accessibility identifier enums in separate `*AccessibilityIdentifiers.swift` files, not appended to view files.
-- Never use `ObservableObject`; always prefer `@Observable` classes instead. The one exception is `VMStoreOwner` held with `@StateObject`: its autoclosure creates the Kotlin ViewModel once per view identity, while `@State` would rebuild it on every parent update.
-- Never use `Task.sleep(nanoseconds:)`; always use `Task.sleep(for:)` instead.
+- Use `@Observable` classes, not `ObservableObject`: observation is tracked per property, so a change doesn't redraw every view holding the object. The one exception is `VMStoreOwner` held with `@StateObject`: its autoclosure creates the Kotlin ViewModel once per view identity, while `@State` would rebuild it on every parent update.
+- Use `Task.sleep(for:)` with a `Duration`, not `Task.sleep(nanoseconds:)`, whose raw integers are easy to get wrong by a factor of 1,000.
 - Avoid `AnyView` unless it is absolutely required.
 - Avoid force unwraps and force `try` unless it is unrecoverable.
 - For SwiftUI screens that use `BrowserSelector`, pass the same environment instance into nested `NavigationLink` destinations and sheets so link-opening and reader-mode settings do not reset while navigating.
@@ -309,59 +234,12 @@ When creating commits:
 - When a new user-visible feature or behaviour is likely to raise questions (non-obvious defaults, platform differences, limits, something users can't find), add an entry or extend the closest one. Ask the user if unsure whether it belongs in the FAQ.
 - Write answers like the UI copy: plain English, no "we", settings as **Settings → Section → Option** with the exact English string names. Don't mention pricing, tips or analytics. Add only the English files; translations go in `content/<lang>/faq/` with the same filename and fall back to English per entry.
 
-### Flatpak / Linux Desktop
-- `.scripts/flatpak-build-setup.sh` -> Prepare the project for Flatpak builds (sets release props, disables JetBrains JDK vendor, disables toolchain auto-provisioning, comments out Android-only Gradle plugins)
-- `.scripts/disable-android-for-flatpak.sh` -> Comments out all Android-related Gradle config across all `build.gradle.kts` and build-logic files; excludes `androidApp` from `settings.gradle.kts`
-- `desktopApp/packaging/flatpak/` holds the launch script, desktop entry, AppStream metadata and icons. The Flatpak manifest and the `flatpak-sources*.json` files live in the Flathub packaging repo (`flathub/com.prof18.feedflow`); to regenerate or verify them, use the `verify-flatpak` skill.
-- The `flatpak=true` property in `desktopApp/src/jvmMain/resources/props.properties` is used to disable platform-specific features (e.g., Google Drive sync) in Flatpak builds
-- HiDPI scaling for the JVM uses `sun.java2d.uiScale` JVM argument. For local testing: `./gradlew --quiet --console=plain desktopApp:run -PjvmArgs="-Dsun.java2d.uiScale=2.0"`
+### Release, signing and stores
 
-### Local Android release build
-- CI signs releases from repository secrets. For a signed release on a local machine, run `tools/signing/build-release.sh [gradle task ...]` (default `:androidApp:bundleGooglePlayRelease`). It reads the signing values from the 1Password item named by `FEEDFLOW_SIGNING_ITEM`, writes a temporary `keystore.properties` for the build and restores the previous one afterwards.
-- Never keep signing values in `keystore.properties` or a keystore in the repo; the local file holds only the debug keys. If `FEEDFLOW_SIGNING_ITEM` is unset in an agent shell, read it with `zsh -ic 'printf %s "$FEEDFLOW_SIGNING_ITEM"'`, and stop and ask if it is still empty. Verify the bundle with `jarsigner -verify` before using it.
+Signing, Flatpak, the Play listing and the Microsoft Store are described in [docs/DISTRIBUTION.md](docs/DISTRIBUTION.md); CI jobs and their constraints in [docs/CI.md](docs/CI.md). The limits:
 
-### CI/CD
-- CI config: `.github/workflows/code-checks.yaml`
-- Pipeline: every job starts in parallel. `checks` (macOS) runs swiftlint, `allTests` without the JVM/Android suites (Kotlin/Native, cloud sync, Swift `CloudSyncTests`), `.scripts/ios-tests.sh` and the macOS desktop tests; `jvm-checks` (Linux) runs detekt and the Android host/unit tests; `tests-desktop` runs `jvmTest` on Linux and Windows; `build-android-app`, `build-desktop-app` and `build-ios-app` build the apps. PR runs cancel when a newer push arrives. macOS runners are the scarce, slow resource (7 GB RAM, few concurrent slots), so keep work that does not need macOS off the `checks` job. Every macOS job (`checks`, the iOS build and release jobs, and both macOS desktop release jobs) runs on GitHub's `xcode-27` runner (a preview image) and selects Xcode 27.1 with `maxim-lobanov/setup-xcode`: the iPhone Duo layout uses iOS 27.1 SDK APIs, so Xcode 27.0 cannot build the app, and Swift packages such as Nuke 14 need Swift 6.4, which the `macos-26` image's Xcode 26 lacks.
-- iOS CI build forces arm64 simulator architecture: `xcodebuild -project iosApp/FeedFlow.xcodeproj -configuration Debug -scheme FeedFlow -sdk iphonesimulator -destination "generic/platform=iOS Simulator" ARCHS=arm64 ONLY_ACTIVE_ARCH=YES build | xcbeautify --renderer github-actions`
-- The `checks` job runs `.scripts/ios-tests.sh` after `allTests`. The Swift `CloudSyncTests` run inside `allTests` instead, because they read snapshots the Kotlin cloud-sync tests write first; the other Swift test targets need nothing from Gradle beyond the FeedFlowKit framework, so they are not bound to it. Both runs share `build/ios-test-derived-data` and the same xcodebuild settings so the Swift packages compile once; keep the settings in `SwiftCloudSyncTest` and `ios-tests.sh` identical. The `IosSimulatorTestLock` build service lets only one simulator test task (any project's Kotlin/Native simulator tests or `swiftCloudSyncTest`) run at a time, and the CI step retries `allTests` once, because overlapping runs stalled Kotlin/Native tests on the 3-core runner. CI boots the simulator (`.scripts/ios-test-simulator.sh`) at the start of the job so it is ready by the time the tests run. Add a new Swift test target to the `iOSTests` scheme in `iosApp/project.yml`, or CI won't run it.
-- Debugging CI failures: `gh run list --limit=10`, then `gh run view <run-id> --log`
-- Red CI recovery loop: `gh run rerun <run-id>` (or `gh run rerun <run-id> --failed`), then fix and push until green
-
-### Microsoft Store (`pcenter`)
-
-The Store is driven by [`pcenter`](https://github.com/prof18/pcenter-cli), which replaced the
-PowerShell scripts in `.github/scripts/`. Locally: `brew install prof18/tap/pcenter`. In CI it
-runs in `windows-release.yml`'s `publish-store` job — a separate Linux job that takes the MSIX
-from the Windows build artifact, so a publish that fails on its own terms is re-runnable in a
-minute instead of rebuilding the package for an hour. Bump `PCENTER_VERSION` in its "Install
-pcenter" step to move the pinned version.
-
-- Reading changes nothing and is the place to start: `pcenter listing show`,
-  `pcenter submission status`, `pcenter rollout status`, `pcenter locales list`.
-- Credentials: `~/.config/pcenter/credentials.env` locally (`pcenter auth login`), `MS_STORE_*`
-  from repository secrets in CI. Never commit them.
-- `assets/storecopy/<locale>/` is the source of truth for listing copy. `.pcenter/` is a
-  gitignored scratch snapshot — never commit it, never hand-edit it.
-- **Never `pcenter listing push --yes` or `submission commit` unless the user explicitly asks.**
-  `--dry-run` first, always.
-
-The MSIX itself is built by `.scripts/package-msix.ps1`, which packs the jpackage app image
-(`createReleaseDistributable`) with `makeappx` against `.github/msix-manifest-template.xml`.
-Do not reintroduce the MSIX Packaging Tool / MSI-conversion route: it needs the
-`Msix.PackagingTool.Driver` FOD, which cannot be installed on the hosted Windows image,
-and the tool's own DISM call times out after 10 minutes with no way to extend it.
-Package languages still come from `.github/msix-resources-template.xml`. `Identity/Name` and
-`Identity/Publisher` in the manifest must match Partner Center or the upload is rejected.
-
-To test that package locally, `.scripts/install-msix-dev.ps1` unpacks it, rewrites the identity
-to `MarcoGomiero.FeedFlowRSSReaderDev` and the display name to "FeedFlow (Dev)", and registers
-it. The rename matters: registering under the shipping identity makes Windows treat the build
-as an update to an installed Store FeedFlow and replace it. Needs Developer Mode, no signing.
-It registers loose files out of `desktopApp/build`, so re-run it after every rebuild; clean up
-with `-Uninstall`. Running the app image directly is the quicker check, but only the registered
-package exercises the manifest, the Start-menu entry and the tiles.
-
-For the actual workflows — syncing listing text, replacing screenshots, adding or removing a
-Store language, Store field limits, rescuing a stuck submission or rollout — use the repo-local
-`update-microsoft-store-listing` skill instead of expanding this section.
+- Never keep signing values in `keystore.properties` or a keystore in the repo; the local file holds only the debug keys. Signed local builds go through `tools/signing/build-release.sh`.
+- Never run `pcenter listing push --yes` or `pcenter submission commit` unless the user asks; `--dry-run` first. Never commit pcenter credentials or the `.pcenter/` snapshot.
+- `:androidApp:bootstrapGooglePlayReleaseListing` resets `androidApp/src/googlePlay/play/` from the live store, tracked graphics included: run it only when asked.
+- A new Swift test target goes in the `iOSTests` scheme in `iosApp/project.yml`, or CI won't run it.
+- Flatpak builds set `flatpak=true` in `desktopApp/src/jvmMain/resources/props.properties` to turn off features such as Google Drive sync; the manifest lives in the Flathub repo (`verify-flatpak` skill).

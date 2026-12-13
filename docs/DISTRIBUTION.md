@@ -1,0 +1,52 @@
+# Distribution
+
+How release builds are signed and packaged, and how the stores are driven. The hard limits (what never to commit, what never to publish without being asked) are also in `AGENTS.md`.
+
+## Local Android release build
+
+CI signs releases from repository secrets. For a signed release on a local machine, run `tools/signing/build-release.sh [gradle task ...]` (default `:androidApp:bundleGooglePlayRelease`). It reads the signing values from the 1Password item named by `FEEDFLOW_SIGNING_ITEM`, writes a temporary `keystore.properties` for the build and restores the previous one afterwards.
+
+If `FEEDFLOW_SIGNING_ITEM` is unset in an agent shell, read it with `zsh -ic 'printf %s "$FEEDFLOW_SIGNING_ITEM"'`; stop and ask if it is still empty. Verify the bundle with `jarsigner -verify` before using it.
+
+## Google Play listing
+
+To read the live Google Play listing locally, run `gplay metadata pull --package com.prof18.feedflow --dir "$(mktemp -d)"` (PollyGlot/google-play-cli; the service account is in the macOS Keychain and no key file is kept on disk). CI still publishes through Gradle Play Publisher with the `PLAY_CONFIG` secret.
+
+`FEEDFLOW_PLAY_CONFIG_JSON=/path/to/play_config.json ./gradlew --quiet --console=plain :androidApp:bootstrapGooglePlayReleaseListing` overwrites `androidApp/src/googlePlay/play/` from the live store: it resets that directory, including tracked graphics and release notes. Don't assume an uncommitted repo-root `play_config.json` exists in automation worktrees.
+
+## macOS desktop code signing
+
+Native libraries in `desktopApp/resources-sandbox/macos-arm64/` must be signed with the Mac App Store certificate when it is renewed.
+
+```bash
+codesign --force --timestamp --options runtime --sign "3rd Party Mac Developer Application: Marco Gomiero (Q7CUB3RNAK)" <path>
+codesign -dvvv <path>   # verify
+```
+
+## Flatpak / Linux
+
+- `.scripts/flatpak-build-setup.sh` prepares the project for Flatpak builds: it sets release props, disables the JetBrains JDK vendor and toolchain auto-provisioning, and comments out Android-only Gradle plugins.
+- `.scripts/disable-android-for-flatpak.sh` comments out all Android-related Gradle config across all `build.gradle.kts` and build-logic files, and excludes `androidApp` from `settings.gradle.kts`.
+- `desktopApp/packaging/flatpak/` holds the launch script, desktop entry, AppStream metadata and icons. The Flatpak manifest and the `flatpak-sources*.json` files live in the Flathub packaging repo (`flathub/com.prof18.feedflow`); to regenerate or verify them, use the `verify-flatpak` skill.
+- The `flatpak=true` property in `desktopApp/src/jvmMain/resources/props.properties` disables platform-specific features (for example Google Drive sync) in Flatpak builds.
+- HiDPI scaling for the JVM uses the `sun.java2d.uiScale` JVM argument. To test it locally: `./gradlew --quiet --console=plain desktopApp:run -PjvmArgs="-Dsun.java2d.uiScale=2.0"`.
+
+## Microsoft Store (`pcenter`)
+
+The Store is driven by [`pcenter`](https://github.com/prof18/pcenter-cli), which replaced the PowerShell scripts in `.github/scripts/`. Locally: `brew install prof18/tap/pcenter`. In CI it runs in `windows-release.yml`'s `publish-store` job, a separate Linux job that takes the MSIX from the Windows build artifact, so a publish that fails on its own terms is re-runnable in a minute instead of rebuilding the package for an hour. Bump `PCENTER_VERSION` in its "Install pcenter" step to move the pinned version.
+
+- Reading changes nothing and is the place to start: `pcenter listing show`, `pcenter submission status`, `pcenter rollout status`, `pcenter locales list`.
+- Credentials: `~/.config/pcenter/credentials.env` locally (`pcenter auth login`), `MS_STORE_*` from repository secrets in CI.
+- `assets/storecopy/<locale>/` is the source of truth for listing copy. `.pcenter/` is a gitignored scratch snapshot.
+
+For the workflows (syncing listing text, replacing screenshots, adding or removing a Store language, Store field limits, rescuing a stuck submission or rollout), use the repo-local `update-microsoft-store-listing` skill.
+
+### MSIX package
+
+The MSIX is built by `.scripts/package-msix.ps1`, which packs the jpackage app image (`createReleaseDistributable`) with `makeappx` against `.github/msix-manifest-template.xml`.
+
+Don't reintroduce the MSIX Packaging Tool / MSI-conversion route: it needs the `Msix.PackagingTool.Driver` FOD, which cannot be installed on the hosted Windows image, and the tool's own DISM call times out after 10 minutes with no way to extend it.
+
+Package languages come from `.github/msix-resources-template.xml`. `Identity/Name` and `Identity/Publisher` in the manifest must match Partner Center or the upload is rejected.
+
+To test the package locally, `.scripts/install-msix-dev.ps1` unpacks it, rewrites the identity to `MarcoGomiero.FeedFlowRSSReaderDev` and the display name to "FeedFlow (Dev)", and registers it. The rename matters: registering under the shipping identity makes Windows treat the build as an update to an installed Store FeedFlow and replace it. It needs Developer Mode and no signing. It registers loose files out of `desktopApp/build`, so re-run it after every rebuild; clean up with `-Uninstall`. Running the app image directly is the quicker check, but only the registered package exercises the manifest, the Start-menu entry and the tiles.

@@ -152,6 +152,43 @@ class ReaderModeHtmlAndCssTest {
     }
 
     @Test
+    fun `reader mode css overrides publisher inline colours in article content`() {
+        val css = readerModeCss(colors = null, fontSize = 18, lineHeight = 0)
+
+        // Android Authority feeds wrap their TL;DR in `style="background-color: #f4f4f4"`, which
+        // stayed white in dark mode while the text took the reader's light colour (issue #1800).
+        assertTrue(
+            css.contains(
+                """
+                #__content [style*="background" i]:not(svg, svg *, math, math *),
+                #__content [bgcolor] {
+                    background-color: transparent !important;
+                }
+                """.trimIndent(),
+            ),
+        )
+        assertTrue(
+            css.contains(
+                """
+                #__content [style*="color" i]:not(svg, svg *, math, math *, [style*="important" i], [style*="important" i] *),
+                #__content font[color] {
+                    color: inherit !important;
+                }
+                """.trimIndent(),
+            ),
+        )
+        assertTrue(
+            css.contains(
+                """
+                #__content a[style*="color" i]:not(svg *, math *) {
+                    color: var(--reader-link) !important;
+                }
+                """.trimIndent(),
+            ),
+        )
+    }
+
+    @Test
     fun `reader mode css does not force a twitter fallback height`() {
         val css = readerModeCss(colors = null, fontSize = 18, lineHeight = 0)
 

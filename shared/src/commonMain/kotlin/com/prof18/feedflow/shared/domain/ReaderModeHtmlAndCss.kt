@@ -455,6 +455,22 @@ a:link {
     color: var(--reader-link);
 }
 
+/* Feed HTML keeps the publisher's inline colours, written for a light page: the reader owns them. */
+#__content [style*="background" i]:not(svg, svg *, math, math *),
+#__content [bgcolor] {
+    background-color: transparent !important;
+}
+
+/* An inline !important background still wins, so text on it keeps the colour paired with it. */
+#__content [style*="color" i]:not(svg, svg *, math, math *, [style*="important" i], [style*="important" i] *),
+#__content font[color] {
+    color: inherit !important;
+}
+
+#__content a[style*="color" i]:not(svg *, math *) {
+    color: var(--reader-link) !important;
+}
+
 figure, .wp-caption {
     margin-left: 0;
     margin-right: 0;

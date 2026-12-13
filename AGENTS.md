@@ -58,7 +58,6 @@ The committed profiles in `androidApp/src/main/generated/baselineProfiles/` (`ba
 Deploy and check Android changes with the `android` CLI, following the `android-device-validation` skill: it covers the device lease, the resizable emulator, layout comparison and selector taps. For FeedFlow:
 
 - APK: `./gradlew --quiet --console=plain :androidApp:assembleGooglePlayDebug`, then `android run --apks=androidApp/build/outputs/apk/googlePlay/debug/androidApp-googlePlay-debug.apk --device=<serial>`. `.scripts/run-android.sh` covers the routine install and launch.
-- Device: a leased real device or emulator; when neither is free, the resizable emulator `Resizable_API37`.
 - Every debug build installs over the same app on a shared device. A build whose database schema is older than the installed one crashes on launch with `Can't downgrade database from version N to M`. If the user says a device is in use, pick another one. Before clearing the app's data to install an older-schema build, ask, then restore the development feeds afterwards. iOS simulators are shared the same way and can also hold preference values an older checkout can't parse; validate an older checkout in a dedicated simulator instead of wiping a shared one.
 - When the user asks to deploy "with my usual feeds" (or "classic set of feeds"), install the build and then run `feedflow-restore-dev-feeds --platform android` (or `--platform ios`). It loads the development subscriptions, categories included, through the debug seeder; `.scripts/add-android-feed.sh` is only for adding individual URLs.
 

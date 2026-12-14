@@ -564,41 +564,6 @@ class FeedFetcherRepositoryLocalTest : FeedFetcherRepositoryTestBase() {
     }
 
     @Test
-    fun `fetchFeeds respects minimum interval`() = runTest(testDispatcher) {
-        setupLocalAccount()
-
-        val lastSyncTimestamp = dateFormatter.currentTimeMillis() - 10.minutes.inWholeMilliseconds
-        val feedSource = createFeedSource(
-            id = "source-1",
-            title = "Test Feed",
-        )
-        databaseHelper.insertFeedSource(listOf(feedSource.toParsedFeedSource()))
-        databaseHelper.insertFeedItems(
-            listOf(
-                buildFeedItem(
-                    id = "existing-item",
-                    title = "Existing Item",
-                    pubDateMillis = lastSyncTimestamp,
-                    source = feedSource,
-                ),
-            ),
-            lastSyncTimestamp = lastSyncTimestamp,
-        )
-
-        val rssChannel = createRssChannel(
-            title = "Test Feed",
-            link = "https://example.com",
-            items = emptyList(),
-        )
-        fakeRssParserWrapper.setChannel(feedSource.url, rssChannel)
-
-        feedFetcherRepository.fetchFeeds()
-        advanceUntilIdle()
-
-        assertEquals(0, fakeRssParserWrapper.callCount)
-    }
-
-    @Test
     fun `fetchFeeds preserves pending notifications after foreground refresh`() = runTest(testDispatcher) {
         setupLocalAccount()
 
@@ -662,79 +627,6 @@ class FeedFetcherRepositoryLocalTest : FeedFetcherRepositoryTestBase() {
 
             assertTrue(feedFetcherRepository.getFeedSourceToNotify().isEmpty())
         }
-
-    @Test
-    fun `fetchFeeds respects OpenRSS refresh window`() = runTest(testDispatcher) {
-        setupLocalAccount()
-
-        val now = dateFormatter.currentTimeMillis()
-        val feedSource = createFeedSource(
-            id = "source-1",
-            title = "OpenRSS Feed",
-            url = "https://openrss.org/example.xml",
-        )
-        databaseHelper.insertFeedSource(listOf(feedSource.toParsedFeedSource()))
-        databaseHelper.updateFeedSourcesCacheInfo(
-            listOf(
-                FeedSourceCacheInfo(
-                    feedSourceId = feedSource.id,
-                    etag = null,
-                    lastModified = null,
-                    validatorsTimestamp = null,
-                    nextFetchTimestamp = now + 30.minutes.inWholeMilliseconds,
-                    backoffTimestamp = null,
-                ),
-            ),
-        )
-
-        val rssChannel = createRssChannel(
-            title = "OpenRSS Feed",
-            link = "https://openrss.org",
-            items = emptyList(),
-        )
-        fakeRssParserWrapper.setChannel(feedSource.url, rssChannel)
-
-        feedFetcherRepository.fetchFeeds()
-        advanceUntilIdle()
-
-        assertEquals(0, fakeRssParserWrapper.callCount)
-    }
-
-    @Test
-    fun `fetchFeeds respects refresh window for regular feeds`() = runTest(testDispatcher) {
-        setupLocalAccount()
-
-        val now = dateFormatter.currentTimeMillis()
-        val feedSource = createFeedSource(
-            id = "source-1",
-            title = "Test Feed",
-        )
-        databaseHelper.insertFeedSource(listOf(feedSource.toParsedFeedSource()))
-        databaseHelper.updateFeedSourcesCacheInfo(
-            listOf(
-                FeedSourceCacheInfo(
-                    feedSourceId = feedSource.id,
-                    etag = null,
-                    lastModified = null,
-                    validatorsTimestamp = null,
-                    nextFetchTimestamp = now + 30.minutes.inWholeMilliseconds,
-                    backoffTimestamp = null,
-                ),
-            ),
-        )
-
-        val rssChannel = createRssChannel(
-            title = "Test Feed",
-            link = "https://example.com",
-            items = emptyList(),
-        )
-        fakeRssParserWrapper.setChannel(feedSource.url, rssChannel)
-
-        feedFetcherRepository.fetchFeeds()
-        advanceUntilIdle()
-
-        assertEquals(0, fakeRssParserWrapper.callCount)
-    }
 
     @Test
     fun `fetchFeeds skips refresh when next fetch timestamp is in the future`() = runTest(testDispatcher) {

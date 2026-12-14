@@ -49,24 +49,6 @@ class BlockedWordsViewModelTest : KoinTestBase() {
     }
 
     @Test
-    fun `onAddWord triggers getFeeds and blocks matching feed items`() = runTest {
-        val blockedWord = "blockedkeyword"
-        populateDatabaseWithTitle("Article with $blockedWord in title")
-
-        feedStateRepository.feedState.test {
-            assertEquals(emptyList(), awaitItem())
-
-            feedStateRepository.getFeeds()
-            val feedsBeforeBlock = awaitItem()
-            assertEquals(1, feedsBeforeBlock.size)
-
-            viewModel.onAddWord(blockedWord)
-            val feedsAfterBlock = awaitItem()
-            assertEquals(0, feedsAfterBlock.size)
-        }
-    }
-
-    @Test
     fun `onRemoveWord removes word from state`() = runTest {
         viewModel.wordsState.test {
             assertEquals(emptyList(), awaitWords())

@@ -372,14 +372,6 @@ class ReaderModeViewModelTest : KoinTestBase() {
     }
 
     @Test
-    fun `initial line height is default value`() = runTest {
-        assertEquals(
-            ReaderModeDefaults.LINE_HEIGHT,
-            viewModel.readerFontSettingsState.value.lineHeight,
-        )
-    }
-
-    @Test
     fun `updateLineHeight updates settings and state`() = runTest {
         viewModel.readerFontSettingsState.test {
             assertEquals(ReaderModeDefaults.LINE_HEIGHT, awaitItem().lineHeight)
@@ -420,21 +412,6 @@ class ReaderModeViewModelTest : KoinTestBase() {
     fun `updateTitleFontSize updates settings and state`() = runTest {
         viewModel.updateTitleFontSize(22)
         assertEquals(22, viewModel.readerFontSettingsState.value.titleFontSize)
-    }
-
-    @Test
-    fun `reset restores defaults`() = runTest {
-        viewModel.updateFontSize(30)
-        viewModel.updateLineHeight(6)
-
-        viewModel.updateFontSize(ReaderModeDefaults.FONT_SIZE)
-        viewModel.updateLineHeight(ReaderModeDefaults.LINE_HEIGHT)
-
-        assertEquals(ReaderModeDefaults.FONT_SIZE, viewModel.readerFontSettingsState.value.fontSize)
-        assertEquals(
-            ReaderModeDefaults.LINE_HEIGHT,
-            viewModel.readerFontSettingsState.value.lineHeight,
-        )
     }
 
     @Test

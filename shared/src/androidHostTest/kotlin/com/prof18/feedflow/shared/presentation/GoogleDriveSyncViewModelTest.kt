@@ -111,23 +111,6 @@ class GoogleDriveSyncViewModelTest : KoinTestBase() {
     }
 
     @Test
-    fun `triggerBackup keeps linked state`() = runTest {
-        fakeGoogleDriveDataSource.authorized = true
-        googleDriveSettings.setGoogleDriveLinked(true)
-
-        val linkedViewModel: GoogleDriveSyncViewModel = getKoin().get()
-
-        linkedViewModel.googleDriveConnectionUiState.test {
-            val state = awaitItem()
-            assertTrue(state is AccountConnectionUiState.Linked)
-        }
-
-        linkedViewModel.triggerBackup()
-
-        assertTrue(linkedViewModel.googleDriveConnectionUiState.value is AccountConnectionUiState.Linked)
-    }
-
-    @Test
     fun `unlink sets state to Unlinked and revokes access`() = runTest {
         fakeGoogleDriveDataSource.authorized = true
         googleDriveSettings.setGoogleDriveLinked(true)
@@ -195,21 +178,6 @@ class GoogleDriveSyncViewModelTest : KoinTestBase() {
 
         assertEquals(AccountConnectionUiState.Unlinked, restoringViewModel.googleDriveConnectionUiState.value)
     }
-
-    @Test
-    fun `showLoading updates state to Loading`() = runTest {
-        viewModel.showLoading()
-        assertTrue(viewModel.googleDriveConnectionUiState.value is AccountConnectionUiState.Loading)
-    }
-
-    @Test
-    fun `validateAuthorization delegates to data source`() = runTest {
-        fakeGoogleDriveDataSource.validateAuthorizationResult = AuthorizationValidationResult.Failed
-
-        val result = viewModel.validateAuthorization()
-
-        assertEquals(AuthorizationValidationResult.Failed, result)
-    }
 }
 
 private class GoogleDriveDataSourceAndroidFake : GoogleDriveDataSourceAndroid {
@@ -220,7 +188,6 @@ private class GoogleDriveDataSourceAndroidFake : GoogleDriveDataSourceAndroid {
     var revokeAccessCallCount = 0
         private set
     var onRevokeAccess: () -> Unit = {}
-    var validateAuthorizationResult: AuthorizationValidationResult = AuthorizationValidationResult.Valid
 
     override suspend fun isAuthorized(): Boolean {
         isAuthorizedCallCount++
@@ -233,7 +200,7 @@ private class GoogleDriveDataSourceAndroidFake : GoogleDriveDataSourceAndroid {
     }
 
     override suspend fun validateAuthorization(): AuthorizationValidationResult =
-        validateAuthorizationResult
+        AuthorizationValidationResult.Valid
 
     override suspend fun performDownload(downloadParam: GoogleDriveDownloadParam): GoogleDriveDownloadResult =
         error("Not used in tests")

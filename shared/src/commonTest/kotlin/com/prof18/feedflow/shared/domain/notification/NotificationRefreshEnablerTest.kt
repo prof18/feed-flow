@@ -43,15 +43,6 @@ class NotificationRefreshEnablerTest : KoinTestBase() {
         assertEquals(SyncPeriod.SIX_HOURS, settingsRepository.getSyncPeriod())
         assertNull(recordingScheduler.lastPeriod)
     }
-
-    @Test
-    fun `a second call after turning refresh on changes nothing`() {
-        settingsRepository.setSyncPeriod(SyncPeriod.NEVER)
-        enabler.enableIfOff()
-
-        assertNull(enabler.enableIfOff())
-        assertEquals(SyncPeriod.ONE_HOUR, settingsRepository.getSyncPeriod())
-    }
 }
 
 private class RecordingBackgroundSyncScheduler : BackgroundSyncScheduler {

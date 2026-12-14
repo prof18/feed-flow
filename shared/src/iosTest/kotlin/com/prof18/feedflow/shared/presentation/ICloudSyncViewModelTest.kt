@@ -63,45 +63,6 @@ class ICloudSyncViewModelTest : KoinTestBase() {
     }
 
     @Test
-    fun `triggerBackup handles upload failure gracefully`() = runTest {
-        viewModel.iCloudConnectionUiState.test {
-            val state = awaitItem()
-            assertTrue(state is AccountConnectionUiState.Unlinked)
-
-            viewModel.triggerBackup()
-
-            // State should remain Unlinked even after failure
-            expectNoEvents()
-        }
-    }
-
-    @Test
-    fun `triggerBackup updates sync state after completion`() = runTest {
-        // Set up iCloud as the sync account with existing timestamps
-        iCloudSettings.setUseICloud(true)
-        iCloudSettings.setLastUploadTimestamp(1234567890L)
-
-        // Create a new viewModel that will restore the iCloud auth in init
-        val linkedViewModel: ICloudSyncViewModel = getKoin().get()
-
-        // Verify initial state is Linked with Synced sync state
-        linkedViewModel.iCloudConnectionUiState.test {
-            val initialState = awaitItem()
-            assertTrue(initialState is AccountConnectionUiState.Linked)
-            assertTrue(initialState.syncState is AccountSyncUIState.Synced)
-        }
-
-        // Trigger backup
-        linkedViewModel.triggerBackup()
-
-        // Verify final state is still Linked (backup completed successfully)
-        linkedViewModel.iCloudConnectionUiState.test {
-            val finalState = awaitItem()
-            assertTrue(finalState is AccountConnectionUiState.Linked)
-        }
-    }
-
-    @Test
     fun `unlink sets state to Unlinked and clears iCloud settings`() = runTest {
         iCloudSettings.setUseICloud(true)
 

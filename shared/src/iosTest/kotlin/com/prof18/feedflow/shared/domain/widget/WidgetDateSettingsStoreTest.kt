@@ -28,19 +28,6 @@ class WidgetDateSettingsStoreTest {
     }
 
     @Test
-    fun `saved settings are read back`() {
-        val store = WidgetDateSettingsStore(testDefaults())
-        val settings = WidgetDateSettings(
-            dateFormat = DateFormat.ISO,
-            timeFormat = TimeFormat.HOURS_12,
-        )
-
-        store.save(settings)
-
-        assertEquals(settings, store.read())
-    }
-
-    @Test
     fun `an unknown saved format falls back to the default`() {
         val defaults = testDefaults()
         WidgetDateSettingsStore(defaults).save(

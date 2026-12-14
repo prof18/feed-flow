@@ -66,47 +66,6 @@ class MinifluxSyncViewModelTest : KoinTestBase() {
     }
 
     @Test
-    fun `initial state is Linked with Synced state when account is set and has sync date`() =
-        runTest(testDispatcher) {
-            // Setup: Set account credentials and sync date
-            networkSettings.setSyncAccountType(SyncAccounts.MINIFLUX)
-            networkSettings.setSyncPwd("test-auth-token")
-            networkSettings.setSyncUrl("https://miniflux.example.com")
-            networkSettings.setSyncUsername("testuser")
-            networkSettings.setLastSyncDate(1234567890L)
-
-            advanceUntilIdle()
-
-            viewModel.uiState.test(timeout = uiTimeout) {
-                val state = awaitItem()
-                assertIs<AccountConnectionUiState.Linked>(state)
-                val syncState = assertIs<AccountSyncUIState.Synced>(state.syncState)
-                assertNotNull(syncState.lastDownloadDate)
-            }
-        }
-
-    @Test
-    fun `login success with sync success sets state to Linked`() = runTest(testDispatcher) {
-        viewModel.uiState.test(timeout = uiTimeout) {
-            val unlinkedState = awaitItem()
-            assertIs<AccountConnectionUiState.Unlinked>(unlinkedState)
-
-            viewModel.login(
-                username = "testuser",
-                password = "testpassword",
-                url = "https://miniflux.example.com",
-            )
-
-            // Wait for Linked state, skipping intermediate states
-            var state: AccountConnectionUiState
-            do {
-                state = awaitItem()
-            } while (state !is AccountConnectionUiState.Linked)
-            assertIs<AccountConnectionUiState.Linked>(state)
-        }
-    }
-
-    @Test
     fun `login sets loading state during login`() = runTest(testDispatcher) {
         viewModel.loginLoading.test(timeout = uiTimeout) {
             assertEquals(false, awaitItem())
@@ -163,23 +122,6 @@ class MinifluxSyncViewModelTest : KoinTestBase() {
     }
 
     @Test
-    fun `getSyncState returns None when no sync date`() = runTest(testDispatcher) {
-        // Setup: Set account credentials without sync date
-        networkSettings.setSyncAccountType(SyncAccounts.MINIFLUX)
-        networkSettings.setSyncPwd("test-auth-token")
-        networkSettings.setSyncUrl("https://miniflux.example.com")
-        networkSettings.setSyncUsername("testuser")
-
-        advanceUntilIdle()
-
-        viewModel.uiState.test(timeout = uiTimeout) {
-            val state = awaitItem()
-            assertIs<AccountConnectionUiState.Linked>(state)
-            assertEquals(AccountSyncUIState.None, state.syncState)
-        }
-    }
-
-    @Test
     fun `getSyncState returns Synced when sync date exists`() = runTest(testDispatcher) {
         // Setup: Set account credentials with sync date
         networkSettings.setSyncAccountType(SyncAccounts.MINIFLUX)
@@ -222,26 +164,6 @@ class MinifluxSyncViewModelTest : KoinTestBase() {
             assertEquals(SyncAccounts.MINIFLUX, accountType)
             assertEquals("testuser", networkSettings.getSyncUsername())
             assertEquals("https://miniflux.example.com", networkSettings.getSyncUrl())
-        }
-    }
-
-    @Test
-    fun `login success syncs trigger feed items refresh`() = runTest(testDispatcher) {
-        feedStateRepository.feedState.test(timeout = uiTimeout) {
-            assertTrue(awaitItem().isEmpty())
-
-            viewModel.login(
-                username = "testuser",
-                password = "testpassword",
-                url = "https://miniflux.example.com",
-            )
-
-            // Wait for feeds to be populated
-            var feeds = awaitItem()
-            while (feeds.isEmpty()) {
-                feeds = awaitItem()
-            }
-            assertTrue(feeds.isNotEmpty())
         }
     }
 

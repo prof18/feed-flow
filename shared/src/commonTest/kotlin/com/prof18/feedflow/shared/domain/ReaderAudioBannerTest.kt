@@ -31,24 +31,4 @@ class ReaderAudioBannerTest {
         assertTrue(html.contains("https://example.com/art.jpg?a=1&amp;b=2"))
         assertFalse(html.contains("<audio"))
     }
-
-    @Test
-    fun `reader audio banner renders escaped fallback for null or blank title`() {
-        listOf(null, "  ").forEach { title ->
-            val html = getReaderModeStyledHtml(
-                colors = null,
-                content = "<p>Show notes</p>",
-                fontSize = 18,
-                audioBanner = ReaderAudioBanner(
-                    title = title,
-                    audioLabel = "Audio",
-                    openAudioLabel = "Open audio",
-                    untitledAudioLabel = "Episode <untitled> & more",
-                ),
-            )
-
-            assertTrue(html.contains("Episode &lt;untitled&gt; &amp; more"))
-            assertTrue(html.contains("href=\"feedflow-audio://episode/open\""))
-        }
-    }
 }

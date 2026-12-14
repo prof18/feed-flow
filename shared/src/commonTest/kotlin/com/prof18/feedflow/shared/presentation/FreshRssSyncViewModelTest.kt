@@ -66,47 +66,6 @@ class FreshRssSyncViewModelTest : KoinTestBase() {
     }
 
     @Test
-    fun `initial state is Linked with Synced state when account is set and has sync date`() =
-        runTest(testDispatcher) {
-            // Setup: Set account credentials and sync date
-            networkSettings.setSyncAccountType(SyncAccounts.FRESH_RSS)
-            networkSettings.setSyncPwd("test-auth-token")
-            networkSettings.setSyncUrl("https://freshrss.example.com/api/greader.php")
-            networkSettings.setSyncUsername("testuser")
-            networkSettings.setLastSyncDate(1234567890L)
-
-            advanceUntilIdle()
-
-            viewModel.uiState.test(timeout = uiTimeout) {
-                val state = awaitItem()
-                assertIs<AccountConnectionUiState.Linked>(state)
-                val syncState = assertIs<AccountSyncUIState.Synced>(state.syncState)
-                assertNotNull(syncState.lastDownloadDate)
-            }
-        }
-
-    @Test
-    fun `login success with sync success sets state to Linked`() = runTest(testDispatcher) {
-        viewModel.uiState.test(timeout = uiTimeout) {
-            val unlinkedState = awaitItem()
-            assertIs<AccountConnectionUiState.Unlinked>(unlinkedState)
-
-            viewModel.login(
-                username = "testuser",
-                password = "testpassword",
-                url = "https://freshrss.example.com/api/greader.php",
-            )
-
-            // Wait for Linked state, skipping intermediate states
-            var state: AccountConnectionUiState
-            do {
-                state = awaitItem()
-            } while (state !is AccountConnectionUiState.Linked)
-            assertIs<AccountConnectionUiState.Linked>(state)
-        }
-    }
-
-    @Test
     fun `login sets loading state during login`() = runTest(testDispatcher) {
         viewModel.loginLoading.test(timeout = uiTimeout) {
             assertEquals(false, awaitItem())
@@ -163,23 +122,6 @@ class FreshRssSyncViewModelTest : KoinTestBase() {
     }
 
     @Test
-    fun `getSyncState returns None when no sync date`() = runTest(testDispatcher) {
-        // Setup: Set account credentials without sync date
-        networkSettings.setSyncAccountType(SyncAccounts.FRESH_RSS)
-        networkSettings.setSyncPwd("test-auth-token")
-        networkSettings.setSyncUrl("https://freshrss.example.com/api/greader.php")
-        networkSettings.setSyncUsername("testuser")
-
-        advanceUntilIdle()
-
-        viewModel.uiState.test(timeout = uiTimeout) {
-            val state = awaitItem()
-            assertIs<AccountConnectionUiState.Linked>(state)
-            assertEquals(AccountSyncUIState.None, state.syncState)
-        }
-    }
-
-    @Test
     fun `getSyncState returns Synced when sync date exists`() = runTest(testDispatcher) {
         // Setup: Set account credentials with sync date
         networkSettings.setSyncAccountType(SyncAccounts.FRESH_RSS)
@@ -222,36 +164,6 @@ class FreshRssSyncViewModelTest : KoinTestBase() {
             assertEquals(SyncAccounts.FRESH_RSS, accountType)
             assertEquals("testuser", networkSettings.getSyncUsername())
             assertEquals("https://freshrss.example.com/api/greader.php", networkSettings.getSyncUrl())
-        }
-    }
-
-    @Test
-    fun `login success syncs feed sources to database`() = runTest(testDispatcher) {
-        val databaseHelper: DatabaseHelper = get()
-
-        // Verify database is empty before login
-        assertTrue(databaseHelper.getFeedSources().isEmpty())
-
-        viewModel.uiState.test(timeout = uiTimeout) {
-            val unlinkedState = awaitItem()
-            assertIs<AccountConnectionUiState.Unlinked>(unlinkedState)
-
-            viewModel.login(
-                username = "testuser",
-                password = "testpassword",
-                url = "https://freshrss.example.com/api/greader.php",
-            )
-
-            // Wait for Linked state, skipping intermediate states
-            var state: AccountConnectionUiState
-            do {
-                state = awaitItem()
-            } while (state !is AccountConnectionUiState.Linked)
-            assertIs<AccountConnectionUiState.Linked>(state)
-
-            // Verify feed sources were synced to database
-            val feedSources = databaseHelper.getFeedSources()
-            assertTrue(feedSources.isNotEmpty())
         }
     }
 

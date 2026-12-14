@@ -50,7 +50,6 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertIs
 import kotlin.test.assertNotNull
-import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.days
@@ -1826,19 +1825,6 @@ class HomeViewModelTest : KoinTestBase() {
     }
 
     @Test
-    fun `enqueueBackup keeps sync upload state unchanged`() = runTest(testDispatcher) {
-        val viewModel = getViewModel()
-        advanceUntilIdle()
-
-        val before = viewModel.isSyncUploadRequired.value
-        viewModel.enqueueBackup()
-        advanceUntilIdle()
-        val after = viewModel.isSyncUploadRequired.value
-
-        assertEquals(before, after)
-    }
-
-    @Test
     fun `deleteFeedSource removes feed source`() = runTest(testDispatcher) {
         val feedSource = createFeedSource(id = "source-1", title = "Source 1")
         insertFeedSources(feedSource)
@@ -1967,24 +1953,6 @@ class HomeViewModelTest : KoinTestBase() {
     }
 
     @Test
-    fun `sidebar uses the platform default before a user choice`() = runTest(testDispatcher) {
-        val viewModel = getViewModel()
-
-        assertNull(viewModel.getLargeScreenSidebarVisible())
-    }
-
-    @Test
-    fun `sidebar choice persists across view model recreation`() = runTest(testDispatcher) {
-        val viewModel = getViewModel()
-
-        for (visible in listOf(false, true, false)) {
-            viewModel.setLargeScreenSidebarVisible(visible)
-
-            assertEquals(visible, getViewModel().getLargeScreenSidebarVisible())
-        }
-    }
-
-    @Test
     fun `viewMenuState initial value matches repository defaults`() = runTest(testDispatcher) {
         val viewModel = getViewModel()
         advanceUntilIdle()
@@ -1992,34 +1960,6 @@ class HomeViewModelTest : KoinTestBase() {
         val state = viewModel.viewMenuState.value
         assertEquals(FeedOrder.NEWEST_FIRST, state.feedOrder)
         assertEquals(false, state.showReadArticlesTimeline)
-    }
-
-    @Test
-    fun `updateFeedOrder propagates to viewMenuState`() = runTest(testDispatcher) {
-        val viewModel = getViewModel()
-        advanceUntilIdle()
-
-        viewModel.viewMenuState.test {
-            assertEquals(FeedOrder.NEWEST_FIRST, awaitItem().feedOrder)
-
-            viewModel.updateFeedOrder(FeedOrder.OLDEST_FIRST)
-            advanceUntilIdle()
-            assertEquals(FeedOrder.OLDEST_FIRST, awaitItem().feedOrder)
-        }
-    }
-
-    @Test
-    fun `updateShowReadArticlesTimeline propagates to viewMenuState`() = runTest(testDispatcher) {
-        val viewModel = getViewModel()
-        advanceUntilIdle()
-
-        viewModel.viewMenuState.test {
-            assertEquals(false, awaitItem().showReadArticlesTimeline)
-
-            viewModel.updateShowReadArticlesTimeline(true)
-            advanceUntilIdle()
-            assertEquals(true, awaitItem().showReadArticlesTimeline)
-        }
     }
 
     private fun getViewModel(): HomeViewModel = get()

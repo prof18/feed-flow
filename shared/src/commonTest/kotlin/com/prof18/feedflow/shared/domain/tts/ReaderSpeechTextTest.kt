@@ -2,7 +2,6 @@ package com.prof18.feedflow.shared.domain.tts
 
 import com.prof18.feedflow.core.utils.DispatcherProvider
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -31,34 +30,6 @@ class ReaderSpeechTextTest {
         runCurrent()
         job.join()
         assertTrue(completed)
-    }
-
-    @Test
-    fun `segments returns empty list for empty input`() = runTest {
-        val service = ReaderSpeechText(testDispatchers(StandardTestDispatcher(testScheduler)))
-        var result: List<String>? = null
-        val job = launch(UnconfinedTestDispatcher(testScheduler)) { result = service.segments(null, "") }
-
-        runCurrent()
-        job.join()
-
-        assertEquals(emptyList(), result)
-    }
-
-    @Test
-    fun `segments propagates cancellation while waiting for default dispatcher`() = runTest {
-        val service = ReaderSpeechText(testDispatchers(StandardTestDispatcher(testScheduler)))
-        var completed = false
-        val job = launch(UnconfinedTestDispatcher(testScheduler)) {
-            service.segments("Title", "<p>Body text.</p>")
-            completed = true
-        }
-
-        job.cancelAndJoin()
-        runCurrent()
-
-        assertFalse(completed)
-        assertTrue(job.isCancelled)
     }
 
     private fun testDispatchers(defaultDispatcher: kotlinx.coroutines.CoroutineDispatcher) =

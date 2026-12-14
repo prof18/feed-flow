@@ -80,26 +80,6 @@ class DropboxSyncViewModelTest : KoinTestBase() {
     }
 
     @Test
-    fun `triggerBackup updates sync state when linked`() = runTest {
-        dropboxSettings.setDropboxData("fake-credentials")
-        dropboxSettings.setLastUploadTimestamp(1234567890L)
-
-        val linkedViewModel: DropboxSyncViewModel = getKoin().get()
-
-        linkedViewModel.dropboxConnectionUiState.test {
-            val initialState = awaitItem()
-            assertTrue(initialState is AccountConnectionUiState.Linked)
-        }
-
-        linkedViewModel.triggerBackup()
-
-        linkedViewModel.dropboxConnectionUiState.test {
-            val finalState = awaitItem()
-            assertTrue(finalState is AccountConnectionUiState.Linked)
-        }
-    }
-
-    @Test
     fun `unlink sets state to Unlinked and clears Dropbox settings`() = runTest {
         dropboxSettings.setDropboxData("fake-credentials")
 

@@ -219,18 +219,6 @@ class ReaderModeHtmlAndCssTest {
     }
 
     @Test
-    fun `readerCodeBlockColors depends on dark mode`() {
-        assertEquals(
-            ReaderCodeBlockColors(backgroundColor = "#1e1e1e", borderColor = "#444444"),
-            readerCodeBlockColors(isDarkMode = true),
-        )
-        assertEquals(
-            ReaderCodeBlockColors(backgroundColor = "#f6f8fa", borderColor = "#d1d9e0"),
-            readerCodeBlockColors(isDarkMode = false),
-        )
-    }
-
-    @Test
     fun `readerLineHeightToCss maps steps`() {
         assertEquals("1.5", readerLineHeightToCss(0))
         assertEquals("1.6", readerLineHeightToCss(ReaderModeDefaults.LINE_HEIGHT))

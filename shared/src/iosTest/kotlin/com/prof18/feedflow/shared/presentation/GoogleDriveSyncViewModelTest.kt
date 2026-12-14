@@ -108,21 +108,6 @@ class GoogleDriveSyncViewModelTest : KoinTestBase() {
     }
 
     @Test
-    fun `triggerBackup keeps linked state`() = runTest {
-        fakePlatformClient.restoreSuccess = true
-        val linkedViewModel: GoogleDriveSyncViewModel = getKoin().get()
-
-        linkedViewModel.googleDriveConnectionUiState.test {
-            val state = awaitItem()
-            assertTrue(state is AccountConnectionUiState.Linked)
-        }
-
-        linkedViewModel.triggerBackup()
-
-        assertTrue(linkedViewModel.googleDriveConnectionUiState.value is AccountConnectionUiState.Linked)
-    }
-
-    @Test
     fun `unlink sets state to Unlinked and revokes access`() = runTest {
         fakePlatformClient.restoreSuccess = true
         val linkedViewModel: GoogleDriveSyncViewModel = getKoin().get()

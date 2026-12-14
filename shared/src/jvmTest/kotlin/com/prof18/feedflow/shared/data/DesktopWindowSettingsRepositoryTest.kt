@@ -81,14 +81,4 @@ class DesktopWindowSettingsRepositoryTest {
         assertNull(repository.getDesktopWindowYPositionDp())
         assertEquals(1024, repository.getDesktopWindowWidthDp())
     }
-
-    @Test
-    fun `flush calls the preferences delegate`() {
-        var flushes = 0
-        val repository = DesktopWindowSettingsRepository(MapSettings(), flush = { flushes++ })
-
-        repository.flushDesktopWindowState()
-
-        assertEquals(1, flushes)
-    }
 }

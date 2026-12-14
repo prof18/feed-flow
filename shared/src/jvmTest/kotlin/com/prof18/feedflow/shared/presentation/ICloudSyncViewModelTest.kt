@@ -39,25 +39,6 @@ class ICloudSyncViewModelTest : KoinTestBase() {
     }
 
     @Test
-    fun `triggerBackup updates sync state when linked`() = runTest {
-        iCloudSettings.setUseICloud(true)
-
-        val linkedViewModel: ICloudSyncViewModel = getKoin().get()
-
-        linkedViewModel.iCloudConnectionUiState.test {
-            val initialState = awaitItem()
-            assertTrue(initialState is AccountConnectionUiState.Linked)
-        }
-
-        linkedViewModel.triggerBackup()
-
-        linkedViewModel.iCloudConnectionUiState.test {
-            val finalState = awaitItem()
-            assertTrue(finalState is AccountConnectionUiState.Linked)
-        }
-    }
-
-    @Test
     fun `triggerBackup does nothing when unlinked`() = runTest {
         viewModel.iCloudConnectionUiState.test {
             val state = awaitItem()

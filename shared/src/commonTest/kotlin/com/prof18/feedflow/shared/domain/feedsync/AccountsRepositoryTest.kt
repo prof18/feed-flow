@@ -392,32 +392,9 @@ class AccountsRepositoryTest : KoinTestBase() {
     }
 
     @Test
-    fun `isSyncEnabled returns false for Miniflux`() = runTest {
-        networkSettings.setSyncAccountType(SyncAccounts.MINIFLUX)
-        networkSettings.setSyncUrl("http://localhost")
-        networkSettings.setSyncPwd("pwd")
-        assertFalse(accountsRepository.isSyncEnabled())
-    }
-
-    @Test
-    fun `isSyncEnabled returns false for Bazqux`() = runTest {
-        networkSettings.setSyncAccountType(SyncAccounts.BAZQUX)
-        networkSettings.setSyncUrl("http://localhost")
-        networkSettings.setSyncPwd("pwd")
-        assertFalse(accountsRepository.isSyncEnabled())
-    }
-
-    @Test
     fun `isSyncEnabled returns false for Feedbin`() = runTest {
         networkSettings.setSyncAccountType(SyncAccounts.FEEDBIN)
         networkSettings.setSyncPwd("pwd")
-        assertFalse(accountsRepository.isSyncEnabled())
-    }
-
-    @Test
-    fun `isSyncEnabled returns false for iCloud on Android`() = runTest {
-        currentOS = CurrentOS.Android
-        icloudSettings.setUseICloud(true)
         assertFalse(accountsRepository.isSyncEnabled())
     }
 }

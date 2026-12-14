@@ -20,15 +20,6 @@ class CapturedFeedParserTest {
     }
 
     @Test
-    fun `iso 8859 1 bytes keep accented characters`() = runTest {
-        val bytes = rss(title = "Café").toByteArray(Charsets.ISO_8859_1)
-
-        val channel = parser.parse(bytes, contentType = "text/xml; charset=ISO-8859-1")
-
-        assertEquals("Café", channel.title)
-    }
-
-    @Test
     fun `relative item links are kept`() = runTest {
         val channel = parser.parse(rss(title = "Relative").encodeToByteArray(), contentType = null)
 

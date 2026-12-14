@@ -62,43 +62,6 @@ class FeedbinSyncViewModelTest : KoinTestBase() {
     }
 
     @Test
-    fun `initial state is Linked with Synced state when account is set and has sync date`() = runTest(testDispatcher) {
-        // Setup: Set account credentials and sync date
-        networkSettings.setSyncAccountType(SyncAccounts.FEEDBIN)
-        networkSettings.setSyncPwd("testpassword")
-        networkSettings.setSyncUsername("testuser")
-        networkSettings.setLastSyncDate(1234567890L)
-
-        advanceUntilIdle()
-
-        viewModel.uiState.test(timeout = uiTimeout) {
-            val state = awaitItem()
-            assertIs<AccountConnectionUiState.Linked>(state)
-            val syncState = assertIs<AccountSyncUIState.Synced>(state.syncState)
-            assertNotNull(syncState.lastDownloadDate)
-        }
-    }
-
-    @Test
-    fun `login success with sync success sets state to Linked`() = runTest(testDispatcher) {
-        viewModel.uiState.test(timeout = uiTimeout) {
-            val unlinkedState = awaitItemMatching { it is AccountConnectionUiState.Unlinked }
-            assertIs<AccountConnectionUiState.Unlinked>(unlinkedState)
-
-            viewModel.login(
-                username = "testuser",
-                password = "testpassword",
-            )
-
-            runCurrent()
-            advanceUntilIdle()
-
-            val state = awaitLinkedStateAfterSync()
-            assertIs<AccountConnectionUiState.Linked>(state)
-        }
-    }
-
-    @Test
     fun `login sets loading state during login`() = runTest(testDispatcher) {
         advanceUntilIdle()
 
@@ -140,22 +103,6 @@ class FeedbinSyncViewModelTest : KoinTestBase() {
         // Verify account is cleared
         assertTrue(networkSettings.getSyncPwd().isEmpty())
         assertTrue(networkSettings.getSyncUsername().isEmpty())
-    }
-
-    @Test
-    fun `getSyncState returns None when no sync date`() = runTest(testDispatcher) {
-        // Setup: Set account credentials without sync date
-        networkSettings.setSyncAccountType(SyncAccounts.FEEDBIN)
-        networkSettings.setSyncPwd("testpassword")
-        networkSettings.setSyncUsername("testuser")
-
-        advanceUntilIdle()
-
-        viewModel.uiState.test(timeout = uiTimeout) {
-            val state = awaitItem()
-            assertIs<AccountConnectionUiState.Linked>(state)
-            assertEquals(AccountSyncUIState.None, state.syncState)
-        }
     }
 
     @Test

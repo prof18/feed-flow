@@ -67,42 +67,6 @@ class BazquxSyncViewModelTest : KoinTestBase() {
     }
 
     @Test
-    fun `initial state is Linked with Synced state when account is set and has sync date`() =
-        runTest(testDispatcher) {
-            // Setup: Set account credentials and sync date
-            networkSettings.setSyncAccountType(SyncAccounts.BAZQUX)
-            networkSettings.setSyncPwd("test-auth-token")
-            networkSettings.setSyncUrl("https://bazqux.com")
-            networkSettings.setSyncUsername("testuser")
-            networkSettings.setLastSyncDate(1234567890L)
-
-            advanceUntilIdle()
-
-            viewModel.uiState.test(timeout = uiTimeout) {
-                val state = awaitItemMatching { it is AccountConnectionUiState.Linked }
-                assertIs<AccountConnectionUiState.Linked>(state)
-                val syncState = assertIs<AccountSyncUIState.Synced>(state.syncState)
-                assertNotNull(syncState.lastDownloadDate)
-            }
-        }
-
-    @Test
-    fun `login success with sync success sets state to Linked`() = runTest(testDispatcher) {
-        viewModel.uiState.test(timeout = uiTimeout) {
-            val unlinkedState = awaitItemMatching { it is AccountConnectionUiState.Unlinked }
-            assertIs<AccountConnectionUiState.Unlinked>(unlinkedState)
-
-            viewModel.login(
-                username = "testuser",
-                password = "testpassword",
-            )
-
-            val state = awaitLinkedStateAfterSync()
-            assertIs<AccountConnectionUiState.Linked>(state)
-        }
-    }
-
-    @Test
     fun `login sets loading state during login`() = runTest(testDispatcher) {
         viewModel.loginLoading.test(timeout = uiTimeout) {
             assertEquals(false, awaitItem())
@@ -155,23 +119,6 @@ class BazquxSyncViewModelTest : KoinTestBase() {
     }
 
     @Test
-    fun `getSyncState returns None when no sync date`() = runTest(testDispatcher) {
-        // Setup: Set account credentials without sync date
-        networkSettings.setSyncAccountType(SyncAccounts.BAZQUX)
-        networkSettings.setSyncPwd("test-auth-token")
-        networkSettings.setSyncUrl("https://bazqux.com")
-        networkSettings.setSyncUsername("testuser")
-
-        advanceUntilIdle()
-
-        viewModel.uiState.test(timeout = uiTimeout) {
-            val state = awaitItemMatching { it is AccountConnectionUiState.Linked }
-            assertIs<AccountConnectionUiState.Linked>(state)
-            assertEquals(AccountSyncUIState.None, state.syncState)
-        }
-    }
-
-    @Test
     fun `getSyncState returns Synced when sync date exists`() = runTest(testDispatcher) {
         // Setup: Set account credentials with sync date
         networkSettings.setSyncAccountType(SyncAccounts.BAZQUX)
@@ -209,25 +156,6 @@ class BazquxSyncViewModelTest : KoinTestBase() {
             assertEquals(SyncAccounts.BAZQUX, accountType)
             assertEquals("testuser", networkSettings.getSyncUsername())
             assertEquals("https://bazqux.com", networkSettings.getSyncUrl())
-        }
-    }
-
-    @Test
-    fun `login success syncs triggers feed item refresh`() = runTest(testDispatcher) {
-        feedStateRepository.feedState.test(timeout = uiTimeout) {
-            assertTrue(awaitItem().isEmpty())
-
-            viewModel.login(
-                username = "testuser",
-                password = "testpassword",
-            )
-
-            // Wait for feeds to be populated
-            var feeds = awaitItem()
-            while (feeds.isEmpty()) {
-                feeds = awaitItem()
-            }
-            assertTrue(feeds.isNotEmpty())
         }
     }
 

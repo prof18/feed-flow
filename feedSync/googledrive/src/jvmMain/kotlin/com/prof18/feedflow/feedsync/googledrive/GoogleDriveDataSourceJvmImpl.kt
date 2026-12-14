@@ -246,13 +246,6 @@ class GoogleDriveDataSourceJvmImpl(
 private fun isNotFound(exception: Throwable): Boolean =
     exception is GoogleJsonResponseException && exception.statusCode == HTTP_NOT_FOUND
 
-internal fun requireGoogleDriveBackupFileId(
-    fileId: String?,
-    fileName: String,
-): String = fileId ?: throw GoogleDriveDownloadException(
-    errorMessage = "No Google Drive backup file found for '$fileName'",
-)
-
 internal fun buildVerificationCodeReceiver(
     desktopOS: DesktopOS = getDesktopOS(),
     onFallback: (IOException) -> Unit = {},

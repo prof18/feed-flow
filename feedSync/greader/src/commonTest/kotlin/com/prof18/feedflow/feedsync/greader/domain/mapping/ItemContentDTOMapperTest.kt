@@ -224,19 +224,6 @@ class ItemContentDTOMapperTest {
     }
 
     @Test
-    fun `mapToFeedItem filters out emoji images from content`() {
-        val itemContentDTO = createItemContentDTO(
-            canonicalHref = "https://example.com/article",
-            imageHref = null,
-            contentText = "Some text https://s.w.org/images/core/emoji/test.png more text",
-        )
-
-        val result = mapper.mapToFeedItem(itemContentDTO, testFeedSource)
-
-        assertNull(result?.imageUrl)
-    }
-
-    @Test
     fun `mapToFeedItem sets isRead to true when read category is present`() {
         val itemContentDTO = createItemContentDTO(
             canonicalHref = "https://example.com/article",

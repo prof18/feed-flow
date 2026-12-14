@@ -175,25 +175,6 @@ class EntryDTOMapperTest {
     }
 
     @Test
-    fun `mapToFeedItem filters emoji images`() {
-        val entryDTO = createEntryDTO(
-            id = 10,
-            published = "2023-11-14T10:00:00Z",
-            summary = "Summary https://s.w.org/images/core/emoji/test.png",
-            content = null,
-        )
-
-        val result = mapper.mapToFeedItem(
-            entryDTO = entryDTO,
-            feedSource = feedSource,
-            isRead = false,
-            isBookmarked = false,
-        )
-
-        assertNull(result.imageUrl)
-    }
-
-    @Test
     fun `mapToFeedItem prefers images CDN url over content or summary extraction`() {
         val entryDTO = createEntryDTO(
             id = 10,

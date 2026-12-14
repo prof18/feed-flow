@@ -1,7 +1,11 @@
 package com.prof18.feedflow.android.feedsourcelist
 
 import androidx.compose.foundation.layout.Column
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.RemoveModerator
+import androidx.compose.material.icons.filled.VerifiedUser
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -34,6 +38,7 @@ internal fun FeedSourceVerificationActions(
                         },
                     )
                 },
+                leadingIcon = { Icon(imageVector = Icons.Default.VerifiedUser, contentDescription = null) },
                 enabled = available,
                 onClick = {
                     onVerificationRequested()
@@ -44,6 +49,7 @@ internal fun FeedSourceVerificationActions(
         if (state.profileId != null) {
             DropdownMenuItem(
                 text = { Text(strings.feedClearVerification) },
+                leadingIcon = { Icon(imageVector = Icons.Default.RemoveModerator, contentDescription = null) },
                 onClick = {
                     viewModel.clearWebsiteVerification(source)
                     hideMenu()

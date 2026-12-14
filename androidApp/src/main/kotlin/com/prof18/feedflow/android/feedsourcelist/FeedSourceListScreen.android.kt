@@ -3,19 +3,25 @@ package com.prof18.feedflow.android.feedsourcelist
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.prof18.feedflow.android.BrowserManager
+import com.prof18.feedflow.android.categoryselection.EditCategorySheet
 import com.prof18.feedflow.android.ui.home.components.LoadingOperationDialog
 import com.prof18.feedflow.android.ui.utils.LocalFeedFlowStrings
 import com.prof18.feedflow.core.model.FeedOperation
 import com.prof18.feedflow.core.model.FeedSource
+import com.prof18.feedflow.shared.presentation.ChangeFeedCategoryViewModel
 import com.prof18.feedflow.shared.presentation.FeedSourceListViewModel
 import com.prof18.feedflow.shared.presentation.model.UIErrorState
 import com.prof18.feedflow.shared.presentation.model.syncErrorMessage
@@ -38,6 +44,17 @@ fun FeedSourceListScreen(
     val browserManager = koinInject<BrowserManager>()
     val context = LocalContext.current
     DisposableEffect(viewModel) { onDispose { viewModel.cancelRecovery() } }
+
+    val changeFeedCategoryViewModel: ChangeFeedCategoryViewModel = koinInject()
+    val categoriesState by changeFeedCategoryViewModel.categoriesState.collectAsStateWithLifecycle()
+    var showChangeCategorySheet by rememberSaveable { mutableStateOf(false) }
+    val changeCategorySheetState = rememberModalBottomSheetState()
+
+    LaunchedEffect(Unit) {
+        changeFeedCategoryViewModel.categoryChangedState.collect {
+            showChangeCategorySheet = false
+        }
+    }
 
     if (feedOperation != FeedOperation.None) {
         LoadingOperationDialog(feedOperation)
@@ -88,6 +105,10 @@ fun FeedSourceListScreen(
         onPinFeedClick = { feedSource ->
             viewModel.toggleFeedPin(feedSource)
         },
+        onChangeFeedCategoryClick = { feedSource ->
+            changeFeedCategoryViewModel.loadFeedSource(feedSource)
+            showChangeCategorySheet = true
+        },
         snackbarHost = {
             SnackbarHost(snackbarHostState)
         },
@@ -102,4 +123,27 @@ fun FeedSourceListScreen(
             viewModel.reorderFeedSources(feedSources)
         },
     )
+
+    if (showChangeCategorySheet) {
+        EditCategorySheet(
+            sheetState = changeCategorySheetState,
+            categoryState = categoriesState,
+            onCategorySelected = { categoryId ->
+                changeFeedCategoryViewModel.onCategorySelected(categoryId)
+            },
+            onAddCategory = { categoryName ->
+                changeFeedCategoryViewModel.addNewCategory(categoryName)
+            },
+            onDeleteCategory = { categoryId ->
+                changeFeedCategoryViewModel.deleteCategory(categoryId.value)
+            },
+            onEditCategory = { categoryId, newName ->
+                changeFeedCategoryViewModel.editCategory(categoryId, newName)
+            },
+            validateCategoryName = changeFeedCategoryViewModel::validateCategoryName,
+            onDismiss = {
+                changeFeedCategoryViewModel.saveCategory()
+            },
+        )
+    }
 }

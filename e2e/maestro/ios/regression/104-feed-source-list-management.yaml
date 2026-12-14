@@ -66,6 +66,18 @@ appId: com.prof18.feedflow.dev
 - assertVisible: "Android Central RSS Feed"
 - longPressOn:
     text: "Android Central RSS Feed"
+- assertVisible: "Change category"
+- assertVisible: "^Pin$"
+- assertVisible: "Rename"
+- tapOn: "Change category"
+- assertVisible: "Categories"
+- swipe:
+    start: 50%,40%
+    end: 50%,95%
+    duration: 400
+- assertVisible: "Android Central RSS Feed"
+- longPressOn:
+    text: "Android Central RSS Feed"
 - tapOn:
     text: "Delete"
 - assertVisible: "Delete .*\\?"

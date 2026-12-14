@@ -13,6 +13,10 @@ struct FeedSourceListScreen: View {
     @StateObject private var vmStoreOwner = VMStoreOwner<FeedSourceListViewModel>(
         Deps.shared.getFeedSourceListViewModel())
 
+    @StateObject private var categoryVMStoreOwner = VMStoreOwner<ChangeFeedCategoryViewModel>(
+        Deps.shared.getChangeFeedCategoryViewModel()
+    )
+
     @Environment(AppState.self)
     private var appState
 
@@ -25,6 +29,7 @@ struct FeedSourceListScreen: View {
 
     @State private var showFeedOperationDialog = false
     @State private var feedOperationLoadingMessage: String?
+    @State private var showChangeCategorySheet = false
 
     var body: some View {
         FeedSourceListScreenContent(
@@ -36,6 +41,13 @@ struct FeedSourceListScreen: View {
             },
             renameFeedSource: { feedSource, newName in
                 vmStoreOwner.instance.updateFeedName(feedSource: feedSource, newName: newName)
+            },
+            pinFeedSource: { feedSource in
+                vmStoreOwner.instance.toggleFeedPin(feedSource: feedSource)
+            },
+            changeFeedCategory: { feedSource in
+                categoryVMStoreOwner.instance.loadFeedSource(feedSource: feedSource)
+                showChangeCategorySheet = true
             },
             deleteAllFeedsInCategory: { feedSources in
                 vmStoreOwner.instance.deleteAllFeedsInCategory(feedSources: feedSources)
@@ -54,6 +66,20 @@ struct FeedSourceListScreen: View {
             }
         )
         .loadingDialog(isLoading: showFeedOperationDialog, message: feedOperationLoadingMessage)
+        .sheet(isPresented: $showChangeCategorySheet) {
+            EditCategorySheetForChangeCategory(
+                viewModel: categoryVMStoreOwner.instance,
+                onSave: {
+                    categoryVMStoreOwner.instance.saveCategory()
+                }
+            )
+            .snackbarPresentationSurface()
+        }
+        .task {
+            for await _ in categoryVMStoreOwner.instance.categoryChangedState {
+                showChangeCategorySheet = false
+            }
+        }
         .task {
             for await state in vmStoreOwner.instance.feedOperationState {
                 switch onEnum(of: state) {

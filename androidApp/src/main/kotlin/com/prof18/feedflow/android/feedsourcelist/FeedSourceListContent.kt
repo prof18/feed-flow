@@ -31,6 +31,7 @@ fun FeedSourceListContent(
     onRenameFeedSourceClick: (FeedSource, String) -> Unit,
     onEditFeedSourceClick: (FeedSource) -> Unit,
     onPinFeedClick: (FeedSource) -> Unit,
+    onChangeFeedCategoryClick: (FeedSource) -> Unit,
     onOpenWebsite: (String) -> Unit,
     modifier: Modifier = Modifier,
     onDeleteAllFeedsInCategory: (List<FeedSource>) -> Unit = {},
@@ -78,6 +79,7 @@ fun FeedSourceListContent(
                 onRenameFeedSourceClick = onRenameFeedSourceClick,
                 onEditFeedClick = onEditFeedSourceClick,
                 onPinFeedClick = onPinFeedClick,
+                onChangeFeedCategoryClick = onChangeFeedCategoryClick,
                 onOpenWebsite = onOpenWebsite,
                 onDeleteAllFeedsInCategory = onDeleteAllFeedsInCategory,
                 onReorderCategories = onReorderCategories,
@@ -105,6 +107,7 @@ private fun FeedSourceListContentPreview() {
             onRenameFeedSourceClick = { _, _ -> },
             onEditFeedSourceClick = {},
             onPinFeedClick = {},
+            onChangeFeedCategoryClick = {},
             onOpenWebsite = {},
         )
     }

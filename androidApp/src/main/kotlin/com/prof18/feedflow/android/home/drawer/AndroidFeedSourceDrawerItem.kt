@@ -11,8 +11,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
@@ -37,6 +35,7 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.PopupProperties
+import com.prof18.feedflow.android.feedsourcelist.FeedSourceMenuItems
 import com.prof18.feedflow.android.ui.components.DeleteFeedSourceDialog
 import com.prof18.feedflow.android.ui.feedsourcelist.singleAndLongClickModifier
 import com.prof18.feedflow.android.ui.style.Spacing
@@ -152,72 +151,18 @@ internal fun AndroidFeedSourceDrawerItem(
                     dismissOnClickOutside = true,
                 ),
             ) {
-                val strings = LocalFeedFlowStrings.current
-
-                if (unreadCount > 0) {
-                    DropdownMenuItem(
-                        text = { Text(strings.markAllReadButton) },
-                        onClick = {
-                            onMarkAllReadForFeedSourceClick(feedSource)
-                            showFeedMenu = false
-                        },
-                    )
-                }
-
-                val websiteUrl = feedSource.websiteUrlFallback()
-                if (websiteUrl != null) {
-                    DropdownMenuItem(
-                        text = { Text(strings.openWebsiteButton) },
-                        onClick = {
-                            onOpenWebsite(websiteUrl)
-                            showFeedMenu = false
-                        },
-                    )
-                }
-
-                DropdownMenuItem(
-                    text = { Text(strings.openFeedSettings) },
-                    onClick = {
-                        onEditFeedClick(feedSource)
-                        showFeedMenu = false
-                    },
-                )
-
-                DropdownMenuItem(
-                    text = { Text(strings.changeCategory) },
-                    onClick = {
-                        onChangeFeedCategoryClick(feedSource)
-                        showFeedMenu = false
-                    },
-                )
-
-                DropdownMenuItem(
-                    text = {
-                        Text(
-                            if (feedSource.isPinned) {
-                                strings.menuRemoveFromPinned
-                            } else {
-                                strings.menuAddToPinned
-                            },
-                        )
-                    },
-                    onClick = {
-                        onPinFeedClick(feedSource)
-                        showFeedMenu = false
-                    },
-                )
-
-                HorizontalDivider(
-                    modifier = Modifier.padding(horizontal = 12.dp, vertical = Spacing.xsmall),
-                    thickness = 0.2.dp,
-                    color = Color.Gray,
-                )
-
-                DropdownMenuItem(
-                    text = { Text(strings.deleteFeed) },
-                    onClick = {
-                        showFeedMenu = false
-                        showDeleteDialog = true
+                FeedSourceMenuItems(
+                    feedSource = feedSource,
+                    hideMenu = { showFeedMenu = false },
+                    onOpenWebsite = onOpenWebsite,
+                    onEditFeed = { onEditFeedClick(feedSource) },
+                    onChangeCategory = { onChangeFeedCategoryClick(feedSource) },
+                    onTogglePin = { onPinFeedClick(feedSource) },
+                    onDelete = { showDeleteDialog = true },
+                    onMarkAllRead = if (unreadCount > 0) {
+                        { onMarkAllReadForFeedSourceClick(feedSource) }
+                    } else {
+                        null
                     },
                 )
             }

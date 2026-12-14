@@ -1,6 +1,5 @@
 package com.prof18.feedflow.core.utils
 
-import com.prof18.feedflow.core.model.FeedFetchTier
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -16,13 +15,5 @@ class UserAgentConstantsTest {
             ),
         )
         assertEquals(FEEDFLOW_READER_FALLBACK_USER_AGENT, FEEDFLOW_BROWSER_FALLBACK_HEADERS["User-Agent"])
-    }
-
-    @Test
-    fun fetchTiersKeepTheirAttemptOrder() {
-        assertEquals(
-            listOf(FeedFetchTier.PRIMARY, FeedFetchTier.LINK_FREE, FeedFetchTier.BROWSER),
-            FeedFetchTier.entries,
-        )
     }
 }

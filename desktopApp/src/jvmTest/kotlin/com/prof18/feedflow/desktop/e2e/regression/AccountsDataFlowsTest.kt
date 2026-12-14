@@ -253,28 +253,6 @@ class AccountsDataFlowsTest {
         }
     }
 
-    /**
-     * Not covered: the iCloud entry is absent from the Sync & refresh pane in this debug build
-     * (setupICloudSupport() in Main.kt), so the unlink flow cannot run. The flow checks the entry is absent.
-     */
-    @Test
-    fun `REG-138 cloud provider disconnect`() {
-        val flow = e2e.start(Seed.of(E2eSeedProfile.SYNC_LINKED_MOCK, E2eSeedAccount.ICLOUD))
-        flow.openAccounts()
-        assertTrue(flow.nodesIn(SETTINGS).none { it.testTag == AccountE2eIds.providerRow(SyncAccounts.ICLOUD) })
-    }
-
-    /**
-     * Not covered: the iCloud Backup action, because the iCloud entry is absent from the Sync & refresh pane in
-     * this debug build (setupICloudSupport() in Main.kt).
-     */
-    @Test
-    fun `REG-142 icloud provider backup`() {
-        val flow = e2e.start(Seed.of(E2eSeedProfile.SYNC_LINKED_MOCK, E2eSeedAccount.ICLOUD))
-        flow.openAccounts()
-        assertTrue(flow.nodesIn(SETTINGS).none { it.testTag == AccountE2eIds.providerRow(SyncAccounts.ICLOUD) })
-    }
-
     // large dataset scroll and search: desktop ui/components/DesktopArticleList.kt (keyset pages, FACT scroll)
     @Test
     fun `REG-134 large content pagination search`() {

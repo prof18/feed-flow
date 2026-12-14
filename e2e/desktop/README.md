@@ -73,7 +73,7 @@ The app reads these properties only in debug builds. A passing test deletes its 
 - REG-124: desktop has no home "more" menu; the flow uses the Refresh feeds toolbar button (not pressed), Settings → Feed list for order and read articles, and Settings → Storage → Delete week-old articles.
 - REG-132: the crash-reporting switch renders only in release builds, so the flow asserts it is absent.
 - REG-172: the sidebar is toggled with the article list toolbar's navigation button; the View menu shortcut is not reachable.
-- iCloud is unavailable in this debug build: the Accounts subpage (Settings → Sync & refresh → Accounts) has no iCloud entry (setupICloudSupport() in Main.kt). REG-118 covers Dropbox only, and REG-138 and REG-142 check the entry is absent.
+- iCloud is unavailable in this debug build: the Accounts subpage (Settings → Sync & refresh → Accounts) has no iCloud entry (setupICloudSupport() in Main.kt). REG-118 covers Dropbox only and checks the entry is absent; REG-138 and REG-142 are not applicable (see below).
 - REG-117: the server subscriptions warning is not on desktop (`serverAccountSubscriptionsWarning` has no desktop caller), so its restart step is skipped.
 - REG-120: the CSV rows reference the feed by an id derived from the original OPML URL, so this flow imports the committed OPML unchanged; its e2e.feedflow.local host is an mDNS name that fails locally after Done.
 - REG-133: the home pending-upload action lives only in the native File menu; the flow checks the Back up now button on the linked Dropbox account instead, without running it.
@@ -100,6 +100,8 @@ The app reads these properties only in debug builds. A passing test deletes its 
 | REG-111 | 111-reader-image-viewer.yaml | Feature not in the desktop app: no reader image viewer (`grep -rli "imageViewer" desktopApp/src/jvmMain` prints nothing; the viewer is Android's `ReaderModeE2eIds.IMAGE_VIEWER`). |
 | REG-165 | ios/regression/165-ios-reader-scroll-retention.yaml | iOS background/foreground cycle. |
 | REG-166 | 166-reader-rotation-retention.yaml | Device rotation. |
+| REG-138 | 138-cloud-provider-disconnect.yaml | iCloud is not in the desktop debug build (setupICloudSupport() in Main.kt), so there is no iCloud account to unlink; REG-118 checks the entry is absent. |
+| REG-142 | 142-icloud-provider-backup.yaml | iCloud is not in the desktop debug build (same check as REG-138), so there is no iCloud Backup action. |
 | REG-174 | 174-podcast-audio-playback.yaml | Feature not in the desktop app: no in-app audio playback; the desktop audio banner hands the episode to another app (covered by REG-173). |
 | REG-175 | 175-now-playing-navigation.yaml | Feature not in the desktop app: no Now playing indicator (`audioNowPlaying` has no desktop caller). |
 | REG-176 | 176-reader-speech-playback.yaml | Feature not in the desktop app: no reader speech (`readerModeTtsListen` has no desktop caller). |

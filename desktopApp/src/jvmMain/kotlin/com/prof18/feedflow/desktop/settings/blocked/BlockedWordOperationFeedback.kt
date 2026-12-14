@@ -110,5 +110,5 @@ internal fun BlockedWordOperationStatus.isPending(): Boolean =
 private fun BlockedWordOperationStatus.canRetry(): Boolean =
     this == BlockedWordOperationStatus.Failed || this == BlockedWordOperationStatus.RefreshFailed
 
-internal fun ImmutableMap<String, BlockedWordOperationState>?.hasPendingOperations(): Boolean =
-    this?.values?.any { it.status.isPending() } == true
+internal fun ImmutableMap<String, BlockedWordOperationState>.hasPendingOperations(): Boolean =
+    values.any { it.status.isPending() }

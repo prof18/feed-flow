@@ -56,7 +56,7 @@ class SmokeFlowsTest {
     }
 
     // newest article first: desktop ui/components/ArticleRow.kt:174 (seeded rows, article_row_ tag)
-    // Timeline unread count: desktop ui/components/SidebarList.kt (count text in the Timeline row)
+    // Timeline unread count: desktop home/drawer/DesktopDrawer.kt (count text in the Timeline row)
     // hidden feed article absent: seeded data, rendered by ArticleRow
     @Test
     fun `SM-002 seeded timeline loads`() {

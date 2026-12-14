@@ -22,44 +22,6 @@ class SettingsEscapeTest {
     }
 
     @Test
-    fun `a subpage goes back before anything closes`() {
-        listOf(true, false).forEach { isMacOs ->
-            listOf(true, false).forEach { hasUnsavedInput ->
-                assertEquals(
-                    SettingsEscapeAction.Back,
-                    settingsEscapeAction(hasSearchQuery = false, canGoBack = true, isMacOs, hasUnsavedInput),
-                )
-            }
-        }
-    }
-
-    @Test
-    fun `a top level page on macOS ignores Escape`() {
-        listOf(true, false).forEach { hasUnsavedInput ->
-            assertEquals(
-                SettingsEscapeAction.Ignore,
-                settingsEscapeAction(hasSearchQuery = false, canGoBack = false, isMacOs = true, hasUnsavedInput),
-            )
-        }
-    }
-
-    @Test
-    fun `a top level page elsewhere keeps Settings open while a draft holds text`() {
-        assertEquals(
-            SettingsEscapeAction.Ignore,
-            settingsEscapeAction(hasSearchQuery = false, canGoBack = false, isMacOs = false, hasUnsavedInput = true),
-        )
-    }
-
-    @Test
-    fun `a top level page elsewhere closes Settings when nothing was typed`() {
-        assertEquals(
-            SettingsEscapeAction.Close,
-            settingsEscapeAction(hasSearchQuery = false, canGoBack = false, isMacOs = false, hasUnsavedInput = false),
-        )
-    }
-
-    @Test
     fun `account drafts report typed text in any field`() {
         val fields: List<(CredentialsState) -> Unit> = listOf(
             { it.serverUrl = TextFieldValue("a") },

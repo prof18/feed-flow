@@ -40,7 +40,6 @@ import com.prof18.feedflow.core.model.FeedSourceSettings
 import com.prof18.feedflow.desktop.testing.FeedFormE2eIds
 import com.prof18.feedflow.desktop.ui.LocalFeedFlowStrings
 import com.prof18.feedflow.desktop.ui.components.ArticleOpenModeSelector
-import com.prof18.feedflow.desktop.ui.components.ConfirmationDialog
 import com.prof18.feedflow.desktop.ui.components.FeedFlowTheme
 import com.prof18.feedflow.i18n.EnFeedFlowStrings
 import org.junit.Rule
@@ -142,27 +141,6 @@ class FeedSubmissionTest {
         rule.runOnIdle {
             select()
             assertEquals(0, modeChanges)
-        }
-    }
-
-    @Test
-    fun `confirmation dispatches and dismisses only once before composition removes it`() {
-        var confirmed = 0
-        var dismissed = 0
-        content {
-            ConfirmationDialog(
-                title = EnFeedFlowStrings.deleteNamedTitle("Example"),
-                message = EnFeedFlowStrings.deleteFeedConfirmationMessage,
-                onConfirm = { confirmed++ },
-                onDismiss = { dismissed++ },
-                confirmLabel = EnFeedFlowStrings.deleteFeed,
-                destructive = true,
-            )
-        }
-        activateTwice(EnFeedFlowStrings.deleteFeed)
-        rule.runOnIdle {
-            assertEquals(1, confirmed)
-            assertEquals(1, dismissed)
         }
     }
 

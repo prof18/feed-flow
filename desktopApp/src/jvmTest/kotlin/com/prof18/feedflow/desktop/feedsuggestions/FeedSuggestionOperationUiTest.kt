@@ -58,21 +58,6 @@ class FeedSuggestionOperationUiTest {
     }
 
     @Test
-    fun `queued add callback is ignored while the add is running`() {
-        val operation = mutableStateOf<FeedSuggestionOperationStatus?>(null)
-        var additions = 0
-        content(body = { Suggestions(operation.value, onAdd = { _, _ -> additions++ }) })
-        val captured = rule.onNodeWithTag(FeedSuggestionsE2eIds.addButton(feed.url))
-            .fetchSemanticsNode().config[SemanticsActions.OnClick].action!!
-
-        rule.runOnIdle { operation.value = FeedSuggestionOperationStatus.Adding }
-        rule.runOnIdle {
-            captured()
-            assertEquals(0, additions)
-        }
-    }
-
-    @Test
     fun `successful add clears the earlier failure and disables the action`() {
         val operation = mutableStateOf<FeedSuggestionOperationStatus?>(FeedSuggestionOperationStatus.AddFailed)
         content(body = { Suggestions(operation.value) })

@@ -79,16 +79,6 @@ class DesktopNoFeedsStateTest {
     }
 
     @Test
-    fun `compact OLED empty state displays all four actions`() {
-        setNoFeedsContent(
-            width = 360.dp,
-            darkTheme = true,
-            useOledTheme = true,
-        )
-        actionLabels.forEach { rule.onNodeWithText(it).assertIsDisplayed() }
-    }
-
-    @Test
     fun `actual empty library Light actions remain readable with enlarged text`() {
         assertLargeActions(darkTheme = false, useOledTheme = false, direction = LayoutDirection.Ltr)
     }

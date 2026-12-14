@@ -3,8 +3,6 @@ package com.prof18.feedflow.desktop.home
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.staggeredgrid.LazyStaggeredGridState
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.dp
 import com.prof18.feedflow.desktop.ui.DesktopFeedbackState
 import com.prof18.feedflow.desktop.ui.FeedListActions
 import com.prof18.feedflow.desktop.ui.FeedManagementActions
@@ -50,5 +48,3 @@ internal fun DesktopSinglePaneHomeScaffold(
         onListFocusArticleIdChange = onListFocusArticleIdChange,
     )
 }
-
-internal fun usesDockedDrawerForWidth(width: Dp): Boolean = width >= 600.dp

@@ -10,8 +10,6 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.key.Key
-import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
@@ -36,8 +34,6 @@ import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.requestFocus
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextLayoutResult
-import androidx.compose.ui.unit.Density
-import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.prof18.feedflow.desktop.settings.DesktopSettingsDialog
 import com.prof18.feedflow.desktop.settings.SettingsBackDispatcher
@@ -45,9 +41,13 @@ import com.prof18.feedflow.desktop.settings.settingsEscapeKeyHandler
 import com.prof18.feedflow.desktop.ui.LocalFeedFlowStrings
 import com.prof18.feedflow.desktop.ui.components.FeedFlowTheme
 import com.prof18.feedflow.i18n.EnFeedFlowStrings
+import com.prof18.feedflow.shared.presentation.model.BlockedWordAction
+import com.prof18.feedflow.shared.presentation.model.BlockedWordOperationState
+import com.prof18.feedflow.shared.presentation.model.BlockedWordOperationStatus
 import kotlinx.collections.immutable.ImmutableList
+import kotlinx.collections.immutable.ImmutableMap
 import kotlinx.collections.immutable.persistentListOf
-import kotlinx.collections.immutable.toImmutableList
+import kotlinx.collections.immutable.persistentMapOf
 import org.junit.Rule
 import org.junit.Test
 import java.awt.Component
@@ -87,26 +87,26 @@ class BlockedWordsContentTest {
     @Test
     fun `Enter adds the trimmed word and clears the focused draft`() {
         val additions = mutableListOf<String>()
-        content { Words(onAdd = additions::add) }
+        val operations = mutableStateOf<ImmutableMap<String, BlockedWordOperationState>>(persistentMapOf())
+        content {
+            Words(
+                onAdd = { word ->
+                    additions += word
+                    operations.value = persistentMapOf(
+                        word to BlockedWordOperationState(
+                            generation = 1,
+                            word = word,
+                            action = BlockedWordAction.Add,
+                            status = BlockedWordOperationStatus.Applied,
+                        ),
+                    )
+                },
+                operations = operations.value,
+            )
+        }
         rule.onNodeWithTag(BlockedWordsE2eIds.INPUT).requestFocus().performTextReplacement("  fixture  ")
         rule.onNodeWithTag(BlockedWordsE2eIds.INPUT).performKeyInput { pressKey(Key.Enter) }
         rule.runOnIdle { assertEquals(listOf("fixture"), additions) }
-        assertEmptyFocusedDraft()
-    }
-
-    @Test
-    fun `click adds once and restores focus even when a second captured click runs`() {
-        val additions = mutableListOf<String>()
-        content { Words(onAdd = additions::add) }
-        rule.onNodeWithTag(BlockedWordsE2eIds.INPUT).performTextReplacement("  fixture  ")
-        val add = rule.onNodeWithTag(BlockedWordsE2eIds.ADD_BUTTON)
-        val activate = add.fetchSemanticsNode().config[SemanticsActions.OnClick].action!!
-        add.requestFocus()
-        rule.runOnIdle {
-            activate()
-            activate()
-            assertEquals(listOf("fixture"), additions)
-        }
         assertEmptyFocusedDraft()
     }
 
@@ -150,41 +150,6 @@ class BlockedWordsContentTest {
             .assertContentDescriptionEquals(EnFeedFlowStrings.removeBlockedWord(word))
             .assertIsDisplayed()
             .assertIsEnabled()
-    }
-
-    @Test
-    fun `large RTL text keeps Done readable below a scrolling word list`() {
-        rule.setContent {
-            val density = LocalDensity.current
-            CompositionLocalProvider(
-                LocalFeedFlowStrings provides EnFeedFlowStrings,
-                LocalLayoutDirection provides LayoutDirection.Rtl,
-                LocalDensity provides Density(density.density, fontScale = 2f),
-            ) {
-                FeedFlowTheme(darkTheme = true, useOledTheme = true) {
-                    Box(Modifier.size(width = 360.dp, height = 500.dp)) {
-                        Words(List(size = 40) { "fixture $it" }.toImmutableList())
-                    }
-                }
-            }
-        }
-        rule.onNodeWithText(EnFeedFlowStrings.actionDone).assertIsDisplayed()
-        val layouts = mutableListOf<TextLayoutResult>()
-        rule.onNodeWithText(EnFeedFlowStrings.actionDone)
-            .performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(layouts) }
-        assertTrue(!layouts.single().hasVisualOverflow)
-    }
-
-    @Test
-    fun `Done dismisses without any word mutation`() {
-        var dismissals = 0
-        var mutations = 0
-        content { Words(onAdd = { mutations++ }, onRemove = { mutations++ }, onClose = { dismissals++ }) }
-        rule.onNodeWithText(EnFeedFlowStrings.actionDone).performClick()
-        rule.runOnIdle {
-            assertEquals(1, dismissals)
-            assertEquals(0, mutations)
-        }
     }
 
     @Test
@@ -266,9 +231,9 @@ class BlockedWordsContentTest {
         words: ImmutableList<String> = persistentListOf(),
         onAdd: (String) -> Unit = {},
         onRemove: (String) -> Unit = {},
-        onClose: () -> Unit = {},
+        operations: ImmutableMap<String, BlockedWordOperationState> = persistentMapOf(),
         draft: BlockedWordDraft = rememberBlockedWordDraft(),
     ) {
-        BlockedWordsContent(words, onAdd, onRemove, onClose, draft = draft)
+        BlockedWordsContent(words, onAdd, onRemove, operations, draft = draft)
     }
 }

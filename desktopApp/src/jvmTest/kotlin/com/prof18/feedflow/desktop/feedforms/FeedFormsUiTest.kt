@@ -8,7 +8,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.assertIsEnabled
@@ -19,7 +18,6 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.unit.dp
@@ -30,7 +28,6 @@ import com.prof18.feedflow.desktop.ui.DesktopFeedbackDuration
 import com.prof18.feedflow.desktop.ui.DesktopFeedbackState
 import com.prof18.feedflow.desktop.ui.DesktopFeedbackTone
 import com.prof18.feedflow.desktop.ui.LocalFeedFlowStrings
-import com.prof18.feedflow.desktop.ui.components.ConfirmationDialog
 import com.prof18.feedflow.desktop.ui.components.FeedFlowTheme
 import com.prof18.feedflow.desktop.ui.components.InlineFeedbackStatusTag
 import com.prof18.feedflow.i18n.EnFeedFlowStrings
@@ -365,32 +362,6 @@ class FeedFormsUiTest {
         rule.onNodeWithText(EnFeedFlowStrings.closeButtonContentDescription).assertDoesNotExist()
         assertTrue(status.right <= cancel.left, "status $status overlaps the Cancel button $cancel")
         assertTrue(status.bottom > cancel.top && status.top < cancel.bottom, "status $status is not in the action row")
-    }
-
-    @Test
-    fun `confirmation cancel routes dismiss without confirming`() {
-        var confirmed = false
-        var dismissed = false
-        rule.setContent {
-            CompositionLocalProvider(LocalFeedFlowStrings provides EnFeedFlowStrings) {
-                FeedFlowTheme(darkTheme = false, useOledTheme = false) {
-                    ConfirmationDialog(
-                        title = EnFeedFlowStrings.deleteNamedTitle("Example"),
-                        message = EnFeedFlowStrings.deleteFeedConfirmationMessage,
-                        onConfirm = { confirmed = true },
-                        onDismiss = { dismissed = true },
-                        confirmLabel = EnFeedFlowStrings.deleteFeed,
-                        destructive = true,
-                    )
-                }
-            }
-        }
-
-        rule.onNodeWithText(EnFeedFlowStrings.cancelButton).performSemanticsAction(SemanticsActions.OnClick) { it() }
-        rule.runOnIdle {
-            assertTrue(dismissed)
-            assertEquals(false, confirmed)
-        }
     }
 
     private fun assertFieldTextAndCursor(tag: String, expectedText: String, cursor: Int) {

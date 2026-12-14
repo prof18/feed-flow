@@ -59,10 +59,8 @@ class SettingsPageRetentionTest {
                                     )
                                 },
                                 onRemoveWord = {},
-                                onCloseRequest = {},
                                 operationStates = operations.value,
                                 draft = draft,
-                                showCloseButton = false,
                             )
                         } else {
                             Text(category.name)

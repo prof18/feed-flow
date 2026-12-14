@@ -76,11 +76,9 @@ internal fun BlockedWordsScreen(
             words ?: persistentListOf(),
             viewModel::onAddWord,
             viewModel::onRemoveWord,
-            onCloseRequest = {},
+            operationStates = operations,
             modifier = Modifier.weight(1f),
             draft = draft,
-            showCloseButton = false,
-            operationStates = operations,
             onRetryOperation = viewModel::retryOperation,
             isLoading = words == null,
         )
@@ -93,12 +91,10 @@ internal fun BlockedWordsContent(
     words: ImmutableList<String>,
     onAddWord: (String) -> Unit,
     onRemoveWord: (String) -> Unit,
-    onCloseRequest: () -> Unit,
+    operationStates: ImmutableMap<String, BlockedWordOperationState>,
     modifier: Modifier = Modifier,
-    operationStates: ImmutableMap<String, BlockedWordOperationState>? = null,
     onRetryOperation: (String) -> Unit = {},
     draft: BlockedWordDraft = rememberBlockedWordDraft(),
-    showCloseButton: Boolean = true,
     isLoading: Boolean = false,
 ) {
     val strings = LocalFeedFlowStrings.current
@@ -122,7 +118,7 @@ internal fun BlockedWordsContent(
                     BlockedWordInput(onAddWord, inputFocus, operationStates, draft)
                 }
             }
-            operationStates?.values?.maxByOrNull { it.generation }?.let { operation ->
+            operationStates.values.maxByOrNull { it.generation }?.let { operation ->
                 BlockedWordOperationFeedback(
                     operation = operation,
                     hasPendingOperations = operationStates.hasPendingOperations(),
@@ -167,16 +163,6 @@ internal fun BlockedWordsContent(
                 destructive = true,
             )
         }
-        if (showCloseButton) {
-            Row(
-                Modifier.fillMaxWidth().padding(DesktopDesignTokens.spaceSection),
-                horizontalArrangement = Arrangement.End,
-            ) {
-                DefaultButton(onClick = onCloseRequest, modifier = Modifier.heightIn(min = actionHeight)) {
-                    Text(strings.actionDone)
-                }
-            }
-        }
     }
 }
 
@@ -220,7 +206,7 @@ private fun BlockedWordRow(
 private fun BlockedWordInput(
     onAddWord: (String) -> Unit,
     focus: FocusRequester,
-    operationStates: ImmutableMap<String, BlockedWordOperationState>?,
+    operationStates: ImmutableMap<String, BlockedWordOperationState>,
     draft: BlockedWordDraft,
 ) {
     val strings = LocalFeedFlowStrings.current
@@ -236,11 +222,7 @@ private fun BlockedWordInput(
         if (!currentBusy && submitted?.isAwaiting(currentOperations) != true) {
             val rawDraft = field.text.toString()
             rawDraft.trim().takeIf(String::isNotEmpty)?.let { word ->
-                if (currentOperations == null) {
-                    field.setTextAndPlaceCursorAtEnd("")
-                } else {
-                    submitted = SubmittedBlockedWord(rawDraft, word, currentOperations?.get(word)?.generation ?: 0)
-                }
+                submitted = SubmittedBlockedWord(rawDraft, word, currentOperations[word]?.generation ?: 0)
                 addWord(word)
                 focus.requestFocus()
             }
@@ -304,12 +286,12 @@ internal fun rememberBlockedWordDraft(): BlockedWordDraft {
 
 internal data class SubmittedBlockedWord(val rawDraft: String, val word: String, val previousGeneration: Long)
 
-private fun SubmittedBlockedWord.operationFrom(operations: ImmutableMap<String, BlockedWordOperationState>?) =
-    operations?.get(word)?.takeIf {
+private fun SubmittedBlockedWord.operationFrom(operations: ImmutableMap<String, BlockedWordOperationState>) =
+    operations[word]?.takeIf {
         it.generation > previousGeneration
     }
 
-private fun SubmittedBlockedWord.isAwaiting(operations: ImmutableMap<String, BlockedWordOperationState>?): Boolean {
+private fun SubmittedBlockedWord.isAwaiting(operations: ImmutableMap<String, BlockedWordOperationState>): Boolean {
     val operation = operationFrom(operations)
     return operation == null || (operation.action == BlockedWordAction.Add && operation.status.isPending())
 }

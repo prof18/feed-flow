@@ -1,7 +1,5 @@
 package com.prof18.feedflow.desktop.testing
 
-import com.prof18.feedflow.desktop.ui.components.SidebarKey
-import com.prof18.feedflow.desktop.ui.components.buildSidebarRows
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -21,37 +19,6 @@ class DesktopLibraryFixtureTest {
         )
         assertEquals(1, first.sources.count { it.feedSource.category == null })
         assertTrue(first.sources.any { it.feedSource.title.length > LONG_LABEL_LENGTH })
-    }
-
-    @Test
-    fun `pinned and zero unread sources stay reachable without duplicated rows`() {
-        val library = DesktopLibraryFixture.load()
-        val rows = buildSidebarRows(
-            navDrawerState = library.drawerState(),
-            isUnreadCountHidden = false,
-            timelineTitle = "Timeline",
-            readTitle = "Read",
-            bookmarksTitle = "Bookmarks",
-            uncategorizedTitle = "Uncategorized",
-        )
-        val feedRows = rows.filter { it.entry.key is SidebarKey.Feed }
-
-        assertEquals(library.sources.size, feedRows.size)
-        assertEquals(library.sources.size, feedRows.map { it.entry.key }.distinct().size)
-        val pinned = library.sources.single { it.feedSource.isPinned }
-        assertTrue(feedRows.single { it.entry.key == SidebarKey.Feed(pinned.feedSource.id) }.entry.isPinned)
-        assertTrue(library.sources.any { it.unreadCount == 0L })
-        library.sources.filter { it.unreadCount == 0L }.forEach { source ->
-            assertTrue(feedRows.any { it.entry.key == SidebarKey.Feed(source.feedSource.id) })
-        }
-        library.categories.forEach { category ->
-            val group = rows.single { it.entry.key == SidebarKey.Category(category.id) }
-            val children = library.sources.filter { it.feedSource.category == category }
-            assertEquals(children.size, group.entry.childCount)
-            assertEquals(children.sumOf { it.unreadCount }, group.unreadCount)
-        }
-        val timeline = rows.single { it.entry.key == SidebarKey.Timeline }
-        assertEquals(library.sources.sumOf { it.unreadCount }, timeline.unreadCount)
     }
 
     @Test

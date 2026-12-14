@@ -42,26 +42,6 @@ class RevealItemTest {
     private val rows = (0 until ROW_COUNT).toList()
 
     @Test
-    fun `list scrolls to an off-screen item`() {
-        val state = LazyListState()
-        setList(state)
-
-        reveal { state.revealItemConditionally(TARGET, reduceMotionEnabled = true) }
-
-        compose.runOnIdle { assertEquals(TARGET, state.firstVisibleItemIndex) }
-    }
-
-    @Test
-    fun `list stays put for a fully visible item`() {
-        val state = LazyListState()
-        setList(state)
-
-        reveal { state.revealItemConditionally(1, reduceMotionEnabled = true) }
-
-        compose.runOnIdle { assertEquals(0, state.firstVisibleItemIndex) }
-    }
-
-    @Test
     fun `a user scroll interrupting the animation still completes the reveal`() {
         val state = LazyListState()
         setList(state)

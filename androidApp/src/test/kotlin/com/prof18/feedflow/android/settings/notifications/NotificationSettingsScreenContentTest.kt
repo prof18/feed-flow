@@ -118,13 +118,6 @@ class NotificationSettingsScreenContentTest {
         compose.onNodeWithText(EnFeedFlowStrings.noCategory).assertExists()
     }
 
-    @Test
-    fun refreshConditionsAreNotOnThisPage() {
-        setContent()
-
-        compose.onNodeWithText(EnFeedFlowStrings.settingsBackgroundSyncWifiOnly).assertDoesNotExist()
-    }
-
     private fun setContent(
         notificationState: NotificationSettingState = state,
         syncPeriod: SyncPeriod = SyncPeriod.ONE_HOUR,

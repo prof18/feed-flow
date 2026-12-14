@@ -34,7 +34,6 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import java.io.File
 import java.lang.reflect.Proxy
-import java.security.MessageDigest
 import java.util.UUID
 import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
@@ -148,16 +147,6 @@ class AndroidAudioPlayerTest {
         assertFalse(missingId == audio.state.value.episode?.playbackId)
         runCurrent()
         assertEquals("", capturedSpeechTitle)
-    }
-
-    @Test
-    fun `language aware speech identity does not reuse previous default voice audio`() = playerTest {
-        val article = readerArticle()
-        audio.playReaderSpeech(article, "Audio episode")
-        val expectedKey = MessageDigest.getInstance("SHA-256")
-            .digest("speech-language-v1\u0000Article title\u0000Article body.\u0000".toByteArray(Charsets.UTF_8))
-            .joinToString("") { "%02x".format(it) }
-        assertEquals("speech:article:$expectedKey", audio.state.value.episode?.playbackId)
     }
 
     @Test

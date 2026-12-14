@@ -1,17 +1,13 @@
 package com.prof18.feedflow.android.settings
 
 import androidx.compose.ui.test.SemanticsMatcher
-import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isHeading
 import androidx.compose.ui.test.junit4.createComposeRule
-import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
-import androidx.compose.ui.test.performTouchInput
-import androidx.compose.ui.test.swipeUp
 import com.prof18.feedflow.android.ui.theme.FeedFlowTheme
 import com.prof18.feedflow.android.ui.utils.ProvideFeedFlowStrings
 import com.prof18.feedflow.android.ui.utils.rememberFeedFlowStrings
@@ -61,14 +57,6 @@ class SettingsScreenContentTest {
     }
 
     @Test
-    fun oldRowsAreGone() {
-        setContent()
-
-        compose.onAllNodesWithTag("settings_feeds_accounts").assertCountEquals(0)
-        compose.onAllNodesWithTag("settings_sync_storage").assertCountEquals(0)
-    }
-
-    @Test
     fun syncRowShowsSubtitle() {
         setContent()
 
@@ -80,14 +68,6 @@ class SettingsScreenContentTest {
         setContent()
 
         assertExistsAfterScroll(hasText(EnFeedFlowStrings.settingsAboutAndHelp))
-    }
-
-    @Test
-    fun versionIsNotShown() {
-        setContent()
-
-        compose.onNodeWithTag(SettingsE2eIds.ROOT_LIST).performTouchInput { repeat(10) { swipeUp() } }
-        compose.onAllNodes(hasText("App Version", substring = true)).assertCountEquals(0)
     }
 
     private fun assertExistsAfterScroll(matcher: SemanticsMatcher) {

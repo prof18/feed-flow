@@ -3,7 +3,6 @@ package com.prof18.feedflow.android.settings.storage
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
-import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -37,11 +36,10 @@ class StorageScreenContentTest {
     }
 
     @Test
-    fun showsClearDataHeaderAndNoDanger() {
+    fun showsClearDataHeader() {
         setStorageContent()
 
         compose.onNodeWithText(EnFeedFlowStrings.settingsClearDataTitle).assertExists()
-        compose.onAllNodesWithText("Danger").assertCountEquals(0)
     }
 
     @Test

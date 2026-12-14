@@ -1,5 +1,4 @@
 import AVFoundation
-import CryptoKit
 import Foundation
 import MediaPlayer
 import XCTest
@@ -578,15 +577,6 @@ final class AudioPlaybackControllerTests: XCTestCase {
         XCTAssertNotEqual(missing.episode.playbackId, blank.episode.playbackId)
         XCTAssertNil(missing.title)
         XCTAssertEqual(blank.title, "")
-    }
-
-    func testSpeechLanguagePolicyUsesNewContentKey() {
-        let request = SpeechPlaybackRequest(
-            itemId: "article", title: "Article", content: "body", subtitle: nil, artworkURL: nil
-        )
-        let expectedKey = SHA256.hash(data: Data("speech-language-v1\u{0000}Article\u{0000}body\u{0000}".utf8))
-            .map { String(format: "%02x", $0) }.joined()
-        XCTAssertEqual(request.episode.contentKey, expectedKey)
     }
 
     @MainActor

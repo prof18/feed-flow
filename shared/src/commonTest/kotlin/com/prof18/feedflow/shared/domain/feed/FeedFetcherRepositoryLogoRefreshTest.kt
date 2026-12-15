@@ -3,6 +3,7 @@ package com.prof18.feedflow.shared.domain.feed
 import com.prof18.feedflow.core.domain.FeedSourceLogoRetriever
 import com.prof18.feedflow.core.model.ArticleOpenMode
 import com.prof18.feedflow.core.model.FeedSource
+import com.prof18.feedflow.core.model.FinishedFeedUpdateStatus
 import com.prof18.feedflow.core.model.SyncAccounts
 import com.prof18.feedflow.database.DatabaseHelper
 import com.prof18.feedflow.feedsync.networkcore.NetworkSettings
@@ -11,7 +12,9 @@ import com.prof18.feedflow.shared.test.toParsedFeedSource
 import com.prof18.rssparser.exception.HttpException
 import com.prof18.rssparser.model.RssChannel
 import com.prof18.rssparser.model.RssImage
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
@@ -28,6 +31,7 @@ class FeedFetcherRepositoryLogoRefreshTest : FeedFetcherRepositoryTestBase() {
     private val fakeRssParserWrapper = FakeLogoRssParserWrapper()
     private val fakeLogoRetriever = FakeFeedSourceLogoRetriever()
     private val feedFetcherRepository: FeedFetcherRepository by inject()
+    private val feedStateRepository: FeedStateRepository by inject()
     private val databaseHelper: DatabaseHelper by inject()
 
     override fun getTestModules(): List<Module> =
@@ -145,6 +149,24 @@ class FeedFetcherRepositoryLogoRefreshTest : FeedFetcherRepositoryTestBase() {
         assertTrue(fakeLogoRetriever.invalidationCount >= 1)
     }
 
+    @Test
+    fun `finishes the refresh while a stored logo is still being checked`() = runTest(testDispatcher) {
+        insertSource(logoUrl = STORED_LOGO)
+        setupLocalAccount()
+        fakeLogoRetriever.channelLogo = ROTATED_LOGO
+        val logoHostAnswer = CompletableDeferred<Unit>()
+        fakeLogoRetriever.beforeAvailabilityAnswer = { logoHostAnswer.await() }
+
+        val refresh = launch { feedFetcherRepository.fetchFeeds(forceRefresh = true) }
+        advanceUntilIdle()
+
+        assertEquals(FinishedFeedUpdateStatus, feedStateRepository.updateState.value)
+
+        logoHostAnswer.complete(Unit)
+        refresh.join()
+        assertEquals(ROTATED_LOGO, storedLogoUrl())
+    }
+
     private suspend fun TestScope.fetch(channelLink: String? = WEBSITE_URL) {
         setupLocalAccount()
         fakeRssParserWrapper.channelLink = channelLink
@@ -192,6 +214,7 @@ private class FakeFeedSourceLogoRetriever : FeedSourceLogoRetriever {
     val websiteResolutions = mutableListOf<String?>()
     var channelLogo: String? = null
     var websiteLogo: String? = null
+    var beforeAvailabilityAnswer: suspend () -> Unit = {}
     var invalidationCount = 0
         private set
 
@@ -208,6 +231,7 @@ private class FakeFeedSourceLogoRetriever : FeedSourceLogoRetriever {
 
     override suspend fun isStoredLogoStillAvailable(logoUrl: String): Boolean {
         availabilityChecks += logoUrl
+        beforeAvailabilityAnswer()
         return logoUrl in availableUrls
     }
 

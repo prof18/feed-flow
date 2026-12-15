@@ -659,4 +659,6 @@
     <string name="settings_notifications_search_prompt"></string>
     <string name="menu_view"></string>
     <string name="search_placeholder"></string>
+    <string name="feed_add_in_progress_message"></string>
+    <string name="clear_old_articles_button"></string>
 </resources>

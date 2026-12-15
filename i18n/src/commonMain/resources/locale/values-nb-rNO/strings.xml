@@ -658,4 +658,5 @@
     <string name="remove_blocked_word_confirmation_title"></string>
     <string name="settings_notifications_search_prompt"></string>
     <string name="menu_view"></string>
+    <string name="search_placeholder"></string>
 </resources>

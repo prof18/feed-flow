@@ -4,7 +4,8 @@ weight: 50
 ---
 
 Open **Import and export** (Settings, or **File → Import and export** or
-**Settings → Feeds → Import and export** on desktop).
+**Settings → Feeds → Import and export** on desktop). On desktop, the sidebar's
+**+ → Import feed from OPML** opens the file picker directly.
 
 - **Subscriptions (OPML)**: import the OPML file exported by another reader, or
   export your feeds to move them elsewhere. Every feed in the file is added,

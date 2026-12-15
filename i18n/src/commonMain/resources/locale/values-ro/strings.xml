@@ -663,4 +663,6 @@
     <string name="search_empty_title">Caută în titluri și descrieri</string>
     <string name="search_empty_subtitle">Rezultatele se actualizează pe măsură ce tastezi</string>
     <string name="search_filter_unread">Necitite</string>
+    <string name="menu_show_sidebar">Afișează bara laterală</string>
+    <string name="menu_hide_sidebar">Ascunde bara laterală</string>
 </resources>

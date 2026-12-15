@@ -661,4 +661,5 @@
     <string name="report_issue_email_copied">Nu s-a găsit nicio aplicație de e-mail. Adresa de asistență a fost copiată.</string>
     <string name="help_menu_about_app">Despre FeedFlow</string>
     <string name="search_empty_title">Caută în titluri și descrieri</string>
+    <string name="search_empty_subtitle">Rezultatele se actualizează pe măsură ce tastezi</string>
 </resources>

@@ -7,6 +7,7 @@ import com.google.api.client.http.LowLevelHttpRequest
 import com.google.api.client.http.LowLevelHttpResponse
 import com.google.api.client.json.gson.GsonFactory
 import com.google.api.services.drive.Drive
+import com.prof18.feedflow.core.model.CloudBackupNotFoundException
 import com.prof18.feedflow.core.utils.AppEnvironment
 import com.prof18.feedflow.core.utils.DispatcherProvider
 import com.russhwolf.settings.MapSettings
@@ -218,6 +219,18 @@ class GoogleDriveDataSourceJvmImplHttpTest {
         assertEquals("GET", request.method)
         assertTrue(request.url.contains("/drive/v3/files/drive-download"))
         assertTrue(request.url.contains("alt=media"))
+    }
+
+    @Test
+    fun `download reports a missing backup when Drive lists no files`() = runTest {
+        val transport = RecordingDriveHttpTransport(
+            ResponseSpec(body = "{\"files\":[]}".encodeToByteArray()),
+        )
+        val dataSource = createDataSource(transport)
+
+        assertFailsWith<CloudBackupNotFoundException> {
+            dataSource.performDownload(GoogleDriveDownloadParam("FeedFlow.db", ByteArrayOutputStream()))
+        }
     }
 
     @Test

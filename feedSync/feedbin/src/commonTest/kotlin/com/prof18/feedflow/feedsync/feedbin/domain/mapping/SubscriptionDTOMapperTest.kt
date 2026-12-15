@@ -37,6 +37,7 @@ class SubscriptionDTOMapperTest {
         assertEquals("https://example.com/feed.xml", result.url)
         assertEquals("Example", result.title)
         assertEquals("Tech", result.category?.id)
+        assertEquals("Tech", result.category?.title)
         assertEquals("https://example.com/favicon.png", result.logoUrl)
         assertEquals("https://example.com/blog", result.websiteUrl)
     }

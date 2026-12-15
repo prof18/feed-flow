@@ -575,4 +575,5 @@
     <string name="feed_verification_checking_body">FeedFlow akan melanjutkan secara otomatis setelah konten siap.</string>
     <string name="feed_verification_check_again">Periksa lagi</string>
     <string name="feed_verification_retry_body">Konten tidak dapat diambil. Coba periksa lagi, atau tutup layar ini dan coba lagi.</string>
+    <string name="settings_notification_mode_article_desc"></string>
 </resources>

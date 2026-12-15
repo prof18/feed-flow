@@ -668,4 +668,5 @@
     <string name="desktop_add_feeds_button">Adaugă fluxuri</string>
     <string name="menu_close">Închide</string>
     <string name="menu_quit">Ieși</string>
+    <string name="desktop_quit_now">Ieși acum</string>
 </resources>

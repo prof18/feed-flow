@@ -569,4 +569,5 @@
     <string name="article_unread_state">Непрочетено</string>
     <string name="article_unread_bookmarked_state">Непрочетено, с отметки</string>
     <string name="unread_count_accessibility">%s непрочетени</string>
+    <string name="settings_notification_mode_article_desc"></string>
 </resources>

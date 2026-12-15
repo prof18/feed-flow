@@ -639,26 +639,4 @@
     <string name="feed_verification_checking_body">FeedFlow автоматично продовжить роботу, коли вміст буде доступний.</string>
     <string name="feed_verification_check_again">Перевірити ще раз</string>
     <string name="feed_verification_retry_body">Не вдалося отримати вміст. Спробуйте перевірити ще раз або закрийте цей екран і повторіть спробу.</string>
-    <string name="settings_notification_mode_article_desc"></string>
-    <string name="feed_suggestions_link"></string>
-    <string name="remove_blocked_word_confirmation_message"></string>
-    <string name="dropbox_auth_retry"></string>
-    <string name="remove_blocked_word"></string>
-    <string name="move_feed_named_title"></string>
-    <string name="add_button"></string>
-    <string name="remove_blocked_word_button"></string>
-    <string name="report_issue_email_copied"></string>
-    <string name="move_feeds_count_title"></string>
-    <string name="clear_button"></string>
-    <string name="sync_with_account_button"></string>
-    <string name="delete_all_feeds_in_named_category_title"></string>
-    <string name="delete_named_title"></string>
-    <string name="remove_button"></string>
-    <string name="help_menu_about_app"></string>
-    <string name="no_feeds_yet_title"></string>
-    <string name="turn_on_button"></string>
-    <string name="move_button"></string>
-    <string name="import_from_opml_button"></string>
-    <string name="settings_about_and_help"></string>
-    <string name="remove_blocked_word_confirmation_title"></string>
 </resources>

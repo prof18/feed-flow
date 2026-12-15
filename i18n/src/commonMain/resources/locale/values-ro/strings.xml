@@ -660,4 +660,5 @@
     <string name="settings_about_and_help">Despre și ajutor</string>
     <string name="report_issue_email_copied">Nu s-a găsit nicio aplicație de e-mail. Adresa de asistență a fost copiată.</string>
     <string name="help_menu_about_app">Despre FeedFlow</string>
+    <string name="app_name" translatable="false"></string>
 </resources>

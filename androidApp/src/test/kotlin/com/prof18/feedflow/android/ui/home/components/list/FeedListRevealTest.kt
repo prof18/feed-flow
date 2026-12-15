@@ -59,11 +59,12 @@ class FeedListRevealTest {
     fun `a visible article does not move the list but is acknowledged`() {
         setList()
 
-        revealArticleId = "reveal-0"
+        revealArticleId = "reveal-1"
         compose.waitForIdle()
 
         compose.runOnIdle {
             assertEquals(0, listState.firstVisibleItemIndex)
+            assertEquals(0, listState.firstVisibleItemScrollOffset)
             assertEquals(1, revealedCount)
         }
     }

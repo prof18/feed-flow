@@ -660,4 +660,5 @@
     <string name="database_startup_native"></string>
     <string name="remove_blocked_word_confirmation_title"></string>
     <string name="settings_notifications_search_prompt"></string>
+    <string name="settings_notification_mode_article_desc"></string>
 </resources>

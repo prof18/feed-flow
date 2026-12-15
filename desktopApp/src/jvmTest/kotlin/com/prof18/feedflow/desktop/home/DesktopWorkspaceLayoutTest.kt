@@ -23,6 +23,16 @@ class DesktopWorkspaceLayoutTest {
     }
 
     @Test
+    fun `negative width lays out empty panes instead of negative ones`() {
+        for (multiPane in listOf(false, true)) {
+            val layout = DesktopWorkspaceState().layout((-1).dp, multiPane = multiPane)
+            assertEquals(0.dp, layout.sidebarWidth)
+            assertEquals(0.dp, layout.listWidth)
+            assertEquals(0.dp, layout.readerWidth)
+        }
+    }
+
+    @Test
     fun `compact resize retains reader selection and requested split`() {
         val state = DesktopWorkspaceState(listWidth = 510.dp)
         val compact = state.layout(500.dp, multiPane = true, readerSelected = true)

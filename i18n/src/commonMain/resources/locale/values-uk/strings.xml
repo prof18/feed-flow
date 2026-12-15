@@ -639,4 +639,5 @@
     <string name="feed_verification_checking_body">FeedFlow автоматично продовжить роботу, коли вміст буде доступний.</string>
     <string name="feed_verification_check_again">Перевірити ще раз</string>
     <string name="feed_verification_retry_body">Не вдалося отримати вміст. Спробуйте перевірити ще раз або закрийте цей екран і повторіть спробу.</string>
+    <string name="settings_notification_mode_article_desc"></string>
 </resources>

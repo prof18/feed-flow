@@ -669,4 +669,5 @@
     <string name="menu_close">Închide</string>
     <string name="menu_quit">Ieși</string>
     <string name="desktop_quit_now">Ieși acum</string>
+    <string name="menu_bring_all_to_front">Adu tot în prim-plan</string>
 </resources>

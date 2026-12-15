@@ -281,8 +281,6 @@ fun Flow.choose(windowTitle: String, label: String, option: String, expectSelect
     }
 }
 
-fun Flow.articleImage(id: String): String = "article_image_${id.replace(Regex("[^A-Za-z0-9_]"), "_")}"
-
 /** Clicks [target] until [done] holds, for controls whose click is sometimes lost while they recompose. */
 fun Flow.clickUntil(what: String, target: () -> NodeSnapshotDto, done: () -> Boolean) {
     repeat(CLICK_ATTEMPTS) {

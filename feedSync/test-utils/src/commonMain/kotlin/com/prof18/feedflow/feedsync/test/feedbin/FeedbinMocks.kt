@@ -146,36 +146,3 @@ fun FeedbinMockEngineBuilder.configureFeedbinMocks() {
         responseContent = """[]""",
     )
 }
-
-/**
- * Configures Feedbin mocks with login failure (401 Unauthorized).
- */
-fun FeedbinMockEngineBuilder.configureFeedbinMocksWithLoginFailure() {
-    addMockResponse(
-        urlPattern = "/v2/authentication.json",
-        method = "GET",
-        statusCode = HttpStatusCode.Unauthorized,
-        responseContent = """{}""",
-    )
-}
-
-/**
- * Configures Feedbin mocks with successful login but sync failure.
- * Login succeeds, but subscription list returns an error.
- */
-fun FeedbinMockEngineBuilder.configureFeedbinMocksWithSyncFailure() {
-    // Auth succeeds
-    addMockResponse(
-        urlPattern = "/v2/authentication.json",
-        method = "GET",
-        responseFile = "auth_success.json",
-        statusCode = HttpStatusCode.OK,
-    )
-    // But subscriptions fail
-    addMockResponse(
-        urlPattern = "/v2/subscriptions.json",
-        method = "GET",
-        statusCode = HttpStatusCode.InternalServerError,
-        responseContent = """{"error": "Internal Server Error"}""",
-    )
-}

@@ -104,49 +104,6 @@ fun GReaderMockEngineBuilder.configureMinifluxMocks() {
 }
 
 /**
- * Configures Miniflux mocks with login failure (401 Unauthorized).
- */
-fun GReaderMockEngineBuilder.configureMinifluxMocksWithLoginFailure() {
-    addMockResponse(
-        urlPattern = "/accounts/ClientLogin",
-        method = "POST",
-        statusCode = HttpStatusCode.Unauthorized,
-        responseContent = "Error=BadAuthentication",
-        headers = mapOf(HttpHeaders.ContentType to "text/plain"),
-    )
-}
-
-/**
- * Configures Miniflux mocks with successful login but sync failure.
- * Login succeeds, but subscription list returns an error.
- */
-fun GReaderMockEngineBuilder.configureMinifluxMocksWithSyncFailure() {
-    // Login success
-    addMockResponse(
-        urlPattern = "/accounts/ClientLogin",
-        method = "POST",
-        responseFile = "login_success.txt",
-        statusCode = HttpStatusCode.OK,
-        headers = mapOf(HttpHeaders.ContentType to "text/plain"),
-    )
-
-    // Token
-    addMockResponse(
-        urlPattern = "/reader/api/0/token",
-        method = "GET",
-        responseFile = "token.txt",
-    )
-
-    // Subscription list fails with server error
-    addMockResponse(
-        urlPattern = "/reader/api/0/subscription/list",
-        method = "GET",
-        statusCode = HttpStatusCode.InternalServerError,
-        responseContent = """{"error": "Internal Server Error"}""",
-    )
-}
-
-/**
  * Configures Miniflux mocks with successful login but a rejected sync token.
  */
 fun GReaderMockEngineBuilder.configureMinifluxMocksWithBadTokenSyncFailure() {

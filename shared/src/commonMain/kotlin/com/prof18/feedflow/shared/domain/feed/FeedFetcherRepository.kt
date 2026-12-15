@@ -47,6 +47,7 @@ import com.prof18.rssparser.model.RssChannel
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.asFlow
+import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.flatMapMerge
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -85,7 +86,7 @@ class FeedFetcherRepository internal constructor(
         publishToFeedList: Boolean = true,
         feedFilter: FeedFilter = FeedFilter.Timeline,
     ) {
-        fetchMutex.withLock {
+        val storedLogoChecks = fetchMutex.withLock {
             withContext(dispatcherProvider.io) {
                 feedSourceLogoRetriever.invalidateLookupCaches()
                 feedStateRepository.emitUpdateStatus(StartedFeedUpdateStatus)
@@ -93,9 +94,11 @@ class FeedFetcherRepository internal constructor(
                     when {
                         gReaderRepository.isAccountSet() -> {
                             fetchFeedsWithGReader(publishToFeedList)
+                            emptyList()
                         }
                         feedbinRepository.isAccountSet() -> {
                             fetchFeedsWithFeedbin(publishToFeedList)
+                            emptyList()
                         }
                         else -> {
                             fetchFeedsWithRssParser(
@@ -113,8 +116,14 @@ class FeedFetcherRepository internal constructor(
                     reportDatabaseFailure("refresh_write", e, logger)
                     feedStateRepository.emitErrorState(DatabaseError(DatabaseErrorCode.SaveFailed))
                     feedStateRepository.emitUpdateStatus(FinishedFeedUpdateStatus)
+                    emptyList()
                 }
             }
+        }
+        // Checking a logo waits on its host, up to the request timeout when that never answers, so it
+        // runs once the refresh is over and neither the articles nor the next refresh wait for it.
+        withContext(dispatcherProvider.io) {
+            refreshStoredLogos(storedLogoChecks)
         }
     }
 
@@ -174,13 +183,13 @@ class FeedFetcherRepository internal constructor(
         forceRefresh: Boolean = false,
         publishToFeedList: Boolean,
         feedFilter: FeedFilter,
-    ) {
+    ): List<StoredLogoCheck> {
         feedSyncRepository.syncFeedSources()
 
         val allFeedSources = databaseHelper.getFeedSources()
         if (allFeedSources.isEmpty()) {
             feedStateRepository.emitUpdateStatus(NoFeedSourcesStatus)
-            return
+            return emptyList()
         }
 
         val feedSourceUrls = allFeedSources.scopedTo(feedFilter)
@@ -198,7 +207,7 @@ class FeedFetcherRepository internal constructor(
         )
 
         isFeedSyncDone = false
-        parseFeeds(
+        val storedLogoChecks = parseFeeds(
             feedSourceUrls = feedSourceUrls,
             forceRefresh = forceRefresh,
         )
@@ -214,6 +223,7 @@ class FeedFetcherRepository internal constructor(
         if (publishToFeedList) {
             feedStateRepository.publishFetchedFeeds()
         }
+        return storedLogoChecks
     }
 
     private fun updateRefreshCount() {
@@ -303,11 +313,13 @@ class FeedFetcherRepository internal constructor(
         data class Success(
             override val feedSource: FeedSource,
             val feedItems: List<FeedItem>,
+            val storedLogoCheck: StoredLogoCheck?,
             override val recoveryUpdate: RecoveryUpdate? = null,
         ) : FeedFetchResult
 
         data class NotModified(
             override val feedSource: FeedSource,
+            val storedLogoCheck: StoredLogoCheck?,
             override val recoveryUpdate: RecoveryUpdate? = null,
         ) : FeedFetchResult
 
@@ -332,7 +344,7 @@ class FeedFetcherRepository internal constructor(
     private suspend fun parseFeeds(
         feedSourceUrls: List<FeedSource>,
         forceRefresh: Boolean,
-    ) {
+    ): List<StoredLogoCheck> {
         // Articles are saved in batches while the refresh runs. Holding every parsed article of a
         // large subscription list until the end exhausts the heap on Android (hundreds of feeds
         // times their back-catalogue, each with its full content).
@@ -341,6 +353,7 @@ class FeedFetcherRepository internal constructor(
         // Used to clear the fetch-failed flag and refresh the last-sync timestamp.
         val pendingSyncedFeedSourceIds = mutableListOf<String>()
         val pendingCacheInfo = mutableListOf<FeedSourceCacheInfo>()
+        val storedLogoChecks = mutableListOf<StoredLogoCheck>()
 
         val ticket = recoveryRepository.issueTicket()
         val recoveryRecords = recoveryRepository.records(ticket.accountEpoch)
@@ -406,11 +419,13 @@ class FeedFetcherRepository internal constructor(
                     is FeedFetchResult.Success -> {
                         logger.d { "Collected ${result.feedItems.size} items" }
                         pendingFeedItems.addAll(result.feedItems)
+                        result.storedLogoCheck?.let(storedLogoChecks::add)
                         pendingSyncedFeedSourceIds.add(result.feedSource.id)
                         pendingCacheInfo.add(cacheInfo)
                     }
 
                     is FeedFetchResult.NotModified -> {
+                        result.storedLogoCheck?.let(storedLogoChecks::add)
                         pendingSyncedFeedSourceIds.add(result.feedSource.id)
                         pendingCacheInfo.add(cacheInfo)
                     }
@@ -427,6 +442,7 @@ class FeedFetcherRepository internal constructor(
             }
 
         persistRefreshBatch(pendingFeedItems, pendingSyncedFeedSourceIds, pendingCacheInfo)
+        return storedLogoChecks
     }
 
     /**
@@ -476,9 +492,9 @@ class FeedFetcherRepository internal constructor(
                 is FeedOutcome.Fetched -> outcome
                 is FeedOutcome.NotModified -> {
                     logger.d { "Feed not modified, skipping parsing: ${feedSource.url}" }
-                    refreshLogoUrlIfNeeded(feedSource)
                     return FeedFetchResult.NotModified(
                         feedSource = feedSource,
+                        storedLogoCheck = resolveMissingLogoOrCheckLater(feedSource, rssChannel = null),
                         recoveryUpdate = clearedRecord(feedSource, record, outcome.viaSession),
                     )
                 }
@@ -495,7 +511,7 @@ class FeedFetcherRepository internal constructor(
             }
             val rssChannel = fetched.channel
             logger.d { "<- Got back ${rssChannel.title}" }
-            refreshLogoUrlIfNeeded(feedSource, rssChannel)
+            val storedLogoCheck = resolveMissingLogoOrCheckLater(feedSource, rssChannel)
             if (feedSource.websiteUrl == null) {
                 databaseHelper.updateFeedSourceWebsiteUrl(
                     feedSourceId = feedSource.id,
@@ -508,6 +524,7 @@ class FeedFetcherRepository internal constructor(
                     rssChannel = rssChannel,
                     feedSource = feedSource,
                 ),
+                storedLogoCheck = storedLogoCheck,
                 recoveryUpdate = clearedRecord(
                     feedSource = feedSource,
                     record = record,
@@ -524,37 +541,72 @@ class FeedFetcherRepository internal constructor(
         }
     }
 
-    /** The 304 path, where a well-behaved feed spends most refreshes and there is no channel. */
-    private suspend fun refreshLogoUrlIfNeeded(feedSource: FeedSource) {
-        val currentLogoUrl = feedSource.logoUrl
-        if (currentLogoUrl != null && feedSourceLogoRetriever.isStoredLogoStillAvailable(currentLogoUrl)) {
-            return
+    /** Resolves a missing logo now, and hands back the check that a stored one needs after the refresh. */
+    private suspend fun resolveMissingLogoOrCheckLater(
+        feedSource: FeedSource,
+        rssChannel: RssChannel?,
+    ): StoredLogoCheck? {
+        val storedLogoUrl = feedSource.logoUrl
+        if (storedLogoUrl != null) {
+            return StoredLogoCheck(
+                feedSource = feedSource,
+                storedLogoUrl = storedLogoUrl,
+                // Without the articles, which would otherwise stay in memory for the whole refresh.
+                rssChannel = rssChannel?.copy(items = emptyList()),
+            )
         }
-        val logoUrl = feedSourceLogoRetriever.getFeedSourceLogoUrl(feedSource.websiteUrl ?: feedSource.url)
-        if (logoUrl != currentLogoUrl) {
+        val logoUrl = resolveLogoUrl(feedSource, rssChannel)
+        if (logoUrl != null) {
             databaseHelper.updateFeedSourceLogoUrl(feedSourceId = feedSource.id, logoUrl = logoUrl)
         }
+        return null
+    }
+
+    private suspend fun refreshStoredLogos(checks: List<StoredLogoCheck>) {
+        checks.asFlow()
+            .flatMapMerge(concurrency = getNumberOfConcurrentParsingRequests()) { check ->
+                suspend { refreshStoredLogo(check) }.asFlow()
+            }
+            .collect()
     }
 
     /**
-     * Resolves a missing logo, and replaces one that stopped resolving: a site that puts a build
-     * hash in the favicon path breaks every stored URL when it deploys.
+     * Replaces a logo that stopped resolving: a site that puts a build hash in the favicon path
+     * breaks every stored URL when it deploys.
      */
-    private suspend fun refreshLogoUrlIfNeeded(feedSource: FeedSource, rssChannel: RssChannel) {
-        val currentLogoUrl = feedSource.logoUrl
-        if (currentLogoUrl != null && feedSourceLogoRetriever.isStoredLogoStillAvailable(currentLogoUrl)) {
-            return
-        }
-        var logoUrl = feedSourceLogoRetriever.getFeedSourceLogoUrl(rssChannel, feedUrl = feedSource.url)
-        if (currentLogoUrl != null && logoUrl == currentLogoUrl) {
-            // The channel <image> wins over the website, so when that is the URL that rotted,
-            // re-resolving hands back the same dead link and only the website can heal it.
-            logoUrl = feedSourceLogoRetriever.getFeedSourceLogoUrl(rssChannel.link ?: feedSource.url)
-        }
-        if (logoUrl != currentLogoUrl) {
-            databaseHelper.updateFeedSourceLogoUrl(feedSourceId = feedSource.id, logoUrl = logoUrl)
+    private suspend fun refreshStoredLogo(check: StoredLogoCheck) {
+        val (feedSource, storedLogoUrl, rssChannel) = check
+        try {
+            if (feedSourceLogoRetriever.isStoredLogoStillAvailable(storedLogoUrl)) {
+                return
+            }
+            var logoUrl = resolveLogoUrl(feedSource, rssChannel)
+            if (rssChannel != null && logoUrl == storedLogoUrl) {
+                // The channel <image> wins over the website, so when that is the URL that rotted,
+                // re-resolving hands back the same dead link and only the website can heal it.
+                logoUrl = feedSourceLogoRetriever.getFeedSourceLogoUrl(rssChannel.link ?: feedSource.url)
+            }
+            if (logoUrl != storedLogoUrl) {
+                databaseHelper.updateFeedSourceLogoUrl(feedSourceId = feedSource.id, logoUrl = logoUrl)
+            }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Throwable) {
+            if (e.isDatabaseFailure()) {
+                reportDatabaseFailure("refresh_logo_write", e, logger)
+            } else {
+                logger.d(e) { "Unable to refresh the logo of ${feedSource.url}" }
+            }
         }
     }
+
+    /** A feed that answered 304 has no channel, so its logo comes from the website. */
+    private suspend fun resolveLogoUrl(feedSource: FeedSource, rssChannel: RssChannel?): String? =
+        if (rssChannel != null) {
+            feedSourceLogoRetriever.getFeedSourceLogoUrl(rssChannel, feedUrl = feedSource.url)
+        } else {
+            feedSourceLogoRetriever.getFeedSourceLogoUrl(feedSource.websiteUrl ?: feedSource.url)
+        }
 
     private suspend fun handleFetchError(
         feedSource: FeedSource,
@@ -563,8 +615,10 @@ class FeedFetcherRepository internal constructor(
     ): FeedFetchResult {
         if ((error as? HttpException)?.code == HTTP_NOT_MODIFIED) {
             logger.d { "Feed not modified, skipping parsing: ${feedSource.url}" }
-            refreshLogoUrlIfNeeded(feedSource)
-            return FeedFetchResult.NotModified(feedSource)
+            return FeedFetchResult.NotModified(
+                feedSource = feedSource,
+                storedLogoCheck = resolveMissingLogoOrCheckLater(feedSource, rssChannel = null),
+            )
         }
         logger.d { "Error, skip: ${feedSource.url}}. Error: $error" }
         // Mark failure flag on error; surfaced as a per-feed indicator instead of a toast.
@@ -610,6 +664,12 @@ class FeedFetcherRepository internal constructor(
         const val FEED_ITEM_PERSIST_BATCH_SIZE = 500
     }
 }
+
+private data class StoredLogoCheck(
+    val feedSource: FeedSource,
+    val storedLogoUrl: String,
+    val rssChannel: RssChannel?,
+)
 
 private fun Failure.toGReaderSyncErrorCode(): FeedSyncError =
     when (this) {

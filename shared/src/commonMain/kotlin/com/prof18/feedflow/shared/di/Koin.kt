@@ -575,6 +575,7 @@ private fun getCoreModule(appConfig: AppConfig) = module {
             feedbinRepository = get(),
             databaseHelper = get(),
             settingsRepository = get(),
+            dispatcherProvider = get(),
         )
     }
 

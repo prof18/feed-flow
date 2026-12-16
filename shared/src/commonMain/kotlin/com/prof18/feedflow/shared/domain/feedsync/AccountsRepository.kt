@@ -2,6 +2,7 @@ package com.prof18.feedflow.shared.domain.feedsync
 
 import com.prof18.feedflow.core.model.SyncAccounts
 import com.prof18.feedflow.core.utils.AppConfig
+import com.prof18.feedflow.core.utils.DispatcherProvider
 import com.prof18.feedflow.database.DatabaseHelper
 import com.prof18.feedflow.feedsync.dropbox.DropboxSettings
 import com.prof18.feedflow.feedsync.feedbin.domain.FeedbinRepository
@@ -11,11 +12,13 @@ import com.prof18.feedflow.feedsync.icloud.ICloudSettings
 import com.prof18.feedflow.feedsync.networkcore.NetworkSettings
 import com.prof18.feedflow.shared.data.SettingsRepository
 import com.prof18.feedflow.shared.domain.model.CurrentOS
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.withContext
 
 internal class AccountsRepository(
     private val currentOS: CurrentOS,
@@ -28,6 +31,7 @@ internal class AccountsRepository(
     private val feedbinRepository: FeedbinRepository,
     private val databaseHelper: DatabaseHelper,
     private val settingsRepository: SettingsRepository,
+    private val dispatcherProvider: DispatcherProvider,
 ) {
     private val currentAccountMutableState = MutableStateFlow(SyncAccounts.LOCAL)
     val currentAccountState = currentAccountMutableState.asStateFlow()
@@ -131,60 +135,65 @@ internal class AccountsRepository(
         add(SyncAccounts.BAZQUX)
     }
 
-    fun setDropboxAccount() {
+    suspend fun setDropboxAccount() = accountChange {
         clearOtherSyncCredentials(except = SyncAccounts.DROPBOX)
         currentAccountMutableState.value = SyncAccounts.DROPBOX
     }
 
-    fun setGoogleDriveAccount() {
+    suspend fun setGoogleDriveAccount() = accountChange {
         clearOtherSyncCredentials(except = SyncAccounts.GOOGLE_DRIVE)
         currentAccountMutableState.value = SyncAccounts.GOOGLE_DRIVE
     }
 
-    fun setICloudAccount() {
+    suspend fun setICloudAccount() = accountChange {
         clearOtherSyncCredentials(except = SyncAccounts.ICLOUD)
         currentAccountMutableState.value = SyncAccounts.ICLOUD
     }
 
-    fun setFreshRssAccount() {
+    suspend fun setFreshRssAccount() = accountChange {
         clearOtherSyncCredentials(except = SyncAccounts.FRESH_RSS)
         networkSettings.setSyncAccountType(SyncAccounts.FRESH_RSS)
         networkSettings.clearLastSyncDate()
         currentAccountMutableState.value = SyncAccounts.FRESH_RSS
     }
 
-    fun setMinifluxAccount() {
+    suspend fun setMinifluxAccount() = accountChange {
         clearOtherSyncCredentials(except = SyncAccounts.MINIFLUX)
         networkSettings.setSyncAccountType(SyncAccounts.MINIFLUX)
         networkSettings.clearLastSyncDate()
         currentAccountMutableState.value = SyncAccounts.MINIFLUX
     }
 
-    fun setFeedbinAccount() {
+    suspend fun setFeedbinAccount() = accountChange {
         clearOtherSyncCredentials(except = SyncAccounts.FEEDBIN)
         networkSettings.setSyncAccountType(SyncAccounts.FEEDBIN)
         networkSettings.clearLastSyncDate()
         currentAccountMutableState.value = SyncAccounts.FEEDBIN
     }
 
-    fun setBazquxAccount() {
+    suspend fun setBazquxAccount() = accountChange {
         clearOtherSyncCredentials(except = SyncAccounts.BAZQUX)
         networkSettings.setSyncAccountType(SyncAccounts.BAZQUX)
         networkSettings.clearLastSyncDate()
         currentAccountMutableState.value = SyncAccounts.BAZQUX
     }
 
-    suspend fun clearAccount() {
+    suspend fun clearAccount() = accountChange {
         settingsRepository.rotateCloudSyncSession()
         databaseHelper.deleteAllReadStatusPendingActions()
         currentAccountMutableState.value = SyncAccounts.LOCAL
     }
 
-    suspend fun clearAllAccounts() {
+    suspend fun clearAllAccounts() = accountChange {
         databaseHelper.deleteAllReadStatusPendingActions()
         clearOtherSyncCredentials(except = SyncAccounts.LOCAL)
         currentAccountMutableState.value = SyncAccounts.LOCAL
     }
+
+    // Rotating the session waits for the cloud sync lock. A started change always finishes, so a cancelled
+    // caller never leaves a rotated session without its credentials cleared or its account state updated.
+    private suspend fun accountChange(change: suspend () -> Unit) =
+        withContext(dispatcherProvider.io + NonCancellable) { change() }
 
     private fun clearOtherSyncCredentials(except: SyncAccounts) {
         settingsRepository.rotateCloudSyncSession()

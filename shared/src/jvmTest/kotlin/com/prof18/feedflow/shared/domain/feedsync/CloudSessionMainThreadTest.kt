@@ -33,6 +33,7 @@ class CloudSessionMainThreadTest : KoinTestBase() {
     private val feedSyncRepository: FeedSyncRepository by inject()
     private val settingsRepository: SettingsRepository by inject()
     private val dropboxSettings: DropboxSettings by inject()
+    private val accountsRepository: AccountsRepository by inject()
 
     override fun getTestModules(): List<Module> = super.getTestModules() + module {
         factory<DispatcherProvider> {
@@ -83,6 +84,24 @@ class CloudSessionMainThreadTest : KoinTestBase() {
 
         assertMainThreadStaysFreeDuringSyncWrite {
             feedSyncRepository.enqueueBackup()
+        }
+    }
+
+    @Test
+    fun `signing in keeps the main thread free during a cloud sync write`() {
+        dropboxSettings.setDropboxData("test-credentials")
+
+        assertMainThreadStaysFreeDuringSyncWrite {
+            accountsRepository.setDropboxAccount()
+        }
+    }
+
+    @Test
+    fun `signing out keeps the main thread free during a cloud sync write`() {
+        dropboxSettings.setDropboxData("test-credentials")
+
+        assertMainThreadStaysFreeDuringSyncWrite {
+            accountsRepository.clearAccount()
         }
     }
 

@@ -151,12 +151,18 @@ class GReaderRepository internal constructor(
             val results = starredItemsResult + unreadItemsResult
 
             if (results.allSuccess()) {
-                databaseHelper.updateFeedItemReadStatus(
-                    unreadItemsResult.requireSuccess().map { it.getHexID() },
-                )
-                databaseHelper.updateFeedItemBookmarkStatus(
-                    starredItemsResult.requireSuccess().map { it.getHexID() },
-                )
+                val unreadIds = unreadItemsResult.requireSuccess().map { it.getHexID() }
+                val starredIds = starredItemsResult.requireSuccess().map { it.getHexID() }
+                if (!usesItemIdsSync()) {
+                    // Runs before the status update: inserted items start unread and unstarred.
+                    backfillMissingItems(
+                        itemIds = unreadIds + starredIds,
+                        feedSources = feedSources,
+                        lastSyncDate = lastUpdate,
+                    )
+                }
+                databaseHelper.updateFeedItemReadStatus(unreadIds)
+                databaseHelper.updateFeedItemBookmarkStatus(starredIds)
             } else {
                 return@parZip results.firstError()?.error()
             }
@@ -448,6 +454,51 @@ class GReaderRepository internal constructor(
         return Unit.success()
     }
 
+    /**
+     * The contents stream is read with `ot=<last sync>`, so unread or starred articles older than
+     * that cursor (for example from a feed that was hidden on the server) would never arrive.
+     * Fetches by ID those the database has never seen. A failure is retried on the next sync.
+     */
+    private suspend fun backfillMissingItems(
+        itemIds: List<String>,
+        feedSources: List<FeedSource>,
+        lastSyncDate: Long?,
+    ) {
+        val distinctIds = itemIds.distinct()
+        val knownIds = databaseHelper.getKnownFeedItemIds(distinctIds)
+        val missingIds = distinctIds.filterNot { it in knownIds }
+        if (missingIds.isEmpty()) {
+            return
+        }
+        logger.d { "Back-filling ${missingIds.size} items older than the last sync" }
+
+        for (chunk in missingIds.chunked(ITEM_CONTENTS_CHUNK_SIZE)) {
+            val contentResult = gReaderClient.getItemContents(chunk)
+            if (contentResult.isError()) {
+                logger.d { "Failed to back-fill item contents: $contentResult" }
+                return
+            }
+            val oldItemIds = mutableListOf<String>()
+            val feedItems = contentResult.requireSuccess().items.mapNotNull { item ->
+                val feedSource = feedSources.firstOrNull { it.id == item.origin.streamId } ?: return@mapNotNull null
+                val feedItem = itemContentDTOMapper.mapToFeedItem(itemContentDTO = item, feedSource = feedSource)
+                // Articles the server had before the last sync are back-catalog: don't announce them.
+                // One it fetched during this sync is new and keeps its notification.
+                val addedAtMillis = item.crawlTimeMsec?.toLongOrNull() ?: (item.published * MILLIS_IN_SECOND)
+                if (feedItem != null && (lastSyncDate == null || addedAtMillis < lastSyncDate * MILLIS_IN_SECOND)) {
+                    oldItemIds.add(feedItem.id)
+                }
+                feedItem
+            }
+            databaseHelper.insertFeedItems(
+                feedItems = feedItems,
+                lastSyncTimestamp = dateFormatter.currentTimeMillis(),
+                markFirstSyncItemsAsNotified = true,
+                alreadyNotifiedItemIds = oldItemIds,
+            )
+        }
+    }
+
     private suspend fun fetchContentWithItemIds(
         stream: Stream,
         excludedStream: Stream? = null,
@@ -597,6 +648,7 @@ class GReaderRepository internal constructor(
         private const val PAGE_SIZE = 500
         private const val MAX_PAGES = 2
         private const val ITEM_CONTENTS_CHUNK_SIZE = 200
+        private const val MILLIS_IN_SECOND = 1000
         private const val BAZQUX_ITEM_ID_PREFIX = "tag:google.com,2005:reader/item/"
     }
 }

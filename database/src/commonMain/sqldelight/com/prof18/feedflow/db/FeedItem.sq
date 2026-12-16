@@ -554,6 +554,11 @@ WHERE url_hash IN :ids
 AND is_read = 0
 AND is_blocked = 0;
 
+selectKnownItemIds:
+SELECT url_hash FROM feed_item WHERE url_hash IN :ids
+UNION
+SELECT url_hash FROM deleted_feed_items WHERE url_hash IN :ids;
+
 markArticleItemsNotified:
 UPDATE feed_item
 SET notification_sent = 1

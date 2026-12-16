@@ -540,6 +540,7 @@ private fun getCoreModule(appConfig: AppConfig) = module {
             logger = getWith("FeedSyncRepository"),
             pendingCloudChanges = get(),
             settingsRepository = get(),
+            dispatcherProvider = get(),
         )
     }
 

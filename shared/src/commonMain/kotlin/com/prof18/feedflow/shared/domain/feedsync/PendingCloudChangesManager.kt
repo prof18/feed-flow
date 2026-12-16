@@ -2,6 +2,7 @@ package com.prof18.feedflow.shared.domain.feedsync
 
 import com.prof18.feedflow.core.model.CloudPendingFeedOrCategoryChange
 import com.prof18.feedflow.core.model.SyncAccounts
+import com.prof18.feedflow.core.utils.DispatcherProvider
 import com.prof18.feedflow.database.CloudArticleFlag
 import com.prof18.feedflow.database.CloudPendingArticleFlag
 import com.prof18.feedflow.database.DatabaseHelper
@@ -10,14 +11,17 @@ import com.prof18.feedflow.shared.data.SettingsRepository
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 
 internal class PendingCloudChangesManager(
     private val database: DatabaseHelper,
     private val syncDatabase: SyncedDatabaseHelper,
     private val accounts: AccountsRepository,
     private val settings: SettingsRepository,
+    private val dispatcherProvider: DispatcherProvider,
 ) {
     private val initialization = Mutex()
 
@@ -36,16 +40,19 @@ internal class PendingCloudChangesManager(
                 articles || feedAndCategoryChanges || dirty
             }
         }
-    }
+    }.flowOn(dispatcherProvider.io)
 
     private fun currentSession(): String = "${accounts.getCurrentSyncAccount().name}-${settings.cloudSyncSession()}"
 
-    suspend fun sessionForEdit(): String? = initialization.withLock {
-        if (!accounts.isSyncEnabled()) return@withLock null
-        val session = currentSession()
-        database.ensureCloudSyncState(session)
-        checkAccountSession(session)
-        session
+    // The session lock is held during sync database writes, so waiting for it on the main thread can cause an ANR.
+    suspend fun sessionForEdit(): String? = withContext(dispatcherProvider.io) {
+        initialization.withLock {
+            if (!accounts.isSyncEnabled()) return@withLock null
+            val session = currentSession()
+            database.ensureCloudSyncState(session)
+            checkAccountSession(session)
+            session
+        }
     }
 
     fun checkAccountSession(session: String) {

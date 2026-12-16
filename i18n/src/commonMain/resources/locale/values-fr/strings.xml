@@ -666,9 +666,9 @@
     <string name="search_filter_unread">Non-lu</string>
     <string name="desktop_quit_now">Quitter</string>
     <string name="menu_close">Fermer</string>
-    <string name="menu_show_sidebar">Afficher le panneau latéral</string>
-    <string name="menu_hide_sidebar">Masquer le panneau latéral</string>
+    <string name="menu_show_sidebar">Afficher la barre latérale</string>
+    <string name="menu_hide_sidebar">Masquer la barre latérale</string>
     <string name="menu_quit">Quitter</string>
     <string name="menu_bring_all_to_front">Tout ramener au premier plan</string>
-    <string name="desktop_add_feeds_button">Ajouter les flux</string>
+    <string name="desktop_add_feeds_button">Ajouter des flux</string>
 </resources>

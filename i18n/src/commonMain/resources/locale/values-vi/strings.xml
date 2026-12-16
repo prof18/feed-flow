@@ -661,4 +661,14 @@
     <string name="settings_about_and_help">Giới thiệu &amp; trợ giúp</string>
     <string name="report_issue_email_copied">Không tìm thấy ứng dụng email nào. Đã sao chép địa chỉ hỗ trợ.</string>
     <string name="help_menu_about_app">Về FeedFlow</string>
+    <string name="search_empty_title">Tìm kiếm tiêu đề và mô tả</string>
+    <string name="search_empty_subtitle">Kết quả cập nhật khi bạn nhập</string>
+    <string name="search_filter_unread">Chưa đọc</string>
+    <string name="desktop_quit_now">Thoát ngay</string>
+    <string name="menu_close">Đóng</string>
+    <string name="menu_show_sidebar">Hiện thanh bên</string>
+    <string name="menu_hide_sidebar">Ẩn thanh bên</string>
+    <string name="menu_quit">Thoát chương trình</string>
+    <string name="menu_bring_all_to_front">Đưa tất cả lên trên</string>
+    <string name="desktop_add_feeds_button">Thêm nguồn tin</string>
 </resources>

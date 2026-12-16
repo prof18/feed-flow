@@ -133,7 +133,7 @@ class AddFeedViewModel internal constructor(
                         pendingVerification = PendingVerification(
                             subscriptionUrl = feedAddedState.challengedUrl ?: sanitizeUrl(submittedUrl.trim()),
                             verificationUrl = verificationUrl,
-                            retryAfter = feedAddedState.retryAfter,
+                            blockedUntil = feedAddedState.blockedUntil,
                         )
                         verificationRequiredMutableState.value = true
                     }
@@ -223,7 +223,7 @@ class AddFeedViewModel internal constructor(
         val request = FeedRecoveryRequest.Add(
             subscriptionUrl = pending.subscriptionUrl,
             verificationUrl = pending.verificationUrl,
-            retryAfter = pending.retryAfter,
+            blockedUntil = pending.blockedUntil,
             category = categoryRepository.getSelectedCategory(),
             notificationsEnabled = isNotificationEnabledMutableStateFlow.value,
         )
@@ -259,6 +259,6 @@ class AddFeedViewModel internal constructor(
     private data class PendingVerification(
         val subscriptionUrl: String,
         val verificationUrl: String,
-        val retryAfter: String?,
+        val blockedUntil: Long?,
     )
 }

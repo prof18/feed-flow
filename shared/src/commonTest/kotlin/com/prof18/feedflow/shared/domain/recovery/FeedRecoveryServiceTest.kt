@@ -1,11 +1,13 @@
 package com.prof18.feedflow.shared.domain.recovery
 
+import com.prof18.feedflow.core.domain.DateFormatter
 import com.prof18.feedflow.core.domain.HtmlParser
 import com.prof18.feedflow.core.domain.ParsedFeedContent
 import com.prof18.feedflow.core.model.FeedFilter
 import com.prof18.feedflow.core.model.FeedOrder
 import com.prof18.feedflow.core.model.FeedRecoveryRecord
 import com.prof18.feedflow.core.model.FeedSource
+import com.prof18.feedflow.core.model.FeedSourceCacheInfo
 import com.prof18.feedflow.core.model.RecoveryMode
 import com.prof18.feedflow.core.model.SyncAccounts
 import com.prof18.feedflow.database.DatabaseHelper
@@ -34,6 +36,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.hours
 
 class FeedRecoveryServiceTest : KoinTestBase() {
 
@@ -45,6 +48,7 @@ class FeedRecoveryServiceTest : KoinTestBase() {
     private val databaseHelper: DatabaseHelper by inject()
     private val settingsRepository: SettingsRepository by inject()
     private val networkSettings: NetworkSettings by inject()
+    private val dateFormatter: DateFormatter by inject()
 
     private val browser by lazy { FakeVerificationBrowser(coordinator, recoveryRepository) }
 
@@ -129,11 +133,58 @@ class FeedRecoveryServiceTest : KoinTestBase() {
         browser.start(backgroundScope)
 
         val error = assertFailsWith<WebsiteVerificationFailure> {
-            service.recover(addRequest(retryAfter = "3600"), recoveryRepository.issueTicket())
+            service.recover(
+                addRequest(blockedUntil = dateFormatter.currentTimeMillis() + 1.hours.inWholeMilliseconds),
+                recoveryRepository.issueTicket(),
+            )
         }
 
         assertEquals(VerificationFailure.AccessDenied, error.reason)
         assertTrue(browser.shownRequests.isEmpty())
+    }
+
+    @Test
+    fun `verified refresh opens the browser once the retry deadline has passed`() = runTest(testDispatcher) {
+        val source = challengedSource(backoffTimestamp = dateFormatter.currentTimeMillis() - 1)
+        browser.start(backgroundScope)
+
+        val result = runCatching { service.recover(refreshRequest(source), recoveryRepository.issueTicket()) }
+
+        assertEquals(source.id, result.getOrNull()?.id, "Verification failed with ${result.exceptionOrNull()}")
+        assertEquals(1, browser.shownRequests.size)
+    }
+
+    @Test
+    fun `refresh before the retry deadline is access denied without a browser`() = runTest(testDispatcher) {
+        val source = challengedSource(
+            backoffTimestamp = dateFormatter.currentTimeMillis() + 1.hours.inWholeMilliseconds,
+        )
+        browser.start(backgroundScope)
+
+        val error = assertFailsWith<WebsiteVerificationFailure> {
+            service.recover(refreshRequest(source), recoveryRepository.issueTicket())
+        }
+
+        assertEquals(VerificationFailure.AccessDenied, error.reason)
+        assertTrue(browser.shownRequests.isEmpty())
+    }
+
+    @Test
+    fun `an edit ignores the retry deadline of the replaced url`() = runTest(testDispatcher) {
+        val original = challengedSource(
+            backoffTimestamp = dateFormatter.currentTimeMillis() + 1.hours.inWholeMilliseconds,
+        )
+        browser.start(backgroundScope)
+        val request = FeedRecoveryRequest.Edit(
+            original = original,
+            replacement = original.copy(url = OTHER_FEED_URL),
+            verificationUrl = OTHER_FEED_URL,
+            blockedUntil = null,
+        )
+
+        val result = runCatching { service.recover(request, recoveryRepository.issueTicket()) }
+
+        assertEquals(OTHER_FEED_URL, result.getOrNull()?.url, "Verification failed with ${result.exceptionOrNull()}")
     }
 
     @Test
@@ -191,6 +242,40 @@ class FeedRecoveryServiceTest : KoinTestBase() {
         return service.recover(request, recoveryRepository.issueTicket())
     }
 
+    private suspend fun challengedSource(backoffTimestamp: Long): FeedSource {
+        val source = FeedSourceGenerator.feedSource(id = "existing", title = "My title", url = FEED_URL)
+        databaseHelper.insertFeedSource(listOf(source.toParsedFeedSource()))
+        databaseHelper.updateFeedSourcesCacheInfo(
+            listOf(
+                FeedSourceCacheInfo(
+                    feedSourceId = source.id,
+                    etag = null,
+                    lastModified = null,
+                    validatorsTimestamp = null,
+                    nextFetchTimestamp = null,
+                    backoffTimestamp = backoffTimestamp,
+                    userAgentTier = null,
+                ),
+            ),
+        )
+        return source
+    }
+
+    private fun refreshRequest(source: FeedSource) = FeedRecoveryRequest.Refresh(
+        source = source,
+        record = FeedRecoveryRecord(
+            accountEpoch = epoch,
+            sourceId = source.id,
+            subscriptionUrl = source.url,
+            effectiveUrl = source.url,
+            origin = "https://recovery.test:443",
+            mode = RecoveryMode.VerificationRequired,
+            profileId = null,
+            statusCode = 403,
+            retryAfter = "60",
+        ),
+    )
+
     private val epoch: String get() = settingsRepository.cloudSyncSessionState.value
 
     private suspend fun timelineItems() = databaseHelper.getFeedItems(
@@ -201,12 +286,12 @@ class FeedRecoveryServiceTest : KoinTestBase() {
     )
 
     private fun addRequest(
-        retryAfter: String? = null,
+        blockedUntil: Long? = null,
         subscriptionUrl: String = FEED_URL,
     ) = FeedRecoveryRequest.Add(
         subscriptionUrl = subscriptionUrl,
         verificationUrl = subscriptionUrl,
-        retryAfter = retryAfter,
+        blockedUntil = blockedUntil,
         category = null,
         notificationsEnabled = false,
     )

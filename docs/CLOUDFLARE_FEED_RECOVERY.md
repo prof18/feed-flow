@@ -78,7 +78,8 @@ widget) have no recovery binding, so they never record a challenge and never sho
 A challenge found during regular refresh records the feed as waiting for verification. The
 app root shows the explanation when the app is in the foreground; background refresh never
 opens UI. Cancel hides the prompt for that feed until the app returns from the background.
-A server `Retry-After` delay postpones the prompt. Confirming retries the feed. A later
+A server `Retry-After` delay postpones the prompt and refuses verification until the delay,
+counted from when the website answered, has passed. Confirming retries the feed. A later
 refresh that gets an HTTP error without a challenge removes the waiting record, so the
 prompt stops.
 

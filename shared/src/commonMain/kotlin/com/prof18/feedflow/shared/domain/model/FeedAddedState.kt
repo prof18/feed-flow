@@ -16,7 +16,7 @@ sealed class FeedAddedState {
             val statusCode: Int,
             override val canForceAdd: Boolean = true,
             val verificationUrl: String? = null,
-            val retryAfter: String? = null,
+            val blockedUntil: Long? = null,
             val challengedUrl: String? = null,
         ) : Error()
 

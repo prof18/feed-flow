@@ -24,12 +24,14 @@ import com.prof18.feedflow.database.DatabaseHelper
 import com.prof18.feedflow.feedsync.feedbin.domain.FeedbinRepository
 import com.prof18.feedflow.feedsync.greader.domain.GReaderRepository
 import com.prof18.feedflow.shared.data.SettingsRepository
+import com.prof18.feedflow.shared.domain.feed.httpcache.FeedRefreshScheduler
 import com.prof18.feedflow.shared.domain.feedsync.AccountsRepository
 import com.prof18.feedflow.shared.domain.feedsync.FeedSyncRepository
 import com.prof18.feedflow.shared.domain.mappers.RssChannelMapper
 import com.prof18.feedflow.shared.domain.model.AddFeedResponse
 import com.prof18.feedflow.shared.domain.model.FeedAddedState
 import com.prof18.feedflow.shared.domain.model.FeedEditedState
+import com.prof18.feedflow.shared.domain.recovery.FeedChallenge
 import com.prof18.feedflow.shared.domain.recovery.FeedRecoveryRepository
 import com.prof18.feedflow.shared.domain.recovery.FeedVerificationRequired
 import com.prof18.feedflow.shared.presentation.model.DeleteFeedSourceError
@@ -371,7 +373,7 @@ internal class FeedSourcesRepository(
                 FeedAddedState.Error.FetchFailed(
                     statusCode = challenge.statusCode,
                     verificationUrl = challenge.effectiveUrl.takeIf { supported },
-                    retryAfter = challenge.retryAfter.takeIf { supported },
+                    blockedUntil = challenge.blockedUntil().takeIf { supported },
                     challengedUrl = challenge.requestedUrl.takeIf { supported },
                 )
             }
@@ -516,7 +518,7 @@ internal class FeedSourcesRepository(
                     FeedEditedState.Error.FetchFailed(
                         statusCode = challenge.statusCode,
                         verificationUrl = challenge.effectiveUrl.takeIf { supported },
-                        retryAfter = challenge.retryAfter.takeIf { supported },
+                        blockedUntil = challenge.blockedUntil().takeIf { supported },
                         challengedUrl = challenge.requestedUrl.takeIf { supported },
                     )
                 }
@@ -745,6 +747,11 @@ internal class FeedSourcesRepository(
 
         fun failure(): GuessOutcome = guessFailure(originalChallenge ?: otherChallenge, originalHttpStatus)
     }
+
+    private fun FeedChallenge.blockedUntil(): Long? = FeedRefreshScheduler.computeBackoffTimestamp(
+        now = dateFormatter.currentTimeMillis(),
+        retryAfter = retryAfter,
+    )
 
     private fun guessFailure(challenge: FeedVerificationRequired?, originalHttpStatus: Int?): GuessOutcome = when {
         challenge != null -> GuessOutcome.Challenge(challenge)

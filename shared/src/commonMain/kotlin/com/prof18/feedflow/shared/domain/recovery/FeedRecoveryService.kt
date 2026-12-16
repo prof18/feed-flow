@@ -12,7 +12,6 @@ import com.prof18.feedflow.core.model.RecoveryMode
 import com.prof18.feedflow.core.model.SyncAccounts
 import com.prof18.feedflow.database.DatabaseHelper
 import com.prof18.feedflow.shared.domain.feed.FeedStateRepository
-import com.prof18.feedflow.shared.domain.feed.httpcache.FeedRefreshScheduler
 import com.prof18.feedflow.shared.domain.feedsync.AccountsRepository
 import com.prof18.feedflow.shared.domain.feedsync.FeedSyncRepository
 import com.prof18.feedflow.shared.domain.mappers.RssChannelMapper
@@ -147,17 +146,15 @@ internal class FeedRecoveryService(
     }
 
     private suspend fun isBackingOff(request: FeedRecoveryRequest): Boolean {
-        val now = dateFormatter.currentTimeMillis()
-        val requested = FeedRefreshScheduler.computeBackoffTimestamp(now = now, retryAfter = request.retryAfter)
-        val existingId = when (request) {
-            is FeedRecoveryRequest.Add -> null
-            is FeedRecoveryRequest.Edit -> request.original.id
-            is FeedRecoveryRequest.Refresh -> request.source.id
+        val blockedUntil = when (request) {
+            is FeedRecoveryRequest.Add -> request.blockedUntil
+            is FeedRecoveryRequest.Edit -> request.blockedUntil
+            // The refresh that found the challenge saved the deadline in the feed's cache info.
+            is FeedRecoveryRequest.Refresh ->
+                databaseHelper.getFeedSourcesCacheInfo()
+                    .firstOrNull { it.feedSourceId == request.source.id }?.backoffTimestamp
         }
-        val cached = existingId?.let { id ->
-            databaseHelper.getFeedSourcesCacheInfo().firstOrNull { it.feedSourceId == id }?.backoffTimestamp
-        }
-        return listOfNotNull(requested, cached).any { it > now }
+        return blockedUntil != null && blockedUntil > dateFormatter.currentTimeMillis()
     }
 
     private val FeedRecoveryRequest.operation: RecoveredFeedOperation

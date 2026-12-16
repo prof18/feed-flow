@@ -6,12 +6,12 @@ import com.prof18.feedflow.core.model.FeedSourceCategory
 
 sealed interface FeedRecoveryRequest {
     val verificationUrl: String
-    val retryAfter: String?
 
     data class Add(
         val subscriptionUrl: String,
         override val verificationUrl: String,
-        override val retryAfter: String?,
+        /** When the server's `Retry-After` delay ends, in epoch milliseconds. */
+        val blockedUntil: Long?,
         val category: FeedSourceCategory?,
         val notificationsEnabled: Boolean,
     ) : FeedRecoveryRequest
@@ -20,7 +20,8 @@ sealed interface FeedRecoveryRequest {
         val original: FeedSource,
         val replacement: FeedSource,
         override val verificationUrl: String,
-        override val retryAfter: String?,
+        /** When the server's `Retry-After` delay ends, in epoch milliseconds. */
+        val blockedUntil: Long?,
     ) : FeedRecoveryRequest
 
     data class Refresh(
@@ -28,6 +29,5 @@ sealed interface FeedRecoveryRequest {
         val record: FeedRecoveryRecord,
     ) : FeedRecoveryRequest {
         override val verificationUrl get() = record.effectiveUrl
-        override val retryAfter get() = record.retryAfter
     }
 }

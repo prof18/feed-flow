@@ -31,6 +31,9 @@ import kotlin.test.assertFalse
 import kotlin.test.assertIs
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlin.time.Clock
+import kotlin.time.Duration.Companion.seconds
+import kotlin.time.Instant
 
 class AddFeedViewModelRecoveryTest : KoinTestBase() {
 
@@ -41,12 +44,20 @@ class AddFeedViewModelRecoveryTest : KoinTestBase() {
         items = listOf(RssItemGenerator.rssItem(link = "$SITE/post", pubDate = null, commentsUrl = null)),
     )
     private val databaseHelper: DatabaseHelper by inject()
+    private var now = Clock.System.now()
 
     override fun getTestModules(): List<Module> =
         super.getTestModules() +
             module { single<RssParserWrapper> { wrapper } } +
             RecoveryTestModules.enabled(FakeWebsiteSessionHttp(), channel) +
-            module { single { CapturedFeedParser { channel } } }
+            module {
+                single { CapturedFeedParser { channel } }
+                single<Clock> {
+                    object : Clock {
+                        override fun now(): Instant = now
+                    }
+                }
+            }
 
     @Test
     fun `changing category and notifications while adding does not leave the spinner`() = runTest(testDispatcher) {
@@ -103,6 +114,20 @@ class AddFeedViewModelRecoveryTest : KoinTestBase() {
 
         assertEquals("Tech", databaseHelper.getFeedSources().single().category?.title)
         assertFalse(viewModel.verificationRequiredState.value)
+    }
+
+    @Test
+    fun `verification works once the retry delay has passed`() = runTest(testDispatcher) {
+        val viewModel: AddFeedViewModel = get()
+        FakeVerificationBrowser(get<FeedRecoveryCoordinator>(), get<FeedRecoveryRepository>()).start(backgroundScope)
+        wrapper.challengeEverything(retryAfter = "60")
+        addChallenged(viewModel)
+
+        now += 61.seconds
+        viewModel.feedAddedState.test {
+            viewModel.verifyWebsite()
+            assertIs<FeedAddedState.FeedAdded>(awaitItem())
+        }
     }
 
     @Test

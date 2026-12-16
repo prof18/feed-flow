@@ -1,5 +1,6 @@
 package com.prof18.feedflow.shared.domain.feed
 
+import com.prof18.feedflow.core.domain.DateFormatter
 import com.prof18.feedflow.core.model.SyncAccounts
 import com.prof18.feedflow.database.DatabaseHelper
 import com.prof18.feedflow.feedsync.networkcore.NetworkSettings
@@ -25,6 +26,7 @@ import org.koin.test.inject
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
+import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
@@ -35,6 +37,7 @@ internal abstract class FeedSourcesRepositoryChallengeTestBase(
     protected val wrapper = ScriptedRssParserWrapper()
     protected val feedSourcesRepository: FeedSourcesRepository by inject()
     protected val databaseHelper: DatabaseHelper by inject()
+    protected val dateFormatter: DateFormatter by inject()
 
     override fun getTestModules(): List<Module> {
         val modules = super.getTestModules() + module { single<RssParserWrapper> { wrapper } }
@@ -63,12 +66,14 @@ internal class FeedSourcesRepositoryLocalChallengeTest :
     fun `a challenged add returns the verification url`() = runTest(testDispatcher) {
         setupLocalAccount()
         wrapper.challengeEverything(retryAfter = "30")
+        val before = dateFormatter.currentTimeMillis()
 
         val result = assertIs<FeedAddedState.Error.FetchFailed>(add(SITE))
 
         assertEquals(403, result.statusCode)
         assertEquals("${wrapper.requestedUrls.first()}?challenged", result.verificationUrl)
-        assertEquals("30", result.retryAfter)
+        val deadlines = before + 30_000..dateFormatter.currentTimeMillis() + 30_000
+        assertTrue(assertNotNull(result.blockedUntil) in deadlines)
     }
 
     @Test

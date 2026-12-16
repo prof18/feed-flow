@@ -12,7 +12,7 @@ sealed class FeedEditedState {
         data class FetchFailed(
             val statusCode: Int,
             val verificationUrl: String? = null,
-            val retryAfter: String? = null,
+            val blockedUntil: Long? = null,
             val challengedUrl: String? = null,
         ) : Error()
 

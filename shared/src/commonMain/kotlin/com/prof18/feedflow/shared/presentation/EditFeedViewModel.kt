@@ -294,7 +294,7 @@ class EditFeedViewModel internal constructor(
                         original = original,
                         replacement = newFeedSource.copy(url = state.challengedUrl ?: sanitizeUrl(newFeedSource.url)),
                         verificationUrl = verificationUrl,
-                        retryAfter = state.retryAfter,
+                        blockedUntil = state.blockedUntil,
                     )
                     verificationRequiredMutableState.value = true
                 }

@@ -47,6 +47,12 @@ struct AddFeedScreenContent: View {
                         .autocorrectionDisabled()
                         .hoverEffect()
                         .focused($isTextFieldFocused)
+                        .submitLabel(.done)
+                        .onSubmit {
+                            if canAddFeed && !showForceAdd {
+                                submit()
+                            }
+                        }
                         .accessibilityIdentifier(AddFeedAccessibilityIdentifiers.urlInput)
                 },
                 header: {
@@ -136,7 +142,7 @@ struct AddFeedScreenContent: View {
                 }
             }
 
-            if showError && canForceAdd {
+            if showForceAdd {
                 Section {
                     VStack(alignment: .leading, spacing: 20) {
                         Toggle(isOn: $acknowledged) {
@@ -205,26 +211,38 @@ struct AddFeedScreenContent: View {
             }
 
             ToolbarItemGroup(placement: .navigationBarTrailing) {
-                if !(showError && canForceAdd) {
+                if !showForceAdd {
                     saveButton
                 }
             }
         }
     }
 
+    private var showForceAdd: Bool {
+        showError && canForceAdd
+    }
+
+    private var canAddFeed: Bool {
+        !feedURL.isEmpty && !isAddingFeed
+    }
+
+    private func submit() {
+        isTextFieldFocused = false
+        isAddingFeed = true
+        addFeed()
+    }
+
     private var saveButton: some View {
         Button {
-            isTextFieldFocused = false
-            isAddingFeed = true
-            addFeed()
+            submit()
         } label: {
             if isAddingFeed {
                 ProgressView()
             } else {
-                Text(feedFlowStrings.actionSave).bold()
+                Text(feedFlowStrings.addFeed).bold()
             }
         }
-        .disabled(feedURL.isEmpty || isAddingFeed)
+        .disabled(!canAddFeed)
         .accessibilityIdentifier(AddFeedAccessibilityIdentifiers.saveButton)
     }
 }

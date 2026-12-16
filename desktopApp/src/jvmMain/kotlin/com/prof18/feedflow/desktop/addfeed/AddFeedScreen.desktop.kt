@@ -67,6 +67,7 @@ fun AddFeedScreenContent(
     var completionRevision by remember { mutableIntStateOf(0) }
     var errorMessage by remember { mutableStateOf("") }
     var canForceAdd by remember { mutableStateOf(false) }
+    var feedAdded by remember { mutableStateOf(false) }
     val viewModel = koinViewModel<AddFeedViewModel>()
     SideEffect(initialUrl, requestRevision) {
         if (initialUrl.isNotEmpty()) viewModel.updateFeedUrlTextFieldValue(initialUrl)
@@ -112,6 +113,7 @@ fun AddFeedScreenContent(
                         feedbackState.showFeedback(message, duration = DesktopFeedbackDuration.Short, tone = tone)
                     }
                     showLoading = false
+                    if (state is FeedAddedState.FeedAdded) feedAdded = true
                     feedUrl = ""
                     viewModel.updateFeedUrlTextFieldValue(feedUrl)
                     showError = false
@@ -150,6 +152,7 @@ fun AddFeedScreenContent(
             validate = viewModel::validateCategoryName,
         ),
         onCancel = onCancel,
+        feedAdded = feedAdded,
         onForceAddFeed = viewModel::forceAddFeed,
         modifier = modifier,
         youTubeOptions = youTubeOptions,

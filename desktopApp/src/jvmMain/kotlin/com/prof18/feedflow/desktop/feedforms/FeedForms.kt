@@ -88,6 +88,7 @@ internal fun AddFeedForm(
     youTubeOptions: YouTubeOptionsState = YouTubeOptionsState(),
     onHideShortsToggleChanged: (Boolean) -> Unit = {},
     onCancel: (() -> Unit)? = null,
+    feedAdded: Boolean = false,
     completionRevision: Int = 0,
     statusMessage: String? = null,
     topAppBar: @Composable () -> Unit = {},
@@ -152,7 +153,7 @@ internal fun AddFeedForm(
                             OutlinedButton(
                                 onClick = cancel,
                                 modifier = Modifier.heightIn(min = actionHeight),
-                            ) { Text(strings.cancelButton) }
+                            ) { Text(if (feedAdded) strings.actionDone else strings.cancelButton) }
                         }
                     },
                     primary = {

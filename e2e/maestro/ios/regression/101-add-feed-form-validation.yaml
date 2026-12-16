@@ -20,6 +20,14 @@ appId: com.prof18.feedflow.dev
     id: add_feed_save_button
     enabled: false
 - tapOn:
+    id: add_feed_url_input
+# .invalid is a reserved domain that never resolves, so the add always fails without a real server
+- inputText: "https://e2e.invalid/feed.xml"
+- pressKey: Enter
+- extendedWaitUntil:
+    visible: "Add anyway"
+    timeout: 30000
+- tapOn:
     id: edit_feed_category_selector
 - assertVisible:
     text: "Categories"

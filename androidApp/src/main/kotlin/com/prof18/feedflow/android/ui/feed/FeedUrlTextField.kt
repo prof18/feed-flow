@@ -1,5 +1,6 @@
 package com.prof18.feedflow.android.ui.feed
 
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -18,6 +19,7 @@ internal fun FeedUrlTextField(
     onFeedUrlUpdated: (String) -> Unit,
     modifier: Modifier = Modifier,
     testTag: String = FeedFormE2eIds.ADD_FEED_URL_INPUT,
+    onDone: () -> Unit = {},
 ) {
     OutlinedTextField(
         modifier = modifier.testTag(testTag),
@@ -38,6 +40,12 @@ internal fun FeedUrlTextField(
             autoCorrectEnabled = false,
             keyboardType = KeyboardType.Uri,
             imeAction = ImeAction.Done,
+        ),
+        keyboardActions = KeyboardActions(
+            onDone = {
+                defaultKeyboardAction(ImeAction.Done)
+                onDone()
+            },
         ),
         value = feedUrl,
         onValueChange = {

@@ -350,6 +350,7 @@ class FeedFormsUiTest {
                             categoryActions = TestCategoryActions,
                             onForceAddFeed = {},
                             onCancel = {},
+                            feedAdded = true,
                             feedbackState = feedback,
                         )
                     }
@@ -358,10 +359,11 @@ class FeedFormsUiTest {
         }
 
         val status = rule.onNodeWithTag(InlineFeedbackStatusTag).getUnclippedBoundsInRoot()
-        val cancel = rule.onNodeWithText(EnFeedFlowStrings.cancelButton).getUnclippedBoundsInRoot()
+        rule.onNodeWithText(EnFeedFlowStrings.cancelButton).assertDoesNotExist()
+        val done = rule.onNodeWithText(EnFeedFlowStrings.actionDone).getUnclippedBoundsInRoot()
         rule.onNodeWithText(EnFeedFlowStrings.closeButtonContentDescription).assertDoesNotExist()
-        assertTrue(status.right <= cancel.left, "status $status overlaps the Cancel button $cancel")
-        assertTrue(status.bottom > cancel.top && status.top < cancel.bottom, "status $status is not in the action row")
+        assertTrue(status.right <= done.left, "status $status overlaps the Done button $done")
+        assertTrue(status.bottom > done.top && status.top < done.bottom, "status $status is not in the action row")
     }
 
     private fun assertFieldTextAndCursor(tag: String, expectedText: String, cursor: Int) {

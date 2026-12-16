@@ -6,9 +6,11 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Checkbox
@@ -28,8 +30,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
 import com.prof18.feedflow.android.ui.feed.CategoriesSelector
 import com.prof18.feedflow.android.ui.feed.FeedFormE2eIds
 import com.prof18.feedflow.android.ui.feed.FeedUrlTextField
@@ -60,6 +64,8 @@ fun AddFeedContent(
     topAppBar: @Composable () -> Unit = {},
     recoveryAction: @Composable () -> Unit = {},
 ) {
+    val showForceAdd = showError && canForceAdd
+    val canAddFeed = feedUrl.isNotBlank() && !showLoading
     Scaffold(
         modifier = modifier,
         topBar = topAppBar,
@@ -90,6 +96,7 @@ fun AddFeedContent(
                     showError = showError,
                     errorMessage = errorMessage,
                     onFeedUrlUpdated = onFeedUrlUpdated,
+                    onDone = { if (canAddFeed && !showForceAdd) addFeed() },
                 )
                 recoveryAction()
             }
@@ -173,14 +180,14 @@ fun AddFeedContent(
             }
 
             item {
-                if (!(showError && canForceAdd)) {
+                if (!showForceAdd) {
                     Button(
                         modifier = Modifier
                             .padding(top = Spacing.small)
                             .padding(bottom = Spacing.regular)
                             .fillMaxWidth()
                             .testTag(FeedFormE2eIds.ADD_FEED_SAVE_BUTTON),
-                        enabled = feedUrl.isNotBlank() && !showLoading,
+                        enabled = canAddFeed,
                         onClick = addFeed,
                     ) {
                         if (showLoading) {
@@ -196,7 +203,7 @@ fun AddFeedContent(
             }
 
             item {
-                if (showError && canForceAdd) {
+                if (showForceAdd) {
                     var acknowledged by rememberSaveable(showError) { mutableStateOf(false) }
 
                     Column(
@@ -205,12 +212,20 @@ fun AddFeedContent(
                             .fillMaxWidth(),
                     ) {
                         Row(
-                            modifier = Modifier.fillMaxWidth(),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .toggleable(
+                                    value = acknowledged,
+                                    role = Role.Checkbox,
+                                    onValueChange = { acknowledged = it },
+                                )
+                                .heightIn(min = 48.dp),
+                            horizontalArrangement = Arrangement.spacedBy(Spacing.small),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             Checkbox(
                                 checked = acknowledged,
-                                onCheckedChange = { acknowledged = it },
+                                onCheckedChange = null,
                             )
                             Text(
                                 text = LocalFeedFlowStrings.current.addFeedAnywayAcknowledgement,
@@ -222,7 +237,8 @@ fun AddFeedContent(
                         OutlinedButton(
                             modifier = Modifier
                                 .padding(top = Spacing.small)
-                                .fillMaxWidth(),
+                                .fillMaxWidth()
+                                .testTag(FeedFormE2eIds.ADD_FEED_ANYWAY_BUTTON),
                             enabled = acknowledged && !showLoading,
                             onClick = onForceAddFeed,
                         ) {

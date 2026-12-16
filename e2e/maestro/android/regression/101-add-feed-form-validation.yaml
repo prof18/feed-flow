@@ -23,6 +23,20 @@ appId: com.prof18.feedflow.debug
 - assertVisible:
     id: add_feed_save_button
     enabled: true
+- eraseText
+# .invalid is a reserved domain that never resolves, so the add always fails without a real server
+- inputText: "https://e2e.invalid/feed.xml"
+- pressKey: Enter
+- extendedWaitUntil:
+    visible: "Add anyway"
+    timeout: 30000
+- assertVisible:
+    id: add_feed_anyway_button
+    enabled: false
+- tapOn: "This feed hasn't been verified.*"
+- assertVisible:
+    id: add_feed_anyway_button
+    enabled: true
 - tapOn:
     id: edit_feed_category_selector
 - assertVisible:

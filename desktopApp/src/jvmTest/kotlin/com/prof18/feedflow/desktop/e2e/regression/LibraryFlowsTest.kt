@@ -74,7 +74,7 @@ class LibraryFlowsTest {
         flow.await("the fixture feed in the sidebar", LONG_WAIT_MS) {
             flow.nodes().firstOrNull { it.role == "Tab" && it.texts.firstOrNull() == FIXTURE_FEED_TITLE }
         }
-        flow.closeWindow(window)
+        flow.clickIn(window, flow.strings.actionDone)
         flow.awaitText("Fixture item 1", timeoutMs = LONG_WAIT_MS)
     }
 

@@ -54,7 +54,7 @@ The app reads these properties only in debug builds. A passing test deletes its 
 - SM-004: removing a bookmark from the reader toolbar has no confirmation on desktop (`removeBookmarkDialogMessage` has no desktop caller).
 - SM-005: the article list's footer "Mark all as read" button acts without a confirmation; the confirmation belongs to the Feed menu entry, which Spectre cannot reach.
 - SM-007: the desktop reader has no "Listen to article" action (`readerModeTtsListen` has no desktop caller), and the long-press tooltip step is an Android gesture.
-- REG-101: the Add feed window stays open after a successful add, ready for the next feed; the flow closes it.
+- REG-101: the Add feed window stays open after a successful add, ready for the next feed, and its Cancel button becomes Done; the flow closes it with Done.
 - REG-104, REG-129, REG-131, REG-183: desktop has no feed list screen and no article-list "more" menu, so Feed settings opens from the sidebar feed menu. REG-104 does not cover the fetch-failed warning, which no seed profile provides.
 - REG-148, REG-158: desktop has a next-feed button in the article list footer instead of the pull gesture.
 - REG-155: "Open another feed" shows only while the sidebar is hidden, and shows the sidebar.

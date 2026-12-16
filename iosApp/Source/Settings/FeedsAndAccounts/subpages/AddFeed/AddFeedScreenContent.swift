@@ -239,7 +239,7 @@ struct AddFeedScreenContent: View {
             if isAddingFeed {
                 ProgressView()
             } else {
-                Text(feedFlowStrings.addFeed).bold()
+                Text(feedFlowStrings.feedSuggestionAdd).bold()
             }
         }
         .disabled(!canAddFeed)

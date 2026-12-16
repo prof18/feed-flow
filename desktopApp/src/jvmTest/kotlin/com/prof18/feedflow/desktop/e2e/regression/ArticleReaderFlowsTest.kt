@@ -211,7 +211,6 @@ class ArticleReaderFlowsTest {
                 flow.openArticle(id)
                 flow.awaitReaderTitle(title)
                 flow.toggleReaderButton(flow.strings.menuRemoveFromBookmark, flow.strings.menuAddToBookmark)
-                flow.clickReaderButton(flow.strings.closeButtonContentDescription)
             }
         flow.awaitText(flow.strings.bookmarkedArticlesEmptyScreenMessage)
         flow.click(flow.strings.emptyScreenBackToTimeline)
@@ -384,8 +383,6 @@ class ArticleReaderFlowsTest {
         }
         flow.clickReaderButton(flow.strings.previousArticle)
         flow.awaitReaderTitle(FALLBACK_TITLE)
-        flow.clickReaderButton(flow.strings.closeButtonContentDescription)
-        flow.awaitText(READER_LONG_TITLE)
         assertTrue(flow.nodes().any { it.testTag == "search-query" && it.editableText == "Reader" })
     }
 
@@ -404,7 +401,6 @@ class ArticleReaderFlowsTest {
             flow.clickReaderButton(flow.strings.nextArticle)
             flow.awaitSelectedRow("e2e-large-article-" + (index + 2).toString().padStart(3, '0'))
         }
-        flow.clickReaderButton(flow.strings.closeButtonContentDescription)
         flow.await("article 011 in view") {
             flow.nodes().firstOrNull { it.testTag == flow.articleRow("e2e-large-article-011") && it.isOnScreen }
         }

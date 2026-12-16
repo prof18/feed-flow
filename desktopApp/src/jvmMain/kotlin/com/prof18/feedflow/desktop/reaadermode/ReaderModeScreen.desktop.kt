@@ -24,12 +24,12 @@ import androidx.compose.material.icons.automirrored.outlined.Comment
 import androidx.compose.material.icons.outlined.Bookmark
 import androidx.compose.material.icons.outlined.BookmarkBorder
 import androidx.compose.material.icons.outlined.BugReport
-import androidx.compose.material.icons.outlined.Close
-import androidx.compose.material.icons.outlined.Fullscreen
+import androidx.compose.material.icons.outlined.CloseFullscreen
 import androidx.compose.material.icons.outlined.Language
 import androidx.compose.material.icons.outlined.Link
 import androidx.compose.material.icons.outlined.LockOpen
 import androidx.compose.material.icons.outlined.MoreHoriz
+import androidx.compose.material.icons.outlined.OpenInFull
 import androidx.compose.material.icons.outlined.RssFeed
 import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material.icons.outlined.TextFields
@@ -716,17 +716,8 @@ private fun ReaderNavigationActions(
     val strings = LocalFeedFlowStrings.current
     if (onToggleDetailFullscreen != null) {
         ReaderToolbarAction(
-            iconKey = General.Close,
-            description = strings.closeButtonContentDescription,
-            onClick = navigateBack,
-        )
-        ReaderToolbarAction(
-            iconKey = if (isDetailFullscreen) Actions.Back else General.OpenInToolWindow,
-            description = if (isDetailFullscreen) {
-                strings.desktopRestoreReaderLayout
-            } else {
-                strings.desktopExpandReader
-            },
+            iconKey = if (isDetailFullscreen) Actions.Collapseall else Actions.Expandall,
+            description = if (isDetailFullscreen) strings.desktopRestoreReaderLayout else strings.desktopExpandReader,
             shortcutHint = readerShortcut(if (getDesktopOS().isMacOs()) "↩" else "Enter", shift = true),
             onClick = onToggleDetailFullscreen,
         )
@@ -756,8 +747,8 @@ private fun ReaderToolbarAction(
                 FileTypes.Archive -> Icons.Outlined.LockOpen
                 Toolwindows.ToolWindowMessages -> Icons.AutoMirrored.Outlined.Comment
                 General.Language -> Icons.Outlined.Language
-                General.Close -> Icons.Outlined.Close
-                else -> Icons.Outlined.Fullscreen
+                Actions.Collapseall -> Icons.Outlined.CloseFullscreen
+                else -> Icons.Outlined.OpenInFull
             }
             Icon(
                 painter = rememberVectorPainter(vector),

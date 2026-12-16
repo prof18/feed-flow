@@ -36,40 +36,28 @@ class ReaderModeToolbarTest {
     val rule = createComposeRule()
 
     @Test
-    fun `Close dismisses the reader in split view without expanding it`() {
-        var closed = 0
-        var toggled = 0
-        setToolbar(onClose = { closed++ }, onToggle = { toggled++ })
-        rule.onNodeWithContentDescription(EnFeedFlowStrings.closeButtonContentDescription).performClick()
-        rule.runOnIdle {
-            assertEquals(1, closed)
-            assertEquals(0, toggled)
-        }
-    }
-
-    @Test
-    fun `Close dismisses the expanded reader without changing layout`() {
-        var closed = 0
-        var toggled = 0
-        setToolbar(expanded = { true }, onClose = { closed++ }, onToggle = { toggled++ })
-        rule.onNodeWithContentDescription(EnFeedFlowStrings.closeButtonContentDescription).performClick()
-        rule.runOnIdle {
-            assertEquals(1, closed)
-            assertEquals(0, toggled)
-        }
-    }
-
-    @Test
-    fun `reader expansion has distinct labels and never closes the article`() {
+    fun `reader expansion has distinct labels`() {
         val expanded = mutableStateOf(false)
-        var closed = 0
-        setToolbar(expanded = { expanded.value }, onClose = { closed++ }, onToggle = {
-            expanded.value = !expanded.value
-        })
+        setToolbar(expanded = { expanded.value }, onToggle = { expanded.value = !expanded.value })
         rule.onNodeWithContentDescription("Expand reader").performClick()
         rule.onNodeWithContentDescription("Restore article list").assertIsDisplayed().performClick()
         rule.onNodeWithContentDescription("Expand reader").assertIsDisplayed()
-        rule.runOnIdle { assertEquals(0, closed) }
+    }
+
+    @Test
+    fun `expand and restore share one leading button with no Close beside it`() {
+        val expanded = mutableStateOf(false)
+        setToolbar(expanded = { expanded.value })
+        val bookmark = rule.onNodeWithContentDescription(EnFeedFlowStrings.menuAddToBookmark)
+            .getUnclippedBoundsInRoot()
+        val expand = rule.onNodeWithContentDescription("Expand reader").getUnclippedBoundsInRoot()
+        assertTrue(expand.right <= bookmark.left, "Expand leads the toolbar")
+        rule.onNodeWithContentDescription(EnFeedFlowStrings.closeButtonContentDescription).assertDoesNotExist()
+
+        rule.runOnIdle { expanded.value = true }
+
+        assertEquals(expand, rule.onNodeWithContentDescription("Restore article list").getUnclippedBoundsInRoot())
+        rule.onNodeWithContentDescription(EnFeedFlowStrings.closeButtonContentDescription).assertDoesNotExist()
     }
 
     @Test
@@ -86,7 +74,6 @@ class ReaderModeToolbarTest {
             direction = { direction.value },
         )
         val descriptions = listOf(
-            EnFeedFlowStrings.closeButtonContentDescription,
             "Expand reader",
             EnFeedFlowStrings.menuAddToBookmark,
             EnFeedFlowStrings.readerContentSourceFeed,

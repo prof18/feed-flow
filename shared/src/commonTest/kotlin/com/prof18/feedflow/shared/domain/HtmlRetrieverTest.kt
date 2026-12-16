@@ -11,11 +11,13 @@ import io.ktor.client.HttpClient
 import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.respond
 import io.ktor.client.network.sockets.SocketTimeoutException
+import io.ktor.client.plugins.HttpTimeout
 import io.ktor.client.plugins.defaultRequest
 import io.ktor.http.Headers
 import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.headersOf
+import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.test.runTest
 import kotlinx.io.IOException
 import kotlin.test.Test
@@ -24,6 +26,8 @@ import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.seconds
+import kotlin.time.measureTimedValue
 
 class HtmlRetrieverTest {
 
@@ -606,6 +610,28 @@ class HtmlRetrieverTest {
             HtmlRetrievalResult.Content("<html>Captured</html>", ARTICLE_URL),
             retriever.decodeCaptured(html, "text/html; charset=utf-8", ARTICLE_URL),
         )
+    }
+
+    @Test
+    fun `an image host that never answers is given up on after five seconds`() = runTest(testDispatcher) {
+        val retriever = HtmlRetriever(
+            logger = testLogger,
+            client = HttpClient(MockEngine) {
+                install(HttpTimeout) { requestTimeoutMillis = 30_000 }
+                engine {
+                    dispatcher = testDispatcher
+                    addHandler { awaitCancellation() }
+                }
+            },
+            forbiddenFallbackClient = unexpectedRequestHttpClient(),
+        )
+
+        val (isAvailable, elapsed) = testScheduler.timeSource.measureTimedValue {
+            retriever.isUrlAvailable("https://example.com/favicon.ico")
+        }
+
+        assertTrue(isAvailable)
+        assertEquals(5.seconds, elapsed)
     }
 
     private fun challengeClient() = HttpClient(MockEngine) {

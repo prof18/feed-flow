@@ -9,6 +9,7 @@ import io.ktor.client.HttpClient
 import io.ktor.client.network.sockets.ConnectTimeoutException
 import io.ktor.client.network.sockets.SocketTimeoutException
 import io.ktor.client.plugins.HttpRequestTimeoutException
+import io.ktor.client.plugins.timeout
 import io.ktor.client.request.head
 import io.ktor.client.request.header
 import io.ktor.client.request.prepareGet
@@ -79,6 +80,7 @@ class HtmlRetriever(
         }
         return try {
             val headStatus = client.head(url) {
+                timeout { requestTimeoutMillis = AVAILABILITY_TIMEOUT_MILLIS }
                 header(HttpHeaders.Accept, IMAGE_ACCEPT_HEADER)
             }.status
             val status = if (headStatus in METHOD_UNAVAILABLE_STATUSES) {
@@ -98,6 +100,7 @@ class HtmlRetriever(
 
     private suspend fun statusWithoutReadingBody(url: String): HttpStatusCode =
         client.prepareGet(url) {
+            timeout { requestTimeoutMillis = AVAILABILITY_TIMEOUT_MILLIS }
             header(HttpHeaders.Accept, IMAGE_ACCEPT_HEADER)
         }.execute { response -> response.status }
 
@@ -174,6 +177,7 @@ class HtmlRetriever(
     private companion object {
         private const val MAX_RESPONSE_BYTES = 5L * 1024 * 1024 // 5 MB
         private const val IMAGE_ACCEPT_HEADER = "image/*"
+        private const val AVAILABILITY_TIMEOUT_MILLIS = 5_000L
         private val MISSING_STATUSES = setOf(HttpStatusCode.NotFound, HttpStatusCode.Gone)
 
         // AWS WAF answers a captcha action with 405 to a GET that a browser user agent passes.

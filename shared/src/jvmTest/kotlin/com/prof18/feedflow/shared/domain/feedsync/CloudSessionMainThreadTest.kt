@@ -23,12 +23,14 @@ import java.util.concurrent.TimeUnit
 import kotlin.concurrent.thread
 import kotlin.test.AfterTest
 import kotlin.test.Test
+import kotlin.test.assertIs
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.seconds
 
 class CloudSessionMainThreadTest : KoinTestBase() {
 
     private val mainThread = Executors.newSingleThreadExecutor()
+    private val mainThreadRef = mainThread.submit<Thread> { Thread.currentThread() }.get()
     private val feedActionsRepository: FeedActionsRepository by inject()
     private val feedSyncRepository: FeedSyncRepository by inject()
     private val settingsRepository: SettingsRepository by inject()
@@ -36,6 +38,7 @@ class CloudSessionMainThreadTest : KoinTestBase() {
     private val accountsRepository: AccountsRepository by inject()
 
     override fun getTestModules(): List<Module> = super.getTestModules() + module {
+        single { SettingsRepository(settings = get(), isMainThread = { Thread.currentThread() == mainThreadRef }) }
         factory<DispatcherProvider> {
             object : DispatcherProvider {
                 override val main: CoroutineDispatcher = mainThread.asCoroutineDispatcher()
@@ -103,6 +106,15 @@ class CloudSessionMainThreadTest : KoinTestBase() {
         assertMainThreadStaysFreeDuringSyncWrite {
             accountsRepository.clearAccount()
         }
+    }
+
+    @Test
+    fun `taking the cloud sync lock on the main thread fails even when the lock is free`() {
+        val failure = mainThread.submit<Throwable?> {
+            runCatching { settingsRepository.getIsSyncUploadRequired() }.exceptionOrNull()
+        }.get()
+
+        assertIs<IllegalStateException>(failure)
     }
 
     private fun assertMainThreadStaysFreeDuringSyncWrite(edit: suspend () -> Unit) = runBlocking {

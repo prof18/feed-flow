@@ -13,6 +13,7 @@ import com.prof18.feedflow.database.DatabaseHelper
 import com.prof18.feedflow.feedsync.database.data.SyncedDatabaseHelper
 import com.prof18.feedflow.feedsync.database.di.FEED_SYNC_SCOPE_NAME
 import com.prof18.feedflow.feedsync.database.di.SYNC_DB_DRIVER
+import com.prof18.feedflow.shared.data.SettingsRepository
 import com.prof18.feedflow.shared.di.getAllModulesModules
 import com.prof18.feedflow.shared.domain.BackgroundSyncScheduler
 import com.prof18.feedflow.shared.domain.HtmlRetriever
@@ -89,6 +90,8 @@ object TestModules {
             scoped<SqlDriver>(named(SYNC_DB_DRIVER)) { createInMemorySyncDriver() }
         }
         single<Settings> { MapSettings() }
+        // Tests run on the platform main thread, and the test dispatcher runs io work there too.
+        single { SettingsRepository(settings = get()) }
         factory<DispatcherProvider> { TestDispatcherProvider }
         single<FeedSyncWorker> {
             object : FeedSyncWorker {

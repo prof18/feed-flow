@@ -96,6 +96,7 @@ import com.prof18.feedflow.shared.presentation.ReviewViewModel
 import com.prof18.feedflow.shared.presentation.SearchViewModel
 import com.prof18.feedflow.shared.presentation.SyncAndStorageSettingsViewModel
 import com.prof18.feedflow.shared.utils.UserFeedbackReporter
+import com.prof18.feedflow.shared.utils.isMainThread
 import io.ktor.client.HttpClient
 import io.ktor.client.plugins.HttpTimeout
 import io.ktor.client.plugins.defaultRequest
@@ -378,6 +379,7 @@ private fun getCoreModule(appConfig: AppConfig) = module {
     single {
         SettingsRepository(
             settings = get(),
+            isMainThread = if (appConfig.appEnvironment.isDebug()) ::isMainThread else null,
         )
     }
 
@@ -747,6 +749,7 @@ private fun getCoreModule(appConfig: AppConfig) = module {
             appEnvironment = appConfig.appEnvironment,
             settings = get(),
             readerContentFormat = readerContentFormat,
+            dispatcherProvider = get(),
         )
     }
 

@@ -661,4 +661,14 @@
     <string name="report_issue_email_copied">Keine E-Mail-App gefunden. Die Supportadresse wurde kopiert.</string>
     <string name="help_menu_about_app">Über FeedFlow</string>
     <string name="dropbox_auth_retry">Dropbox akzeptiert keinen Zugang mehr für FeedFlow. Um weiterhin zu synchronisieren gehen Sie zu \'Konten\', trennen sie Dropbox und verbinden sie es erneut.</string>
+    <string name="search_empty_title">Titel und Beschreibungen durchsuchen</string>
+    <string name="search_empty_subtitle">Ergebnisse werden während der Eingabe aktualisiert</string>
+    <string name="search_filter_unread">Ungelesen</string>
+    <string name="desktop_quit_now">Jetzt beenden</string>
+    <string name="menu_close">Schließen</string>
+    <string name="menu_show_sidebar">Seitenleiste anzeigen</string>
+    <string name="menu_hide_sidebar">Seitenleiste ausblenden</string>
+    <string name="menu_quit">Beenden</string>
+    <string name="menu_bring_all_to_front">Alle nach vorne bringen</string>
+    <string name="desktop_add_feeds_button">Feeds hinzufügen</string>
 </resources>

@@ -661,4 +661,14 @@
     <string name="settings_about_and_help">关于和帮助</string>
     <string name="report_issue_email_copied">未找到电子邮件应用。支持地址已复制。</string>
     <string name="help_menu_about_app">关于 FeedFlow</string>
+    <string name="search_empty_title">搜索标题和描述</string>
+    <string name="search_empty_subtitle">输入时更新结果</string>
+    <string name="search_filter_unread">未读</string>
+    <string name="desktop_quit_now">立即退出</string>
+    <string name="menu_close">关闭</string>
+    <string name="menu_show_sidebar">显示侧边栏</string>
+    <string name="menu_hide_sidebar">隐藏侧边栏</string>
+    <string name="menu_quit">退出</string>
+    <string name="menu_bring_all_to_front">将所有置前</string>
+    <string name="desktop_add_feeds_button">添加订阅源</string>
 </resources>

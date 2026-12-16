@@ -4,10 +4,12 @@ import co.touchlab.kermit.Logger
 import com.prof18.feedflow.core.model.FeedItemId
 import com.prof18.feedflow.core.model.SyncAccounts
 import com.prof18.feedflow.core.model.SyncResult
+import com.prof18.feedflow.core.utils.DispatcherProvider
 import com.prof18.feedflow.core.utils.FeedSyncMessageQueue
 import com.prof18.feedflow.feedsync.database.data.SyncedDatabaseHelper
 import com.prof18.feedflow.feedsync.dropbox.DropboxSettings
 import com.prof18.feedflow.shared.data.SettingsRepository
+import kotlinx.coroutines.withContext
 import kotlin.time.Clock
 
 class FeedSyncRepository internal constructor(
@@ -19,6 +21,7 @@ class FeedSyncRepository internal constructor(
     private val logger: Logger,
     private val settingsRepository: SettingsRepository,
     private val pendingCloudChanges: PendingCloudChangesManager,
+    private val dispatcherProvider: DispatcherProvider,
 ) {
     private var canApplyDownloadedItems = false
     val isUploadRequired = pendingCloudChanges.isUploadRequired
@@ -29,7 +32,7 @@ class FeedSyncRepository internal constructor(
         pendingCloudChanges.withAccountSession(session, edit)
     }
 
-    internal fun localEditCommitted(session: String?) {
+    internal suspend fun localEditCommitted(session: String?) = withContext(dispatcherProvider.io) {
         pendingCloudChanges.withAccountSession(session) {
             if (session != null) settingsRepository.setIsSyncUploadRequired(true)
         }
@@ -37,9 +40,7 @@ class FeedSyncRepository internal constructor(
 
     suspend fun enqueueBackup(forceBackup: Boolean = false) {
         if (feedSyncAccountRepository.isSyncEnabled()) {
-            if (forceBackup || settingsRepository.getIsSyncUploadRequired() ||
-                pendingCloudChanges.hasPendingChanges()
-            ) {
+            if (forceBackup || hasChangesToUpload()) {
                 feedSyncWorker.upload()
             }
         }
@@ -47,12 +48,14 @@ class FeedSyncRepository internal constructor(
 
     suspend fun performBackup(forceBackup: Boolean = false) {
         if (feedSyncAccountRepository.isSyncEnabled()) {
-            if (forceBackup || settingsRepository.getIsSyncUploadRequired() ||
-                pendingCloudChanges.hasPendingChanges()
-            ) {
+            if (forceBackup || hasChangesToUpload()) {
                 feedSyncWorker.uploadImmediate()
             }
         }
+    }
+
+    private suspend fun hasChangesToUpload(): Boolean = withContext(dispatcherProvider.io) {
+        settingsRepository.getIsSyncUploadRequired() || pendingCloudChanges.hasPendingChanges()
     }
 
     // Used only on iOS when the system performs a background upload
@@ -79,7 +82,9 @@ class FeedSyncRepository internal constructor(
         if (feedSyncAccountRepository.isSyncEnabled()) {
             withErrorHandling {
                 syncedDatabaseHelper.deleteFeedItems(feedIds)
-                settingsRepository.setIsSyncUploadRequired(true)
+                withContext(dispatcherProvider.io) {
+                    settingsRepository.setIsSyncUploadRequired(true)
+                }
             }
         }
     }

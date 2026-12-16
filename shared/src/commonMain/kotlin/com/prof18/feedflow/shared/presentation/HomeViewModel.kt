@@ -126,7 +126,7 @@ class HomeViewModel internal constructor(
     val isSyncUploadRequired: StateFlow<Boolean> = feedSyncRepository.isUploadRequired.stateIn(
         viewModelScope,
         SharingStarted.Eagerly,
-        settingsRepository.getIsSyncUploadRequired(),
+        settingsRepository.isSyncUploadRequired.value,
     )
     val swipeActions: StateFlow<SwipeActions> = feedAppearanceSettingsRepository.swipeActions
     val feedLayout: StateFlow<FeedLayout> = feedAppearanceSettingsRepository.feedLayout

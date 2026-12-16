@@ -6,7 +6,7 @@ Compact Home returns to the sidebar with the native dismissal action. Filter sel
 
 Layout decisions use the local horizontal and vertical size classes. On iOS 26 and later, compact toolbars use a native navigation title and separate labeled actions so the system can arrange them horizontally or vertically. Compact Home removes the automatic split-view sidebar item because it supplies its own drawer action. Earlier iOS versions retain the existing compact header. Reader actions use native toolbar spacing. Scroll content adds only its centering margin; SwiftUI already handles the safe-area insets.
 
-The compact sidebar includes the now-playing accessory. In wide layouts the accessory belongs to the detail column, avoiding two simultaneous players. Reader destinations continue to use their own playback accessory.
+The compact sidebar includes the now-playing accessory. In wide layouts the accessory belongs to the detail column, avoiding two simultaneous players. Reader destinations continue to use their own playback accessory, and the in-app browser shows none because it would cover the bottom toolbar of Safari.
 
 This follows Apple's [iPhone Duo preparation guide](https://developer.apple.com/iphone-duo/prepare/). Continuous feed and article content can cross the fold; FeedFlow does not split individual articles at the hinge.
 

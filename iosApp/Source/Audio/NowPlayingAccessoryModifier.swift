@@ -30,7 +30,7 @@ struct NowPlayingAccessoryModifier: ViewModifier {
 
     private var isVisible: Bool {
         switch route {
-        case .readerMode, .deepLinkFeed:
+        case .readerMode, .deepLinkFeed, .inAppBrowser:
             return false
         default:
             return true

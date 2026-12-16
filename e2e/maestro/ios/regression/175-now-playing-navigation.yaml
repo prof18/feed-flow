@@ -58,6 +58,23 @@ appId: com.prof18.feedflow.dev
     id: audio_mini_pause
 - assertVisible:
     id: audio_mini_play
+# The indicator would cover the bottom toolbar of the in-app browser.
+- longPressOn:
+    id: article_row_e2e_audio_episode
+- tapOn: "^Open website$"
+- extendedWaitUntil:
+    visible: "^(Done|Close)$"
+    timeout: 15000
+- waitForAnimationToEnd:
+    timeout: 5000
+- assertNotVisible:
+    id: audio_now_playing
+- takeScreenshot: .tmp/audio-playback/ios-now-playing-browser
+- tapOn: "^(Done|Close)$"
+- extendedWaitUntil:
+    visible:
+      id: audio_now_playing
+    timeout: 10000
 - tapOn:
     id: home_search_button
 - tapOn:

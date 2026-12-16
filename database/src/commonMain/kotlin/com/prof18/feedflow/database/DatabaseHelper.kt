@@ -7,6 +7,7 @@ import app.cash.sqldelight.adapter.primitive.IntColumnAdapter
 import app.cash.sqldelight.coroutines.asFlow
 import app.cash.sqldelight.coroutines.mapToList
 import app.cash.sqldelight.coroutines.mapToOneOrDefault
+import app.cash.sqldelight.coroutines.mapToOneOrNull
 import app.cash.sqldelight.db.SqlDriver
 import co.touchlab.kermit.Logger
 import com.prof18.feedflow.core.model.ArticleExportFilter
@@ -60,6 +61,7 @@ import com.prof18.feedflow.db.SelectFeeds
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
@@ -1527,6 +1529,13 @@ class DatabaseHelper(
                 )
             }
     }
+
+    fun observeFeedItemReadStatus(feedItemId: String): Flow<Boolean?> =
+        dbRef.feedItemQueries.selectFeedItemReadStatus(feedItemId)
+            .asFlow()
+            .mapToOneOrNull(backgroundDispatcher)
+            .pausedInBackground()
+            .distinctUntilChanged()
 
     suspend fun getFeedItemUrlInfo(feedId: String): FeedItemUrlInfo? = withContext(backgroundDispatcher) {
         dbRef.feedItemQueries

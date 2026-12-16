@@ -14,6 +14,7 @@ import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
@@ -116,6 +117,26 @@ class ReaderModeToolbarTest {
         rule.runOnIdle { assertEquals(1, closed) }
     }
 
+    @Test
+    fun `More options marks an article without a URL as unread and back`() {
+        val state = createReaderState(false)
+        val isRead = mutableStateOf(true)
+        setToolbar(
+            readerState = state.copy(readerModeData = state.readerModeData.copy(url = "")),
+            isRead = { isRead.value },
+            onToggleRead = { isRead.value = !isRead.value },
+        )
+        val moreOptions = rule.onNodeWithContentDescription(EnFeedFlowStrings.moreOptionsButtonContentDescription)
+
+        moreOptions.performClick()
+        rule.onNodeWithText(EnFeedFlowStrings.menuMarkAsUnread).performClick()
+        rule.runOnIdle { assertEquals(false, isRead.value) }
+
+        moreOptions.performClick()
+        rule.onNodeWithText(EnFeedFlowStrings.menuMarkAsRead).assertIsDisplayed()
+        rule.onNodeWithText(EnFeedFlowStrings.readerModeArchiveButton).assertDoesNotExist()
+    }
+
     private fun setToolbar(
         readerState: ReaderModeState.Success = createReaderState(false),
         expanded: () -> Boolean = { false },
@@ -123,6 +144,8 @@ class ReaderModeToolbarTest {
         onToggle: (() -> Unit)? = {},
         showBackButton: Boolean = false,
         direction: () -> LayoutDirection = { LayoutDirection.Ltr },
+        isRead: () -> Boolean? = { null },
+        onToggleRead: (() -> Unit)? = null,
     ) {
         rule.setContent {
             CompositionLocalProvider(
@@ -138,6 +161,8 @@ class ReaderModeToolbarTest {
                             showBackButton = showBackButton,
                             onToggleDetailFullscreen = onToggle,
                             isDetailFullscreen = expanded(),
+                            isRead = isRead(),
+                            onToggleRead = onToggleRead,
                             openInBrowser = {},
                             onShareClick = {},
                             onArchiveClick = {},

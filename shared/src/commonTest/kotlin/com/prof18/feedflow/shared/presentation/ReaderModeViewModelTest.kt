@@ -25,6 +25,7 @@ import com.prof18.feedflow.shared.domain.feed.FeedStateRepository
 import com.prof18.feedflow.shared.domain.feeditem.ArticleContentParser
 import com.prof18.feedflow.shared.domain.feeditem.FeedItemContentFileHandler
 import com.prof18.feedflow.shared.presentation.model.ArticleListSource
+import com.prof18.feedflow.shared.presentation.model.ArticleReadState
 import com.prof18.feedflow.shared.presentation.model.ArticleRevealRequest
 import com.prof18.feedflow.shared.test.KoinTestBase
 import com.prof18.feedflow.shared.test.TestDispatcherProvider.testDispatcher
@@ -428,6 +429,45 @@ class ReaderModeViewModelTest : KoinTestBase() {
         )
         val item = feeds.first { it.url_hash == feedItems.first().id }
         assertTrue(item.is_bookmarked)
+    }
+
+    @Test
+    fun `the open article's read state follows every change to it`() = runTest {
+        val item = seedFeedItems().first()
+        val id = FeedItemId(item.id)
+
+        viewModel.articleReadState.test {
+            assertNull(awaitItem())
+            viewModel.loadReaderContent(item.toUrlInfo())
+            assertEquals(ArticleReadState(item.id, isRead = false), awaitItem())
+            viewModel.updateReadStatus(id, true)
+            assertEquals(ArticleReadState(item.id, isRead = true), awaitItem())
+            viewModel.updateReadStatus(id, false)
+            assertEquals(ArticleReadState(item.id, isRead = false), awaitItem())
+            // The article list's context menu writes without going through the reader.
+            databaseHelper.updateReadStatus(listOf(id), isRead = true)
+            assertEquals(ArticleReadState(item.id, isRead = true), awaitItem())
+            viewModel.clearSelection()
+            assertNull(awaitItem())
+        }
+    }
+
+    @Test
+    fun `marking the open article unread in Read turns off navigation from it`() = runTest(testDispatcher) {
+        val items = seedFeedItems()
+        databaseHelper.updateReadStatus(items.map { FeedItemId(it.id) }, isRead = true)
+        feedStateRepository.updateFeedFilter(FeedFilter.Read)
+        advanceUntilIdle()
+        viewModel.loadReaderContent(items[1].toUrlInfo())
+        advanceUntilIdle()
+        assertTrue(viewModel.canNavigateToPreviousState.value)
+        assertTrue(viewModel.canNavigateToNextState.value)
+
+        viewModel.updateReadStatus(FeedItemId(items[1].id), false)
+        advanceUntilIdle()
+
+        assertFalse(viewModel.canNavigateToPreviousState.value)
+        assertFalse(viewModel.canNavigateToNextState.value)
     }
 
     @Test

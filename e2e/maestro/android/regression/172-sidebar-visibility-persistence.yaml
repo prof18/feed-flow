@@ -23,10 +23,12 @@ appId: com.prof18.feedflow.debug
                 id: drawer_menu_button
       - assertVisible:
           id: drawer_timeline
+      - assertVisible: "Hide sidebar"
       - tapOn:
           id: drawer_menu_button
       - assertNotVisible:
           id: drawer_timeline
+      - assertVisible: "Show sidebar"
       - stopApp
       - launchApp
       - assertVisible:

@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -236,14 +237,16 @@ private fun ReaderArticleHeader(
         lineHeight = readerLineHeightToTextLineHeightSp(fontSize, lineHeight).sp,
         fontFamily = bodyFontFamily ?: DesktopDesignTokens.chromeText.fontFamily,
     )
-    Column {
-        ReaderArticleHeaderTexts(
-            title = title,
-            siteName = siteName,
-            bodyStyle = bodyStyle,
-            titleFontSize = titleFontSize,
-            headlineFontFamily = headlineFontFamily ?: DesktopDesignTokens.chromeText.fontFamily,
-        )
+    SelectionContainer {
+        Column {
+            ReaderArticleHeaderTexts(
+                title = title,
+                siteName = siteName,
+                bodyStyle = bodyStyle,
+                titleFontSize = titleFontSize,
+                headlineFontFamily = headlineFontFamily ?: DesktopDesignTokens.chromeText.fontFamily,
+            )
+        }
     }
 }
 

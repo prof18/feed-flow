@@ -70,6 +70,32 @@ class DesktopWorkspaceActionsTest {
     }
 
     @Test
+    fun `the sidebar button says whether it hides or shows the sidebar`() {
+        val isOpen = mutableStateOf(true)
+        rule.setContent {
+            CompositionLocalProvider(LocalFeedFlowStrings provides EnFeedFlowStrings) {
+                FeedFlowTheme(darkTheme = false, useOledTheme = false) {
+                    HomeToolbar(
+                        currentFeedFilter = FeedFilter.Timeline,
+                        unReadCount = 0,
+                        isUnreadCountHidden = false,
+                        showDrawerMenu = true,
+                        isDrawerOpen = isOpen.value,
+                        onDrawerMenuClick = { isOpen.value = !isOpen.value },
+                        onClick = {},
+                        onSearchClick = {},
+                        onRefreshClick = {},
+                        isRefreshing = false,
+                    )
+                }
+            }
+        }
+
+        rule.onNodeWithContentDescription("Hide sidebar").performClick()
+        rule.onNodeWithContentDescription("Show sidebar").assertExists()
+    }
+
+    @Test
     fun `bulk operation disables refresh gestures even without an active refresh`() {
         var refreshes = 0
         rule.setContent {

@@ -59,6 +59,7 @@ fun HomeFloatingToolbar(
     displayState: HomeDisplayState,
     showDrawerMenu: Boolean,
     isDrawerOpen: Boolean,
+    isDrawerDocked: Boolean,
     onDrawerMenuClick: () -> Unit,
     onMarkAllReadClicked: () -> Unit,
     onClearOldArticlesClicked: () -> Unit,
@@ -105,6 +106,7 @@ fun HomeFloatingToolbar(
                     DrawerIcon(
                         onDrawerMenuClick = onDrawerMenuClick,
                         isDrawerOpen = isDrawerOpen,
+                        isDrawerDocked = isDrawerDocked,
                     )
 
                     Box(
@@ -247,7 +249,8 @@ private fun FeedFilter.getTitle(): String =
     }
 
 @Composable
-private fun DrawerIcon(onDrawerMenuClick: () -> Unit, isDrawerOpen: Boolean) {
+private fun DrawerIcon(onDrawerMenuClick: () -> Unit, isDrawerOpen: Boolean, isDrawerDocked: Boolean) {
+    val strings = LocalFeedFlowStrings.current
     val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     IconButton(
         modifier = Modifier.testTag(DrawerE2eIds.MENU_BUTTON),
@@ -261,7 +264,11 @@ private fun DrawerIcon(onDrawerMenuClick: () -> Unit, isDrawerOpen: Boolean) {
         }
         Icon(
             imageVector = icon,
-            contentDescription = LocalFeedFlowStrings.current.drawerMenuButtonContentDescription,
+            contentDescription = when {
+                !isDrawerDocked -> strings.drawerMenuButtonContentDescription
+                isDrawerOpen -> strings.menuHideSidebar
+                else -> strings.menuShowSidebar
+            },
             tint = MaterialTheme.colorScheme.onSurface,
         )
     }

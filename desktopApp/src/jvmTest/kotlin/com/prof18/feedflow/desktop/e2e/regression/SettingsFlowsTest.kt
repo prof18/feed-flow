@@ -336,7 +336,7 @@ class SettingsFlowsTest {
     }
 
     /**
-     * Sidebar toggle: the article list toolbar's Open navigation menu button
+     * Sidebar toggle: the article list toolbar's Hide or Show sidebar button
      * (home/DesktopHomeScaffold.kt, toggleSidebar); the View menu shortcut is not reachable (FACT shortcuts).
      */
     @Test
@@ -345,7 +345,7 @@ class SettingsFlowsTest {
         flow.awaitText(SEED_NEWEST_TITLE)
         flow.sidebarRow(flow.strings.drawerTitleTimeline)
 
-        flow.click(flow.awaitContentDescription(flow.strings.drawerMenuButtonContentDescription))
+        flow.click(flow.awaitContentDescription(flow.strings.menuHideSidebar))
         flow.awaitGone(flow.strings.drawerTitleTimeline)
         flow.relaunch()
         flow.awaitText(SEED_NEWEST_TITLE)
@@ -353,7 +353,7 @@ class SettingsFlowsTest {
             flow.nodes().firstOrNull { it.role == "Tab" && it.texts.firstOrNull() == flow.strings.drawerTitleTimeline },
         )
 
-        flow.click(flow.awaitContentDescription(flow.strings.drawerMenuButtonContentDescription))
+        flow.click(flow.awaitContentDescription(flow.strings.menuShowSidebar))
         flow.sidebarRow(flow.strings.drawerTitleTimeline)
         flow.relaunch()
         flow.sidebarRow(flow.strings.drawerTitleTimeline)

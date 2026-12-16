@@ -151,12 +151,12 @@ class DesktopHomeActionLayoutTest {
         }
 
         val label = EnFeedFlowStrings.newArticlesButton("7")
-        rule.onNodeWithContentDescription(EnFeedFlowStrings.drawerMenuButtonContentDescription).requestFocus()
+        rule.onNodeWithContentDescription(EnFeedFlowStrings.menuShowSidebar).requestFocus()
         assertTrue(tabUntilFocused(label), "The pending-new-articles action should be reachable with Tab")
         rule.onNodeWithText(label).assertIsFocused().performKeyInput { pressKey(Key.Enter) }
         rule.runOnIdle { assertEquals(1, callbackCount) }
         rule.onNodeWithText(label).assertDoesNotExist()
-        rule.onNodeWithContentDescription(EnFeedFlowStrings.drawerMenuButtonContentDescription)
+        rule.onNodeWithContentDescription(EnFeedFlowStrings.menuShowSidebar)
             .assertIsDisplayed().assertIsFocused()
 
         rule.runOnIdle {
@@ -243,7 +243,7 @@ class DesktopHomeActionLayoutTest {
         assertEquals(SCROLLED_ITEM_INDEX, listState.firstVisibleItemIndex)
 
         val scrollLabel = EnFeedFlowStrings.scrollToTopButtonContentDescription
-        rule.onNodeWithContentDescription(EnFeedFlowStrings.drawerMenuButtonContentDescription).requestFocus()
+        rule.onNodeWithContentDescription(EnFeedFlowStrings.menuShowSidebar).requestFocus()
         assertTrue(tabUntilFocused(scrollLabel), "The scroll-to-top action should be reachable with Tab")
         rule.onNodeWithText(scrollLabel).assertIsFocused().performKeyInput { pressKey(Key.Spacebar) }
         rule.waitForIdle()
@@ -292,7 +292,7 @@ class DesktopHomeActionLayoutTest {
         rule.waitForIdle()
         assertEquals(SCROLLED_ITEM_INDEX, gridState.firstVisibleItemIndex)
         val label = EnFeedFlowStrings.scrollToTopButtonContentDescription
-        rule.onNodeWithContentDescription(EnFeedFlowStrings.drawerMenuButtonContentDescription).requestFocus()
+        rule.onNodeWithContentDescription(EnFeedFlowStrings.menuShowSidebar).requestFocus()
         assertTrue(tabUntilFocused(label), "Grid scroll to top should be keyboard-accessible")
         rule.onNodeWithText(label).assertIsFocused().performKeyInput { pressKey(Key.Enter) }
         rule.waitForIdle()

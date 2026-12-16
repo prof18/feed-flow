@@ -85,6 +85,7 @@ fun AdaptiveHomeView(
         onDrawerMenuClick: () -> Unit,
         modifier: Modifier = Modifier,
         isDrawerMenuOpen: Boolean = false,
+        isDrawerDocked: Boolean = false,
     ) {
         AndroidHomeScreenContent(
             modifier = modifier,
@@ -96,6 +97,7 @@ fun AdaptiveHomeView(
             onSearchClick = onSearchClick,
             showDrawerMenu = showDrawerMenu,
             isDrawerOpen = isDrawerMenuOpen,
+            isDrawerDocked = isDrawerDocked,
             onDrawerMenuClick = onDrawerMenuClick,
             onRefresh = feedListActions.refreshData,
             shareBehavior = shareBehavior,
@@ -172,6 +174,7 @@ fun AdaptiveHomeView(
                 modifier = Modifier.weight(if (isDockedDrawerVisible) 2f else 1f),
                 showDrawerMenu = true,
                 isDrawerMenuOpen = isDockedDrawerVisible,
+                isDrawerDocked = true,
                 onDrawerMenuClick = {
                     onDockedDrawerVisibilityChange(!isDockedDrawerVisible)
                 },

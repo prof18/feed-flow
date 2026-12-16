@@ -10,6 +10,7 @@ import androidx.compose.ui.window.Window
 import com.prof18.feedflow.core.model.FeedFilter
 import com.prof18.feedflow.core.utils.DesktopOS
 import com.prof18.feedflow.desktop.home.DesktopWorkspaceCommandAvailability
+import com.prof18.feedflow.desktop.main.ArticleMenuCommands
 import com.prof18.feedflow.desktop.main.DesktopMenuCommands
 import com.prof18.feedflow.desktop.ui.DesktopUiEnvironment
 import com.prof18.feedflow.i18n.EnFeedFlowStrings
@@ -135,6 +136,43 @@ class DesktopMenuBarStructureTest {
     }
 
     @Test
+    fun `Article menu toggles the open article between read and unread`() {
+        val isRead = mutableStateOf(true)
+        val window = render {
+            ArticleMenu(
+                DesktopOS.MAC,
+                articleCommands(isRead = isRead.value, onToggleRead = { isRead.value = !isRead.value }),
+            )
+        }
+
+        SwingUtilities.invokeAndWait {
+            val toggle = items(window.jMenuBar.getMenu(0))
+                .singleOrNull { it.text == EnFeedFlowStrings.menuMarkAsUnread }
+            assertTrue(toggle != null, "The Article menu must offer Mark as unread")
+            val accelerator = requireNotNull(toggle.accelerator)
+            assertEquals(KeyEvent.VK_U, accelerator.keyCode)
+            assertTrue(accelerator.modifiers and InputEvent.META_DOWN_MASK != 0)
+            assertTrue(accelerator.modifiers and InputEvent.SHIFT_DOWN_MASK != 0)
+            toggle.doClick()
+        }
+        awaitMenuItem(window, EnFeedFlowStrings.menuMarkAsRead)
+    }
+
+    @Test
+    fun `Article menu offers to restore the list while the reader is expanded`() {
+        val expanded = mutableStateOf(false)
+        val window = render {
+            ArticleMenu(DesktopOS.MAC, articleCommands(isReaderFullscreen = expanded.value))
+        }
+
+        SwingUtilities.invokeAndWait {
+            assertTrue(EnFeedFlowStrings.desktopExpandReader in itemTexts(window.jMenuBar.getMenu(0)))
+        }
+        rule.runOnIdle { expanded.value = true }
+        awaitMenuItem(window, EnFeedFlowStrings.desktopRestoreReaderLayout)
+    }
+
+    @Test
     fun `macOS File menu has Close with no accelerator`() {
         val window = render { FileMenu(DesktopOS.MAC, menuState(), noActions) }
 
@@ -182,6 +220,34 @@ class DesktopMenuBarStructureTest {
         rule.waitForIdle()
         return requireNotNull(nativeWindow)
     }
+
+    private fun awaitMenuItem(window: ComposeWindow, text: String) {
+        rule.waitUntil(timeoutMillis = 5_000L) {
+            var shown = false
+            SwingUtilities.invokeAndWait { shown = text in itemTexts(window.jMenuBar.getMenu(0)) }
+            shown
+        }
+    }
+
+    private fun articleCommands(
+        isRead: Boolean? = null,
+        isReaderFullscreen: Boolean = false,
+        onToggleRead: (() -> Unit)? = null,
+    ) = ArticleMenuCommands(
+        articleId = "article",
+        isBookmarked = false,
+        isRead = isRead,
+        isReaderFullscreen = isReaderFullscreen,
+        canNavigatePrevious = false,
+        canNavigateNext = false,
+        onPrevious = {},
+        onNext = {},
+        onToggleBookmark = null,
+        onToggleRead = onToggleRead,
+        onOpenInBrowser = null,
+        onCopyLink = null,
+        onToggleReaderFullscreen = {},
+    )
 
     private fun menuState(isSyncUploadRequired: Boolean = false) = MenuBarState(
         showDebugMenu = false,

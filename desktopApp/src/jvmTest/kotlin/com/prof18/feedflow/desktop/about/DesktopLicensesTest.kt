@@ -9,13 +9,9 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.key.Key
-import androidx.compose.ui.platform.ClipEntry
-import androidx.compose.ui.platform.Clipboard
 import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
-import androidx.compose.ui.platform.NativeClipboard
-import androidx.compose.ui.platform.asAwtTransferable
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsFocused
@@ -43,6 +39,7 @@ import com.mikepenz.aboutlibraries.Libs
 import com.mikepenz.aboutlibraries.entity.Library
 import com.mikepenz.aboutlibraries.entity.License
 import com.prof18.feedflow.desktop.settings.SETTINGS_BACK_LINK_TAG
+import com.prof18.feedflow.desktop.testing.TestClipboard
 import com.prof18.feedflow.desktop.ui.LocalFeedFlowStrings
 import com.prof18.feedflow.desktop.ui.components.FeedFlowTheme
 import com.prof18.feedflow.i18n.EnFeedFlowStrings
@@ -50,7 +47,6 @@ import org.junit.Rule
 import org.junit.Test
 import java.awt.Dialog
 import java.awt.Window
-import java.awt.datatransfer.DataFlavor
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
@@ -163,7 +159,7 @@ class DesktopLicensesTest {
 
     @Test
     fun `mouse selected notice copies its exact text with the platform shortcut`() {
-        val clipboard = LicenseTestClipboard()
+        val clipboard = TestClipboard()
         content {
             CompositionLocalProvider(LocalClipboard provides clipboard) {
                 LicenseDetails(fixtures().libraries.first(), {})
@@ -315,21 +311,4 @@ class DesktopLicensesTest {
         val detailsBack = hasTestTag(SETTINGS_BACK_LINK_TAG) and hasText(EnFeedFlowStrings.openSourceLicenses)
         val listBack = hasTestTag(SETTINGS_BACK_LINK_TAG) and hasText(EnFeedFlowStrings.settingsAboutAndHelp)
     }
-}
-
-private class LicenseTestClipboard : Clipboard {
-    private var entry: ClipEntry? = null
-
-    @Volatile
-    var text: String? = null
-        private set
-
-    override suspend fun getClipEntry(): ClipEntry? = entry
-
-    override suspend fun setClipEntry(clipEntry: ClipEntry?) {
-        entry = clipEntry
-        text = clipEntry?.asAwtTransferable?.getTransferData(DataFlavor.stringFlavor) as? String
-    }
-
-    override val nativeClipboard: NativeClipboard = java.awt.datatransfer.Clipboard("license-test")
 }

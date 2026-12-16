@@ -1,18 +1,31 @@
+@file:OptIn(androidx.compose.ui.test.ExperimentalTestApi::class)
+
 package com.prof18.feedflow.desktop.reaadermode
 
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.platform.Clipboard
+import androidx.compose.ui.platform.LocalClipboard
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.dragAndDrop
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performKeyInput
+import androidx.compose.ui.test.performMouseInput
+import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.test.pressKey
+import androidx.compose.ui.text.TextLayoutResult
 import coil3.ImageLoader
 import coil3.PlatformContext
 import coil3.intercept.Interceptor
@@ -26,6 +39,9 @@ import com.prof18.feedflow.core.model.ReaderModeData
 import com.prof18.feedflow.core.model.ReaderModeDefaults
 import com.prof18.feedflow.core.model.ReaderModeState
 import com.prof18.feedflow.core.model.ShownContentSource
+import com.prof18.feedflow.core.utils.getDesktopOS
+import com.prof18.feedflow.core.utils.isMacOs
+import com.prof18.feedflow.desktop.testing.TestClipboard
 import com.prof18.feedflow.desktop.ui.LocalFeedFlowStrings
 import com.prof18.feedflow.desktop.ui.components.FeedFlowTheme
 import com.prof18.feedflow.i18n.EnFeedFlowStrings
@@ -214,13 +230,43 @@ class DesktopReaderContentTest {
         }
     }
 
+    @Test
+    fun `the article title can be selected and copied`() {
+        val clipboard = TestClipboard()
+        val title = "A title worth copying"
+        val state = success()
+        showBody(state.copy(readerModeData = state.readerModeData.copy(title = title)), clipboard = clipboard)
+        val node = rule.onNodeWithText(title)
+        val layouts = mutableListOf<TextLayoutResult>()
+        node.performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(layouts) }
+        val first = layouts.single().getBoundingBox(0)
+        val last = layouts.single().getBoundingBox(title.lastIndex)
+
+        node.performMouseInput {
+            dragAndDrop(start = Offset(first.left, first.center.y), end = Offset(last.right, last.center.y))
+        }
+        val shortcutKey = if (getDesktopOS().isMacOs()) Key.MetaLeft else Key.CtrlLeft
+        node.performKeyInput {
+            keyDown(shortcutKey)
+            pressKey(Key.C)
+            keyUp(shortcutKey)
+        }
+        rule.waitForIdle()
+
+        assertEquals(title, clipboard.text)
+    }
+
     private fun showBody(
         state: ReaderModeState,
         onOpenInBrowser: (String) -> Unit = {},
         imageLoader: ImageLoader = this.imageLoader,
+        clipboard: Clipboard = TestClipboard(),
     ) {
         rule.setContent {
-            CompositionLocalProvider(LocalFeedFlowStrings provides EnFeedFlowStrings) {
+            CompositionLocalProvider(
+                LocalFeedFlowStrings provides EnFeedFlowStrings,
+                LocalClipboard provides clipboard,
+            ) {
                 FeedFlowTheme(darkTheme = false, useOledTheme = false) {
                     DesktopReaderContent(
                         state = state,

@@ -24,8 +24,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.semantics.selected
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -75,9 +73,9 @@ internal fun HomeToolbar(
         if (showDrawerMenu) {
             ToolbarIconButton(
                 icon = Icons.AutoMirrored.Outlined.ViewSidebar,
-                description = strings.drawerMenuButtonContentDescription,
+                description = if (isDrawerOpen) strings.menuHideSidebar else strings.menuShowSidebar,
                 onClick = onDrawerMenuClick,
-                selected = isDrawerOpen,
+                shortcutHint = if (isMacOS) "⌃⌘S" else "Ctrl+B",
             )
         }
 
@@ -120,6 +118,7 @@ internal fun HomeToolbar(
             icon = Icons.Outlined.Search,
             description = strings.searchButtonContentDescription,
             onClick = onSearchClick,
+            shortcutHint = if (isMacOS) "⌘F" else "Ctrl+F",
         )
     }
 }
@@ -130,9 +129,9 @@ private fun ToolbarIconButton(
     description: String,
     onClick: () -> Unit,
     enabled: Boolean = true,
-    selected: Boolean? = null,
+    shortcutHint: String? = null,
 ) {
-    Tooltip(tooltip = { Text(text = description) }) {
+    Tooltip(tooltip = { Text(text = shortcutHint?.let { "$description ($it)" } ?: description) }) {
         val content: @Composable () -> Unit = {
             Icon(
                 painter = rememberVectorPainter(icon),
@@ -141,11 +140,10 @@ private fun ToolbarIconButton(
                 modifier = Modifier.size(20.dp),
             )
         }
-        // Toggle state is exposed to accessibility only: a filled chip on a toolbar reads as a stuck button.
         IconButton(
             onClick = onClick,
             enabled = enabled,
-            modifier = Modifier.size(36.dp).semantics { if (selected != null) this.selected = selected },
+            modifier = Modifier.size(36.dp),
         ) { content() }
     }
 }

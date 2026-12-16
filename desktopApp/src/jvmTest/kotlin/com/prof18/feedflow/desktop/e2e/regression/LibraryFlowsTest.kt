@@ -537,7 +537,7 @@ class LibraryFlowsTest {
         flow.sidebarRow(flow.strings.drawerTitleTimeline)
         flow.assertAbsent(flow.strings.openAnotherFeed)
 
-        flow.click(flow.awaitContentDescription(flow.strings.drawerMenuButtonContentDescription))
+        flow.click(flow.awaitContentDescription(flow.strings.menuHideSidebar))
         flow.awaitGone(flow.strings.drawerTitleTimeline)
         flow.click(flow.awaitText(flow.strings.openAnotherFeed))
         flow.sidebarRow(flow.strings.drawerTitleTimeline)

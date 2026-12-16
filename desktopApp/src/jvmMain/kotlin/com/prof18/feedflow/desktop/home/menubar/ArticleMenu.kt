@@ -38,6 +38,12 @@ internal fun MenuBarScope.ArticleMenu(os: DesktopOS, article: ArticleMenuCommand
             shortcut = shortcut(isMacOS, Key.D),
         )
         Item(
+            text = if (article?.isRead == false) strings.menuMarkAsRead else strings.menuMarkAsUnread,
+            onClick = { article?.onToggleRead?.invoke() },
+            enabled = article?.onToggleRead != null,
+            shortcut = shortcut(isMacOS, Key.U, shift = true),
+        )
+        Item(
             text = strings.readerModeBrowserButtonContentDescription,
             onClick = { article?.onOpenInBrowser?.invoke() },
             enabled = article?.onOpenInBrowser != null,
@@ -51,7 +57,11 @@ internal fun MenuBarScope.ArticleMenu(os: DesktopOS, article: ArticleMenuCommand
         )
         Separator()
         Item(
-            text = strings.desktopExpandReader,
+            text = if (article?.isReaderFullscreen == true) {
+                strings.desktopRestoreReaderLayout
+            } else {
+                strings.desktopExpandReader
+            },
             onClick = { article?.onToggleReaderFullscreen?.invoke() },
             enabled = article?.onToggleReaderFullscreen != null,
             shortcut = shortcut(isMacOS, Key.Enter, shift = true),

@@ -482,6 +482,9 @@ AND (:isUncategorized IS NULL OR (:isUncategorized = 1 AND feed_source_id IN (
     SELECT url_hash FROM feed_source WHERE category_id IS NULL
 )));
 
+selectFeedItemReadStatus:
+SELECT is_read FROM feed_item WHERE url_hash = :urlHash;
+
 getFeedUrl:
 SELECT feed_item.url_hash, feed_item.url, feed_item.title, feed_item.image_url, is_bookmarked, feed_source_preferences.article_open_mode AS feed_source_article_open_mode, feed_item.comments_url, feed_source.title AS feed_source_title, feed_source.website_url AS feed_source_website_url, feed_source.url AS feed_source_url FROM feed_item
 INNER JOIN feed_source

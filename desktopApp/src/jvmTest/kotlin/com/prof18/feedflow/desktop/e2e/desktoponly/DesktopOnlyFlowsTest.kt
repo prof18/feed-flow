@@ -9,6 +9,8 @@ import com.prof18.feedflow.desktop.e2e.harness.awaitReaderTitle
 import com.prof18.feedflow.desktop.e2e.harness.awaitTagIn
 import com.prof18.feedflow.desktop.e2e.harness.awaitTextIn
 import com.prof18.feedflow.desktop.e2e.harness.clickIn
+import com.prof18.feedflow.desktop.e2e.harness.clickMenuItem
+import com.prof18.feedflow.desktop.e2e.harness.clickReaderButton
 import com.prof18.feedflow.desktop.e2e.harness.clickSidebar
 import com.prof18.feedflow.desktop.e2e.harness.closeWindow
 import com.prof18.feedflow.desktop.e2e.harness.isOnScreen
@@ -18,6 +20,8 @@ import com.prof18.feedflow.desktop.e2e.harness.openArticle
 import com.prof18.feedflow.desktop.e2e.harness.openSettings
 import com.prof18.feedflow.desktop.e2e.harness.pressCloseShortcut
 import com.prof18.feedflow.desktop.e2e.harness.scrollInWindow
+import com.prof18.feedflow.desktop.e2e.harness.scrollToTag
+import com.prof18.feedflow.desktop.e2e.harness.sidebarCount
 import com.prof18.feedflow.desktop.e2e.harness.sidebarRow
 import com.prof18.feedflow.desktop.e2e.harness.visibleArticleRows
 import com.prof18.feedflow.desktop.settings.blocked.BlockedWordsE2eIds
@@ -282,6 +286,29 @@ class DesktopOnlyFlowsTest {
         flow.awaitFocusedArticleRow("focus back on the previous article's row") { it == previousRow }
         flow.key(KeyEvent.VK_HOME)
         flow.awaitFocusedArticleRow("the first article row focused") { it == firstRow }
+    }
+
+    /**
+     * The seed marks rows as read on scroll, so opening the article can lower the count by more than one:
+     * the toggle is checked against the count after opening.
+     */
+    @Test
+    fun `DSK-011 mark the open article as unread from the reader`() {
+        val flow = e2e.start(Seed.ReaderMode)
+        flow.scrollToTag(flow.articleRow(READER_LONG_ID))
+        fun unread() = flow.sidebarCount(flow.strings.drawerTitleTimeline)?.toIntOrNull() ?: 0
+        val before = unread()
+        flow.openArticle(READER_LONG_ID)
+        flow.awaitText(READER_LONG_PARAGRAPH, exact = false)
+        val afterOpening = flow.await("a lower unread count after opening") { unread().takeIf { it < before } }
+
+        flow.clickReaderButton(flow.strings.moreOptionsButtonContentDescription)
+        flow.clickMenuItem(flow.strings.menuMarkAsUnread)
+
+        flow.await("one more unread article") { unread().takeIf { it == afterOpening + 1 } }
+        flow.awaitReaderTitle(READER_LONG_TITLE)
+        flow.clickReaderButton(flow.strings.moreOptionsButtonContentDescription)
+        flow.awaitText(flow.strings.menuMarkAsRead)
     }
 
     private fun com.prof18.feedflow.desktop.e2e.harness.Flow.readerTitle() =

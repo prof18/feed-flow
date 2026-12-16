@@ -91,6 +91,7 @@ import com.prof18.feedflow.desktop.ui.components.onPointerPress
 import com.prof18.feedflow.desktop.utils.copyToClipboard
 import com.prof18.feedflow.desktop.utils.openUriSafely
 import com.prof18.feedflow.shared.presentation.ReaderModeViewModel
+import com.prof18.feedflow.shared.presentation.model.ArticleReadState
 import com.prof18.feedflow.shared.utils.getArchiveISUrl
 import kotlinx.collections.immutable.toPersistentList
 import kotlinx.coroutines.CoroutineScope
@@ -162,6 +163,9 @@ internal fun ReaderModeScreen(
             readerModeViewModel.updateBookmarkStatus(FeedItemId(id), isBookmarked)
         }
     }
+    val articleReadState by readerModeViewModel.articleReadState.collectAsState()
+    val readState = articleReadState?.takeIf { it.articleId == articleId }
+    val toggleRead = readState?.toggleAction(readerModeViewModel::updateReadStatus)
     val copyLink: (String) -> Unit = { url ->
         if (copyToClipboard(url)) {
             scope.launch {
@@ -178,11 +182,14 @@ internal fun ReaderModeScreen(
         ArticleMenuCommands(
             articleId = id,
             isBookmarked = isBookmarked,
+            isRead = readState?.isRead,
+            isReaderFullscreen = isDetailFullscreen,
             canNavigatePrevious = canNavigatePrevious,
             canNavigateNext = canNavigateNext,
             onPrevious = { readerModeViewModel.navigateToPreviousArticle() },
             onNext = { readerModeViewModel.navigateToNextArticle() },
             onToggleBookmark = toggleBookmark,
+            onToggleRead = toggleRead,
             onOpenInBrowser = articleUrl?.let { url -> { openExternalUrl(url) } },
             onCopyLink = articleUrl?.let { url -> { copyLink(url) } },
             onToggleReaderFullscreen = onToggleDetailFullscreen,
@@ -249,6 +256,8 @@ internal fun ReaderModeScreen(
                 onTitleFontSizeChange = readerModeViewModel::updateTitleFontSize,
                 isBookmarked = isBookmarked,
                 onToggleBookmark = toggleBookmark ?: {},
+                isRead = readState?.isRead,
+                onToggleRead = toggleRead,
                 onToggleContentSource = { readerModeViewModel.toggleContentSource() },
                 articleReportState = articleReportState,
                 onReportArticle = { readerModeViewModel.requestArticleReport() },
@@ -416,6 +425,8 @@ internal fun ReaderModeToolbar(
     articleReportState: ArticleReportUiState,
     onReportArticle: () -> Unit,
     loadingArticle: FeedItemUrlInfo? = null,
+    isRead: Boolean? = null,
+    onToggleRead: (() -> Unit)? = null,
     headlineFont: ReaderFontFamily = ReaderModeDefaults.HEADLINE_FONT,
     bodyFont: ReaderFontFamily = ReaderModeDefaults.BODY_FONT,
     onHeadlineFontChange: (ReaderFontFamily) -> Unit = {},
@@ -506,15 +517,16 @@ internal fun ReaderModeToolbar(
                     ) {
                         openInBrowser(url)
                     }
-                    ReaderOverflowAction(
-                        archiveLabel = strings.readerModeArchiveButton,
-                        moreLabel = strings.moreOptionsButtonContentDescription,
-                        onArchive = { onArchiveClick(url) },
-                        reportLabel = strings.articleReportAction.takeIf { articleReportState.canReport },
-                        onReport = onReportArticle,
-                    )
                 }
             }
+            ReaderOverflowAction(
+                isRead = isRead,
+                onToggleRead = onToggleRead,
+                archiveUrl = url.takeIf { showsArticle },
+                onArchiveClick = onArchiveClick,
+                canReport = articleReportState.canReport,
+                onReportArticle = onReportArticle,
+            )
         }
     }
 }
@@ -547,12 +559,38 @@ private fun ReaderBookmarkAction(isBookmarked: Boolean, onToggleBookmark: () -> 
 
 @Composable
 private fun ReaderOverflowAction(
-    archiveLabel: String,
-    moreLabel: String,
-    onArchive: () -> Unit,
-    reportLabel: String?,
-    onReport: () -> Unit,
+    isRead: Boolean?,
+    onToggleRead: (() -> Unit)?,
+    archiveUrl: String?,
+    onArchiveClick: (String) -> Unit,
+    canReport: Boolean,
+    onReportArticle: () -> Unit,
 ) {
+    if (onToggleRead == null && archiveUrl == null) return
+    val strings = LocalFeedFlowStrings.current
+    val moreLabel = strings.moreOptionsButtonContentDescription
+    val readLabel = if (isRead == false) strings.menuMarkAsRead else strings.menuMarkAsUnread
+    val actions = buildList {
+        if (onToggleRead != null) add(DesktopPopupMenuEntry.Action(readLabel, onClick = onToggleRead))
+        if (archiveUrl != null) {
+            add(
+                DesktopPopupMenuEntry.Action(
+                    strings.readerModeArchiveButton,
+                    icon = Icons.Outlined.LockOpen,
+                    onClick = { onArchiveClick(archiveUrl) },
+                ),
+            )
+            if (canReport) {
+                add(
+                    DesktopPopupMenuEntry.Action(
+                        strings.articleReportAction,
+                        icon = Icons.Outlined.BugReport,
+                        onClick = onReportArticle,
+                    ),
+                )
+            }
+        }
+    }
     var open by remember { mutableStateOf(false) }
     var anchor by remember { mutableStateOf<androidx.compose.ui.layout.LayoutCoordinates?>(null) }
     Box(Modifier.onGloballyPositioned { anchor = it }) {
@@ -570,26 +608,15 @@ private fun ReaderOverflowAction(
     DesktopPopupMenu(
         showMenu = open,
         menuPositionInWindow = anchor?.boundsInWindow()?.let { Offset(it.left, it.bottom) },
-        menuEntries = buildList {
-            add(
-                DesktopPopupMenuEntry.Action(archiveLabel, icon = Icons.Outlined.LockOpen, onClick = {
-                    open = false
-                    onArchive()
-                }),
-            )
-            if (reportLabel != null) {
-                add(DesktopPopupMenuEntry.Divider)
-                add(
-                    DesktopPopupMenuEntry.Action(reportLabel, icon = Icons.Outlined.BugReport, onClick = {
-                        open = false
-                        onReport()
-                    }),
-                )
-            }
+        menuEntries = actions.flatMapIndexed { index, entry ->
+            if (index == 0) listOf(entry) else listOf(DesktopPopupMenuEntry.Divider, entry)
         }.toPersistentList(),
         closeMenu = { open = false },
     )
 }
+
+private fun ArticleReadState.toggleAction(onUpdate: (FeedItemId, Boolean) -> Unit): () -> Unit =
+    { onUpdate(FeedItemId(articleId), !isRead) }
 
 private fun readerShortcut(key: String, shift: Boolean = false): String {
     val mac = getDesktopOS().isMacOs()
@@ -700,6 +727,7 @@ private fun ReaderNavigationActions(
             } else {
                 strings.desktopExpandReader
             },
+            shortcutHint = readerShortcut(if (getDesktopOS().isMacOs()) "↩" else "Enter", shift = true),
             onClick = onToggleDetailFullscreen,
         )
     } else if (showBackButton) {

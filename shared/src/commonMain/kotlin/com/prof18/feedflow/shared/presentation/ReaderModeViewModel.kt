@@ -31,14 +31,21 @@ import com.prof18.feedflow.shared.domain.recovery.FeedRecoveryRepository
 import com.prof18.feedflow.shared.domain.recovery.ReaderFetchResult
 import com.prof18.feedflow.shared.domain.recovery.RecoveryTicket
 import com.prof18.feedflow.shared.presentation.model.ArticleListSource
+import com.prof18.feedflow.shared.presentation.model.ArticleReadState
 import com.prof18.feedflow.shared.presentation.model.ArticleRevealRequest
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -80,6 +87,21 @@ class ReaderModeViewModel internal constructor(
 
     private val currentArticleMutableState = MutableStateFlow<FeedItemUrlInfo?>(null)
     val currentArticleState = currentArticleMutableState.asStateFlow()
+
+    // Null while no stored article is open.
+    @OptIn(ExperimentalCoroutinesApi::class)
+    val articleReadState: StateFlow<ArticleReadState?> = currentArticleState
+        .map { it?.id }
+        .distinctUntilChanged()
+        .flatMapLatest { id ->
+            if (id == null) {
+                flowOf(null)
+            } else {
+                databaseHelper.observeFeedItemReadStatus(id)
+                    .map { isRead -> isRead?.let { ArticleReadState(id, it) } }
+            }
+        }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(replayExpirationMillis = 0), null)
 
     private val articleRevealMutableState = MutableStateFlow<ArticleRevealRequest?>(null)
     val articleRevealState = articleRevealMutableState.asStateFlow()
@@ -451,6 +473,14 @@ class ReaderModeViewModel internal constructor(
     fun updateBookmarkStatus(feedItemId: FeedItemId, bookmarked: Boolean) {
         viewModelScope.launch {
             feedActionsRepository.updateBookmarkStatus(feedItemId, bookmarked)
+        }
+    }
+
+    fun updateReadStatus(feedItemId: FeedItemId, isRead: Boolean) {
+        viewModelScope.launch {
+            feedActionsRepository.updateReadStatus(feedItemId, isRead)
+            // The change can drop the article from a filtered list, and paging starts from its row.
+            updateNavigationFlags()
         }
     }
 

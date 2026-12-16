@@ -670,4 +670,6 @@
     <string name="menu_quit">Ieși</string>
     <string name="desktop_quit_now">Ieși acum</string>
     <string name="menu_bring_all_to_front">Adu tot în prim-plan</string>
+    <string name="support_tips_unavailable_title">Donațiile nu sunt disponibile momentan</string>
+    <string name="support_tips_unavailable_message">Nu s-au putut încărca opțiunile de donație din App Store. Verifică conexiunea și încearcă din nou mai târziu.</string>
 </resources>

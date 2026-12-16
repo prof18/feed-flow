@@ -63,6 +63,7 @@ class AccountsRepositoryTest : KoinTestBase() {
                 feedbinRepository = get(),
                 databaseHelper = get(),
                 settingsRepository = get(),
+                dispatcherProvider = get(),
             )
         }
     }

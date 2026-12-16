@@ -493,12 +493,12 @@ class E2eSeedRunner internal constructor(
         databaseHelper.insertFeedItems(paginationScrollReadFeedItems, lastSyncTimestamp = SEED_NOW_MILLIS)
     }
 
-    private fun applySyncUploadRequiredSettings(account: E2eSeedAccount) {
+    private suspend fun applySyncUploadRequiredSettings(account: E2eSeedAccount) {
         applyMockLinkedAccount(account)
         settingsRepository.setIsSyncUploadRequired(true)
     }
 
-    private fun applyMockLinkedAccount(account: E2eSeedAccount) {
+    private suspend fun applyMockLinkedAccount(account: E2eSeedAccount) {
         when (account) {
             E2eSeedAccount.DROPBOX -> {
                 accountsRepository.setDropboxAccount()
@@ -529,7 +529,7 @@ class E2eSeedRunner internal constructor(
         }
     }
 
-    private fun seedGReaderAccount(account: SyncAccounts) {
+    private suspend fun seedGReaderAccount(account: SyncAccounts) {
         when (account) {
             SyncAccounts.FRESH_RSS -> accountsRepository.setFreshRssAccount()
             SyncAccounts.MINIFLUX -> accountsRepository.setMinifluxAccount()
@@ -541,7 +541,7 @@ class E2eSeedRunner internal constructor(
         networkSettings.setLastSyncDate(SEED_NOW_MILLIS)
     }
 
-    private fun seedFeedbinAccount() {
+    private suspend fun seedFeedbinAccount() {
         accountsRepository.setFeedbinAccount()
         seedNetworkAccount(SyncAccounts.FEEDBIN)
         networkSettings.setLastSyncDate(SEED_NOW_MILLIS)

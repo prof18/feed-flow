@@ -165,6 +165,7 @@ For Miniflux/GReader sync failures, compare FeedFlow's exact requests and header
 - Write comments only where the code is not self-explanatory, not on every function or class.
 - If you touch or create any business logic, ensure it's thoroughly tested with unit tests.
 - Put try/catch only at the top caller or the bottom callers, not around every function.
+- A function that can block on a lock or on I/O must be `suspend` and switch to `dispatcherProvider.io` itself, rather than leaving that to its caller. In debug builds, `SettingsRepository` throws when the cloud sync lock is taken on the main thread.
 - Prefer keeping data classes and other simple model types at the bottom of a file, or in a dedicated model file when they are shared by multiple classes.
 - Android app modules use AGP 9's built-in Kotlin support; do not re-add `org.jetbrains.kotlin.android`. Android and Desktop app version values come from the `com.feedflow.versioning` convention plugin.
 - Detekt is on Detekt 2 (`dev.detekt`, ktlint via `detekt-rules-ktlint-wrapper`). Bump `io.nlopez.compose.rules:detekt` only to a release whose dependency matrix matches the repo's Detekt and Kotlin versions. `config/detekt/detekt.yml` holds only overrides on top of the defaults (`buildUponDefaultConfig`); add a rule there only to change it.

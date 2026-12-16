@@ -22,6 +22,7 @@ import com.prof18.feedflow.core.model.SwipeDirection
 import com.prof18.feedflow.core.model.SyncAccounts
 import com.prof18.feedflow.core.model.ThemeMode
 import com.prof18.feedflow.core.utils.AppEnvironment
+import com.prof18.feedflow.core.utils.DispatcherProvider
 import com.prof18.feedflow.database.DatabaseHelper
 import com.prof18.feedflow.feedsync.dropbox.DropboxSettings
 import com.prof18.feedflow.feedsync.googledrive.GoogleDriveSettings
@@ -38,6 +39,7 @@ import com.prof18.feedflow.shared.domain.feedsync.FeedSyncRepository
 import com.prof18.feedflow.shared.domain.model.SyncPeriod
 import com.prof18.klead.KleadOutput
 import com.russhwolf.settings.Settings
+import kotlinx.coroutines.withContext
 
 class E2eSeedRunner internal constructor(
     private val databaseHelper: DatabaseHelper,
@@ -55,6 +57,7 @@ class E2eSeedRunner internal constructor(
     private val appEnvironment: AppEnvironment,
     private val settings: Settings,
     private val readerContentFormat: KleadOutput,
+    private val dispatcherProvider: DispatcherProvider,
 ) {
     suspend fun reset() {
         databaseHelper.deleteAllE2eData()
@@ -138,7 +141,7 @@ class E2eSeedRunner internal constructor(
         }
     }
 
-    private fun applyBaseSettings() {
+    private suspend fun applyBaseSettings() {
         settingsRepository.clearFavouriteBrowserId()
         settingsRepository.clearArticleBrowserId()
         settingsRepository.setMarkFeedAsReadWhenScrolling(true)
@@ -147,7 +150,7 @@ class E2eSeedRunner internal constructor(
         settingsRepository.setArticleOpenMode(ArticleOpenMode.FULL_ARTICLE)
         settingsRepository.setSaveItemContentOnOpen(false)
         settingsRepository.setPrefetchArticleContent(false)
-        settingsRepository.setIsSyncUploadRequired(false)
+        withContext(dispatcherProvider.io) { settingsRepository.setIsSyncUploadRequired(false) }
         settingsRepository.setReaderModeFontSize(SettingsRepository.DEFAULT_READER_MODE_FONT_SIZE)
         settingsRepository.setReaderModeLineHeight(ReaderModeDefaults.LINE_HEIGHT)
         settingsRepository.setReaderModeTitleFontSize(ReaderModeDefaults.TITLE_FONT_SIZE)
@@ -495,7 +498,7 @@ class E2eSeedRunner internal constructor(
 
     private suspend fun applySyncUploadRequiredSettings(account: E2eSeedAccount) {
         applyMockLinkedAccount(account)
-        settingsRepository.setIsSyncUploadRequired(true)
+        withContext(dispatcherProvider.io) { settingsRepository.setIsSyncUploadRequired(true) }
     }
 
     private suspend fun applyMockLinkedAccount(account: E2eSeedAccount) {

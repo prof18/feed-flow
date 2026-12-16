@@ -25,6 +25,7 @@ import kotlin.uuid.Uuid
 
 class SettingsRepository(
     private val settings: Settings,
+    private val isMainThread: (() -> Boolean)? = null,
 ) {
     private var articleOpenMode: ArticleOpenMode? = null
     private var saveItemContentOnOpenEnabled: Boolean? = null
@@ -36,24 +37,28 @@ class SettingsRepository(
     fun setLargeScreenSidebarVisible(value: Boolean) =
         settings.set(SettingsFields.LARGE_SCREEN_SIDEBAR_VISIBLE.name, value)
 
-    internal fun cloudSyncSession(): String = syncUploadLock.withLock {
+    internal fun cloudSyncSession(): String = withSyncUploadLock { readCloudSyncSession() }
+
+    private fun readCloudSyncSession(): String =
         settings.getStringOrNull(SettingsFields.CLOUD_SYNC_SESSION.name) ?: Uuid.random().toString().also {
             settings[SettingsFields.CLOUD_SYNC_SESSION.name] = it
         }
-    }
 
-    internal fun rotateCloudSyncSession() = syncUploadLock.withLock {
+    internal fun rotateCloudSyncSession() = withSyncUploadLock {
         val session = Uuid.random().toString()
         settings[SettingsFields.CLOUD_SYNC_SESSION.name] = session
         cloudSessionMutableState.value = session
     }
 
-    internal fun <T> withCloudSession(block: () -> T): T = syncUploadLock.withLock(block)
+    internal fun <T> withCloudSession(block: () -> T): T = withSyncUploadLock(block = block)
 
-    private val cloudSessionMutableState = MutableStateFlow(cloudSyncSession())
+    // The constructor may run on the main thread at startup, before any other caller can reach this instance.
+    private val cloudSessionMutableState =
+        MutableStateFlow(withSyncUploadLock(allowMainThread = true) { readCloudSyncSession() })
     internal val cloudSyncSessionState = cloudSessionMutableState.asStateFlow()
 
-    private val isSyncUploadRequiredMutableFlow = MutableStateFlow(getIsSyncUploadRequired())
+    private val isSyncUploadRequiredMutableFlow =
+        MutableStateFlow(withSyncUploadLock(allowMainThread = true) { readIsSyncUploadRequired() })
     val isSyncUploadRequired: StateFlow<Boolean> = isSyncUploadRequiredMutableFlow.asStateFlow()
 
     private val syncPeriodMutableFlow = MutableStateFlow(getSyncPeriod())
@@ -224,12 +229,13 @@ class SettingsRepository(
         settings[SettingsFields.PREFETCH_ARTICLE_CONTENT.name] = value
     }
 
-    internal fun getIsSyncUploadRequired(): Boolean = syncUploadLock.withLock {
+    internal fun getIsSyncUploadRequired(): Boolean = withSyncUploadLock { readIsSyncUploadRequired() }
+
+    private fun readIsSyncUploadRequired(): Boolean =
         settings.getBoolean(SettingsFields.IS_SYNC_UPLOAD_REQUIRED.name, false) ||
             settings.hasKey(SettingsFields.SYNC_UPLOAD_GENERATION.name)
-    }
 
-    internal fun setIsSyncUploadRequired(value: Boolean): Unit = syncUploadLock.withLock {
+    internal fun setIsSyncUploadRequired(value: Boolean): Unit = withSyncUploadLock {
         if (value) {
             settings[SettingsFields.SYNC_UPLOAD_GENERATION.name] = Uuid.random().toString()
         }
@@ -238,19 +244,27 @@ class SettingsRepository(
         isSyncUploadRequiredMutableFlow.value = value
     }
 
-    internal fun captureSyncUploadGeneration(): String? = syncUploadLock.withLock {
+    internal fun captureSyncUploadGeneration(): String? = withSyncUploadLock {
         settings.getStringOrNull(SettingsFields.SYNC_UPLOAD_GENERATION.name)
     }
 
-    internal fun acknowledgeSyncUpload(generation: String?): Boolean = syncUploadLock.withLock {
+    internal fun acknowledgeSyncUpload(generation: String?): Boolean = withSyncUploadLock {
         if (settings.getStringOrNull(SettingsFields.SYNC_UPLOAD_GENERATION.name) != generation) {
-            return@withLock false
+            return@withSyncUploadLock false
         }
         // Keep the generation until the legacy flag is cleared, so interrupted acknowledgment stays pending.
         settings[SettingsFields.IS_SYNC_UPLOAD_REQUIRED.name] = false
         settings.remove(SettingsFields.SYNC_UPLOAD_GENERATION.name)
         isSyncUploadRequiredMutableFlow.value = false
         true
+    }
+
+    // Cloud sync holds this lock during database writes, so a main-thread caller can freeze the app.
+    private fun <T> withSyncUploadLock(allowMainThread: Boolean = false, block: () -> T): T {
+        check(allowMainThread || isMainThread?.invoke() != true) {
+            "The cloud sync lock was taken on the main thread: switch to dispatcherProvider.io first"
+        }
+        return syncUploadLock.withLock(block)
     }
 
     fun getReaderModeFontSize(): Int =

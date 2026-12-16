@@ -548,6 +548,8 @@
     <string name="feed_fetch_failed_tooltip_short">Feed update failed</string>
     <string name="support_the_project">Support the project</string>
     <string name="support_paywall_title">Keep FeedFlow growing 💙</string>
+    <string name="support_tips_unavailable_title">Tips aren\'t available right now</string>
+    <string name="support_tips_unavailable_message">The tip options couldn\'t be loaded from the App Store. Check your connection and try again later.</string>
     <string name="support_purchase_thank_you_title">You’re amazing! 🎉</string>
     <string name="support_purchase_thank_you_message">Your tip helps keep FeedFlow growing 💙 Thank you for supporting ongoing development, thoughtful improvements, and bug fixes. 🙏</string>
     <string name="settings_blocked_words">Blocked words</string>

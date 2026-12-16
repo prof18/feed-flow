@@ -8,6 +8,7 @@ struct SupportPaywallScreen: View {
     private var dismiss
     @State private var isShowingPurchaseThankYou = false
     @State private var paywallState: SupportPaywallState = .loading
+    @State private var loadAttempt = 0
 
     private let feedFlowStrings = Deps.shared.getStrings()
 
@@ -23,11 +24,17 @@ struct SupportPaywallScreen: View {
                     .onPurchaseCompleted { _ in
                         isShowingPurchaseThankYou = true
                     }
-            case .fallback:
-                PaywallView()
-                    .onPurchaseCompleted { _ in
-                        isShowingPurchaseThankYou = true
+            case .unavailable:
+                ContentUnavailableView {
+                    Label(feedFlowStrings.supportTipsUnavailableTitle, systemImage: "exclamationmark.triangle")
+                } description: {
+                    Text(feedFlowStrings.supportTipsUnavailableMessage)
+                } actions: {
+                    Button(feedFlowStrings.retryButton) {
+                        paywallState = .loading
+                        loadAttempt += 1
                     }
+                }
             }
         }
         .navigationTitle(Text(feedFlowStrings.supportPaywallTitle))
@@ -42,29 +49,39 @@ struct SupportPaywallScreen: View {
         } message: {
             Text(feedFlowStrings.supportPurchaseThankYouMessage)
         }
-        .task {
-            do {
-                let offerings = try await Purchases.shared.offerings()
-                guard !Task.isCancelled else {
-                    return
-                }
-                paywallState = offerings.current
-                    .map(SupportPaywallState.ready)
-                    ?? .fallback
-            } catch is CancellationError {
-                return
-            } catch {
-                guard !Task.isCancelled else {
-                    return
-                }
-                paywallState = .fallback
-            }
+        .task(id: loadAttempt) {
+            await loadOffering()
         }
+    }
+
+    private func loadOffering() async {
+        do {
+            let offerings = try await Purchases.shared.offerings()
+            guard !Task.isCancelled else {
+                return
+            }
+            if let offering = offerings.current {
+                paywallState = .ready(offering)
+            } else {
+                logFailure("No current offering")
+                paywallState = .unavailable
+            }
+        } catch {
+            guard !Task.isCancelled else {
+                return
+            }
+            logFailure("\(error as NSError)")
+            paywallState = .unavailable
+        }
+    }
+
+    private func logFailure(_ reason: String) {
+        Deps.shared.getLogger(tag: "SupportPaywall").e(messageString: "Support tips unavailable: \(reason)")
     }
 }
 
 private enum SupportPaywallState {
     case loading
     case ready(Offering)
-    case fallback
+    case unavailable
 }

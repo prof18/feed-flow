@@ -5,6 +5,8 @@ sealed class Failure
 sealed class NetworkFailure : Failure() {
     data object NoConnection : NetworkFailure()
 
+    data object UntrustedCertificate : NetworkFailure()
+
     data object ServerFailure : NetworkFailure()
 
     data object Redirect : NetworkFailure()

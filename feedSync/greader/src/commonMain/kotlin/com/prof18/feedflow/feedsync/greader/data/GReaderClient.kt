@@ -8,7 +8,6 @@ import com.prof18.feedflow.core.model.BazquxLoginFailure
 import com.prof18.feedflow.core.model.DataNotFound
 import com.prof18.feedflow.core.model.DataResult
 import com.prof18.feedflow.core.model.NetworkFailure
-import com.prof18.feedflow.core.model.Unhandled
 import com.prof18.feedflow.core.model.isError
 import com.prof18.feedflow.core.model.onSuccess
 import com.prof18.feedflow.core.utils.AppEnvironment
@@ -23,7 +22,7 @@ import com.prof18.feedflow.feedsync.greader.domain.Stream
 import com.prof18.feedflow.feedsync.greader.domain.SubscriptionEditAction
 import com.prof18.feedflow.feedsync.networkcore.NetworkSettings
 import com.prof18.feedflow.feedsync.networkcore.executeNetwork
-import com.prof18.feedflow.feedsync.networkcore.isMissingConnectionError
+import com.prof18.feedflow.feedsync.networkcore.toNetworkFailure
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.engine.HttpClientEngine
@@ -41,8 +40,11 @@ import io.ktor.client.statement.HttpResponse
 import io.ktor.http.ContentType
 import io.ktor.http.HttpHeaders
 import io.ktor.http.Parameters
+import io.ktor.http.URLBuilder
+import io.ktor.http.URLParserException
 import io.ktor.http.contentType
 import io.ktor.http.isSuccess
+import io.ktor.http.takeFrom
 import io.ktor.serialization.kotlinx.json.json
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
@@ -82,6 +84,8 @@ internal class GReaderClient internal constructor(
             Passwd = password,
         )
         return@withContext executeLogin {
+            // Ktor sends a request without a host to localhost
+            require(URLBuilder().takeFrom(baseURL).host.isNotEmpty()) { "The server URL has no host" }
             client.post(loginRes)
         }
     }
@@ -394,12 +398,13 @@ internal class GReaderClient internal constructor(
 
             val res: String = response.body()
             return DataResult.Success(res)
+        } catch (_: URLParserException) {
+            return DataResult.Error(DataNotFound)
+        } catch (_: IllegalArgumentException) {
+            // The server URL has no host, or rejectUnsafeHosts() refused it
+            return DataResult.Error(DataNotFound)
         } catch (e: Throwable) {
-            return if (e.isMissingConnectionError()) {
-                DataResult.Error(NetworkFailure.NoConnection)
-            } else {
-                DataResult.Error(Unhandled(e))
-            }
+            return DataResult.Error(e.toNetworkFailure())
         }
     }
 

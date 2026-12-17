@@ -1,6 +1,7 @@
 package com.prof18.feedflow.feedsync.networkcore
 
-import java.net.UnknownHostException
+import java.security.cert.CertificateException
+import javax.net.ssl.SSLPeerUnverifiedException
 
-actual fun Throwable.isMissingConnectionError(): Boolean =
-    this is UnknownHostException
+internal actual fun Throwable.isUntrustedCertificateError(): Boolean =
+    generateSequence(this) { it.cause }.any { it is CertificateException || it is SSLPeerUnverifiedException }

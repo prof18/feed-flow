@@ -1,6 +1,8 @@
 package com.prof18.feedflow.feedsync.greader.data
 
 import co.touchlab.kermit.Logger
+import com.prof18.feedflow.core.model.DataNotFound
+import com.prof18.feedflow.core.model.DataResult
 import com.prof18.feedflow.core.utils.AppEnvironment
 import com.prof18.feedflow.core.utils.DispatcherProvider
 import com.prof18.feedflow.feedsync.greader.domain.Stream
@@ -88,6 +90,28 @@ class GReaderClientAccountTest {
             requests.filter { io.ktor.http.Url(it.first).encodedPath.endsWith("/ClientLogin") }
                 .map { io.ktor.http.Url(it.first).host to it.second },
         )
+    }
+
+    @Test
+    fun `login with a malformed server URL reports that the server was not found`() = runBlocking {
+        val client = GReaderClient(
+            logger = Logger.withTag("GReaderClientAccountTest"),
+            networkSettings = NetworkSettings(MapSettings()),
+            appEnvironment = AppEnvironment.Release,
+            dispatcherProvider = TestDispatchers,
+            appVersion = "test",
+            httpClientEngine = MockEngine { respond("Auth=token") },
+        )
+
+        val invalidHost = client.login("user", "password", "https://bad host")
+        val invalidPort = client.login("user", "password", "https://example.com:port")
+        val portWithTrailingSpace = client.login("user", "password", "https://example.com:443 ")
+        val missingScheme = client.login("user", "password", "rss.example.com")
+
+        assertEquals(DataResult.Error(DataNotFound), invalidHost)
+        assertEquals(DataResult.Error(DataNotFound), invalidPort)
+        assertEquals(DataResult.Error(DataNotFound), portWithTrailingSpace)
+        assertEquals(DataResult.Error(DataNotFound), missingScheme)
     }
 
     private object TestDispatchers : DispatcherProvider {

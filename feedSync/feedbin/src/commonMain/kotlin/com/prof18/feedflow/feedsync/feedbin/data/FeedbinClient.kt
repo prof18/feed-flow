@@ -6,7 +6,6 @@ import co.touchlab.stately.concurrency.withLock
 import com.prof18.feedflow.core.model.DataNotFound
 import com.prof18.feedflow.core.model.DataResult
 import com.prof18.feedflow.core.model.NetworkFailure
-import com.prof18.feedflow.core.model.Unhandled
 import com.prof18.feedflow.core.model.ignoreResultOnSuccess
 import com.prof18.feedflow.core.model.success
 import com.prof18.feedflow.core.utils.AppEnvironment
@@ -26,7 +25,7 @@ import com.prof18.feedflow.feedsync.feedbin.data.dto.UnreadEntriesRequest
 import com.prof18.feedflow.feedsync.feedbin.data.dto.UpdateSubscriptionRequest
 import com.prof18.feedflow.feedsync.networkcore.NetworkSettings
 import com.prof18.feedflow.feedsync.networkcore.executeNetwork
-import com.prof18.feedflow.feedsync.networkcore.isMissingConnectionError
+import com.prof18.feedflow.feedsync.networkcore.toNetworkFailure
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.engine.HttpClientEngine
@@ -212,11 +211,7 @@ internal class FeedbinClient internal constructor(
             val nextPage = parseNextPage(linkHeader)
             FeedbinEntriesPage(entries, nextPage).success()
         } catch (e: Throwable) {
-            return@withContext if (e.isMissingConnectionError()) {
-                DataResult.Error(NetworkFailure.NoConnection)
-            } else {
-                DataResult.Error(Unhandled(e))
-            }
+            return@withContext DataResult.Error(e.toNetworkFailure())
         }
     }
 

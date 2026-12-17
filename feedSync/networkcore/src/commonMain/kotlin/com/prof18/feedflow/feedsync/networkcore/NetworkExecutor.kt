@@ -2,6 +2,7 @@ package com.prof18.feedflow.feedsync.networkcore
 
 import com.prof18.feedflow.core.model.DataNotFound
 import com.prof18.feedflow.core.model.DataResult
+import com.prof18.feedflow.core.model.Failure
 import com.prof18.feedflow.core.model.NetworkFailure
 import com.prof18.feedflow.core.model.Unhandled
 import io.ktor.client.statement.HttpResponse
@@ -11,6 +12,7 @@ import io.ktor.http.HttpStatusCode.Companion.ServiceUnavailable
 import io.ktor.http.HttpStatusCode.Companion.Unauthorized
 import io.ktor.http.isSuccess
 import io.ktor.util.reflect.typeInfo
+import kotlinx.io.IOException
 
 suspend inline fun <reified A> executeNetwork(
     crossinline block: suspend () -> HttpResponse,
@@ -42,12 +44,14 @@ suspend inline fun <reified A> executeNetwork(
 
         return DataResult.Success(res)
     } catch (e: Throwable) {
-        return if (e.isMissingConnectionError()) {
-            DataResult.Error(NetworkFailure.NoConnection)
-        } else {
-            DataResult.Error(Unhandled(e))
-        }
+        return DataResult.Error(e.toNetworkFailure())
     }
 }
 
-expect fun Throwable.isMissingConnectionError(): Boolean
+fun Throwable.toNetworkFailure(): Failure = when {
+    isUntrustedCertificateError() -> NetworkFailure.UntrustedCertificate
+    this is IOException -> NetworkFailure.NoConnection
+    else -> Unhandled(this)
+}
+
+internal expect fun Throwable.isUntrustedCertificateError(): Boolean

@@ -671,4 +671,6 @@
     <string name="menu_quit">退出</string>
     <string name="menu_bring_all_to_front">将所有置前</string>
     <string name="desktop_add_feeds_button">添加订阅源</string>
+    <string name="support_tips_unavailable_title">捐赠现在不可用</string>
+    <string name="support_tips_unavailable_message">无法从 App Store 加载捐赠选项。请检查您的连接并稍后重试。</string>
 </resources>

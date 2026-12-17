@@ -27,6 +27,8 @@ struct AddFeedScreen: View {
     @State private var canForceAdd = false
     @State private var verificationChallengeUrl: String?
     @State private var verificationExplanationUrl: String?
+    @State private var verificationExplanationID = 0
+    @State private var verificationTooEarly = false
 
     var showCloseButton: Bool
 
@@ -79,6 +81,8 @@ struct AddFeedScreen: View {
         }
         .websiteVerificationExplanation(
             url: verificationExplanationUrl,
+            identity: "\(verificationExplanationID)",
+            hint: verificationTooEarly ? feedFlowStrings.feedVerificationTooEarly : nil,
             onCancel: {
                 clearVerification()
                 vmStoreOwner.instance.cancelRecovery()
@@ -162,6 +166,7 @@ struct AddFeedScreen: View {
 
                     case let .fetchFailed(fetchFailure):
                         verificationChallengeUrl = fetchFailure.verificationUrl
+                        verificationTooEarly = fetchFailure.verificationTooEarly
                         errorMessage = feedFlowStrings.feedFetchRefusedError
                     }
 
@@ -228,6 +233,8 @@ struct AddFeedScreen: View {
         showError = false
         errorMessage = ""
         canForceAdd = false
+        // A prompt reopened for the same website must count as a new one to be presented.
+        verificationExplanationID += 1
         verificationExplanationUrl = verificationChallengeUrl
     }
 }

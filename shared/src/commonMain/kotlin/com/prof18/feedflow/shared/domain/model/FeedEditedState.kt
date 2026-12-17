@@ -14,6 +14,7 @@ sealed class FeedEditedState {
             val verificationUrl: String? = null,
             val blockedUntil: Long? = null,
             val challengedUrl: String? = null,
+            val verificationTooEarly: Boolean = false,
         ) : Error()
 
         data class FeedAlreadyExists(val feedName: String) : Error()

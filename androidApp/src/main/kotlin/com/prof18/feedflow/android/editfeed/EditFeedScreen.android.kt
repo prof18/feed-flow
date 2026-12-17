@@ -60,6 +60,7 @@ internal fun EditScreen(
 ) {
     val feedUrl by viewModel.feedUrlState.collectAsStateWithLifecycle()
     var verificationDialogUrl by remember { mutableStateOf<String?>(null) }
+    var verificationTooEarly by remember { mutableStateOf(false) }
     DisposableEffect(viewModel) { onDispose { viewModel.cancelRecovery() } }
     val feedName by viewModel.feedNameState.collectAsStateWithLifecycle()
     val savedFeedName by viewModel.savedFeedTitleState.collectAsStateWithLifecycle()
@@ -101,6 +102,7 @@ internal fun EditScreen(
                     val challengeUrl = fetchFailure?.verificationUrl
                     if (challengeUrl != null && viewModel.verificationAvailable) {
                         verificationDialogUrl = challengeUrl
+                        verificationTooEarly = fetchFailure.verificationTooEarly
                         showError = false
                         errorMessage = ""
                     } else {
@@ -262,6 +264,7 @@ internal fun EditScreen(
                 verificationDialogUrl = null
                 viewModel.verifyWebsite()
             },
+            hint = strings.feedVerificationTooEarly.takeIf { verificationTooEarly },
         )
     }
 

@@ -290,7 +290,7 @@ struct ReaderModeScreen: View {
         }
         .websiteVerificationExplanation(
             url: scenePhase == .active && viewModel.verificationAvailable ? verification?.verificationUrl : nil,
-            readerHint: true
+            hint: feedFlowStrings.readerVerificationContentOptions
         ) {
             viewModel.verifyWebsite()
         }

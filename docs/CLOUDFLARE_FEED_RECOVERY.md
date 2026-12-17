@@ -83,6 +83,10 @@ counted from when the website answered, has passed. Confirming retries the feed.
 refresh that gets an HTTP error without a challenge removes the waiting record, so the
 prompt stops.
 
+Add and Edit show their prompt at once, even during a `Retry-After` delay. Confirming too
+early reopens the prompt with a note to try again later, without contacting the website.
+Submitting the same URL again after Cancel reuses that challenge and its deadline.
+
 The feed source list shows **Verify website** for feeds waiting for verification and
 **Clear website verification** for feeds with a saved session.
 

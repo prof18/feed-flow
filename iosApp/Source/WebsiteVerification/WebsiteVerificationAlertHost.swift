@@ -2,7 +2,7 @@ import SwiftUI
 
 struct WebsiteVerificationAlertHost: UIViewControllerRepresentable {
     @Binding var item: WebsiteVerificationExplanationItem?
-    let readerHint: Bool
+    let hint: String?
     let onCancel: () -> Void
     let onConfirm: () -> Void
 
@@ -19,7 +19,7 @@ struct WebsiteVerificationAlertHost: UIViewControllerRepresentable {
 
     func updateUIViewController(_ controller: WebsiteVerificationAlertAnchorController, context: Context) {
         let presenter = context.coordinator
-        presenter.readerHint = readerHint
+        presenter.hint = hint
         presenter.onCancel = onCancel
         presenter.onConfirm = onConfirm
         presenter.onDismissedByUser = { item = nil }

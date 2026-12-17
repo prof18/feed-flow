@@ -26,6 +26,7 @@ import com.prof18.feedflow.shared.domain.recovery.FeedRecoveryRepository
 import com.prof18.feedflow.shared.domain.recovery.FeedRecoveryRequest
 import com.prof18.feedflow.shared.domain.recovery.FeedRecoveryService
 import com.prof18.feedflow.shared.domain.recovery.RecoveryTicket
+import com.prof18.feedflow.shared.domain.recovery.VerificationFailure
 import com.prof18.feedflow.shared.domain.recovery.WebsiteVerificationFailure
 import com.prof18.feedflow.shared.utils.sanitizeUrl
 import kotlinx.coroutines.CancellationException
@@ -111,7 +112,7 @@ class EditFeedViewModel internal constructor(
     val verificationAvailable: Boolean = coordinator.available
     private val verificationRequiredMutableState = MutableStateFlow(false)
     val verificationRequiredState = verificationRequiredMutableState.asStateFlow()
-    private var pendingVerification: FeedRecoveryRequest.Edit? = null
+    private var pendingVerification: PendingVerification? = null
     private var verificationTicket: RecoveryTicket? = null
 
     fun canEditUrl(): Boolean =
@@ -279,6 +280,7 @@ class EditFeedViewModel internal constructor(
 
             if (newFeedSource != null && newFeedSource != originalFeedSource) {
                 val original = originalFeedSource
+                if (original != null && offerDelayedVerification(original, newFeedSource)) return@launch
                 val state = feedSourcesRepository.editFeedSource(
                     newFeedSource = newFeedSource,
                     originalFeedSource = original,
@@ -288,13 +290,20 @@ class EditFeedViewModel internal constructor(
                 if (originalFeedSource?.id == newFeedSource.id) {
                     persistPreferences(newFeedSource.id, feedSourceSettingsState.value)
                 }
-                val verificationUrl = (state as? FeedEditedState.Error.FetchFailed)?.verificationUrl
+                val challenge = state as? FeedEditedState.Error.FetchFailed
+                val verificationUrl = challenge?.verificationUrl
                 if (verificationUrl != null && original != null && newFeedSource.url == feedUrlState.value) {
-                    pendingVerification = FeedRecoveryRequest.Edit(
-                        original = original,
-                        replacement = newFeedSource.copy(url = state.challengedUrl ?: sanitizeUrl(newFeedSource.url)),
-                        verificationUrl = verificationUrl,
-                        blockedUntil = state.blockedUntil,
+                    pendingVerification = PendingVerification(
+                        submittedUrl = newFeedSource.url,
+                        request = FeedRecoveryRequest.Edit(
+                            original = original,
+                            replacement = newFeedSource.copy(
+                                url = challenge.challengedUrl ?: sanitizeUrl(newFeedSource.url),
+                            ),
+                            verificationUrl = verificationUrl,
+                            blockedUntil = challenge.blockedUntil,
+                        ),
+                        challenge = challenge,
                     )
                     verificationRequiredMutableState.value = true
                 }
@@ -311,8 +320,28 @@ class EditFeedViewModel internal constructor(
         }
     }
 
+    /**
+     * Offers the pending verification again when this edit already got a `Retry-After` delay:
+     * contacting the website once more would start a new delay.
+     */
+    private suspend fun offerDelayedVerification(original: FeedSource, edited: FeedSource): Boolean {
+        val delayed = pendingVerification?.takeIf {
+            it.challenge.blockedUntil != null &&
+                it.submittedUrl == edited.url &&
+                it.request.original.id == edited.id
+        } ?: return false
+        val replacement = edited.copy(url = delayed.request.replacement.url)
+        pendingVerification = delayed.copy(
+            request = delayed.request.copy(original = original, replacement = replacement),
+        )
+        verificationRequiredMutableState.value = true
+        feedEditedMutableState.emit(delayed.challenge)
+        return true
+    }
+
     fun verifyWebsite() {
-        val request = pendingVerification ?: return
+        val pending = pendingVerification ?: return
+        val request = pending.request
         verificationTicket?.revoke()
         val ticket = recoveryRepository.issueTicket()
         verificationTicket = ticket
@@ -328,6 +357,10 @@ class EditFeedViewModel internal constructor(
             } catch (e: CancellationException) {
                 throw e
             } catch (e: WebsiteVerificationFailure) {
+                if (e.reason == VerificationFailure.AccessDenied) {
+                    feedEditedMutableState.emit(pending.challenge.copy(verificationTooEarly = true))
+                    return@launch
+                }
                 coordinator.reportFailure(e.reason)
                 feedEditedMutableState.emit(FeedEditedState.Error.InvalidUrl)
             } catch (_: Exception) {
@@ -439,6 +472,12 @@ class EditFeedViewModel internal constructor(
             feedDeletedMutableState.emit(Unit)
         }
     }
+
+    private data class PendingVerification(
+        val submittedUrl: String,
+        val request: FeedRecoveryRequest.Edit,
+        val challenge: FeedEditedState.Error.FetchFailed,
+    )
 }
 
 private fun FeedSource.withPreferences(settings: FeedSourceSettings) = copy(

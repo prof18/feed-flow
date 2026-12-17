@@ -29,7 +29,7 @@ internal fun WebsiteVerificationExplanationDialog(
     websiteUrl: String,
     onDismiss: () -> Unit,
     onConfirm: () -> Unit,
-    readerOptionsHint: String? = null,
+    hint: String? = null,
 ) {
     val strings = LocalFeedFlowStrings.current
     val keyboard = LocalSoftwareKeyboardController.current
@@ -45,7 +45,7 @@ internal fun WebsiteVerificationExplanationDialog(
                 Text(verificationWebsiteName(websiteUrl), style = MaterialTheme.typography.titleSmall)
                 Spacer(Modifier.height(12.dp))
                 Text(strings.feedVerificationExplanationBody)
-                readerOptionsHint?.let {
+                hint?.let {
                     Spacer(Modifier.height(12.dp))
                     Text(it)
                 }

@@ -18,6 +18,7 @@ sealed class FeedAddedState {
             val verificationUrl: String? = null,
             val blockedUntil: Long? = null,
             val challengedUrl: String? = null,
+            val verificationTooEarly: Boolean = false,
         ) : Error()
 
         data class InvalidUrl(override val canForceAdd: Boolean) : Error()

@@ -29,6 +29,9 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
 import kotlin.test.assertTrue
+import kotlin.time.Clock
+import kotlin.time.Duration.Companion.seconds
+import kotlin.time.Instant
 
 class EditFeedViewModelRecoveryTest : KoinTestBase() {
 
@@ -40,12 +43,20 @@ class EditFeedViewModelRecoveryTest : KoinTestBase() {
     )
     private val databaseHelper: DatabaseHelper by inject()
     private val settingsRepository: SettingsRepository by inject()
+    private var now = Clock.System.now()
 
     override fun getTestModules(): List<Module> =
         super.getTestModules() +
             module { single<RssParserWrapper> { wrapper } } +
             RecoveryTestModules.enabled(FakeWebsiteSessionHttp(), channel) +
-            module { single { CapturedFeedParser { channel } } }
+            module {
+                single { CapturedFeedParser { channel } }
+                single<Clock> {
+                    object : Clock {
+                        override fun now(): Instant = now
+                    }
+                }
+            }
 
     @Test
     fun `a challenged edit is saved with an approved record after verification`() = runTest(testDispatcher) {
@@ -72,6 +83,67 @@ class EditFeedViewModelRecoveryTest : KoinTestBase() {
         assertEquals(NEW_URL, databaseHelper.getFeedSource(original.id)?.url)
         val record = databaseHelper.recoveryRecord(settingsRepository.cloudSyncSessionState.value, original.id)
         assertEquals(RecoveryMode.SessionApproved, record?.mode)
+    }
+
+    @Test
+    fun `verifying before the retry delay has passed offers the verification again`() = runTest(testDispatcher) {
+        val original = FeedSourceGenerator.feedSource(id = "edit", title = "Old", url = "https://old.test/rss.xml")
+        databaseHelper.insertFeedSource(listOf(original.toParsedFeedSource()))
+        FakeVerificationBrowser(get<FeedRecoveryCoordinator>(), get<FeedRecoveryRepository>()).start(backgroundScope)
+        wrapper.challengeEverything(retryAfter = "60")
+        val viewModel: EditFeedViewModel = get()
+        viewModel.loadFeedToEdit(original)
+        advanceUntilIdle()
+        viewModel.updateFeedUrlTextFieldValue(NEW_URL)
+        advanceUntilIdle()
+
+        viewModel.feedEditedState.test {
+            viewModel.editFeed()
+            assertEquals(FeedEditedState.Loading, awaitItem())
+            val challenged = assertIs<FeedEditedState.Error.FetchFailed>(awaitItem())
+
+            viewModel.verifyWebsite()
+            val refused = assertIs<FeedEditedState.Error.FetchFailed>(awaitItem())
+            assertEquals(challenged.verificationUrl, refused.verificationUrl)
+            assertTrue(refused.verificationTooEarly)
+
+            now += 61.seconds
+            viewModel.verifyWebsite()
+            assertIs<FeedEditedState.FeedEdited>(awaitItem())
+        }
+    }
+
+    @Test
+    fun `saving again after a cancelled verification keeps the first retry deadline`() = runTest(testDispatcher) {
+        val original = FeedSourceGenerator.feedSource(id = "edit", title = "Old", url = "https://old.test/rss.xml")
+        databaseHelper.insertFeedSource(listOf(original.toParsedFeedSource()))
+        FakeVerificationBrowser(get<FeedRecoveryCoordinator>(), get<FeedRecoveryRepository>()).start(backgroundScope)
+        wrapper.challengeEverything(retryAfter = "60")
+        val viewModel: EditFeedViewModel = get()
+        viewModel.loadFeedToEdit(original)
+        advanceUntilIdle()
+        viewModel.updateFeedUrlTextFieldValue(NEW_URL)
+        advanceUntilIdle()
+
+        viewModel.feedEditedState.test {
+            viewModel.editFeed()
+            assertEquals(FeedEditedState.Loading, awaitItem())
+            assertIs<FeedEditedState.Error.FetchFailed>(awaitItem())
+            viewModel.cancelRecovery()
+
+            now += 61.seconds
+            viewModel.updateFeedNameTextFieldValue("Renamed")
+            assertEquals(FeedEditedState.Idle, awaitItem())
+            viewModel.editFeed()
+            assertEquals(FeedEditedState.Loading, awaitItem())
+            assertIs<FeedEditedState.Error.FetchFailed>(awaitItem())
+            assertTrue(viewModel.verificationRequiredState.value)
+
+            viewModel.verifyWebsite()
+            assertIs<FeedEditedState.FeedEdited>(awaitItem())
+        }
+
+        assertEquals("Renamed", databaseHelper.getFeedSource(original.id)?.title)
     }
 
     private companion object {

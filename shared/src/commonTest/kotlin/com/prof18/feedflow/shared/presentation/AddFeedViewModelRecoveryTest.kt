@@ -131,6 +131,45 @@ class AddFeedViewModelRecoveryTest : KoinTestBase() {
     }
 
     @Test
+    fun `verifying before the retry delay has passed offers the verification again`() = runTest(testDispatcher) {
+        val viewModel: AddFeedViewModel = get()
+        FakeVerificationBrowser(get<FeedRecoveryCoordinator>(), get<FeedRecoveryRepository>()).start(backgroundScope)
+        wrapper.challengeEverything(retryAfter = "60")
+        addChallenged(viewModel)
+
+        viewModel.feedAddedState.test {
+            viewModel.verifyWebsite()
+            val refused = assertIs<FeedAddedState.Error.FetchFailed>(awaitItem())
+            assertEquals("https://challenged.test?challenged", refused.verificationUrl)
+            assertTrue(refused.verificationTooEarly)
+
+            now += 61.seconds
+            viewModel.verifyWebsite()
+            assertIs<FeedAddedState.FeedAdded>(awaitItem())
+        }
+    }
+
+    @Test
+    fun `adding again after a cancelled verification keeps the first retry deadline`() = runTest(testDispatcher) {
+        val viewModel: AddFeedViewModel = get()
+        FakeVerificationBrowser(get<FeedRecoveryCoordinator>(), get<FeedRecoveryRepository>()).start(backgroundScope)
+        wrapper.challengeEverything(retryAfter = "60")
+        addChallenged(viewModel)
+        viewModel.cancelRecovery()
+
+        now += 61.seconds
+        viewModel.feedAddedState.test {
+            viewModel.addFeed()
+            assertEquals(FeedAddedState.Loading, awaitItem())
+            assertIs<FeedAddedState.Error.FetchFailed>(awaitItem())
+            assertTrue(viewModel.verificationRequiredState.value)
+
+            viewModel.verifyWebsite()
+            assertIs<FeedAddedState.FeedAdded>(awaitItem())
+        }
+    }
+
+    @Test
     fun `editing the url clears the pending verification`() = runTest(testDispatcher) {
         val viewModel: AddFeedViewModel = get()
         val coordinator: FeedRecoveryCoordinator = get()

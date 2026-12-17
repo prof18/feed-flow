@@ -19,6 +19,7 @@ import com.prof18.feedflow.shared.domain.recovery.FeedRecoveryRepository
 import com.prof18.feedflow.shared.domain.recovery.FeedRecoveryRequest
 import com.prof18.feedflow.shared.domain.recovery.FeedRecoveryService
 import com.prof18.feedflow.shared.domain.recovery.RecoveryTicket
+import com.prof18.feedflow.shared.domain.recovery.VerificationFailure
 import com.prof18.feedflow.shared.domain.recovery.WebsiteVerificationFailure
 import com.prof18.feedflow.shared.utils.sanitizeUrl
 import io.ktor.http.Url
@@ -122,18 +123,26 @@ class AddFeedViewModel internal constructor(
                 try {
                     feedAddedMutableState.emit(FeedAddedState.Loading)
                     if (submittedUrl.isEmpty()) return@withSuspensionGuard
+                    // Contacting the website again would start a new Retry-After delay
+                    val delayed = pendingVerification?.challenge?.takeIf { it.blockedUntil != null }
+                    if (delayed != null) {
+                        verificationRequiredMutableState.value = true
+                        feedAddedMutableState.emit(delayed)
+                        return@withSuspensionGuard
+                    }
                     val feedAddedState = feedSourcesRepository.addFeedSource(
                         feedUrl = submittedUrl,
                         categoryName = categoryName,
                         isNotificationEnabled = notifications,
                         hideYouTubeShorts = hideShorts,
                     )
-                    val verificationUrl = (feedAddedState as? FeedAddedState.Error.FetchFailed)?.verificationUrl
+                    val challenge = feedAddedState as? FeedAddedState.Error.FetchFailed
+                    val verificationUrl = challenge?.verificationUrl
                     if (verificationUrl != null && submittedUrl == feedUrl) {
                         pendingVerification = PendingVerification(
-                            subscriptionUrl = feedAddedState.challengedUrl ?: sanitizeUrl(submittedUrl.trim()),
+                            subscriptionUrl = challenge.challengedUrl ?: sanitizeUrl(submittedUrl.trim()),
                             verificationUrl = verificationUrl,
-                            blockedUntil = feedAddedState.blockedUntil,
+                            challenge = challenge,
                         )
                         verificationRequiredMutableState.value = true
                     }
@@ -223,7 +232,7 @@ class AddFeedViewModel internal constructor(
         val request = FeedRecoveryRequest.Add(
             subscriptionUrl = pending.subscriptionUrl,
             verificationUrl = pending.verificationUrl,
-            blockedUntil = pending.blockedUntil,
+            blockedUntil = pending.challenge.blockedUntil,
             category = categoryRepository.getSelectedCategory(),
             notificationsEnabled = isNotificationEnabledMutableStateFlow.value,
         )
@@ -237,6 +246,10 @@ class AddFeedViewModel internal constructor(
             } catch (e: CancellationException) {
                 throw e
             } catch (e: WebsiteVerificationFailure) {
+                if (e.reason == VerificationFailure.AccessDenied) {
+                    feedAddedMutableState.emit(pending.challenge.copy(verificationTooEarly = true))
+                    return@launch
+                }
                 coordinator.reportFailure(e.reason)
                 feedAddedMutableState.emit(FeedAddedState.Error.GenericError(canForceAdd = false))
             } catch (_: Exception) {
@@ -259,6 +272,6 @@ class AddFeedViewModel internal constructor(
     private data class PendingVerification(
         val subscriptionUrl: String,
         val verificationUrl: String,
-        val blockedUntil: Long?,
+        val challenge: FeedAddedState.Error.FetchFailed,
     )
 }

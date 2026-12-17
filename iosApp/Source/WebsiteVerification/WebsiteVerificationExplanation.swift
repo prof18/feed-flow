@@ -5,7 +5,7 @@ extension View {
     func websiteVerificationExplanation(
         url: String?,
         identity: String? = nil,
-        readerHint: Bool = false,
+        hint: String? = nil,
         onCancel: @escaping () -> Void = {},
         onConfirm: @escaping () -> Void
     ) -> some View {
@@ -13,7 +13,7 @@ extension View {
             WebsiteVerificationExplanationModifier(
                 url: url,
                 identity: identity,
-                readerHint: readerHint,
+                hint: hint,
                 onCancel: onCancel,
                 onConfirm: onConfirm
             )
@@ -24,7 +24,7 @@ extension View {
 private struct WebsiteVerificationExplanationModifier: ViewModifier {
     let url: String?
     let identity: String?
-    let readerHint: Bool
+    let hint: String?
     let onCancel: () -> Void
     let onConfirm: () -> Void
 
@@ -50,7 +50,7 @@ private struct WebsiteVerificationExplanationModifier: ViewModifier {
             .background(
                 WebsiteVerificationAlertHost(
                     item: $activeExplanation,
-                    readerHint: readerHint,
+                    hint: hint,
                     onCancel: onCancel,
                     onConfirm: onConfirm
                 )

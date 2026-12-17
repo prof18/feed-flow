@@ -446,7 +446,7 @@ private fun ReaderVerificationExplanation(url: String?, onDismiss: () -> Unit, o
             websiteUrl = it,
             onDismiss = onDismiss,
             onConfirm = onConfirm,
-            readerOptionsHint = LocalFeedFlowStrings.current.readerVerificationContentOptions,
+            hint = LocalFeedFlowStrings.current.readerVerificationContentOptions,
         )
     }
 }

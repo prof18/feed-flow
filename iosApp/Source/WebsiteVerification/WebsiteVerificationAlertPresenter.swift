@@ -5,7 +5,7 @@ import UIKit
 /// SwiftUI's `.alert` drops such a dismissal and leaves the alert on screen.
 @MainActor
 final class WebsiteVerificationAlertPresenter {
-    var readerHint = false
+    var hint: String?
     var onCancel: () -> Void = {}
     var onConfirm: () -> Void = {}
     var onDismissedByUser: () -> Void = {}
@@ -80,10 +80,9 @@ final class WebsiteVerificationAlertPresenter {
 
     private func makeAlert(for item: WebsiteVerificationExplanationItem) -> UIAlertController {
         let host = URL(string: item.url)?.host ?? item.url
-        let readerOptions = readerHint
-            ? "\n\n\(feedFlowStrings.readerVerificationContentOptions)"
-            : ""
-        let message = "\(host)\n\n\(feedFlowStrings.feedVerificationExplanationBody)\(readerOptions)"
+        let message = [host, feedFlowStrings.feedVerificationExplanationBody, hint]
+            .compactMap(\.self)
+            .joined(separator: "\n\n")
 
         let controller = UIAlertController(
             title: feedFlowStrings.feedVerificationExplanationTitle,

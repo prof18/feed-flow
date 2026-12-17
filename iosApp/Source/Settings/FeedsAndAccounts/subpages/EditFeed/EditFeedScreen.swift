@@ -43,6 +43,8 @@ struct EditFeedScreen: View {
     @State private var hasUnsavedChanges = false
     @State private var verificationChallengeUrl: String?
     @State private var verificationExplanationUrl: String?
+    @State private var verificationExplanationID = 0
+    @State private var verificationTooEarly = false
 
     var body: some View {
         NavigationStack {
@@ -126,6 +128,8 @@ struct EditFeedScreen: View {
             )
             .websiteVerificationExplanation(
                 url: verificationExplanationUrl,
+                identity: "\(verificationExplanationID)",
+                hint: verificationTooEarly ? feedFlowStrings.feedVerificationTooEarly : nil,
                 onCancel: {
                     clearVerification()
                     vmStoreOwner.instance.cancelRecovery()
@@ -206,6 +210,7 @@ struct EditFeedScreen: View {
 
                         case let .fetchFailed(fetchFailure):
                             verificationChallengeUrl = fetchFailure.verificationUrl
+                            verificationTooEarly = fetchFailure.verificationTooEarly
                             errorMessage = feedFlowStrings.feedFetchRefusedError
                         }
 
@@ -283,6 +288,8 @@ struct EditFeedScreen: View {
         }
         showError = false
         errorMessage = ""
+        // A prompt reopened for the same website must count as a new one to be presented.
+        verificationExplanationID += 1
         verificationExplanationUrl = verificationChallengeUrl
     }
 }

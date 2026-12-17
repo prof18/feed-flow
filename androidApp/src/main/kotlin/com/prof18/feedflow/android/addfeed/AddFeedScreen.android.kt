@@ -50,6 +50,7 @@ fun AddFeedScreen(
     var errorMessage by remember { mutableStateOf("") }
     var canForceAdd by remember { mutableStateOf(false) }
     var verificationDialogUrl by remember { mutableStateOf<String?>(null) }
+    var verificationTooEarly by remember { mutableStateOf(false) }
 
     val context = LocalContext.current
     val strings = LocalFeedFlowStrings.current
@@ -72,9 +73,11 @@ fun AddFeedScreen(
             when (feedAddedState) {
                 is FeedAddedState.Error -> {
                     canForceAdd = feedAddedState.canForceAdd
-                    val challengeUrl = (feedAddedState as? FeedAddedState.Error.FetchFailed)?.verificationUrl
+                    val fetchFailure = feedAddedState as? FeedAddedState.Error.FetchFailed
+                    val challengeUrl = fetchFailure?.verificationUrl
                     if (challengeUrl != null && viewModel.verificationAvailable) {
                         verificationDialogUrl = challengeUrl
+                        verificationTooEarly = fetchFailure.verificationTooEarly
                         showError = false
                         errorMessage = ""
                         canForceAdd = false
@@ -180,6 +183,7 @@ fun AddFeedScreen(
                 verificationDialogUrl = null
                 viewModel.verifyWebsite()
             },
+            hint = strings.feedVerificationTooEarly.takeIf { verificationTooEarly },
         )
     }
 

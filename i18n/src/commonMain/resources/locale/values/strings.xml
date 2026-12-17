@@ -654,6 +654,7 @@
     <string name="reader_mode_tts_stop">Stop listening</string>
     <string name="reader_mode_tts_error">Unable to read this article aloud. Try again.</string>
     <string name="reader_mode_tts_preparing">Preparing article audio…</string>
+    <string name="reader_mode_tts_preparing_rest">Preparing…</string>
     <string name="desktop_expand_feed_category">Expand %s</string>
     <string name="desktop_collapse_feed_category">Collapse %s</string>
     <string name="feed_verify_website">Verify website</string>

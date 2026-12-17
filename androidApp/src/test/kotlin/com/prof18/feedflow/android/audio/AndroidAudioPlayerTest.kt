@@ -18,8 +18,12 @@ import com.prof18.feedflow.shared.domain.audio.AudioPlaybackPositionRepository
 import com.russhwolf.settings.MapSettings
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.toList
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runCurrent
@@ -103,6 +107,20 @@ class AndroidAudioPlayerTest {
         assertTrue(fake.playWhenReady)
         assertEquals(0, state.durationMs)
         assertFalse(state.canSeek)
+    }
+
+    @Test
+    fun `prepared part of the article follows the text that has audio`() = playerTest {
+        val generator = TestSpeechGenerator()
+        replaceAudioWithSpeechGenerator(generator, texts = listOf("a".repeat(100), "b".repeat(300)))
+        audio.playReaderSpeech(readerArticle(), "Untitled")
+        runCurrent()
+        assertEquals(0f, audio.state.value.preparedFraction)
+
+        generator.generations.single().emit(durationMs = 10_000)
+        runCurrent()
+
+        assertEquals(0.25f, audio.state.value.preparedFraction)
     }
 
     @Test
@@ -532,8 +550,15 @@ class AndroidAudioPlayerTest {
         audio.playEpisode(episode("article"))
         fake.ready()
         assertEquals("article", fake.item?.mediaId)
+        val speechStates = mutableListOf<AudioPlaybackState>()
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
+            audio.state.filter { it.episode?.playbackId == speechPlaybackId }.toList(speechStates)
+        }
         audio.playReaderSpeech(readerArticle(), "Untitled")
 
+        val first = speechStates.first()
+        assertEquals(90_000, first.durationMs)
+        assertEquals(14_000, first.positionMs)
         assertEquals(1, generator.requests.size)
         assertEquals(speechPlaybackId, fake.item?.mediaId)
         assertEquals(14_000, fake.position)

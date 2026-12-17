@@ -21,6 +21,8 @@ data class AudioPlaybackState(
     val isPreparingSpeech: Boolean = false,
     /** The article audio is still incomplete, even when its first part already plays. */
     val isGeneratingSpeech: Boolean = false,
+    /** How much of the article text has audio, from 0 to 1. */
+    val preparedFraction: Float = 0f,
     val positionMs: Long = 0,
     val durationMs: Long = 0,
     val canSeek: Boolean = false,

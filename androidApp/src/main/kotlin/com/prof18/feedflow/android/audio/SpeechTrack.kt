@@ -15,6 +15,10 @@ internal data class SpeechTrack(
     /** The first text that still needs audio. */
     val nextIndex: Int = (segments.lastOrNull()?.index ?: -1) + 1
 
+    /** How much of the text has audio, from 0 to 1. */
+    val preparedFraction: Float
+        get() = texts.take(nextIndex).sumOf { it.length }.toFloat() / texts.sumOf { it.length }.coerceAtLeast(1)
+
     fun hasAllFiles(): Boolean = directory.isDirectory && segments.all { it.file.isFile }
 
     fun startOf(item: Int): Long = segments.take(item).sumOf { it.durationMs }

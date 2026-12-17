@@ -1,12 +1,16 @@
 package com.prof18.feedflow.android.audio
 
+import androidx.compose.animation.Crossfade
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
@@ -20,12 +24,14 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -86,28 +92,7 @@ internal fun AudioPlayerDock(
                     },
                 ).padding(horizontal = 12.dp),
             ) {
-                Text(
-                    text = episode.title,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    style = MaterialTheme.typography.titleSmall,
-                    modifier = Modifier.testTag("audio_player_title"),
-                )
-                episode.feedName?.let { feed ->
-                    Text(
-                        text = feed,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-                if (state.isLoading || state.isPreparingSpeech) {
-                    Text(
-                        if (state.isPreparingSpeech) strings.readerModeTtsPreparing else strings.audioLoading,
-                        style = MaterialTheme.typography.labelSmall,
-                    )
-                }
+                EpisodeLabels(episode, state)
             }
             if (state.isPreparingSpeech) {
                 SpeechPreparationIndicator(modifier = Modifier.testTag("audio_preparing"))
@@ -128,22 +113,81 @@ internal fun AudioPlayerDock(
         if (state.failed) {
             AudioFailureRow(episode, onToggle, onOpenExternal)
         }
-        if (state.hasKnownDuration) {
-            Slider(
-                value = seekPosition ?: state.positionMs.toFloat(),
-                onValueChange = { seekPosition = it },
-                onValueChangeFinished = {
-                    seekPosition?.let { onSeek(it.toLong()) }
-                    seekPosition = null
-                },
-                valueRange = 0f..state.durationMs.coerceAtLeast(1).toFloat(),
-                enabled = state.canSeek,
-                modifier = Modifier.padding(horizontal = 16.dp).testTag("audio_seek")
-                    .semantics { contentDescription = strings.audioSeek },
-            )
+        // Only the bar of the same episode fades into its seek bar.
+        key(episode.playbackId) {
+            Crossfade(targetState = state.hasKnownDuration, label = "audio_progress") { hasKnownDuration ->
+                if (hasKnownDuration) {
+                    Slider(
+                        value = seekPosition ?: state.positionMs.toFloat(),
+                        onValueChange = { seekPosition = it },
+                        onValueChangeFinished = {
+                            seekPosition?.let { onSeek(it.toLong()) }
+                            seekPosition = null
+                        },
+                        valueRange = 0f..state.durationMs.coerceAtLeast(1).toFloat(),
+                        enabled = state.canSeek,
+                        modifier = Modifier.padding(horizontal = 16.dp).testTag("audio_seek")
+                            .semantics { contentDescription = strings.audioSeek },
+                    )
+                } else {
+                    SpeechPreparedBar(state.preparedFraction, isGenerating = state.isGeneratingSpeech)
+                }
+            }
         }
         PlaybackTimeRow(state, episode.kind, onPlaybackSpeedChange)
         HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp))
+    }
+}
+
+@Composable
+private fun ColumnScope.EpisodeLabels(episode: AudioEpisode, state: AudioPlaybackState) {
+    val strings = LocalFeedFlowStrings.current
+    Text(
+        text = episode.title,
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+        style = MaterialTheme.typography.titleSmall,
+        modifier = Modifier.testTag("audio_player_title"),
+    )
+    val isSpeech = episode.kind == AudioSourceKind.SPEECH
+    // Speech often loads between segments, so its status takes the feed's line and the dock keeps its size.
+    val subtitle = when {
+        isSpeech && state.isPreparingSpeech -> strings.readerModeTtsPreparing
+        isSpeech && state.isLoading -> strings.audioLoading
+        else -> episode.feedName
+    }
+    subtitle?.let {
+        Text(
+            text = it,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+    if (!isSpeech && state.isLoading) {
+        Text(strings.audioLoading, style = MaterialTheme.typography.labelSmall)
+    }
+}
+
+/** Holds the place of the seek bar and fills up, like buffering, until the whole article has audio. */
+@Composable
+private fun SpeechPreparedBar(preparedFraction: Float, isGenerating: Boolean) {
+    val description = LocalFeedFlowStrings.current.readerModeTtsPreparing
+    val fraction by animateFloatAsState(preparedFraction, label = "audio_prepared")
+    Box(
+        contentAlignment = Alignment.Center,
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).height(48.dp),
+    ) {
+        LinearProgressIndicator(
+            progress = { fraction },
+            color = MaterialTheme.colorScheme.primary.copy(alpha = 0.35f),
+            trackColor = MaterialTheme.colorScheme.secondaryContainer,
+            gapSize = 0.dp,
+            drawStopIndicator = {},
+            modifier = Modifier.fillMaxWidth().height(16.dp).clip(MaterialTheme.shapes.small)
+                .testTag("audio_prepared").semantics { if (isGenerating) contentDescription = description },
+        )
     }
 }
 
@@ -158,7 +202,7 @@ private fun PlaybackTimeRow(
         modifier = Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, bottom = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        // Equal sides keep the speed in the middle while speech has no times to show.
+        // Equal sides keep the speed in the middle whatever stands next to it.
         val timeModifier = if (kind == AudioSourceKind.SPEECH) Modifier.weight(1f) else Modifier
         Box(modifier = timeModifier) {
             if (!state.isPreparingSpeech) {
@@ -176,6 +220,13 @@ private fun PlaybackTimeRow(
                     audioTime(state.durationMs),
                     style = MaterialTheme.typography.labelSmall,
                     modifier = Modifier.testTag("audio_duration"),
+                )
+            } else if (state.isGeneratingSpeech && !state.isPreparingSpeech) {
+                Text(
+                    LocalFeedFlowStrings.current.readerModeTtsPreparingRest,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    style = MaterialTheme.typography.labelSmall,
                 )
             }
         }

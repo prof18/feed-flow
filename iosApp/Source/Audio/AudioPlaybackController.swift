@@ -16,6 +16,8 @@ final class AudioPlaybackController {
     private(set) var isPreparingSpeech = false
     /// True until every segment exists. The length of the article is unknown until then.
     private(set) var isGeneratingSpeech = false
+    /// How much of the article text has audio, from 0 to 1.
+    private(set) var preparedFraction = 0.0
     private(set) var hasFailed = false
     private(set) var position = 0.0
     private(set) var duration = 0.0
@@ -478,6 +480,7 @@ extension AudioPlaybackController {
         position = Double(max(0, positionStore.position(for: request.episode.playbackId))) / 1_000
         lastSavedAt = position
         duration = 0
+        preparedFraction = 0
         hasFailed = false
         hasEnded = false
         isPreparing = false
@@ -570,6 +573,7 @@ extension AudioPlaybackController {
     private func addSpeechSegment(_ segment: SpeechAudioSegment) {
         speechTrack?.segments.append(segment)
         guard let speechTrack else { return }
+        preparedFraction = speechTrack.preparedFraction
         if !isPreparingSpeech {
             fillSpeechQueue()
         } else if speechTrack.duration > position {

@@ -439,6 +439,25 @@ final class AudioPlaybackControllerTests: XCTestCase {
     }
 
     @MainActor
+    func testPreparedPartOfTheArticleFollowsTheTextThatHasAudio() async throws {
+        let generator = TestSpeechAudioGenerator()
+        let texts = [String(repeating: "a", count: 100), String(repeating: "b", count: 300)]
+        let controller = AudioPlaybackController(
+            positionStore: TestAudioPlaybackPositionStore(), speechGenerator: generator, speechText: { _, _ in texts }
+        )
+        defer { controller.stop() }
+        listen(controller)
+        try await generator.waitForRequestCount(1)
+        XCTAssertEqual(controller.preparedFraction, 0)
+
+        try generator.emit()
+        XCTAssertEqual(controller.preparedFraction, 0.25)
+
+        listen(controller, content: "other")
+        XCTAssertEqual(controller.preparedFraction, 0)
+    }
+
+    @MainActor
     func testPlaybackThatRanOutOfSegmentsContinuesWithTheNextOne() async throws {
         let generator = TestSpeechAudioGenerator()
         let controller = speechController(store: TestAudioPlaybackPositionStore(), generator: generator)

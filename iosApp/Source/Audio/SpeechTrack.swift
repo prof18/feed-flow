@@ -13,6 +13,12 @@ struct SpeechTrack {
     /// The first text that still needs audio.
     var nextIndex: Int { segments.last.map { $0.index + 1 } ?? 0 }
 
+    /// How much of the text has audio, from 0 to 1.
+    var preparedFraction: Double {
+        let total = texts.reduce(0) { $0 + $1.count }
+        return Double(texts.prefix(nextIndex).reduce(0) { $0 + $1.count }) / Double(max(total, 1))
+    }
+
     var hasAllFiles: Bool {
         ([directory] + segments.map(\.url)).allSatisfy { FileManager.default.fileExists(atPath: $0.path) }
     }

@@ -142,6 +142,8 @@ class AndroidAudioPlayer(
         mutableState.value = AudioPlaybackState(
             episode = request.episode,
             isPlaying = true,
+            positionMs = speechStartMs,
+            durationMs = track.durationMs,
             playbackSpeed = selectedSpeed,
         )
         startSpeech()
@@ -230,6 +232,7 @@ class AndroidAudioPlayer(
     private fun onSpeechSegment(segment: SpeechAudioSegment) {
         val track = speechTrack.value?.let { it.copy(segments = it.segments + segment) } ?: return
         mutableSpeechTrack.value = track
+        mutableState.value = state.value.copy(preparedFraction = track.preparedFraction)
         if (state.value.isPreparingSpeech) {
             if (track.durationMs > speechStartMs) startSpeech()
             return

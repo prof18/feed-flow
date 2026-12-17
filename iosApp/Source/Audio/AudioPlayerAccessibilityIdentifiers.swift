@@ -7,6 +7,7 @@ enum AudioPlayerAccessibilityIdentifiers {
     static let pause = "audio_pause"
     static let preparing = "audio_preparing"
     static let close = "audio_close_player"
+    static let prepared = "audio_prepared"
     static let seek = "audio_seek"
     static let position = "audio_position"
     static let duration = "audio_duration"

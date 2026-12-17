@@ -22,10 +22,12 @@ iOS writes one CAF file per segment. `AudioPlaybackController` plays the files t
 
 On both platforms, the player has these states while an article is generated:
 
-- **Preparing**: nothing is playable yet. The player shows a spinner and Cancel, and the reader action is Stop listening. Both close the player. An article with a saved position keeps preparing until its audio reaches that position, and starts at the beginning when the finished audio turns out to be shorter.
-- **Playing while generating**: the elapsed time, pause and speed work. The seek bar and the total time stay hidden because the length is not known yet, and the system controls offer no seeking.
+- **Preparing**: nothing is playable yet. The player shows a spinner and Cancel, no times, and the reader action is Stop listening. Both close the player. An article with a saved position keeps preparing until its audio reaches that position, and starts at the beginning when the finished audio turns out to be shorter.
+- **Playing while generating**: the elapsed time, pause and speed work. "Preparing…" stands in for the total time because the length is not known yet, and neither the player nor the system controls offer seeking.
 - **Waiting**: playback caught up with generation. The player shows loading, keeps the play or pause choice and continues with the next segment. The system controls stop their clock. On Android, the session reports buffering, which keeps the service in the foreground; Android can slow synthesis down on a locked device, so a pause there can be longer.
-- **Complete**: the seek bar and the total time appear. The track stays cached until the player closes or another article replaces it.
+- **Complete**: the seek bar and the total time take their places. The track stays cached until the player closes or another article replaces it.
+
+Until the article is complete, a bar without a handle holds the place of the seek bar. It fills up with the share of the article text that has audio (`SpeechTrack.preparedFraction`), like buffering. The player therefore keeps its size, and its buttons do not move when the seek bar appears.
 
 If synthesis fails after playback started, the available audio plays to its end before the error and Retry appear. Retry synthesizes only the missing segments and continues from there. If the missing text turns out to have no audio, the article counts as finished. A failure before playback shows at once, and Retry keeps the finished segments. Starting a podcast removes an unfinished track and keeps a complete one.
 

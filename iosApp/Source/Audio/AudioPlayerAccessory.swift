@@ -43,17 +43,25 @@ struct AudioPlayerAccessory: View {
             header(episode: episode)
             if expanded {
                 expandedControls(episode: episode)
-            } else if hasKnownDuration(episode) {
-                GeometryReader { geometry in
-                    Capsule().fill(.secondary.opacity(0.18)).overlay(alignment: .leading) {
-                        Capsule().fill(Color.accentColor)
-                            .frame(width: geometry.size.width * progress)
-                    }
-                }.frame(height: 2).padding(.top, 3).accessibilityHidden(true)
+            } else {
+                let isReady = hasKnownDuration(episode)
+                progressLine(
+                    fraction: isReady ? progress : playback.preparedFraction,
+                    color: .accentColor.opacity(isReady ? 1 : 0.35)
+                )
+                .frame(height: 2).padding(.top, 3).accessibilityHidden(true)
             }
         }
         .padding(.horizontal, 14)
         .padding(.vertical, 10)
+    }
+
+    private func progressLine(fraction: Double, color: Color) -> some View {
+        GeometryReader { geometry in
+            Capsule().fill(.secondary.opacity(0.18)).overlay(alignment: .leading) {
+                Capsule().fill(color).frame(width: geometry.size.width * fraction)
+            }
+        }
     }
 
     private func header(episode: AudioEpisode) -> some View {
@@ -125,48 +133,8 @@ struct AudioPlayerAccessory: View {
 
     private func expandedControls(episode: AudioEpisode) -> some View {
         VStack(spacing: 0) {
-            if hasKnownDuration(episode) {
-                Slider(
-                    value: Binding(
-                        get: { isScrubbing ? scrubPosition : min(playback.position, max(playback.duration, 1)) },
-                        set: {
-                            scrubPosition = $0
-                            if !isScrubbing {
-                                playback.seek(to: $0)
-                            }
-                        }
-                    ),
-                    in: 0 ... max(playback.duration, 1),
-                    onEditingChanged: { editing in
-                        if editing {
-                            scrubPosition = playback.position
-                            isScrubbing = true
-                        } else {
-                            playback.seek(to: scrubPosition)
-                            isScrubbing = false
-                        }
-                    }
-                )
-                .disabled(!playback.canSeek)
-                .accessibilityLabel(feedFlowStrings.audioSeek)
-                .accessibilityIdentifier(AudioPlayerAccessibilityIdentifiers.seek)
-                .padding(.top, 2)
-                    .onDisappear { isScrubbing = false }
-            }
-            if !playback.isPreparingSpeech {
-                HStack {
-                    Text(timeLabel(isScrubbing ? scrubPosition : playback.position))
-                        .accessibilityIdentifier(AudioPlayerAccessibilityIdentifiers.position)
-                    Spacer()
-                    if hasKnownDuration(episode) {
-                        Text(timeLabel(playback.duration))
-                            .accessibilityIdentifier(AudioPlayerAccessibilityIdentifiers.duration)
-                    }
-                }
-                .font(.caption2.monospacedDigit())
-                .foregroundStyle(.secondary)
-                .padding(.bottom, 5)
-            }
+            seekBar(isReady: hasKnownDuration(episode))
+            timeRow(isReady: hasKnownDuration(episode))
             HStack(spacing: 8) {
                 AudioPlaybackSpeedMenu()
                 if episode.kind != .speech {
@@ -183,6 +151,73 @@ struct AudioPlayerAccessory: View {
                 }
             }
         }
+    }
+
+    /// The slider keeps its place while an article is prepared, so the player does not change size when it appears.
+    private func seekBar(isReady: Bool) -> some View {
+        Slider(
+            value: Binding(
+                get: {
+                    // Without a duration the handle would wait at the end and slide back when it appears.
+                    guard isReady else { return 0 }
+                    return isScrubbing ? scrubPosition : min(playback.position, max(playback.duration, 1))
+                },
+                set: {
+                    scrubPosition = $0
+                    if !isScrubbing {
+                        playback.seek(to: $0)
+                    }
+                }
+            ),
+            in: 0 ... max(playback.duration, 1),
+            onEditingChanged: { editing in
+                if editing {
+                    scrubPosition = playback.position
+                    isScrubbing = true
+                } else {
+                    playback.seek(to: scrubPosition)
+                    isScrubbing = false
+                }
+            }
+        )
+        .disabled(!playback.canSeek)
+        .opacity(isReady ? 1 : 0)
+        .accessibilityHidden(!isReady)
+        .accessibilityLabel(feedFlowStrings.audioSeek)
+        .accessibilityIdentifier(AudioPlayerAccessibilityIdentifiers.seek)
+        .overlay {
+            if !isReady {
+                progressLine(fraction: playback.preparedFraction, color: .accentColor.opacity(0.35))
+                    .frame(height: 6)
+                    .animation(.smooth, value: playback.preparedFraction)
+                    .accessibilityElement()
+                    .accessibilityLabel(playback.isGeneratingSpeech ? feedFlowStrings.readerModeTtsPreparing : "")
+                    .accessibilityValue(playback.preparedFraction.formatted(.percent.precision(.fractionLength(0))))
+                    .accessibilityIdentifier(AudioPlayerAccessibilityIdentifiers.prepared)
+            }
+        }
+        .animation(.smooth, value: isReady)
+        .padding(.top, 2)
+        .onDisappear { isScrubbing = false }
+    }
+
+    private func timeRow(isReady: Bool) -> some View {
+        HStack {
+            Text(timeLabel(isScrubbing ? scrubPosition : playback.position))
+                .opacity(playback.isPreparingSpeech ? 0 : 1)
+                .accessibilityHidden(playback.isPreparingSpeech)
+                .accessibilityIdentifier(AudioPlayerAccessibilityIdentifiers.position)
+            Spacer()
+            if isReady {
+                Text(timeLabel(playback.duration))
+                    .accessibilityIdentifier(AudioPlayerAccessibilityIdentifiers.duration)
+            } else if playback.isGeneratingSpeech, !playback.isPreparingSpeech {
+                Text(feedFlowStrings.readerModeTtsPreparingRest).lineLimit(1)
+            }
+        }
+        .font(.caption2.monospacedDigit())
+        .foregroundStyle(.secondary)
+        .padding(.bottom, 5)
     }
 
     /// The length of an article is unknown until all of its speech exists.

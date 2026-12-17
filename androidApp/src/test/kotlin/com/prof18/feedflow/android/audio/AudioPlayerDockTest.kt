@@ -1,7 +1,12 @@
 package com.prof18.feedflow.android.audio
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertRangeInfoEquals
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
@@ -34,22 +39,34 @@ class AudioPlayerDockTest {
     }
 
     @Test
-    fun `playing speech hides the seek bar and total until the article is generated`() {
-        setContent {
-            Dock(
-                AudioPlaybackState(
-                    episode = speech,
-                    isPlaying = true,
-                    isGeneratingSpeech = true,
-                    positionMs = 5_000,
-                ),
-            )
-        }
+    fun `playing speech shows how much is prepared instead of a seek bar until the article is generated`() {
+        setContent { Dock(generating) }
 
         compose.onNodeWithTag("audio_pause").assertIsDisplayed()
         compose.onNodeWithTag("audio_position").assertIsDisplayed()
+        compose.onNodeWithTag("audio_prepared")
+            .assertRangeInfoEquals(ProgressBarRangeInfo(current = 0.4f, range = 0f..1f))
+        compose.onNodeWithText("Preparing…").assertIsDisplayed()
         compose.onNodeWithTag("audio_seek").assertDoesNotExist()
         compose.onNodeWithTag("audio_duration").assertDoesNotExist()
+    }
+
+    @Test
+    fun `dock keeps its size from the first tap until the article can be seeked`() {
+        var state by mutableStateOf(preparing)
+        setContent { Dock(state) }
+        val height = dockHeight()
+
+        state = generating
+        assertEquals(height, dockHeight())
+
+        state = generating.copy(isLoading = true)
+        assertEquals(height, dockHeight())
+
+        state = generating.copy(isGeneratingSpeech = false, durationMs = 60_000, canSeek = true)
+        compose.onNodeWithTag("audio_seek").assertIsDisplayed()
+        compose.onNodeWithTag("audio_prepared").assertDoesNotExist()
+        assertEquals(height, dockHeight())
     }
 
     @Test
@@ -72,6 +89,11 @@ class AudioPlayerDockTest {
             onOpenEpisode = null,
             onOpenExternal = {},
         )
+    }
+
+    private fun dockHeight(): Int {
+        compose.waitForIdle()
+        return compose.onNodeWithTag("audio_player").fetchSemanticsNode().size.height
     }
 
     private fun setContent(content: @Composable () -> Unit) {
@@ -98,5 +120,12 @@ class AudioPlayerDockTest {
         isLoading = true,
         isPreparingSpeech = true,
         isGeneratingSpeech = true,
+    )
+
+    private val generating = preparing.copy(
+        isLoading = false,
+        isPreparingSpeech = false,
+        positionMs = 5_000,
+        preparedFraction = 0.4f,
     )
 }

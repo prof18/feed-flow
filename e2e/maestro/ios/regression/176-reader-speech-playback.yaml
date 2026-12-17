@@ -29,6 +29,8 @@ appId: com.prof18.feedflow.dev
       id: audio_duration
       text: "^(?!0:00$).+$"
     timeout: 60000
+- assertVisible:
+    id: audio_seek
 - pressKey: Home
 - launchApp:
     stopApp: false

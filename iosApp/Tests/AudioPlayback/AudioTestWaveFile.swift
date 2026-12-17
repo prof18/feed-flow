@@ -1,8 +1,8 @@
 import Foundation
 
 enum AudioTestWaveFile {
-    static func write(to url: URL) throws {
-        let bytes = 96000
+    static func write(to url: URL, seconds: Double = 6) throws {
+        let bytes = Int(seconds * 8000) * 2
         var data = Data("RIFF".utf8)
         append(UInt32(bytes + 36), to: &data)
         data.append(Data("WAVEfmt ".utf8))

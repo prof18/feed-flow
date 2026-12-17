@@ -19,9 +19,6 @@ final class AudioPlaybackControllerTests: XCTestCase {
     private static func warmUpAudioStack() async throws {
         guard !isAudioStackWarm else { return }
         isAudioStackWarm = true
-        let url = FileManager.default.temporaryDirectory.appendingPathComponent("\(UUID().uuidString).wav")
-        try AudioTestWaveFile.write(to: url)
-        defer { try? FileManager.default.removeItem(at: url) }
         let generator = TestSpeechAudioGenerator()
         let controller = AudioPlaybackController(
             positionStore: TestAudioPlaybackPositionStore(),
@@ -31,9 +28,10 @@ final class AudioPlaybackControllerTests: XCTestCase {
         defer { controller.stop() }
         controller.toggleSpeech(itemId: "warm-up", title: "Warm-up", content: "warm-up", subtitle: nil, artworkURL: nil)
         try await generator.waitForRequestCount(1)
-        generator.complete(request: 0, with: url)
+        try generator.emit()
+        generator.complete()
         let deadline = ContinuousClock.now + .seconds(120)
-        while !controller.canSeek, ContinuousClock.now < deadline {
+        while controller.player.timeControlStatus != .playing, ContinuousClock.now < deadline {
             try await Task.sleep(for: .milliseconds(50))
         }
     }
@@ -393,153 +391,505 @@ final class AudioPlaybackControllerTests: XCTestCase {
     }
 
     @MainActor
-    func testPausedSpeechPreparationLoadsWAVDurationAndEnablesSeek() async throws {
-        let outputURL = try waveURL()
-        defer { try? FileManager.default.removeItem(at: outputURL) }
+    func testPausedSpeechPreparationLoadsAudioWithoutPlayingIt() async throws {
         let generator = TestSpeechAudioGenerator()
         let controller = speechController(store: TestAudioPlaybackPositionStore(), generator: generator)
         defer { controller.stop() }
-        controller.toggleSpeech(itemId: "article", title: "Article", content: "body", subtitle: nil, artworkURL: nil)
+        listen(controller)
         try await generator.waitForRequestCount(1)
         controller.pause()
-        generator.complete(request: 0, with: outputURL)
+        try generator.emit()
+        generator.complete()
         try await waitUntilCanSeek(controller)
 
         XCTAssertFalse(controller.isPreparingSpeech)
         XCTAssertFalse(controller.isPlaying)
+        XCTAssertFalse(controller.isLoading)
         XCTAssertEqual(controller.duration, 6, accuracy: 0.05)
-        XCTAssertTrue(controller.canSeek)
         XCTAssertEqual(controller.player.rate, 0)
     }
 
     @MainActor
-    func testSpeechPlaybackUsesSeparatePositionNamespaceFromPodcast() async throws {
+    func testFirstSegmentPlaysWhileTheRestIsGenerated() async throws {
+        let session = AVAudioSession.sharedInstance()
+        let previous = (session.category, session.mode, session.categoryOptions)
         let generator = TestSpeechAudioGenerator()
         let controller = speechController(store: TestAudioPlaybackPositionStore(), generator: generator)
-        defer { controller.stop() }
-        controller.toggleSpeech(itemId: "article", title: "Article", content: "body", subtitle: nil, artworkURL: nil)
-
-        let speechEpisode = try XCTUnwrap(controller.episode)
-        let podcastEpisode = AudioEpisode(
-            itemId: "article", url: URL(fileURLWithPath: "/podcast.mp3"), title: "Article", subtitle: nil, artworkURL: nil
-        )
-        XCTAssertEqual(speechEpisode.kind, .speech)
-        XCTAssertNotEqual(speechEpisode.playbackId, podcastEpisode.playbackId)
+        defer {
+            controller.stop()
+            try? session.setCategory(previous.0, mode: previous.1, options: previous.2)
+        }
+        try session.setActive(false)
+        try session.setCategory(.soloAmbient, mode: .default)
+        listen(controller)
+        XCTAssertTrue(controller.isPreparingSpeech)
+        XCTAssertTrue(controller.isGeneratingSpeech)
         try await generator.waitForRequestCount(1)
-        controller.stop()
-        let lateURL = try waveURL()
-        generator.complete(request: 0, with: lateURL)
-        try await waitForScheduledCallbacks()
-        try? FileManager.default.removeItem(at: lateURL)
+
+        try generator.emit()
+        try await waitUntil { controller.position > 0 }
+
+        XCTAssertGreaterThan(controller.position, 0)
+        XCTAssertFalse(controller.isPreparingSpeech)
+        XCTAssertTrue(controller.isGeneratingSpeech)
+        XCTAssertTrue(controller.isPlaying)
+        XCTAssertEqual(controller.duration, 0)
+        XCTAssertFalse(controller.canSeek)
+        XCTAssertEqual(session.category, .playback)
     }
 
     @MainActor
-    func testSpeechSeekPodcastSwitchAndReturnRestoresCachedFileAndProgress() async throws {
-        let speechURL = try waveURL()
-        let podcastURL = try waveURL()
-        defer {
-            try? FileManager.default.removeItem(at: speechURL)
-            try? FileManager.default.removeItem(at: podcastURL)
+    func testPlaybackThatRanOutOfSegmentsContinuesWithTheNextOne() async throws {
+        let generator = TestSpeechAudioGenerator()
+        let controller = speechController(store: TestAudioPlaybackPositionStore(), generator: generator)
+        defer { controller.stop() }
+        listen(controller)
+        try await generator.waitForRequestCount(1)
+        try generator.emit(seconds: 1)
+        try await waitUntil { controller.position >= 1 }
+
+        XCTAssertEqual(controller.position, 1, accuracy: 0.01)
+        try await waitUntil { controller.isLoading }
+        XCTAssertTrue(controller.isLoading)
+        XCTAssertTrue(controller.isPlaying)
+        XCTAssertFalse(controller.hasFailed)
+        XCTAssertEqual(publishedRate(controller), 0)
+
+        try generator.emit(seconds: 6)
+        try await waitUntil { controller.position > 1.5 }
+
+        XCTAssertGreaterThan(controller.position, 1.5)
+        XCTAssertFalse(controller.isLoading)
+        XCTAssertEqual(publishedRate(controller), 1)
+    }
+
+    @MainActor
+    func testPausingDuringAWaitKeepsTheNextSegmentPaused() async throws {
+        let generator = TestSpeechAudioGenerator()
+        let controller = speechController(store: TestAudioPlaybackPositionStore(), generator: generator)
+        defer { controller.stop() }
+        listen(controller)
+        try await generator.waitForRequestCount(1)
+        try generator.emit(seconds: 1)
+        try await waitUntil { controller.position >= 1 }
+        controller.pause()
+
+        try generator.emit()
+        try await waitForScheduledCallbacks()
+        XCTAssertFalse(controller.isPlaying)
+        XCTAssertEqual(controller.player.rate, 0)
+        XCTAssertEqual(controller.position, 1, accuracy: 0.01)
+
+        controller.play()
+        try await waitUntil { controller.position > 1.5 }
+        XCTAssertGreaterThan(controller.position, 1.5)
+    }
+
+    @MainActor
+    func testSeekingReachesEverySegmentOfTheFinishedArticle() async throws {
+        let generator = TestSpeechAudioGenerator()
+        let controller = speechController(store: TestAudioPlaybackPositionStore(), generator: generator)
+        defer { controller.stop() }
+        listen(controller)
+        try await generator.waitForRequestCount(1)
+        for _ in 0 ..< 5 {
+            try generator.emit(seconds: 4)
         }
+        generator.complete()
+        try await waitUntilCanSeek(controller)
+        XCTAssertEqual(controller.duration, 20, accuracy: 0.01)
+
+        controller.seek(to: 18)
+        XCTAssertEqual(controller.position, 18, accuracy: 0.01)
+        try await waitUntil { controller.player.timeControlStatus == .playing }
+        XCTAssertGreaterThanOrEqual(controller.player.currentTime().seconds, 2, "The fifth segment starts at 16 seconds")
+        try await waitUntil { controller.position > 18 }
+        XCTAssertGreaterThan(controller.position, 18)
+        XCTAssertLessThan(controller.position, 20)
+
+        controller.seek(to: 5)
+        try await waitUntil { controller.position > 5 }
+        XCTAssertGreaterThan(controller.position, 5)
+        XCTAssertLessThan(controller.position, 8)
+    }
+
+    @MainActor
+    func testFinishedArticleCanBeReplayed() async throws {
         let store = TestAudioPlaybackPositionStore()
         let generator = TestSpeechAudioGenerator()
         let controller = speechController(store: store, generator: generator)
         defer { controller.stop() }
-        let request = (itemId: "article", title: "Article", content: "body")
-        controller.toggleSpeech(itemId: request.itemId, title: request.title, content: request.content, subtitle: nil, artworkURL: nil)
+        listen(controller)
         try await generator.waitForRequestCount(1)
-        generator.complete(request: 0, with: speechURL)
-        try await waitUntilCanSeek(controller)
-        let originalSpeechEpisode = try XCTUnwrap(controller.episode)
-        controller.seek(to: 3)
-        XCTAssertEqual(store.positions[originalSpeechEpisode.playbackId], 3000)
+        try generator.emit(seconds: 1)
+        try generator.emit(seconds: 1)
+        generator.complete()
+        try await waitUntil { controller.canSeek && !controller.isPlaying }
 
-        let podcastEpisode = AudioEpisode(itemId: request.itemId, url: podcastURL, title: request.title, subtitle: nil, artworkURL: nil)
-        controller.start(podcastEpisode, autoplay: false)
-        controller.toggleSpeech(itemId: request.itemId, title: request.title, content: request.content, subtitle: nil, artworkURL: nil)
+        XCTAssertFalse(controller.isPlaying)
+        XCTAssertEqual(controller.position, 0)
+        XCTAssertEqual(try store.positions[XCTUnwrap(controller.episode).playbackId], 0)
+
+        controller.play()
+        try await waitUntil { controller.position > 0 }
+        XCTAssertGreaterThan(controller.position, 0)
+        XCTAssertTrue(controller.isPlaying)
+        XCTAssertEqual(generator.requests.count, 1)
+    }
+
+    @MainActor
+    func testSavedPositionWaitsForTheSegmentThatHoldsIt() async throws {
+        let store = TestAudioPlaybackPositionStore()
+        store.positions[speechPlaybackId()] = 8000
+        let generator = TestSpeechAudioGenerator()
+        let controller = speechController(store: store, generator: generator)
+        defer { controller.stop() }
+        listen(controller)
+        try await generator.waitForRequestCount(1)
+        try generator.emit()
+        XCTAssertTrue(controller.isPreparingSpeech)
+        XCTAssertNil(controller.player.currentItem)
+
+        try generator.emit()
+
+        XCTAssertFalse(controller.isPreparingSpeech)
+        XCTAssertEqual(controller.position, 8, accuracy: 0.01)
+        try await waitUntil { controller.position > 8 }
+        XCTAssertGreaterThan(controller.position, 8)
+        XCTAssertLessThan(controller.position, 10)
+    }
+
+    @MainActor
+    func testSavedPositionBeyondTheFinishedAudioStartsAtTheBeginning() async throws {
+        let store = TestAudioPlaybackPositionStore()
+        store.positions[speechPlaybackId()] = 60000
+        let generator = TestSpeechAudioGenerator()
+        let controller = speechController(store: store, generator: generator)
+        defer { controller.stop() }
+        listen(controller)
+        try await generator.waitForRequestCount(1)
+        try generator.emit()
+        generator.complete()
         try await waitUntilCanSeek(controller)
+
+        XCTAssertLessThan(controller.position, 3)
+        XCTAssertTrue(controller.isPlaying)
+    }
+
+    @MainActor
+    func testPartialFailurePlaysTheAvailableAudioAndRetryContinuesFromThere() async throws {
+        let generator = TestSpeechAudioGenerator()
+        let controller = speechController(store: TestAudioPlaybackPositionStore(), generator: generator)
+        defer { controller.stop() }
+        listen(controller)
+        try await generator.waitForRequestCount(1)
+        let firstFile = try generator.emit(seconds: 2)
+        generator.fail()
+        try await waitUntil { !controller.isGeneratingSpeech }
+        XCTAssertFalse(controller.hasFailed)
+        XCTAssertTrue(controller.isPlaying)
+
+        try await waitUntilFailed(controller)
+        XCTAssertEqual(controller.position, 2, accuracy: 0.01)
+        XCTAssertFalse(controller.isPlaying)
+
+        controller.play()
+        try await generator.waitForRequestCount(2)
+        XCTAssertEqual(generator.requests[1].firstIndex, 1)
+        XCTAssertEqual(generator.requests[1].directory, generator.requests[0].directory)
+        XCTAssertTrue(FileManager.default.fileExists(atPath: firstFile.path))
+        XCTAssertTrue(controller.isPreparingSpeech)
+
+        try generator.emit(request: 1)
+        try await waitUntil { controller.position > 2 }
+        XCTAssertGreaterThan(controller.position, 2)
+        XCTAssertFalse(controller.hasFailed)
+    }
+
+    @MainActor
+    func testRetryCompletesWhenTheRemainingTextHasNoAudio() async throws {
+        let generator = TestSpeechAudioGenerator()
+        let controller = speechController(store: TestAudioPlaybackPositionStore(), generator: generator)
+        defer { controller.stop() }
+        listen(controller)
+        try await generator.waitForRequestCount(1)
+        try generator.emit(seconds: 1)
+        generator.fail()
+        try await waitUntilFailed(controller)
+        controller.play()
+        try await generator.waitForRequestCount(2)
+
+        generator.complete(request: 1)
+        try await waitUntil { !controller.isPreparingSpeech }
+
+        XCTAssertFalse(controller.isPreparingSpeech)
+        XCTAssertFalse(controller.isPlaying)
+        XCTAssertFalse(controller.hasFailed)
+        XCTAssertEqual(controller.position, 0)
+    }
+
+    @MainActor
+    func testSeekingToTheEndFinishesTheArticle() async throws {
+        let generator = TestSpeechAudioGenerator()
+        let controller = speechController(store: TestAudioPlaybackPositionStore(), generator: generator)
+        defer { controller.stop() }
+        listen(controller)
+        try await generator.waitForRequestCount(1)
+        // Longer than waitUntil allows, so the article cannot simply play to its end.
+        try generator.emit(seconds: 60)
+        generator.complete()
+        try await waitUntilCanSeek(controller)
+
+        controller.seek(to: 60)
+        try await waitUntil { !controller.isPlaying }
+
+        XCTAssertFalse(controller.isPlaying)
+        XCTAssertEqual(controller.position, 0)
+    }
+
+    @MainActor
+    func testRetryPreparesAgainWhenTheEmptyDirectoryWasEvicted() async throws {
+        let generator = TestSpeechAudioGenerator()
+        let controller = speechController(store: TestAudioPlaybackPositionStore(), generator: generator)
+        defer { controller.stop() }
+        listen(controller)
+        try await generator.waitForRequestCount(1)
+        generator.fail()
+        try await waitUntilFailed(controller)
+        try FileManager.default.removeItem(at: generator.directories[0])
+
+        controller.play()
+        try await generator.waitForRequestCount(2)
+
+        XCTAssertTrue(FileManager.default.fileExists(atPath: generator.requests[1].directory.path))
+    }
+
+    @MainActor
+    func testFailureBeforePlaybackKeepsTheSavedPositionForRetry() async throws {
+        let store = TestAudioPlaybackPositionStore()
+        store.positions[speechPlaybackId()] = 8000
+        let generator = TestSpeechAudioGenerator()
+        let controller = speechController(store: store, generator: generator)
+        defer { controller.stop() }
+        listen(controller)
+        try await generator.waitForRequestCount(1)
+        try generator.emit()
+        generator.fail()
+        try await waitUntilFailed(controller)
+        XCTAssertTrue(controller.hasFailed)
+        XCTAssertFalse(controller.isPreparingSpeech)
+        XCTAssertFalse(controller.isLoading)
+
+        listen(controller)
+        try await generator.waitForRequestCount(2)
+        XCTAssertEqual(generator.requests[1].firstIndex, 1)
+        try generator.emit(request: 1)
+        try await waitUntil { controller.position > 8 }
+
+        XCTAssertGreaterThan(controller.position, 8)
+        XCTAssertLessThan(controller.position, 10)
+    }
+
+    @MainActor
+    func testWaitingPlaybackIsResolvedWhenGenerationEnds() async throws {
+        for succeeds in [true, false] {
+            let generator = TestSpeechAudioGenerator()
+            let controller = speechController(store: TestAudioPlaybackPositionStore(), generator: generator)
+            defer { controller.stop() }
+            listen(controller)
+            try await generator.waitForRequestCount(1)
+            try generator.emit(seconds: 1)
+            try await waitUntil { controller.position >= 1 }
+            XCTAssertTrue(controller.isPlaying)
+
+            if succeeds { generator.complete() } else { generator.fail() }
+            try await waitUntil { !controller.isPlaying }
+
+            XCTAssertFalse(controller.isPlaying)
+            XCTAssertEqual(controller.hasFailed, !succeeds)
+            XCTAssertEqual(controller.position, succeeds ? 0 : 1, accuracy: 0.01)
+        }
+    }
+
+    @MainActor
+    func testGenerationWithoutAnyAudioFails() async throws {
+        let generator = TestSpeechAudioGenerator()
+        let controller = speechController(store: TestAudioPlaybackPositionStore(), generator: generator)
+        defer { controller.stop() }
+        listen(controller)
+        try await generator.waitForRequestCount(1)
+        generator.complete()
+        try await waitUntilFailed(controller)
+
+        XCTAssertFalse(controller.isPreparingSpeech)
+        XCTAssertFalse(controller.isGeneratingSpeech)
+    }
+
+    @MainActor
+    func testUnplayableSegmentFailsInsteadOfBeingSkipped() async throws {
+        let generator = TestSpeechAudioGenerator()
+        let controller = speechController(store: TestAudioPlaybackPositionStore(), generator: generator)
+        defer { controller.stop() }
+        listen(controller)
+        try await generator.waitForRequestCount(1)
+        try generator.emit(seconds: 2)
+        try generator.emitMissingFile()
+        try generator.emit()
+        try await waitUntilFailed(controller)
+
+        XCTAssertFalse(controller.isPlaying)
+        XCTAssertFalse(controller.isGeneratingSpeech)
+        XCTAssertLessThanOrEqual(controller.position, 2)
+
+        controller.play()
+        try await generator.waitForRequestCount(2)
+        XCTAssertEqual(generator.requests[1].firstIndex, 0)
+        XCTAssertNotEqual(generator.requests[1].directory, generator.requests[0].directory)
+    }
+
+    @MainActor
+    func testListenWhilePreparingClosesThePlayer() async throws {
+        let generator = TestSpeechAudioGenerator()
+        let controller = speechController(store: TestAudioPlaybackPositionStore(), generator: generator)
+        listen(controller)
+        try await generator.waitForRequestCount(1)
+
+        listen(controller)
+        XCTAssertNil(controller.episode)
+
+        try generator.emit()
+        generator.complete()
+        try await waitForScheduledCallbacks()
+        XCTAssertNil(controller.episode)
+        XCTAssertNil(controller.player.currentItem)
+        XCTAssertFalse(controller.isPlaying)
+        XCTAssertEqual(controller.player.rate, 0)
+    }
+
+    @MainActor
+    func testMediaServicesResetDuringSpeechResumesAtThePositionAndSpeed() async throws {
+        let store = TestAudioPlaybackPositionStore()
+        store.positions[speechPlaybackId()] = 8000
+        let generator = TestSpeechAudioGenerator()
+        let controller = speechController(store: store, generator: generator)
+        defer { controller.stop() }
+        controller.setPlaybackSpeed(1.5)
+        listen(controller)
+        try await generator.waitForRequestCount(1)
+        try generator.emit()
+        try generator.emit()
+        generator.complete()
+        try await waitUntil { controller.position > 8 }
+        controller.pause()
+        let position = controller.position
+
+        NotificationCenter.default.post(name: AVAudioSession.mediaServicesWereResetNotification, object: nil)
+        try await waitUntilFailed(controller)
+        controller.play()
+        try await waitUntil { controller.player.rate == 1.5 }
+
+        XCTAssertEqual(controller.player.rate, 1.5, accuracy: 0.01)
+        XCTAssertEqual(controller.position, position, accuracy: 0.5)
+        XCTAssertEqual(generator.requests.count, 1)
+    }
+
+    @MainActor
+    func testFinishedPodcastCanBeReplayedAfterSpeech() async throws {
+        let podcastURL = try waveURL(seconds: 1)
+        defer { try? FileManager.default.removeItem(at: podcastURL) }
+        let generator = TestSpeechAudioGenerator()
+        let controller = speechController(store: TestAudioPlaybackPositionStore(), generator: generator)
+        defer { controller.stop() }
+        listen(controller)
+        try await generator.waitForRequestCount(1)
+        try generator.emit()
+        controller.start(AudioEpisode(itemId: "podcast", url: podcastURL, title: "Podcast", subtitle: nil, artworkURL: nil))
+        try await waitUntilCanSeek(controller)
+        try await waitUntil { !controller.isPlaying }
+        XCTAssertEqual(controller.position, 0)
+
+        controller.play()
+        try await waitUntil { controller.player.currentTime().seconds > 0.2 }
+        XCTAssertGreaterThan(controller.player.currentTime().seconds, 0.2)
+    }
+
+    @MainActor
+    func testPodcastReplacingUnfinishedSpeechSavesThePositionAndDeletesTheAudio() async throws {
+        let podcastURL = try waveURL()
+        defer { try? FileManager.default.removeItem(at: podcastURL) }
+        let store = TestAudioPlaybackPositionStore()
+        store.positions[speechPlaybackId()] = 8000
+        let generator = TestSpeechAudioGenerator()
+        let controller = speechController(store: store, generator: generator)
+        defer { controller.stop() }
+        listen(controller)
+        try await generator.waitForRequestCount(1)
+        try generator.emit()
+        try generator.emit()
+        try await waitUntil { controller.position > 8 }
+        // The published position only follows the player once a second.
+        try await waitUntil { controller.player.currentTime().seconds.truncatingRemainder(dividingBy: 1) > 0.5 }
+        let heard = 6 + controller.player.currentTime().seconds
+
+        controller.start(
+            AudioEpisode(itemId: "article", url: podcastURL, title: "Article", subtitle: nil, artworkURL: nil), autoplay: false
+        )
+
+        XCTAssertGreaterThanOrEqual(try XCTUnwrap(store.positions[speechPlaybackId()]), Int64(heard * 1000) - 1)
+        XCTAssertFalse(FileManager.default.fileExists(atPath: generator.directories[0].path))
+        XCTAssertFalse(controller.isGeneratingSpeech)
+        try await waitUntilCanSeek(controller)
+    }
+
+    @MainActor
+    func testSpeechSeekPodcastSwitchAndReturnRestoresCachedAudioAndProgress() async throws {
+        let podcastURL = try waveURL()
+        defer { try? FileManager.default.removeItem(at: podcastURL) }
+        let store = TestAudioPlaybackPositionStore()
+        let generator = TestSpeechAudioGenerator()
+        let controller = speechController(store: store, generator: generator)
+        defer { controller.stop() }
+        listen(controller)
+        try await generator.waitForRequestCount(1)
+        try generator.emit()
+        generator.complete()
+        try await waitUntilCanSeek(controller)
+        controller.seek(to: 3)
+        XCTAssertEqual(store.positions[speechPlaybackId()], 3000)
+
+        let podcastEpisode = AudioEpisode(itemId: "article", url: podcastURL, title: "Article", subtitle: nil, artworkURL: nil)
+        XCTAssertNotEqual(controller.episode?.playbackId, podcastEpisode.playbackId)
+        controller.start(podcastEpisode, autoplay: false)
+        listen(controller)
 
         XCTAssertEqual(generator.requests.count, 1)
-        XCTAssertEqual(controller.episode?.url, originalSpeechEpisode.url)
+        XCTAssertEqual(controller.episode?.playbackId, speechPlaybackId())
         XCTAssertEqual(controller.position, 3, accuracy: 0.05)
-        XCTAssertNotEqual(controller.episode?.playbackId, podcastEpisode.playbackId)
+        XCTAssertTrue(controller.isPlaying)
+        XCTAssertTrue(controller.canSeek)
+        try await waitUntil { controller.position > 3 }
+        XCTAssertGreaterThan(controller.position, 3)
     }
 
     @MainActor
     func testLateSpeechResultAfterReplacementCannotReplaceNextSource() async throws {
-        let outputURL = try waveURL()
         let replacementURL = try waveURL()
-        defer {
-            try? FileManager.default.removeItem(at: outputURL)
-            try? FileManager.default.removeItem(at: replacementURL)
-        }
+        defer { try? FileManager.default.removeItem(at: replacementURL) }
         let generator = TestSpeechAudioGenerator()
         let controller = speechController(store: TestAudioPlaybackPositionStore(), generator: generator)
         defer { controller.stop() }
-        controller.toggleSpeech(itemId: "first", title: "First", content: "body", subtitle: nil, artworkURL: nil)
+        listen(controller)
         try await generator.waitForRequestCount(1)
         let replacement = AudioEpisode(itemId: "replacement", url: replacementURL, title: "Replacement", subtitle: nil, artworkURL: nil)
         controller.start(replacement, autoplay: false)
-        generator.complete(request: 0, with: outputURL)
+        try generator.emit()
+        generator.complete()
         try await waitForScheduledCallbacks()
+        try await waitUntilCanSeek(controller)
 
         XCTAssertEqual(controller.episode, replacement)
         XCTAssertEqual((controller.player.currentItem?.asset as? AVURLAsset)?.url, replacementURL)
         XCTAssertFalse(controller.isPreparingSpeech)
-    }
-
-    @MainActor
-    func testFailedSpeechGenerationCanBeRetried() async throws {
-        let outputURL = try waveURL()
-        defer { try? FileManager.default.removeItem(at: outputURL) }
-        let generator = TestSpeechAudioGenerator()
-        let controller = speechController(store: TestAudioPlaybackPositionStore(), generator: generator)
-        defer { controller.stop() }
-        controller.toggleSpeech(itemId: "article", title: "Article", content: "body", subtitle: nil, artworkURL: nil)
-        try await generator.waitForRequestCount(1)
-        generator.fail(request: 0)
-        try await waitUntil { controller.hasFailed }
-        XCTAssertTrue(controller.hasFailed)
-
-        controller.play()
-        try await generator.waitForRequestCount(2)
-        generator.complete(request: 1, with: outputURL)
-        try await waitUntilCanSeek(controller)
-
-        XCTAssertEqual(generator.requests.count, 2)
-        XCTAssertFalse(controller.hasFailed)
-        XCTAssertEqual(controller.episode?.kind, .speech)
-    }
-
-    @MainActor
-    func testChangedSpeechContentGeneratesNewCachedAudio() async throws {
-        let firstURL = try waveURL()
-        let secondURL = try waveURL()
-        defer {
-            try? FileManager.default.removeItem(at: firstURL)
-            try? FileManager.default.removeItem(at: secondURL)
-        }
-        let generator = TestSpeechAudioGenerator()
-        let controller = speechController(store: TestAudioPlaybackPositionStore(), generator: generator)
-        defer { controller.stop() }
-        controller.toggleSpeech(itemId: "article", title: "Article", content: "first body", subtitle: nil, artworkURL: nil)
-        try await generator.waitForRequestCount(1)
-        generator.complete(request: 0, with: firstURL)
-        try await waitUntilCanSeek(controller)
-        let firstPlaybackId = controller.episode?.playbackId
-
-        controller.toggleSpeech(itemId: "article", title: "Article", content: "changed body", subtitle: nil, artworkURL: nil)
-        try await generator.waitForRequestCount(2)
-        let changedContentPlaybackId = SpeechPlaybackRequest(
-            itemId: "article", title: "Article", content: "changed body", subtitle: nil, artworkURL: nil
-        ).episode.playbackId
-        XCTAssertNotEqual(controller.episode?.playbackId, firstPlaybackId)
-        XCTAssertEqual(controller.episode?.playbackId, changedContentPlaybackId)
-        generator.complete(request: 1, with: secondURL)
-        try await waitUntilCanSeek(controller)
-
-        XCTAssertEqual(generator.requests.count, 2)
-        XCTAssertEqual(controller.episode?.url, secondURL)
     }
 
     @MainActor
@@ -580,56 +930,49 @@ final class AudioPlaybackControllerTests: XCTestCase {
     }
 
     @MainActor
-    func testLanguageHintIsForwardedAndChangingItReplacesNarration() async throws {
-        let firstURL = try waveURL()
-        let secondURL = try waveURL()
-        defer {
-            try? FileManager.default.removeItem(at: firstURL)
-            try? FileManager.default.removeItem(at: secondURL)
-        }
+    func testChangedLanguageOrContentReplacesTheNarration() async throws {
         let generator = TestSpeechAudioGenerator()
         let controller = speechController(store: TestAudioPlaybackPositionStore(), generator: generator)
         defer { controller.stop() }
-        controller.toggleSpeech(
-            itemId: "article", title: "Article", content: "body", subtitle: nil,
-            artworkURL: nil, languageTag: "it-IT"
-        )
+        listen(controller, languageTag: "it-IT")
         try await generator.waitForRequestCount(1)
-        generator.complete(request: 0, with: firstURL)
-        await waitUntilSpeechFileIsInstalled(firstURL, in: controller)
-        XCTAssertEqual(controller.episode?.url, firstURL)
-        let originalId = controller.episode?.playbackId
+        try generator.emit()
+        generator.complete()
+        try await waitUntilCanSeek(controller)
+        var playbackIds = [controller.episode?.playbackId]
 
-        controller.toggleSpeech(
-            itemId: "article", title: "Article", content: "body", subtitle: nil,
-            artworkURL: nil, languageTag: "en-US"
-        )
-        try await generator.waitForRequestCount(2)
-        generator.complete(request: 1, with: secondURL)
-        await waitUntilSpeechFileIsInstalled(secondURL, in: controller)
-        XCTAssertEqual(controller.episode?.url, secondURL)
-        XCTAssertEqual(generator.languageTags, ["it-IT", "en-US"])
-        XCTAssertNotEqual(controller.episode?.playbackId, originalId)
-        XCTAssertFalse(FileManager.default.fileExists(atPath: firstURL.path))
+        for (content, languageTag) in [("body", "en-US"), ("changed body", "en-US")] {
+            listen(controller, content: content, languageTag: languageTag)
+            let request = playbackIds.count
+            try await generator.waitForRequestCount(request + 1)
+            XCTAssertFalse(playbackIds.contains(controller.episode?.playbackId))
+            XCTAssertEqual(generator.requests[request].languageTag, languageTag)
+            XCTAssertEqual(generator.requests[request].texts, [content])
+            XCTAssertFalse(FileManager.default.fileExists(atPath: generator.directories[request - 1].path))
+            playbackIds.append(controller.episode?.playbackId)
+        }
+        XCTAssertEqual(generator.requests[0].languageTag, "it-IT")
+        try generator.emit(request: 1)
+        XCTAssertTrue(controller.isPreparingSpeech, "A late segment of a replaced narration must not play")
         XCTAssertFalse(controller.isSpeechFor(itemId: "article", title: "Article", content: "body", languageTag: "it-IT"))
     }
 
     @MainActor
-    func testLateSpeechResultAfterCloseDoesNotAutoplay() async throws {
-        let outputURL = try waveURL()
-        defer { try? FileManager.default.removeItem(at: outputURL) }
-        let generator = TestSpeechAudioGenerator()
-        let controller = speechController(store: TestAudioPlaybackPositionStore(), generator: generator)
-        controller.toggleSpeech(itemId: "article", title: "Article", content: "body", subtitle: nil, artworkURL: nil)
-        try await generator.waitForRequestCount(1)
-        controller.stop()
-        generator.complete(request: 0, with: outputURL)
-        try await waitForScheduledCallbacks()
+    private func listen(_ controller: AudioPlaybackController, content: String = "body", languageTag: String? = nil) {
+        controller.toggleSpeech(
+            itemId: "article", title: "Article", content: content, subtitle: nil, artworkURL: nil, languageTag: languageTag
+        )
+    }
 
-        XCTAssertNil(controller.episode)
-        XCTAssertNil(controller.player.currentItem)
-        XCTAssertFalse(controller.isPlaying)
-        XCTAssertEqual(controller.player.rate, 0)
+    private func speechPlaybackId() -> String {
+        SpeechPlaybackRequest(itemId: "article", title: "Article", content: "body", subtitle: nil, artworkURL: nil)
+            .episode.playbackId
+    }
+
+    @MainActor
+    private func publishedRate(_ controller: AudioPlaybackController) -> Double? {
+        let info = controller.nowPlayingSession.nowPlayingInfoCenter.nowPlayingInfo
+        return (info?[MPNowPlayingInfoPropertyPlaybackRate] as? NSNumber)?.doubleValue
     }
 
     @MainActor
@@ -639,18 +982,6 @@ final class AudioPlaybackControllerTests: XCTestCase {
             speechGenerator: generator,
             speechText: { _, content in [content] }
         )
-    }
-
-    @MainActor
-    private func waitUntilSpeechFileIsInstalled(_ url: URL, in controller: AudioPlaybackController) async {
-        let installed = expectation(description: "Generated speech file is installed in the player")
-        let observer = controller.player.observe(\.currentItem, options: [.initial, .new]) { player, _ in
-            if (player.currentItem?.asset as? AVURLAsset)?.url == url {
-                installed.fulfill()
-            }
-        }
-        defer { observer.invalidate() }
-        await fulfillment(of: [installed], timeout: 5)
     }
 
     @MainActor
@@ -685,9 +1016,9 @@ final class AudioPlaybackControllerTests: XCTestCase {
         }
     }
 
-    private func waveURL() throws -> URL {
+    private func waveURL(seconds: Double = 6) throws -> URL {
         let url = FileManager.default.temporaryDirectory.appendingPathComponent("\(UUID().uuidString).wav")
-        try AudioTestWaveFile.write(to: url)
+        try AudioTestWaveFile.write(to: url, seconds: seconds)
         return url
     }
 

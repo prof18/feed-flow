@@ -12,17 +12,20 @@ final class AudioPlaybackController {
     private(set) var episode: AudioEpisode?
     private(set) var isPlaying = false
     private(set) var isLoading = false
+    /// True until the speech of the article starts to play.
     private(set) var isPreparingSpeech = false
+    /// True until every segment exists. The length of the article is unknown until then.
+    private(set) var isGeneratingSpeech = false
     private(set) var hasFailed = false
     private(set) var position = 0.0
     private(set) var duration = 0.0
     private(set) var selectedPlaybackSpeed = 1.0
     private var isPreparing = false
     var canSeek: Bool {
-        episode != nil && !isPreparingSpeech && !isPreparing && duration > 0 && !hasFailed
+        episode != nil && !isPreparingSpeech && !isGeneratingSpeech && !isPreparing && duration > 0 && !hasFailed
     }
 
-    @ObservationIgnored private(set) var player: AVPlayer
+    @ObservationIgnored private(set) var player: AVQueuePlayer
     @ObservationIgnored private(set) var nowPlayingSession: MPNowPlayingSession
     @ObservationIgnored let positionStore: AudioPlaybackPositionStore
     @ObservationIgnored var wantsPlayback = false
@@ -46,12 +49,16 @@ final class AudioPlaybackController {
     @ObservationIgnored private var speechTask: Task<Void, Never>?
     @ObservationIgnored private var speechGeneration = UUID()
     @ObservationIgnored private var speechRequest: SpeechPlaybackRequest?
-    @ObservationIgnored private var cachedSpeech: AudioEpisode?
-    @ObservationIgnored private var speechFile: URL?
+    @ObservationIgnored private var speechTrack: SpeechTrack?
+    @ObservationIgnored private var speechItems: [QueuedSpeechItem] = []
+    /// The next segment of the track that enters the player's queue.
+    @ObservationIgnored private var nextSpeechSegment = 0
+    /// Where the first queued segment starts, once it is ready.
+    @ObservationIgnored private var speechItemStart = 0.0
 
     init(
         positionStore: AudioPlaybackPositionStore,
-        player: AVPlayer = AVPlayer(),
+        player: AVQueuePlayer = AVQueuePlayer(),
         speechGenerator: SpeechAudioGenerating? = nil,
         speechText: @escaping (String?, String) async throws -> [String] = { _, _ in
             throw SpeechAudioGenerationError.synthesisFailed
@@ -114,9 +121,12 @@ final class AudioPlaybackController {
 
     func start(_ newEpisode: AudioEpisode, autoplay: Bool = true) {
         cancelSpeechPreparation()
-        savePosition()
-        player.pause()
+        pause()
         clearItemObservers()
+        player.removeAllItems()
+        if speechTrack?.isComplete == false {
+            deleteSpeechTrack()
+        }
         artworkTask?.cancel()
         artwork = nil
         episode = newEpisode
@@ -132,6 +142,8 @@ final class AudioPlaybackController {
         hasEnded = false
         let item = AVPlayerItem(url: newEpisode.url)
         item.audioTimePitchAlgorithm = .spectral
+        // A finished podcast stays in the queue, so it can be replayed.
+        player.actionAtItemEnd = .pause
         player.replaceCurrentItem(with: item)
         statusObserver = item.observe(\.status, options: [.initial, .new]) { [weak self, weak item] _, _ in
             Task { @MainActor in
@@ -160,14 +172,17 @@ final class AudioPlaybackController {
             isPlaying = true
             return
         }
-        if hasFailed, episode.kind == .speech,
-           speechFile == nil || !FileManager.default.fileExists(atPath: episode.url.path),
-           let speechRequest {
-            prepareSpeech(speechRequest)
+        if hasFailed {
+            if episode.kind == .speech, let speechRequest {
+                retrySpeech(speechRequest)
+            } else {
+                start(episode)
+            }
             return
         }
-        if hasFailed {
-            start(episode)
+        if hasEnded, episode.kind == .speech {
+            wantsPlayback = true
+            loadSpeechQueue(at: 0)
             return
         }
         do {
@@ -191,7 +206,8 @@ final class AudioPlaybackController {
         guard Self.supportedPlaybackSpeeds.contains(speed) else { return }
         selectedPlaybackSpeed = speed
         player.defaultRate = Float(speed)
-        if wantsPlayback, !isPreparing, !hasFailed, player.currentItem?.status == .readyToPlay {
+        let isSpeechSeeking = episode?.kind == .speech && isSeeking
+        if wantsPlayback, !isPreparing, !isSpeechSeeking, !hasFailed, player.currentItem?.status == .readyToPlay {
             player.rate = Float(speed)
         }
         updateNowPlaying()
@@ -201,8 +217,8 @@ final class AudioPlaybackController {
         wantsPlayback = false
         resumeAfterInterruption = false
         player.pause()
-        if !isPreparing, !isSeeking, !hasEnded, player.currentItem?.status == .readyToPlay {
-            position = AudioPlaybackProgress.seconds(player.currentTime().seconds)
+        if !isPreparing, !isSeeking, !hasEnded, let playerPosition {
+            position = playerPosition
         }
         isPlaying = false
         isLoading = isPreparingSpeech
@@ -214,7 +230,7 @@ final class AudioPlaybackController {
         cancelSpeechPreparation()
         pause()
         clearItemObservers()
-        player.replaceCurrentItem(with: nil)
+        player.removeAllItems()
         artworkTask?.cancel()
         artwork = nil
         episode = nil
@@ -224,13 +240,18 @@ final class AudioPlaybackController {
         nowPlayingSession.nowPlayingInfoCenter.nowPlayingInfo = nil
         updateRemoteCommandAvailability()
         try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
-        clearSpeechFile()
+        deleteSpeechTrack()
         speechRequest = nil
     }
 
     func seek(to value: Double) {
         guard canSeek else { return }
         let target = AudioPlaybackProgress.seekPosition(value, duration: duration)
+        if episode?.kind == .speech {
+            loadSpeechQueue(at: target)
+            savePosition()
+            return
+        }
         hasEnded = false
         isSeeking = true
         let requestID = UUID()
@@ -260,6 +281,7 @@ final class AudioPlaybackController {
     }
 
     func failPlayback() {
+        cancelSpeechPreparation()
         pause()
         hasFailed = true
         updateNowPlaying()
@@ -278,9 +300,9 @@ final class AudioPlaybackController {
         isSeeking = false
         seekID = UUID()
         clearItemObservers()
-        player.replaceCurrentItem(with: nil)
+        player.removeAllItems()
         removePlayerObservers()
-        player = AVPlayer()
+        player = AVQueuePlayer()
         nowPlayingSession.nowPlayingInfoCenter.nowPlayingInfo = nil
         nowPlayingSession = MPNowPlayingSession(players: [player])
         reconfigureRemoteCommands()
@@ -318,12 +340,8 @@ final class AudioPlaybackController {
         ) { [weak self] _ in
             Task { @MainActor in
                 guard let self, self.player.currentItem === item else { return }
-                self.pause()
-                self.hasEnded = true
-                self.position = 0
+                self.finishPlayback()
                 self.player.seek(to: .zero)
-                self.savePosition()
-                self.updateNowPlaying()
             }
         })
         itemObservers.append(center.addObserver(
@@ -336,7 +354,16 @@ final class AudioPlaybackController {
         })
     }
 
+    private func finishPlayback() {
+        pause()
+        hasEnded = true
+        position = 0
+        savePosition()
+        updateNowPlaying()
+    }
+
     private func clearItemObservers() {
+        speechItems.removeAll()
         statusObserver = nil
         durationObserver = nil
         itemObservers.forEach(NotificationCenter.default.removeObserver)
@@ -344,14 +371,24 @@ final class AudioPlaybackController {
     }
 
     private func updateProgress() {
-        guard !isPreparingSpeech, !isPreparing, !isSeeking, !hasEnded,
-              let item = player.currentItem, item.status == .readyToPlay else { return }
-        position = AudioPlaybackProgress.seconds(player.currentTime().seconds)
-        duration = AudioPlaybackProgress.seconds(item.duration.seconds)
+        guard !isPreparingSpeech, !isPreparing, !isSeeking, !hasEnded, let playerPosition else { return }
+        position = playerPosition
+        if episode?.kind != .speech, let item = player.currentItem {
+            duration = AudioPlaybackProgress.seconds(item.duration.seconds)
+        }
         if abs(position - lastSavedAt) >= 5 {
             savePosition()
         }
         updateNowPlaying()
+    }
+
+    /// The position in the whole episode, or nil while the player has no audio that is ready.
+    private var playerPosition: Double? {
+        guard let item = player.currentItem, item.status == .readyToPlay else { return nil }
+        let itemPosition = AudioPlaybackProgress.seconds(player.currentTime().seconds)
+        guard episode?.kind == .speech else { return itemPosition }
+        guard let speechTrack, let queued = speechItems.first(where: { $0.item === item }) else { return nil }
+        return speechTrack.start(of: queued.segment) + itemPosition
     }
 
     private func updatePlaybackState() {
@@ -364,7 +401,12 @@ final class AudioPlaybackController {
     }
 
     private func beginPlaybackIfReady() {
-        guard wantsPlayback, !isPreparing, player.currentItem?.status == .readyToPlay else { return }
+        guard wantsPlayback, !isPreparing else { return }
+        if episode?.kind == .speech {
+            guard !isSeeking, !speechItems.isEmpty else { return }
+        } else {
+            guard player.currentItem?.status == .readyToPlay else { return }
+        }
         player.defaultRate = Float(selectedPlaybackSpeed)
         player.play()
     }
@@ -405,72 +447,234 @@ extension AudioPlaybackController {
             artworkURL: artworkURL,
             languageTag: languageTag
         )
-        if episode?.playbackId == request.episode.playbackId, !hasFailed {
-            togglePlayback()
+        if episode?.playbackId == request.episode.playbackId {
+            if isPreparingSpeech {
+                stop()
+            } else {
+                togglePlayback()
+            }
             return
         }
         speechRequest = request
-        if let cachedSpeech, cachedSpeech.playbackId == request.episode.playbackId,
-           FileManager.default.fileExists(atPath: cachedSpeech.url.path) {
-            start(cachedSpeech)
+        if let speechTrack, speechTrack.playbackId == request.episode.playbackId,
+           speechTrack.isComplete, speechTrack.hasAllFiles {
+            selectSpeech(request)
+            duration = speechTrack.duration
+            loadSpeechQueue(at: position < speechTrack.duration ? position : 0)
         } else {
             prepareSpeech(request)
         }
     }
 
-    private func prepareSpeech(_ request: SpeechPlaybackRequest) {
+    /// Replaces the current episode with the article, without any audio yet.
+    private func selectSpeech(_ request: SpeechPlaybackRequest) {
         cancelSpeechPreparation()
         pause()
         clearItemObservers()
-        player.replaceCurrentItem(with: nil)
+        player.removeAllItems()
         artworkTask?.cancel()
         artwork = nil
         episode = request.episode
         position = Double(max(0, positionStore.position(for: request.episode.playbackId))) / 1_000
+        lastSavedAt = position
         duration = 0
         hasFailed = false
-        isPreparingSpeech = true
-        isPreparing = true
+        hasEnded = false
+        isPreparing = false
+        isSeeking = false
         wantsPlayback = true
         isPlaying = true
         isLoading = true
-        resumeAfterInterruption = false
+        loadArtwork(for: request.episode)
+    }
+
+    private func prepareSpeech(_ request: SpeechPlaybackRequest) {
+        selectSpeech(request)
+        deleteSpeechTrack()
+        isPreparingSpeech = true
+        generateSpeech(request)
         updateNowPlaying()
+    }
+
+    /// Every failure leaves `position` at the point where Retry continues.
+    private func retrySpeech(_ request: SpeechPlaybackRequest) {
+        guard let speechTrack, speechTrack.playbackId == request.episode.playbackId, speechTrack.hasAllFiles else {
+            prepareSpeech(request)
+            return
+        }
+        hasFailed = false
+        wantsPlayback = true
+        isPlaying = true
+        isLoading = true
+        if position < speechTrack.duration {
+            loadSpeechQueue(at: position)
+        } else if speechTrack.isComplete {
+            loadSpeechQueue(at: 0)
+        } else {
+            isPreparingSpeech = true
+        }
+        if !speechTrack.isComplete, !hasFailed {
+            generateSpeech(request)
+        }
+        updateNowPlaying()
+    }
+
+    /// Synthesises every text the track still misses, creating the track first when there is none.
+    private func generateSpeech(_ request: SpeechPlaybackRequest) {
+        isGeneratingSpeech = true
         let generation = speechGeneration
         speechTask = Task { [weak self] in
             guard let self else { return }
-            var output: URL?
-            defer {
-                if let output {
-                    self.deleteSpeechFile(output)
-                }
-            }
             do {
-                let segments = try await self.speechText(request.title, request.content)
-                try Task.checkCancellation()
-                output = try await self.speechGenerator.generate(segments: segments, languageTag: request.languageTag)
-                try Task.checkCancellation()
-                guard self.speechGeneration == generation, let file = output else { return }
-                let autoplay = self.wantsPlayback
-                self.clearSpeechFile()
-                self.speechFile = file
-                var prepared = request.episode
-                prepared = AudioEpisode(
-                    itemId: prepared.itemId, url: file, title: prepared.title,
-                    subtitle: prepared.subtitle, artworkURL: prepared.artworkURL,
-                    kind: .speech, contentKey: prepared.contentKey
-                )
-                self.cachedSpeech = prepared
-                output = nil
-                self.speechTask = nil
-                self.start(prepared, autoplay: autoplay)
+                guard let track = try await self.currentOrNewTrack(for: request, generation: generation) else { return }
+                try await self.speechGenerator.generateSegments(
+                    SpeechGenerationRequest(
+                        texts: track.texts,
+                        languageTag: request.languageTag,
+                        directory: track.directory,
+                        firstIndex: track.nextIndex
+                    )
+                ) { segment in
+                    guard self.speechGeneration == generation else { return }
+                    self.addSpeechSegment(segment)
+                }
+                guard self.speechGeneration == generation else { return }
+                self.finishSpeechGeneration()
             } catch {
                 guard self.speechGeneration == generation else { return }
-                self.speechTask = nil
-                self.isPreparingSpeech = false
-                self.isPreparing = false
-                self.failPlayback()
+                self.isGeneratingSpeech = false
+                if self.isPreparingSpeech {
+                    self.failPlayback()
+                } else {
+                    self.settleSpeechQueue()
+                }
             }
+        }
+    }
+
+    private func currentOrNewTrack(for request: SpeechPlaybackRequest, generation: UUID) async throws -> SpeechTrack? {
+        if let speechTrack {
+            return speechTrack
+        }
+        let texts = try await speechText(request.title, request.content)
+        guard speechGeneration == generation else { return nil }
+        let track = try SpeechTrack(
+            playbackId: request.episode.playbackId,
+            directory: speechGenerator.createOutputDirectory(),
+            texts: texts
+        )
+        speechTrack = track
+        return track
+    }
+
+    private func addSpeechSegment(_ segment: SpeechAudioSegment) {
+        speechTrack?.segments.append(segment)
+        guard let speechTrack else { return }
+        if !isPreparingSpeech {
+            fillSpeechQueue()
+        } else if speechTrack.duration > position {
+            loadSpeechQueue(at: position)
+        }
+    }
+
+    private func finishSpeechGeneration() {
+        guard let speechTrack, !speechTrack.segments.isEmpty else {
+            failPlayback()
+            return
+        }
+        self.speechTrack?.isComplete = true
+        isGeneratingSpeech = false
+        duration = speechTrack.duration
+        // After a retry, every segment may already have been heard.
+        if isPreparingSpeech, nextSpeechSegment < speechTrack.segments.count {
+            loadSpeechQueue(at: 0)
+        } else {
+            isPreparingSpeech = false
+            settleSpeechQueue()
+        }
+        updateNowPlaying()
+    }
+
+    /// Restarts the player's queue at a position of the article.
+    private func loadSpeechQueue(at target: Double) {
+        guard let speechTrack else { return }
+        player.pause()
+        clearItemObservers()
+        player.removeAllItems()
+        player.actionAtItemEnd = .advance
+        isPreparingSpeech = false
+        hasFailed = false
+        hasEnded = false
+        isSeeking = true
+        position = target
+        (nextSpeechSegment, speechItemStart) = speechTrack.locate(target)
+        fillSpeechQueue()
+        if wantsPlayback {
+            play()
+        } else {
+            updatePlaybackState()
+        }
+    }
+
+    /// Keeps a few segments queued, because every queued item can start loading.
+    private func fillSpeechQueue() {
+        guard let speechTrack else { return }
+        let wasEmpty = speechItems.isEmpty
+        while speechItems.count < 3, nextSpeechSegment < speechTrack.segments.count {
+            let queued = QueuedSpeechItem(
+                url: speechTrack.segments[nextSpeechSegment].url, segment: nextSpeechSegment
+            ) { [weak self] queued, event in
+                self?.handle(event, of: queued)
+            }
+            speechItems.append(queued)
+            player.insert(queued.item, after: nil)
+            nextSpeechSegment += 1
+        }
+        if wasEmpty {
+            beginPlaybackIfReady()
+        }
+    }
+
+    private func handle(_ event: QueuedSpeechItem.Event, of queued: QueuedSpeechItem) {
+        // Events can arrive after the queue was replaced, and an ended item leaves the player before its event.
+        guard !hasFailed, let index = speechItems.firstIndex(where: { $0 === queued }), let speechTrack else { return }
+        switch event {
+        case .ready:
+            if index == 0, isSeeking {
+                seekFirstSpeechItem(queued)
+            }
+        case .failed:
+            failPlayback()
+        case .ended:
+            speechItems.remove(at: index)
+            position = max(position, speechTrack.start(of: queued.segment + 1))
+            fillSpeechQueue()
+            settleSpeechQueue()
+        }
+    }
+
+    /// An item accepts a seek with a completion handler only once it is ready.
+    private func seekFirstSpeechItem(_ queued: QueuedSpeechItem) {
+        let start = CMTime(seconds: speechItemStart, preferredTimescale: 600)
+        queued.item.seek(to: start) { [weak self, weak queued] finished in
+            Task { @MainActor in
+                guard let self, let queued, finished, self.speechItems.first === queued else { return }
+                self.isSeeking = false
+                self.beginPlaybackIfReady()
+                self.updateNowPlaying()
+            }
+        }
+    }
+
+    /// Decides what a queue that ran out of segments means. No player event follows the end of generation.
+    private func settleSpeechQueue() {
+        guard speechItems.isEmpty, let speechTrack else { return }
+        if speechTrack.isComplete {
+            finishPlayback()
+        } else if isGeneratingSpeech {
+            updatePlaybackState()
+        } else {
+            failPlayback()
         }
     }
 
@@ -479,21 +683,14 @@ extension AudioPlaybackController {
         speechTask?.cancel()
         speechTask = nil
         isPreparingSpeech = false
+        isGeneratingSpeech = false
     }
 
-    private func clearSpeechFile() {
-        if let speechFile {
-            deleteSpeechFile(speechFile)
+    private func deleteSpeechTrack() {
+        if let speechTrack {
+            try? FileManager.default.removeItem(at: speechTrack.directory)
         }
-        speechFile = nil
-        cachedSpeech = nil
-    }
-
-    private func deleteSpeechFile(_ url: URL) {
-        try? FileManager.default.removeItem(at: url)
-        let parent = url.deletingLastPathComponent()
-        if parent.lastPathComponent.hasPrefix("reader-speech-") {
-            try? FileManager.default.removeItem(at: parent)
-        }
+        speechTrack = nil
+        nextSpeechSegment = 0
     }
 }

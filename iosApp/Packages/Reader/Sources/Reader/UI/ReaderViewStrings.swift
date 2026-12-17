@@ -4,7 +4,7 @@ public struct ReaderViewStrings {
     public let reportArticle: String
     public let ttsListen: String
     public let ttsStop: String
-    public let ttsPreparing: String
+    public let ttsPause: String
     public let share: String
     public let addBookmark: String
     public let removeBookmark: String
@@ -45,7 +45,7 @@ public struct ReaderViewStrings {
         contentUnavailableMessage: String = "",
         ttsListen: String = "",
         ttsStop: String = "",
-        ttsPreparing: String = "",
+        ttsPause: String = "",
         reportArticle: String = "",
         openInBrowser: String = "",
         moreOptions: String = "",
@@ -57,7 +57,7 @@ public struct ReaderViewStrings {
         self.reportArticle = reportArticle
         self.ttsListen = ttsListen
         self.ttsStop = ttsStop
-        self.ttsPreparing = ttsPreparing
+        self.ttsPause = ttsPause
         self.openInBrowser = openInBrowser
         self.moreOptions = moreOptions
         self.share = share

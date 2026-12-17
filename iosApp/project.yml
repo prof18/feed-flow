@@ -494,6 +494,10 @@ targets:
       - path: Source/Audio/AudioSourceKind.swift
       - path: Source/Audio/SpeechPlaybackRequest.swift
       - path: Source/Audio/SpeechAudioGenerating.swift
+      - path: Source/Audio/SpeechAudioSegment.swift
+      - path: Source/Audio/SpeechGenerationRequest.swift
+      - path: Source/Audio/SpeechTrack.swift
+      - path: Source/Audio/QueuedSpeechItem.swift
       - path: Source/Audio/SpeechAudioGenerationError.swift
       - path: Source/Audio/SpeechAudioGenerator.swift
       - path: Source/Audio/SpeechLanguageDetector.swift

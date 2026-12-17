@@ -387,10 +387,9 @@ public struct ReaderView<BottomAccessory: View, TextSettingsModifier: ViewModifi
                         } label: {
                             Label(
                                 speechActionTitle,
-                                systemImage: actions.isSpeechPlaying ? "pause.fill" : "headphones"
+                                systemImage: speechActionIcon
                             )
                         }
-                        .disabled(actions.isPreparingSpeech)
                         .accessibilityIdentifier(ReaderAccessibilityIdentifiers.ttsButton)
                     }
 
@@ -476,10 +475,9 @@ public struct ReaderView<BottomAccessory: View, TextSettingsModifier: ViewModifi
                         } label: {
                             Label(
                                 speechActionTitle,
-                                systemImage: actions.isSpeechPlaying ? "pause.fill" : "headphones"
+                                systemImage: speechActionIcon
                             )
                         }
-                        .disabled(actions.isPreparingSpeech)
                         .accessibilityIdentifier(ReaderAccessibilityIdentifiers.ttsButton)
                     }
 
@@ -532,9 +530,16 @@ public struct ReaderView<BottomAccessory: View, TextSettingsModifier: ViewModifi
 
     private var speechActionTitle: String {
         if actions.isPreparingSpeech {
-            return actions.strings.ttsPreparing
+            return actions.strings.ttsStop
         }
-        return actions.isSpeechPlaying ? actions.strings.ttsStop : actions.strings.ttsListen
+        return actions.isSpeechPlaying ? actions.strings.ttsPause : actions.strings.ttsListen
+    }
+
+    private var speechActionIcon: String {
+        if actions.isPreparingSpeech {
+            return "stop.fill"
+        }
+        return actions.isSpeechPlaying ? "pause.fill" : "headphones"
     }
 
     @ViewBuilder

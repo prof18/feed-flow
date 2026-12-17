@@ -41,6 +41,11 @@ final class TestSpeechSynthesizer: SpeechSynthesizerDriving {
         continuation = nil
     }
 
+    func failCurrent() {
+        continuation?.resume(throwing: SpeechAudioGenerationError.synthesisFailed)
+        continuation = nil
+    }
+
     func sendLate(_ buffer: AVAudioPCMBuffer) {
         try? callback?(buffer)
     }

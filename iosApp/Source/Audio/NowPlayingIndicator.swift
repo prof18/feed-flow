@@ -35,7 +35,7 @@ struct NowPlayingIndicator: View {
                     AudioEpisodeArtwork(url: episode.artworkURL)
 
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(playback.isPlaying ? feedFlowStrings.audioNowPlaying : feedFlowStrings.audioPaused)
+                        Text(statusText)
                             .font(.caption)
                             .foregroundStyle(.secondary)
                             .lineLimit(1)
@@ -53,21 +53,32 @@ struct NowPlayingIndicator: View {
             .accessibilityHint(feedFlowStrings.audioReturnToEpisode)
             .accessibilityIdentifier(AudioPlayerAccessibilityIdentifiers.returnToEpisode)
 
-            Button {
-                playback.togglePlayback()
-            } label: {
-                Image(systemName: playback.isPlaying ? "pause.fill" : "play.fill")
-                    .font(.system(size: 18, weight: .semibold))
-                    .frame(width: 44, height: 44)
-                    .contentShape(Rectangle())
+            if playback.isPreparingSpeech {
+                SpeechPreparationIndicator()
+            } else {
+                Button {
+                    playback.togglePlayback()
+                } label: {
+                    Image(systemName: playback.isPlaying ? "pause.fill" : "play.fill")
+                        .font(.system(size: 18, weight: .semibold))
+                        .frame(width: 44, height: 44)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(playback.isPlaying ? feedFlowStrings.audioPause : feedFlowStrings.audioPlay)
+                .accessibilityIdentifier(playback.isPlaying
+                    ? AudioPlayerAccessibilityIdentifiers.miniPause : AudioPlayerAccessibilityIdentifiers.miniPlay)
             }
-            .buttonStyle(.plain)
-            .accessibilityLabel(playback.isPlaying ? feedFlowStrings.audioPause : feedFlowStrings.audioPlay)
-            .accessibilityIdentifier(playback.isPlaying
-                ? AudioPlayerAccessibilityIdentifiers.miniPause : AudioPlayerAccessibilityIdentifiers.miniPlay)
         }
         .padding(.leading, 10)
         .padding(.trailing, 6)
         .padding(.vertical, 6)
+    }
+
+    private var statusText: String {
+        if playback.isPreparingSpeech {
+            return feedFlowStrings.readerModeTtsPreparing
+        }
+        return playback.isPlaying ? feedFlowStrings.audioNowPlaying : feedFlowStrings.audioPaused
     }
 }

@@ -4,33 +4,76 @@ import XCTest
 @MainActor
 final class SpeechAudioGeneratorTests: XCTestCase {
     private let noDetectedLanguage: @Sendable (String) async -> String? = { _ in nil }
+    private var directories: [URL] = []
 
-    func testSegmentsAreSynthesizedInOrderIntoPlayableAudioFile() async throws {
+    override func tearDown() async throws {
+        directories.forEach { try? FileManager.default.removeItem(at: $0) }
+        try await super.tearDown()
+    }
+
+    func testFirstSegmentIsPlayableWhileTheSecondIsStillSynthesized() async throws {
         let synth = TestSpeechSynthesizer()
-        var testWriter: TestSpeechAudioWriter?
-        let generator = SpeechAudioGenerator(
-            synthesizerFactory: { synth },
-            writerFactory: { url, format in
-                let writer = try TestSpeechAudioWriter(url: url, format: format)
-                testWriter = writer
-                synth.lastOutputPath = url.path
-                return writer
-            },
-            voiceAvailable: { true }, languageDetector: noDetectedLanguage
-        )
-
-        let generation = Task { try await generator.generate(segments: ["first", "second"]) }
+        let generator = SpeechAudioGenerator(synthesizerFactory: { synth }, languageDetector: noDetectedLanguage)
+        let directory = try generator.createOutputDirectory()
+        defer { try? FileManager.default.removeItem(at: directory) }
+        var segments: [SpeechAudioSegment] = []
+        let task = Task {
+            try await generator.generateSegments(request(["first", "second"], in: directory)) { segments.append($0) }
+        }
+        defer { task.cancel() }
         try await synth.waitForCallCount(1)
         try synth.finishCurrent(with: Self.buffer(frames: 8000))
         try await synth.waitForCallCount(2)
-        try synth.finishCurrent(with: Self.buffer(frames: 8000))
-        let url = try await generation.value
 
-        XCTAssertEqual(synth.texts, ["first", "second"])
-        XCTAssertEqual(testWriter?.appendCount, 2)
-        let file = try AVAudioFile(forReading: url)
-        XCTAssertEqual(Double(file.length) / file.processingFormat.sampleRate, 1, accuracy: 0.02)
-        try FileManager.default.removeItem(at: url.deletingLastPathComponent())
+        let segment = try XCTUnwrap(segments.first, "The first segment must arrive before the second one is synthesized")
+        XCTAssertEqual(segments.count, 1)
+        XCTAssertEqual(segment.index, 0)
+        XCTAssertEqual(segment.duration, 0.5, accuracy: 0.001)
+        let file = try AVAudioFile(forReading: segment.url)
+        XCTAssertEqual(Double(file.length) / file.processingFormat.sampleRate, 0.5, accuracy: 0.001)
+    }
+
+    func testFailureKeepsFinishedSegmentsAndRemovesThePartialFile() async throws {
+        let synth = TestSpeechSynthesizer()
+        let generator = SpeechAudioGenerator(synthesizerFactory: { synth }, languageDetector: noDetectedLanguage)
+        let directory = try generator.createOutputDirectory()
+        defer { try? FileManager.default.removeItem(at: directory) }
+        var segments: [SpeechAudioSegment] = []
+        let task = Task {
+            try await generator.generateSegments(request(["first", "second"], in: directory)) { segments.append($0) }
+        }
+        defer { task.cancel() }
+        try await synth.waitForCallCount(1)
+        try synth.finishCurrent(with: Self.buffer(frames: 8000))
+        try await synth.waitForCallCount(2)
+        try synth.send(Self.buffer(frames: 8000))
+        XCTAssertEqual(try files(in: directory).count, 2)
+        synth.failCurrent()
+
+        do {
+            try await task.value
+            XCTFail("Expected the synthesis failure")
+        } catch SpeechAudioGenerationError.synthesisFailed {}
+        XCTAssertEqual(try files(in: directory), segments.map(\.url.lastPathComponent))
+        XCTAssertEqual(segments.count, 1)
+    }
+
+    func testGenerationStartsAtTheRequestedText() async throws {
+        let synth = TestSpeechSynthesizer()
+        let generator = SpeechAudioGenerator(synthesizerFactory: { synth }, languageDetector: noDetectedLanguage)
+        let directory = try generator.createOutputDirectory()
+        defer { try? FileManager.default.removeItem(at: directory) }
+        var segments: [SpeechAudioSegment] = []
+        let task = Task {
+            try await generator.generateSegments(request(["first", "second"], in: directory, firstIndex: 1)) { segments.append($0) }
+        }
+        defer { task.cancel() }
+        try await synth.waitForCallCount(1)
+        try synth.finishCurrent(with: Self.buffer(frames: 8000))
+        try await task.value
+
+        XCTAssertEqual(synth.texts, ["second"])
+        XCTAssertEqual(segments.map(\.index), [1])
     }
 
     func testCancellationStopsSynthesisAndRemovesPartialOutput() async throws {
@@ -43,7 +86,7 @@ final class SpeechAudioGeneratorTests: XCTestCase {
             },
             voiceAvailable: { true }, languageDetector: noDetectedLanguage
         )
-        let task = Task { try await generator.generate(segments: ["one", "two"]) }
+        let task = Task { try await generate(generator, ["one", "two"]) }
         try await synth.waitForCallCount(1)
         try synth.send(Self.buffer(frames: 32))
         task.cancel()
@@ -69,7 +112,7 @@ final class SpeechAudioGeneratorTests: XCTestCase {
             },
             voiceAvailable: { true }, languageDetector: noDetectedLanguage
         )
-        let task = Task { try await generator.generate(segments: ["one"]) }
+        let task = Task { try await generate(generator, ["one"]) }
         try await synth.waitForCallCount(1)
         try synth.send(Self.buffer(frames: 16))
         let appendCountBeforeCancellation = testWriter?.appendCount
@@ -85,7 +128,7 @@ final class SpeechAudioGeneratorTests: XCTestCase {
         let synth = TestSpeechSynthesizer()
         let generator = SpeechAudioGenerator(synthesizerFactory: { synth }, voiceAvailable: { false }, languageDetector: noDetectedLanguage)
         do {
-            _ = try await generator.generate(segments: ["hello"])
+            _ = try await generate(generator, ["hello"])
             XCTFail("Expected voice failure")
         } catch SpeechAudioGenerationError.voiceUnavailable {
             XCTAssertTrue(synth.texts.isEmpty)
@@ -97,13 +140,12 @@ final class SpeechAudioGeneratorTests: XCTestCase {
     func testDefaultAvailabilityUsesTheSynthesizersImplicitVoice() async throws {
         let synth = TestSpeechSynthesizer()
         let generator = SpeechAudioGenerator(synthesizerFactory: { synth }, languageDetector: noDetectedLanguage)
-        let task = Task { try await generator.generate(segments: ["hello"]) }
+        let task = Task { try await generate(generator, ["hello"]) }
         try await synth.waitForCallCount(1)
         try synth.finishCurrent(with: Self.buffer(frames: 8000))
-        let url = try await task.value
+        _ = try await task.value
 
         XCTAssertEqual(synth.texts, ["hello"])
-        try FileManager.default.removeItem(at: url.deletingLastPathComponent())
     }
 
     func testProvidedLanguageIsPreparedOnceAndBypassesDetection() async throws {
@@ -113,18 +155,17 @@ final class SpeechAudioGeneratorTests: XCTestCase {
             synthesizerFactory: { synth },
             languageDetector: { sample in await detector.detect(sample) }
         )
-        let task = Task { try await generator.generate(segments: ["Ciao", "come stai"], languageTag: "it") }
+        let task = Task { try await generate(generator, ["Ciao", "come stai"], languageTag: "it") }
         try await synth.waitForCallCount(1)
         try synth.finishCurrent(with: Self.buffer(frames: 8000))
         try await synth.waitForCallCount(2)
         try synth.finishCurrent(with: Self.buffer(frames: 8000))
-        let url = try await task.value
+        _ = try await task.value
 
         XCTAssertEqual(synth.preparedLanguages.count, 1)
         XCTAssertEqual(try XCTUnwrap(synth.preparedLanguages.first), "it")
         let detectedSamples = await detector.samples
         XCTAssertTrue(detectedSamples.isEmpty)
-        try FileManager.default.removeItem(at: url.deletingLastPathComponent())
     }
 
     func testLanguageDetectionRunsOnceWhenNoHintIsProvided() async throws {
@@ -134,23 +175,21 @@ final class SpeechAudioGeneratorTests: XCTestCase {
             synthesizerFactory: { synth },
             languageDetector: { sample in await detector.detect(sample) }
         )
-        let task = Task { try await generator.generate(segments: ["Buongiorno", "Benvenuti"]) }
+        let task = Task { try await generate(generator, ["Buongiorno", "Benvenuti"]) }
         try await synth.waitForCallCount(1)
         try synth.finishCurrent(with: Self.buffer(frames: 8000))
         try await synth.waitForCallCount(2)
         try synth.finishCurrent(with: Self.buffer(frames: 8000))
-        let url = try await task.value
+        _ = try await task.value
 
         XCTAssertEqual(synth.preparedLanguages.count, 1)
         XCTAssertEqual(try XCTUnwrap(synth.preparedLanguages.first), "it")
         let detectedSamples = await detector.samples
         XCTAssertEqual(detectedSamples.count, 1)
         XCTAssertTrue(detectedSamples[0].contains("Buongiorno"))
-        try FileManager.default.removeItem(at: url.deletingLastPathComponent())
     }
 
     func testMissingKnownVoiceFailsAndRemovesTemporaryOutput() async {
-        let directoriesBefore = speechTemporaryDirectories()
         let synth = TestSpeechSynthesizer()
         synth.preparationError = SpeechAudioGenerationError.voiceUnavailable
         let generator = SpeechAudioGenerator(
@@ -159,11 +198,11 @@ final class SpeechAudioGeneratorTests: XCTestCase {
         )
 
         do {
-            _ = try await generator.generate(segments: ["hello"], languageTag: "it")
+            _ = try await generate(generator, ["hello"], languageTag: "it")
             XCTFail("Expected voice failure")
         } catch SpeechAudioGenerationError.voiceUnavailable {
             XCTAssertTrue(synth.texts.isEmpty)
-            XCTAssertEqual(speechTemporaryDirectories(), directoriesBefore)
+            XCTAssertEqual(try files(in: XCTUnwrap(directories.last)), [])
         } catch {
             XCTFail("Unexpected error: \(error)")
         }
@@ -171,7 +210,6 @@ final class SpeechAudioGeneratorTests: XCTestCase {
 
     func testCancellationDuringVoiceAvailabilityCreatesNoSynthesizerOrAudioOutput() async throws {
         let gate = AsyncVoiceAvailabilityGate()
-        let directoriesBefore = speechTemporaryDirectories()
         let synth = TestSpeechSynthesizer()
         var synthesizerFactoryCalls = 0
         var writerFactoryCalls = 0
@@ -188,7 +226,7 @@ final class SpeechAudioGeneratorTests: XCTestCase {
         )
         defer { gate.resume(true) }
 
-        let task = Task { try await generator.generate(segments: ["cancelled"]) }
+        let task = Task { try await generate(generator, ["cancelled"]) }
         try await waitUntilVoiceAvailabilityIsWaiting(gate)
         task.cancel()
         gate.resume(true)
@@ -201,7 +239,7 @@ final class SpeechAudioGeneratorTests: XCTestCase {
             XCTAssertTrue(synth.texts.isEmpty)
         }
 
-        XCTAssertEqual(speechTemporaryDirectories(), directoriesBefore)
+        XCTAssertEqual(try files(in: XCTUnwrap(directories.last)), [])
     }
 
     func testLateVoiceAvailabilityFromOldGenerationCannotStopNewSynthesizer() async throws {
@@ -213,10 +251,10 @@ final class SpeechAudioGeneratorTests: XCTestCase {
         )
         defer { availability.resumeFirstCall(true) }
 
-        let oldTask = Task { try await generator.generate(segments: ["old generation"]) }
+        let oldTask = Task { try await generate(generator, ["old generation"]) }
         try await waitUntilVoiceAvailabilityIsWaiting(availability.gate)
 
-        let newTask = Task { try await generator.generate(segments: ["new generation"]) }
+        let newTask = Task { try await generate(generator, ["new generation"]) }
         try await synth.waitForCallCount(1)
         availability.resumeFirstCall(true)
 
@@ -229,10 +267,9 @@ final class SpeechAudioGeneratorTests: XCTestCase {
         }
 
         try synth.finishCurrent(with: Self.buffer(frames: 8000))
-        let outputURL = try await newTask.value
+        _ = try await newTask.value
         XCTAssertEqual(synth.texts, ["new generation"])
         XCTAssertFalse(synth.stopped)
-        try FileManager.default.removeItem(at: outputURL.deletingLastPathComponent())
     }
 
     private func waitUntilVoiceAvailabilityIsWaiting(_ gate: AsyncVoiceAvailabilityGate) async throws {
@@ -245,12 +282,7 @@ final class SpeechAudioGeneratorTests: XCTestCase {
         throw SpeechAudioGenerationError.timedOut
     }
 
-    private func speechTemporaryDirectories() -> Set<String> {
-        let names = (try? FileManager.default.contentsOfDirectory(atPath: NSTemporaryDirectory())) ?? []
-        return Set(names.filter { $0.hasPrefix("reader-speech-") })
-    }
-
-    func testStartupCleanupRemovesOwnedOrphansAndPreservesCachedOutputOnLaterGeneration() async throws {
+    func testStartupCleanupRemovesOwnedOrphansAndPreservesLaterOutput() throws {
         let temporary = FileManager.default.temporaryDirectory
         let orphan = temporary.appendingPathComponent("reader-speech-\(UUID().uuidString)", isDirectory: true)
         let unrelated = temporary.appendingPathComponent("unrelated-speech-\(UUID().uuidString)", isDirectory: true)
@@ -261,23 +293,52 @@ final class SpeechAudioGeneratorTests: XCTestCase {
             try? FileManager.default.removeItem(at: orphan)
             try? FileManager.default.removeItem(at: unrelated)
         }
-        let synth = TestSpeechSynthesizer()
-        let generator = SpeechAudioGenerator(synthesizerFactory: { synth }, voiceAvailable: { true }, languageDetector: noDetectedLanguage)
-        let first = Task { try await generator.generate(segments: ["first"]) }
-        try await synth.waitForCallCount(1)
+        let generator = SpeechAudioGenerator(synthesizerFactory: { TestSpeechSynthesizer() })
+
+        let first = try generator.createOutputDirectory()
+        defer { try? FileManager.default.removeItem(at: first) }
         XCTAssertFalse(FileManager.default.fileExists(atPath: orphan.path))
         XCTAssertTrue(FileManager.default.fileExists(atPath: unrelated.path))
-        try synth.finishCurrent(with: Self.buffer(frames: 8000))
-        let firstURL = try await first.value
-        defer { try? FileManager.default.removeItem(at: firstURL.deletingLastPathComponent()) }
 
-        let second = Task { try await generator.generate(segments: ["second"]) }
-        try await synth.waitForCallCount(2)
-        XCTAssertTrue(FileManager.default.fileExists(atPath: firstURL.path))
-        try synth.finishCurrent(with: Self.buffer(frames: 8000))
-        let secondURL = try await second.value
-        defer { try? FileManager.default.removeItem(at: secondURL.deletingLastPathComponent()) }
-        XCTAssertTrue(FileManager.default.fileExists(atPath: firstURL.path))
+        let second = try generator.createOutputDirectory()
+        defer { try? FileManager.default.removeItem(at: second) }
+        XCTAssertTrue(FileManager.default.fileExists(atPath: first.path))
+    }
+
+    func testRetryWritesToItsOwnFileSoALateCleanupCannotDeleteIt() async throws {
+        let synth = TestSpeechSynthesizer()
+        let generator = SpeechAudioGenerator(synthesizerFactory: { synth }, languageDetector: noDetectedLanguage)
+        let directory = try generator.createOutputDirectory()
+        directories.append(directory)
+        var urls: Set<URL> = []
+        for attempt in 1 ... 2 {
+            let task = Task { try await generator.generateSegments(request(["first"], in: directory)) { urls.insert($0.url) } }
+            try await synth.waitForCallCount(attempt)
+            try synth.finishCurrent(with: Self.buffer(frames: 8000))
+            try await task.value
+        }
+
+        XCTAssertEqual(urls.count, 2)
+    }
+
+    private func generate(
+        _ generator: SpeechAudioGenerator, _ texts: [String], languageTag: String? = nil
+    ) async throws -> [SpeechAudioSegment] {
+        let directory = try generator.createOutputDirectory()
+        directories.append(directory)
+        var segments: [SpeechAudioSegment] = []
+        try await generator.generateSegments(request(texts, in: directory, languageTag: languageTag)) { segments.append($0) }
+        return segments
+    }
+
+    private func request(
+        _ texts: [String], in directory: URL, languageTag: String? = nil, firstIndex: Int = 0
+    ) -> SpeechGenerationRequest {
+        SpeechGenerationRequest(texts: texts, languageTag: languageTag, directory: directory, firstIndex: firstIndex)
+    }
+
+    private func files(in directory: URL) throws -> [String] {
+        try FileManager.default.contentsOfDirectory(atPath: directory.path).sorted()
     }
 
     private static func buffer(frames: AVAudioFrameCount) throws -> AVAudioPCMBuffer {

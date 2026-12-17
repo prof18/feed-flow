@@ -95,10 +95,12 @@ extension AudioPlaybackController {
 
     func updateNowPlaying() {
         guard let episode else { return }
+        // A speech queue that waits for its next segment keeps its rate, but the clock must stop.
+        let isClockRunning = episode.kind != .speech || player.timeControlStatus == .playing
         var info: [String: Any] = [
             MPMediaItemPropertyTitle: episode.title,
             MPNowPlayingInfoPropertyElapsedPlaybackTime: position,
-            MPNowPlayingInfoPropertyPlaybackRate: Double(player.rate),
+            MPNowPlayingInfoPropertyPlaybackRate: isClockRunning ? Double(player.rate) : 0,
             MPNowPlayingInfoPropertyDefaultPlaybackRate: selectedPlaybackSpeed,
             MPNowPlayingInfoPropertyMediaType: MPNowPlayingInfoMediaType.audio.rawValue
         ]

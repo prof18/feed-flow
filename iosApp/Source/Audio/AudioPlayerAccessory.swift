@@ -43,7 +43,7 @@ struct AudioPlayerAccessory: View {
             header(episode: episode)
             if expanded {
                 expandedControls(episode: episode)
-            } else {
+            } else if hasKnownDuration(episode) {
                 GeometryReader { geometry in
                     Capsule().fill(.secondary.opacity(0.18)).overlay(alignment: .leading) {
                         Capsule().fill(Color.accentColor)
@@ -88,24 +88,25 @@ struct AudioPlayerAccessory: View {
             .accessibilityIdentifier(onOpenEpisode != nil
                 ? AudioPlayerAccessibilityIdentifiers.dockReturnToEpisode : AudioPlayerAccessibilityIdentifiers.expand)
 
-            Button { playback.togglePlayback() } label: {
-                ZStack {
-                    if playback.isLoading {
-                        ProgressView().accessibilityLabel(feedFlowStrings.audioLoading)
-                    } else {
-                        Image(systemName: playback.isPlaying ? "pause.fill" : "play.fill")
-                            .font(.system(size: 19))
-                    }
-                }.frame(width: 44, height: 44).contentShape(Rectangle())
+            if playback.isPreparingSpeech {
+                SpeechPreparationIndicator()
+            } else {
+                Button { playback.togglePlayback() } label: {
+                    ZStack {
+                        if playback.isLoading {
+                            ProgressView().accessibilityLabel(feedFlowStrings.audioLoading)
+                        } else {
+                            Image(systemName: playback.isPlaying ? "pause.fill" : "play.fill")
+                                .font(.system(size: 19))
+                        }
+                    }.frame(width: 44, height: 44).contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(playback.isPlaying ? feedFlowStrings.audioPause : feedFlowStrings.audioPlay)
+                .accessibilityValue(playback.isLoading ? feedFlowStrings.audioLoading : "")
+                .accessibilityIdentifier(playback.isPlaying
+                    ? AudioPlayerAccessibilityIdentifiers.pause : AudioPlayerAccessibilityIdentifiers.play)
             }
-            .buttonStyle(.plain)
-            .accessibilityLabel(
-                playback.isLoading
-                    ? feedFlowStrings.audioLoading
-                    : playback.isPlaying ? feedFlowStrings.audioPause : feedFlowStrings.audioPlay
-            )
-            .accessibilityIdentifier(playback.isPlaying
-                ? AudioPlayerAccessibilityIdentifiers.pause : AudioPlayerAccessibilityIdentifiers.play)
 
             if episode.kind == .speech, playback.hasFailed {
                 Button(feedFlowStrings.retryButton) { playback.togglePlayback() }
@@ -117,48 +118,55 @@ struct AudioPlayerAccessory: View {
                 Image(systemName: "xmark").font(.system(size: 16)).frame(width: 44, height: 44).contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .accessibilityLabel(feedFlowStrings.audioClosePlayer)
+            .accessibilityLabel(playback.isPreparingSpeech ? feedFlowStrings.cancelButton : feedFlowStrings.audioClosePlayer)
             .accessibilityIdentifier(AudioPlayerAccessibilityIdentifiers.close)
         }
     }
 
     private func expandedControls(episode: AudioEpisode) -> some View {
         VStack(spacing: 0) {
-            Slider(
-                value: Binding(
-                    get: { isScrubbing ? scrubPosition : min(playback.position, max(playback.duration, 1)) },
-                    set: {
-                        scrubPosition = $0
-                        if !isScrubbing {
-                            playback.seek(to: $0)
+            if hasKnownDuration(episode) {
+                Slider(
+                    value: Binding(
+                        get: { isScrubbing ? scrubPosition : min(playback.position, max(playback.duration, 1)) },
+                        set: {
+                            scrubPosition = $0
+                            if !isScrubbing {
+                                playback.seek(to: $0)
+                            }
+                        }
+                    ),
+                    in: 0 ... max(playback.duration, 1),
+                    onEditingChanged: { editing in
+                        if editing {
+                            scrubPosition = playback.position
+                            isScrubbing = true
+                        } else {
+                            playback.seek(to: scrubPosition)
+                            isScrubbing = false
                         }
                     }
-                ),
-                in: 0 ... max(playback.duration, 1),
-                onEditingChanged: { editing in
-                    if editing {
-                        scrubPosition = playback.position
-                        isScrubbing = true
-                    } else {
-                        playback.seek(to: scrubPosition)
-                        isScrubbing = false
+                )
+                .disabled(!playback.canSeek)
+                .accessibilityLabel(feedFlowStrings.audioSeek)
+                .accessibilityIdentifier(AudioPlayerAccessibilityIdentifiers.seek)
+                .padding(.top, 2)
+                    .onDisappear { isScrubbing = false }
+            }
+            if !playback.isPreparingSpeech {
+                HStack {
+                    Text(timeLabel(isScrubbing ? scrubPosition : playback.position))
+                        .accessibilityIdentifier(AudioPlayerAccessibilityIdentifiers.position)
+                    Spacer()
+                    if hasKnownDuration(episode) {
+                        Text(timeLabel(playback.duration))
+                            .accessibilityIdentifier(AudioPlayerAccessibilityIdentifiers.duration)
                     }
                 }
-            )
-            .disabled(!playback.canSeek)
-            .accessibilityLabel(feedFlowStrings.audioSeek)
-            .accessibilityIdentifier(AudioPlayerAccessibilityIdentifiers.seek)
-            .padding(.top, 2)
-            HStack {
-                Text(timeLabel(isScrubbing ? scrubPosition : playback.position))
-                    .accessibilityIdentifier(AudioPlayerAccessibilityIdentifiers.position)
-                Spacer()
-                Text(timeLabel(playback.duration))
-                    .accessibilityIdentifier(AudioPlayerAccessibilityIdentifiers.duration)
+                .font(.caption2.monospacedDigit())
+                .foregroundStyle(.secondary)
+                .padding(.bottom, 5)
             }
-            .font(.caption2.monospacedDigit())
-            .foregroundStyle(.secondary)
-            .padding(.bottom, 5)
             HStack(spacing: 8) {
                 AudioPlaybackSpeedMenu()
                 if episode.kind != .speech {
@@ -175,6 +183,11 @@ struct AudioPlayerAccessory: View {
                 }
             }
         }
+    }
+
+    /// The length of an article is unknown until all of its speech exists.
+    private func hasKnownDuration(_ episode: AudioEpisode) -> Bool {
+        episode.kind != .speech || (!playback.isPreparingSpeech && !playback.isGeneratingSpeech && playback.duration > 0)
     }
 
     private var progress: Double {

@@ -65,7 +65,14 @@ class WebViewContainer: UIView {
                 addSubview(view)
                 applyTopInset(previous: view.scrollView.contentInset.top)
                 webviewSubs.insert(
-                    view.scrollView.observe(\.contentOffset, options: [.new]) { [weak self] scrollView, _ in
+                    view.scrollView.observe(\.contentOffset, options: [.old, .new]) { [weak self] scrollView, change in
+                        // After a resize WebKit scrolls a page resting at the top to 0, which is under the bars.
+                        if let self, let old = change.oldValue, topInset > 0,
+                           old.y <= -topInset, scrollView.contentOffset.y == 0,
+                           !scrollView.isDragging, !scrollView.isDecelerating {
+                            scrollView.contentOffset.y = -topInset
+                            return
+                        }
                         self?.onEvent?(.scrollPositionChanged(scrollView.info))
                         let offset = scrollView.info.contentOffset
                         self?.scrollPosRounded = (offset.y / 40).rounded() * 40

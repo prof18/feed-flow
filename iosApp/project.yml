@@ -567,6 +567,7 @@ targets:
       - package: Firebase
         product: FirebaseCrashlytics
       - package: Nuke
+      - package: Reader
       - package: SwiftDraw
 
   CloudSyncTests:

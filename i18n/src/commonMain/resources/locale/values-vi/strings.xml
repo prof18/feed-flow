@@ -671,4 +671,6 @@
     <string name="menu_quit">Thoát chương trình</string>
     <string name="menu_bring_all_to_front">Đưa tất cả lên trên</string>
     <string name="desktop_add_feeds_button">Thêm nguồn tin</string>
+    <string name="support_tips_unavailable_title">Tiền boa hiện chưa khả dụng</string>
+    <string name="support_tips_unavailable_message">Không thể tải các tùy chọn tiền boa từ App Store. Vui lòng kiểm tra kết nối của bạn rồi thử lại sau.</string>
 </resources>

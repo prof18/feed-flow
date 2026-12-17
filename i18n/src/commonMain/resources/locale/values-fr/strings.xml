@@ -671,4 +671,6 @@
     <string name="menu_quit">Quitter</string>
     <string name="menu_bring_all_to_front">Tout ramener au premier plan</string>
     <string name="desktop_add_feeds_button">Ajouter des flux</string>
+    <string name="support_tips_unavailable_message">Les options de pourboire n\'ont pas pu être chargées depuis l\'App Store. Vérifiez votre connexion et réessayez plus tard.</string>
+    <string name="support_tips_unavailable_title">Les pourboires ne sont pas disponibles pour le moment</string>
 </resources>

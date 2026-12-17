@@ -1,0 +1,36 @@
+appId: com.prof18.feedflow.dev
+---
+# Opt in on an iPad: landscape there fits enough rows to reveal the bug without scrolling.
+- runFlow:
+    when:
+      true: ${typeof LARGE_SCREEN !== 'undefined' && LARGE_SCREEN == 'true'}
+    commands:
+      - launchApp
+      - setOrientation: PORTRAIT
+      - openLink: feedflow://e2e/reset-and-seed?profile=large-content
+      - tapOn:
+          text: "^Open$"
+          optional: true
+      - extendedWaitUntil:
+          visible:
+            id: e2e_seed_complete
+          timeout: 30000
+      - assertVisible: "E2E Large Article 001"
+      - setOrientation: LANDSCAPE_LEFT
+      - assertVisible: "E2E Large Article 001"
+      - assertNotVisible: "Scroll to top"
+      - setOrientation: PORTRAIT
+      - assertVisible: "E2E Large Article 001"
+      - assertNotVisible: "Scroll to top"
+      - scrollUntilVisible:
+          element:
+            text: "E2E Large Article 025"
+          direction: DOWN
+          timeout: 60000
+      - tapOn: "Scroll to top"
+      - extendedWaitUntil:
+          visible: "E2E Large Article 001"
+          timeout: 10000
+      - extendedWaitUntil:
+          notVisible: "Scroll to top"
+          timeout: 10000

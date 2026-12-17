@@ -53,7 +53,6 @@ struct FeedListView: View {
     let onNavigateToNextFeed: () -> Void
     let onMarkAllAsReadClick: () -> Void
     let openDrawer: () -> Void
-    let onScrollPositionChanged: (Bool) -> Void
     let onOpenFeedSettings: (FeedSource) -> Void
     private let coordinateSpaceName = "FeedListViewCoordinateSpace"
     private let viewportVerticalInset: CGFloat = 8
@@ -306,7 +305,6 @@ struct FeedListView: View {
             if index == feedState.count - 15 {
                 requestNewPage()
             }
-            onScrollPositionChanged(index > 3)
         }
     }
 

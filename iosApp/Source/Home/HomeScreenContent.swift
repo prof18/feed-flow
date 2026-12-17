@@ -48,7 +48,6 @@ struct HomeContent: View {
     let viewMenuState: HomeViewMenuState
     let pendingNewArticlesCount: Int
 
-    @State private var showScrollToTop = false
     @State private var keepsLoadingHeaderSpace = false
     @State private var showMarkAllReadDialog = false
     @State private var showClearOldArticlesDialog = false
@@ -108,12 +107,12 @@ struct HomeContent: View {
         }
         // Removing the loading header while scrolled away would shift the whole list,
         // so keep its space until the user is back at the top.
-        .onChange(of: showLoading && showScrollToTop) { _, isLoadingAwayFromTop in
+        .onChange(of: showLoading && indexHolder.isAwayFromTop) { _, isLoadingAwayFromTop in
             if isLoadingAwayFromTop {
                 keepsLoadingHeaderSpace = true
             }
         }
-        .onChange(of: showScrollToTop) { _, isAwayFromTop in
+        .onChange(of: indexHolder.isAwayFromTop) { _, isAwayFromTop in
             if !isAwayFromTop {
                 keepsLoadingHeaderSpace = false
             }
@@ -217,12 +216,6 @@ private extension HomeContent {
             onNavigateToNextFeed: onNavigateToNextFeed,
             onMarkAllAsReadClick: onMarkAllReadClick,
             openDrawer: showDrawer,
-            onScrollPositionChanged: { shouldShow in
-                guard showScrollToTop != shouldShow else { return }
-                withAnimation(.easeInOut(duration: 0.3)) {
-                    showScrollToTop = shouldShow
-                }
-            },
             onOpenFeedSettings: { feedSource in
                 sheetToShow = .editFeed(feedSource)
             }
@@ -273,7 +266,7 @@ private extension HomeContent {
         feedListWithToolbar(proxy: proxy)
             .onChange(of: toggleListScroll) {
                 proxy.scrollTo(feedState.first?.id)
-                showScrollToTop = false
+                indexHolder.clear()
             }
             .onAppear { isOnScreen = true }
             .onDisappear { isOnScreen = false }
@@ -296,10 +289,9 @@ private extension HomeContent {
             .navigationBarBackButtonHidden(isCompactPhone)
             .toolbar(removing: isCompactPhone ? .sidebarToggle : nil)
             // The last scroll position survives the empty view, so an empty list never shows the button.
-            .showsScrollToTop(isVisible: showScrollToTop && !feedState.isEmpty, onScrollToTop: {
+            .showsScrollToTop(isVisible: indexHolder.isAwayFromTop && !feedState.isEmpty, onScrollToTop: {
                 withAnimation {
                     proxy.scrollTo(feedState.first?.id)
-                    showScrollToTop = false
                 }
             })
             .overlay(alignment: .top) {
@@ -307,7 +299,7 @@ private extension HomeContent {
                     NewArticlesPillView(count: pendingNewArticlesCount) {
                         withAnimation(.default, completionCriteria: .logicallyComplete) {
                             proxy.scrollTo(feedState.first?.id)
-                            showScrollToTop = false
+                            indexHolder.clear()
                         } completion: {
                             onShowNewArticlesClick()
                         }

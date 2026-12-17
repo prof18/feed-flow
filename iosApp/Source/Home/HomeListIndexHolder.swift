@@ -7,12 +7,13 @@
 //
 
 import FeedFlowKit
-import Foundation
+import SwiftUI
 
 @Observable
 class HomeListIndexHolder {
     @ObservationIgnored let homeViewModel: HomeViewModel?
 
+    private(set) var isAwayFromTop = false
     private var visibleSnapshotKey: [VisibleFeedItemSnapshot] = []
 
     init(homeViewModel: HomeViewModel) {
@@ -38,13 +39,20 @@ class HomeListIndexHolder {
 
     func clear() {
         visibleSnapshotKey.removeAll()
+        isAwayFromTop = false
     }
 
     func visibleItemsChanged(_ visibleItems: [VisibleFeedItemSnapshot]) {
         guard visibleItems != visibleSnapshotKey else { return }
         visibleSnapshotKey = visibleItems
         let firstVisibleIndex = visibleItems.map(\.index).min() ?? 0
-        homeViewModel?.onFeedListScrolledAwayFromTopChanged(isAwayFromTop: firstVisibleIndex > awayFromTopThreshold)
+        let isAway = firstVisibleIndex > awayFromTopThreshold
+        if isAwayFromTop != isAway {
+            withAnimation(.easeInOut(duration: 0.3)) {
+                isAwayFromTop = isAway
+            }
+        }
+        homeViewModel?.onFeedListScrolledAwayFromTopChanged(isAwayFromTop: isAway)
         guard let homeViewModel else { return }
         homeViewModel.onVisibleFeedItemsChanged(
             visibleItems: visibleItems.map { VisibleFeedItem(id: $0.id, index: Int32($0.index)) }

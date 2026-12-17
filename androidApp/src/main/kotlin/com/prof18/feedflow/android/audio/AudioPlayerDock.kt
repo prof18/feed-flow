@@ -109,63 +109,117 @@ internal fun AudioPlayerDock(
                     )
                 }
             }
-            IconButton(
-                onClick = onToggle,
-                modifier = Modifier
-                    .testTag(if (state.isPlaying) "audio_pause" else "audio_play")
-                    .semantics {
-                        contentDescription = if (state.isPlaying) strings.audioPause else strings.audioPlay
-                    },
-            ) {
-                if (state.isLoading) {
-                    CircularProgressIndicator(
-                        modifier = Modifier.size(24.dp),
-                        strokeWidth = 2.dp,
-                    )
-                } else {
-                    Icon(
-                        imageVector = if (state.isPlaying) Icons.Default.Pause else Icons.Default.PlayArrow,
-                        contentDescription = if (state.isPlaying) strings.audioPause else strings.audioPlay,
-                    )
-                }
+            if (state.isPreparingSpeech) {
+                SpeechPreparationIndicator(modifier = Modifier.testTag("audio_preparing"))
+            } else {
+                PlaybackToggle(isPlaying = state.isPlaying, isLoading = state.isLoading, onToggle = onToggle)
             }
             IconButton(onClick = onClose, modifier = Modifier.testTag("audio_close_player")) {
-                Icon(Icons.Default.Close, strings.audioClosePlayer)
+                Icon(
+                    imageVector = Icons.Default.Close,
+                    contentDescription = if (state.isPreparingSpeech) {
+                        strings.cancelButton
+                    } else {
+                        strings.audioClosePlayer
+                    },
+                )
             }
         }
         if (state.failed) {
             AudioFailureRow(episode, onToggle, onOpenExternal)
         }
-        Slider(
-            value = seekPosition ?: state.positionMs.toFloat(),
-            onValueChange = { seekPosition = it },
-            onValueChangeFinished = {
-                seekPosition?.let { onSeek(it.toLong()) }
-                seekPosition = null
-            },
-            valueRange = 0f..state.durationMs.coerceAtLeast(1).toFloat(),
-            enabled = state.canSeek,
-            modifier = Modifier.padding(horizontal = 16.dp).testTag("audio_seek")
-                .semantics { contentDescription = strings.audioSeek },
-        )
-        Row(
-            horizontalArrangement = Arrangement.SpaceBetween,
-            modifier = Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, bottom = 8.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text(
-                audioTime(state.positionMs),
-                style = MaterialTheme.typography.labelSmall,
-                modifier = Modifier.testTag("audio_position"),
-            )
-            PlaybackSpeedSelector(state.playbackSpeed, onPlaybackSpeedChange)
-            Text(
-                audioTime(state.durationMs),
-                style = MaterialTheme.typography.labelSmall,
-                modifier = Modifier.testTag("audio_duration"),
+        if (state.hasKnownDuration) {
+            Slider(
+                value = seekPosition ?: state.positionMs.toFloat(),
+                onValueChange = { seekPosition = it },
+                onValueChangeFinished = {
+                    seekPosition?.let { onSeek(it.toLong()) }
+                    seekPosition = null
+                },
+                valueRange = 0f..state.durationMs.coerceAtLeast(1).toFloat(),
+                enabled = state.canSeek,
+                modifier = Modifier.padding(horizontal = 16.dp).testTag("audio_seek")
+                    .semantics { contentDescription = strings.audioSeek },
             )
         }
+        PlaybackTimeRow(state, episode.kind, onPlaybackSpeedChange)
         HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp))
+    }
+}
+
+@Composable
+private fun PlaybackTimeRow(
+    state: AudioPlaybackState,
+    kind: AudioSourceKind,
+    onPlaybackSpeedChange: (AudioPlaybackSpeed) -> Unit,
+) {
+    Row(
+        horizontalArrangement = Arrangement.SpaceBetween,
+        modifier = Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, bottom = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        // Equal sides keep the speed in the middle while speech has no times to show.
+        val timeModifier = if (kind == AudioSourceKind.SPEECH) Modifier.weight(1f) else Modifier
+        Box(modifier = timeModifier) {
+            if (!state.isPreparingSpeech) {
+                Text(
+                    audioTime(state.positionMs),
+                    style = MaterialTheme.typography.labelSmall,
+                    modifier = Modifier.testTag("audio_position"),
+                )
+            }
+        }
+        PlaybackSpeedSelector(state.playbackSpeed, onPlaybackSpeedChange)
+        Box(modifier = timeModifier, contentAlignment = Alignment.CenterEnd) {
+            if (state.hasKnownDuration) {
+                Text(
+                    audioTime(state.durationMs),
+                    style = MaterialTheme.typography.labelSmall,
+                    modifier = Modifier.testTag("audio_duration"),
+                )
+            }
+        }
+    }
+}
+
+/** The length of an article is unknown until all of its audio exists. */
+private val AudioPlaybackState.hasKnownDuration: Boolean
+    get() = episode?.kind != AudioSourceKind.SPEECH || (!isGeneratingSpeech && !isPreparingSpeech && durationMs > 0)
+
+/** Takes the place of the play button while there is nothing to play or pause. */
+@Composable
+internal fun SpeechPreparationIndicator(modifier: Modifier = Modifier) {
+    Box(contentAlignment = Alignment.Center, modifier = modifier.size(48.dp)) {
+        LoadingSpinner()
+    }
+}
+
+@Composable
+private fun LoadingSpinner() {
+    CircularProgressIndicator(
+        modifier = Modifier.size(24.dp),
+        strokeWidth = 2.dp,
+    )
+}
+
+@Composable
+private fun PlaybackToggle(isPlaying: Boolean, isLoading: Boolean, onToggle: () -> Unit) {
+    val strings = LocalFeedFlowStrings.current
+    val label = if (isPlaying) strings.audioPause else strings.audioPlay
+    IconButton(
+        onClick = onToggle,
+        modifier = Modifier
+            .testTag(if (isPlaying) "audio_pause" else "audio_play")
+            .semantics { contentDescription = label },
+    ) {
+        if (isLoading) {
+            LoadingSpinner()
+        } else {
+            Icon(
+                imageVector = if (isPlaying) Icons.Default.Pause else Icons.Default.PlayArrow,
+                contentDescription = label,
+            )
+        }
     }
 }
 

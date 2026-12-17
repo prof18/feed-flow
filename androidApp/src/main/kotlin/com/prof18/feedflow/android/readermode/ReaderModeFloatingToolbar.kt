@@ -25,8 +25,10 @@ import androidx.compose.material.icons.filled.Headphones
 import androidx.compose.material.icons.filled.Language
 import androidx.compose.material.icons.filled.LockOpen
 import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.RssFeed
 import androidx.compose.material.icons.filled.Share
+import androidx.compose.material.icons.filled.Stop
 import androidx.compose.material.icons.outlined.TextFields
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -101,16 +103,14 @@ private fun speechToolbarAction(
     isSpeechPlaying: Boolean,
     strings: FeedFlowStrings,
     onClick: () -> Unit,
-) = ToolbarAction(
-    icon = Icons.Default.Headphones,
-    label = when {
-        isPreparingSpeech -> strings.readerModeTtsPreparing
-        isSpeechPlaying -> strings.audioPause
-        else -> strings.readerModeTtsListen
-    },
-    testTag = ReaderModeE2eIds.TTS_BUTTON,
-    onClick = onClick,
-)
+): ToolbarAction {
+    val (icon, label) = when {
+        isPreparingSpeech -> Icons.Default.Stop to strings.readerModeTtsStop
+        isSpeechPlaying -> Icons.Default.Pause to strings.audioPause
+        else -> Icons.Default.Headphones to strings.readerModeTtsListen
+    }
+    return ToolbarAction(icon = icon, label = label, testTag = ReaderModeE2eIds.TTS_BUTTON, onClick = onClick)
+}
 
 @Composable
 fun ReaderModeFloatingToolbar(

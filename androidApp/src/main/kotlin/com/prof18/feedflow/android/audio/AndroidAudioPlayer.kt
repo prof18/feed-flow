@@ -2,6 +2,7 @@ package com.prof18.feedflow.android.audio
 
 import android.content.Context
 import android.content.Intent
+import android.net.Uri
 import android.widget.Toast
 import androidx.core.net.toUri
 import androidx.media3.common.MediaItem
@@ -19,9 +20,9 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
-import java.io.File
 import java.security.MessageDigest
 import java.util.Locale
 
@@ -43,20 +44,27 @@ class AndroidAudioPlayer(
     private var speechJob: Job? = null
     private var speechGeneration = 0L
     private var speechRequest: SpeechRequest? = null
-    private var cachedSpeech: AudioEpisode? = null
-    private var speechFile: File? = null
+    private val mutableSpeechTrack = MutableStateFlow<SpeechTrack?>(null)
+    internal val speechTrack: StateFlow<SpeechTrack?> = mutableSpeechTrack.asStateFlow()
+
+    /** Where speech starts once the track reaches it. Every failure sets it to the point Retry continues from. */
+    private var speechStartMs = 0L
 
     private var listener: Player.Listener? = null
 
     private fun playerListener(sourcePlayer: Player): Player.Listener = object : Player.Listener {
         override fun onEvents(player: Player, events: Player.Events) {
-            if (player !== this@AndroidAudioPlayer.player) return
+            if (player !== this@AndroidAudioPlayer.player || pendingEpisode != null) return
             if (player.currentMediaItem?.mediaId != state.value.episode?.playbackId) return
-            if (player.playbackState == Player.STATE_READY) hasValidPosition = true
-            if (player.playbackState == Player.STATE_ENDED) {
-                completed = true
-                state.value.episode?.let { positions.savePosition(it.playbackId, 0) }
+            if (state.value.isPreparingSpeech) {
+                // A retry waits for audio with the old playlist loaded, so the notification can still pause it.
+                if (events.contains(Player.EVENT_PLAY_WHEN_READY_CHANGED)) {
+                    mutableState.value = state.value.copy(isPlaying = player.playWhenReady)
+                }
+                return
             }
+            if (player.playbackState == Player.STATE_READY) hasValidPosition = true
+            if (player.playbackState == Player.STATE_ENDED && !playNextSegment(player)) onAudioEnded(player)
             publishState()
             if (events.contains(Player.EVENT_PLAY_WHEN_READY_CHANGED) ||
                 events.contains(Player.EVENT_POSITION_DISCONTINUITY)
@@ -72,8 +80,10 @@ class AndroidAudioPlayer(
                 return
             }
             savePosition()
+            if (hasValidPosition) currentTrack()?.let { speechStartMs = articlePosition(sourcePlayer, it) }
+            cancelSpeechPreparation()
+            showFailure()
             player?.pause()
-            mutableState.value = state.value.copy(isPlaying = false, isLoading = false, canSeek = false, failed = true)
         }
     }
 
@@ -111,65 +121,198 @@ class AndroidAudioPlayer(
             .digest(languageSource)
             .joinToString("") { "%02x".format(Locale.ROOT, it) }
         val request = SpeechRequest(article, title, key)
-        if (state.value.episode?.playbackId == request.episode.playbackId && !state.value.failed) {
-            togglePlayback()
+        if (state.value.episode?.playbackId == request.episode.playbackId) {
+            if (state.value.isPreparingSpeech) close() else togglePlayback()
             return
         }
         speechRequest = request
-        val cached = cachedSpeech
-        if (cached?.playbackId == request.episode.playbackId && speechFile?.isFile == true) {
-            cancelSpeechPreparation()
-            selectEpisode(cached)
+        val track = speechTrack.value
+        if (track?.playbackId == request.episode.playbackId && track.isComplete && track.hasAllFiles()) {
+            playCachedSpeech(request, track)
         } else {
             prepareSpeech(request)
         }
     }
 
+    private fun playCachedSpeech(request: SpeechRequest, track: SpeechTrack) {
+        savePosition()
+        completed = false
+        hasValidPosition = false
+        speechStartMs = positions.getPosition(track.playbackId).takeIf { it < track.durationMs } ?: 0
+        mutableState.value = AudioPlaybackState(
+            episode = request.episode,
+            isPlaying = true,
+            playbackSpeed = selectedSpeed,
+        )
+        startSpeech()
+    }
+
     private fun prepareSpeech(request: SpeechRequest) {
-        cancelSpeechPreparation()
         savePosition()
         player?.pause()
         player?.clearMediaItems()
+        deleteSpeechTrack()
         pendingEpisode = null
         completed = false
         hasValidPosition = false
+        speechStartMs = positions.getPosition(request.episode.playbackId)
         mutableState.value = AudioPlaybackState(
             episode = request.episode,
             isPlaying = true,
             isLoading = true,
             isPreparingSpeech = true,
+            isGeneratingSpeech = true,
             playbackSpeed = selectedSpeed,
         )
+        generateSpeech(request)
+    }
+
+    private fun retrySpeech(request: SpeechRequest) {
+        val track = speechTrack.value
+        if (track == null || track.playbackId != request.episode.playbackId || !track.hasAllFiles()) {
+            prepareSpeech(request)
+            return
+        }
+        if (track.isComplete && track.durationMs <= speechStartMs) speechStartMs = 0
+        completed = false
+        hasValidPosition = false
+        val canStart = track.durationMs > speechStartMs
+        mutableState.value = state.value.copy(
+            isPlaying = true,
+            isLoading = true,
+            isPreparingSpeech = !canStart,
+            isGeneratingSpeech = !track.isComplete,
+            canSeek = false,
+            failed = false,
+        )
+        if (canStart) startSpeech() else player?.play()
+        if (!track.isComplete && !state.value.failed) generateSpeech(request)
+    }
+
+    /** Synthesises every text the track still misses, creating the track first when there is none. */
+    private fun generateSpeech(request: SpeechRequest) {
+        cancelSpeechPreparation()
         val generation = speechGeneration
         speechJob = scope.launch {
-            var output: File? = null
             try {
-                val segments = speechText(request.article.title, request.article.content)
-                output = speechGenerator.generate(segments, languageTag = request.article.languageTag)
-                if (generation != speechGeneration) return@launch
-                val shouldPlay = state.value.isPlaying
-                clearSpeechFile()
-                speechFile = output
-                val episode = request.episode.copy(url = output.toURI().toString())
-                cachedSpeech = episode
-                output = null
-                selectEpisode(episode, shouldPlay)
+                val track = speechTrack.value ?: createSpeechTrack(request, generation) ?: return@launch
+                speechGenerator.generateSegments(
+                    SpeechGenerationRequest(
+                        texts = track.texts,
+                        languageTag = request.article.languageTag,
+                        directory = track.directory,
+                        firstIndex = track.nextIndex,
+                    ),
+                ) { segment ->
+                    if (generation == speechGeneration) onSpeechSegment(segment)
+                }
+                if (generation == speechGeneration) onSpeechGenerated()
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (_: Exception) {
-                if (generation == speechGeneration) {
-                    mutableState.value = state.value.copy(
-                        isPlaying = false,
-                        isLoading = false,
-                        isPreparingSpeech = false,
-                        failed = true,
-                    )
-                }
+                if (generation == speechGeneration) onSpeechGenerationFailed()
             } finally {
-                output?.let(::deleteSpeechFile)
                 if (generation == speechGeneration) speechJob = null
             }
         }
+    }
+
+    private suspend fun createSpeechTrack(request: SpeechRequest, generation: Long): SpeechTrack? {
+        val texts = speechText(request.article.title, request.article.content)
+        val directory = speechGenerator.createOutputDirectory()
+        if (generation != speechGeneration) {
+            directory.deleteRecursively()
+            return null
+        }
+        return SpeechTrack(request.episode.playbackId, directory, texts).also { mutableSpeechTrack.value = it }
+    }
+
+    private fun onSpeechSegment(segment: SpeechAudioSegment) {
+        val track = speechTrack.value?.let { it.copy(segments = it.segments + segment) } ?: return
+        mutableSpeechTrack.value = track
+        if (state.value.isPreparingSpeech) {
+            if (track.durationMs > speechStartMs) startSpeech()
+            return
+        }
+        // A player that still has to attach loads the whole track.
+        val currentPlayer = player?.takeIf { pendingEpisode == null } ?: return
+        val episode = state.value.episode ?: return
+        currentPlayer.addMediaItem(episode.mediaItem(segment.file.toUri()))
+        playNextSegment(currentPlayer)
+    }
+
+    private fun onSpeechGenerated() {
+        val track = speechTrack.value?.takeIf { it.segments.isNotEmpty() }
+        if (track == null) {
+            onSpeechGenerationFailed()
+            return
+        }
+        mutableSpeechTrack.value = track.copy(isComplete = true)
+        mutableState.value = state.value.copy(isGeneratingSpeech = false)
+        // With the playlist still loaded, a retry was waiting for more audio after everything was heard.
+        val hasPlayed = player?.currentMediaItem?.mediaId == track.playbackId
+        if (state.value.isPreparingSpeech && !hasPlayed) {
+            speechStartMs = 0
+            startSpeech()
+        } else {
+            mutableState.value = state.value.copy(isPreparingSpeech = false)
+            settleAfterGeneration()
+        }
+    }
+
+    private fun onSpeechGenerationFailed() {
+        mutableState.value = state.value.copy(isGeneratingSpeech = false)
+        if (state.value.isPreparingSpeech) showFailure() else settleAfterGeneration()
+    }
+
+    /** No player event follows the end of generation, so a player that already waits is resolved here. */
+    private fun settleAfterGeneration() {
+        val currentPlayer = player?.takeIf { pendingEpisode == null } ?: return
+        if (currentPlayer.playbackState == Player.STATE_ENDED && !playNextSegment(currentPlayer)) {
+            onAudioEnded(currentPlayer)
+        }
+        publishState()
+    }
+
+    /** ExoPlayer leaves its ended state only through a seek, even when the playlist has grown. */
+    private fun playNextSegment(currentPlayer: Player): Boolean {
+        val nextItem = currentPlayer.currentMediaItemIndex + 1
+        if (currentPlayer.playbackState != Player.STATE_ENDED || nextItem >= currentPlayer.mediaItemCount) return false
+        currentPlayer.seekTo(nextItem, 0)
+        return true
+    }
+
+    private fun onAudioEnded(currentPlayer: Player) {
+        val track = currentTrack()
+        when {
+            track == null || track.isComplete -> {
+                completed = true
+                state.value.episode?.let { positions.savePosition(it.playbackId, 0) }
+            }
+            !state.value.isGeneratingSpeech && !state.value.failed -> {
+                savePosition()
+                speechStartMs = track.durationMs
+                showFailure()
+                currentPlayer.pause()
+            }
+        }
+    }
+
+    private fun showFailure() {
+        mutableState.value = state.value.copy(
+            isPlaying = false,
+            isLoading = false,
+            isPreparingSpeech = false,
+            isGeneratingSpeech = false,
+            canSeek = false,
+            failed = true,
+        )
+    }
+
+    private fun startSpeech() {
+        pendingEpisode = state.value.episode
+        mutableState.value = state.value.copy(isPreparingSpeech = false, isLoading = state.value.isPlaying)
+        if (player != null) preparePendingEpisode() else startPlaybackService()
     }
 
     private fun cancelSpeechPreparation() {
@@ -178,16 +321,16 @@ class AndroidAudioPlayer(
         speechJob = null
     }
 
-    private fun clearSpeechFile() {
-        speechFile?.let(::deleteSpeechFile)
-        speechFile = null
-        cachedSpeech = null
+    private fun deleteSpeechTrack() {
+        speechTrack.value?.directory?.deleteRecursively()
+        mutableSpeechTrack.value = null
     }
 
-    private fun deleteSpeechFile(file: File) {
-        file.delete()
-        file.parentFile?.takeIf { it.name.startsWith("reader-speech-") }?.deleteRecursively()
-    }
+    private fun currentTrack(): SpeechTrack? =
+        speechTrack.value?.takeIf { it.playbackId == state.value.episode?.playbackId }
+
+    private fun articlePosition(currentPlayer: Player, track: SpeechTrack): Long =
+        track.startOf(currentPlayer.currentMediaItemIndex) + currentPlayer.currentPosition.coerceAtLeast(0)
 
     internal fun openExternal(context: Context, opener: AudioUrlOpener, url: String, failedLabel: String) {
         pause()
@@ -197,22 +340,24 @@ class AndroidAudioPlayer(
     fun playEpisode(episode: AudioEpisode) {
         if (episode.kind != AudioSourceKind.PODCAST || AudioEnclosure.validatedUrl(episode.url) == null) return
         cancelSpeechPreparation()
-        selectEpisode(episode)
-    }
-
-    private fun selectEpisode(episode: AudioEpisode, shouldPlay: Boolean = true) {
+        savePosition()
+        if (speechTrack.value?.isComplete == false) {
+            // ExoPlayer must let go of the segments before their files disappear, or it reports an error.
+            player?.stop()
+            player?.clearMediaItems()
+            deleteSpeechTrack()
+        }
         if (state.value.episode?.playbackId == episode.playbackId && state.value.episode?.url == episode.url) {
             togglePlayback()
             return
         }
-        savePosition()
         completed = false
         hasValidPosition = false
         pendingEpisode = episode
         mutableState.value = AudioPlaybackState(
             episode = episode,
-            isPlaying = shouldPlay,
-            isLoading = shouldPlay,
+            isPlaying = true,
+            isLoading = true,
             playbackSpeed = selectedSpeed,
         )
         if (player != null) {
@@ -255,7 +400,7 @@ class AndroidAudioPlayer(
         player = null
         pendingEpisode = null
         mutableState.value = AudioPlaybackState(playbackSpeed = selectedSpeed)
-        clearSpeechFile()
+        deleteSpeechTrack()
         speechRequest = null
     }
 
@@ -263,30 +408,42 @@ class AndroidAudioPlayer(
         val episode = pendingEpisode ?: return
         val currentPlayer = player ?: return
         val shouldPlay = state.value.isPlaying
-        pendingEpisode = null
-        val media = MediaItem.Builder()
-            .setMediaId(episode.playbackId)
-            .setUri(episode.url.toUri().normalizeScheme())
-            .setMediaMetadata(
-                MediaMetadata.Builder()
-                    .setTitle(episode.title)
-                    .setArtist(episode.feedName)
-                    .setArtworkUri(episode.artworkUrl?.toUri())
-                    .build(),
-            )
-            .build()
-        currentPlayer.setMediaItem(media, positions.getPosition(episode.playbackId))
+        val track = currentTrack()
+        if (track != null) {
+            // A mode chosen for a podcast would otherwise apply to single segments.
+            currentPlayer.repeatMode = Player.REPEAT_MODE_OFF
+            currentPlayer.shuffleModeEnabled = false
+            val (item, positionMs) = track.locate(speechStartMs)
+            currentPlayer.setMediaItems(track.segments.map { episode.mediaItem(it.file.toUri()) }, item, positionMs)
+        } else {
+            val uri = episode.url.toUri().normalizeScheme()
+            currentPlayer.setMediaItem(episode.mediaItem(uri), positions.getPosition(episode.playbackId))
+        }
         currentPlayer.prepare()
+        pendingEpisode = null
         if (shouldPlay) currentPlayer.play() else currentPlayer.pause()
     }
+
+    /** Speech segments share the identity and metadata of their article. */
+    private fun AudioEpisode.mediaItem(uri: Uri): MediaItem = MediaItem.Builder()
+        .setMediaId(playbackId)
+        .setUri(uri)
+        .setMediaMetadata(
+            MediaMetadata.Builder()
+                .setTitle(title)
+                .setArtist(feedName)
+                .setArtworkUri(artworkUrl?.toUri())
+                .build(),
+        )
+        .build()
 
     fun togglePlayback() {
         if (state.value.isPreparingSpeech) {
             mutableState.value = state.value.copy(isPlaying = !state.value.isPlaying)
             return
         }
-        if (shouldRegenerateSpeech()) {
-            speechRequest?.let(::prepareSpeech)
+        if (state.value.failed && state.value.episode?.kind == AudioSourceKind.SPEECH) {
+            speechRequest?.let(::retrySpeech)
             return
         }
         val currentPlayer = player
@@ -317,7 +474,7 @@ class AndroidAudioPlayer(
         } else {
             if (completed) {
                 completed = false
-                currentPlayer.seekTo(0)
+                seekTo(currentPlayer, 0)
             }
             if (state.value.failed) {
                 mutableState.value = state.value.copy(failed = false)
@@ -326,10 +483,6 @@ class AndroidAudioPlayer(
             currentPlayer.play()
         }
     }
-
-    private fun shouldRegenerateSpeech(): Boolean =
-        state.value.failed && state.value.episode?.kind == AudioSourceKind.SPEECH &&
-            (state.value.episode?.url.isNullOrBlank() || speechFile?.isFile != true)
 
     fun pause() {
         mutableState.value = state.value.copy(isPlaying = false, isLoading = state.value.isPreparingSpeech)
@@ -347,10 +500,16 @@ class AndroidAudioPlayer(
         try {
             context.startService(Intent(context, AudioPlaybackService::class.java))
         } catch (_: IllegalStateException) {
-            mutableState.value = state.value.copy(isPlaying = false, isLoading = false, failed = true)
+            onServiceRefused()
         } catch (_: SecurityException) {
-            mutableState.value = state.value.copy(isPlaying = false, isLoading = false, failed = true)
+            onServiceRefused()
         }
+    }
+
+    private fun onServiceRefused() {
+        cancelSpeechPreparation()
+        pendingEpisode = null
+        showFailure()
     }
 
     fun seek(positionMs: Long) {
@@ -358,9 +517,20 @@ class AndroidAudioPlayer(
         if (!state.value.canSeek) return
         completed = false
         hasValidPosition = true
-        currentPlayer.seekTo(positionMs.coerceIn(0, state.value.durationMs))
+        val target = positionMs.coerceIn(0, state.value.durationMs)
+        seekTo(currentPlayer, target)
         savePosition()
         publishState()
+    }
+
+    private fun seekTo(currentPlayer: Player, positionMs: Long) {
+        val track = currentTrack()
+        if (track == null) {
+            currentPlayer.seekTo(positionMs)
+            return
+        }
+        val (item, itemPositionMs) = track.locate(positionMs)
+        currentPlayer.seekTo(item, itemPositionMs)
     }
 
     fun close() {
@@ -372,8 +542,6 @@ class AndroidAudioPlayer(
         mutableState.value = AudioPlaybackState(playbackSpeed = selectedSpeed)
         detach()
         context.stopService(Intent(context, AudioPlaybackService::class.java))
-        clearSpeechFile()
-        speechRequest = null
     }
 
     fun savePosition() {
@@ -381,27 +549,50 @@ class AndroidAudioPlayer(
         val currentPlayer = player ?: return
         // A replacement may update the UI before the old player's final callback is delivered.
         if (currentPlayer.currentMediaItem?.mediaId != episode.playbackId || (!hasValidPosition && !completed)) return
+        val track = currentTrack()
+        // Without its track, the position inside one segment says nothing about the article.
+        if (episode.kind == AudioSourceKind.SPEECH && track == null) return
         positions.savePosition(
             episode.playbackId,
-            if (completed) 0 else currentPlayer.currentPosition,
-            currentPlayer.duration.coerceAtLeast(0),
+            if (completed) 0 else positionMs(currentPlayer, track),
+            durationMs(currentPlayer, track),
         )
     }
 
+    private fun positionMs(currentPlayer: Player, track: SpeechTrack?): Long =
+        track?.let { articlePosition(currentPlayer, it) } ?: currentPlayer.currentPosition.coerceAtLeast(0)
+
+    private fun canSeek(currentPlayer: Player, track: SpeechTrack?, failed: Boolean): Boolean =
+        if (track != null) {
+            track.isComplete && !failed
+        } else {
+            currentPlayer.isCurrentMediaItemSeekable && currentPlayer.duration > 0
+        }
+
+    /** The total of an unfinished article is unknown, so it is reported as 0. */
+    private fun durationMs(currentPlayer: Player, track: SpeechTrack?): Long = when {
+        track == null -> currentPlayer.duration.coerceAtLeast(0)
+        track.isComplete -> track.durationMs
+        else -> 0
+    }
+
     private fun publishState() {
-        if (state.value.isPreparingSpeech) return
+        if (state.value.isPreparingSpeech || pendingEpisode != null) return
         val currentPlayer = player ?: return
         val episode = state.value.episode ?: return
         if (currentPlayer.currentMediaItem?.mediaId != episode.playbackId) return
-        val duration = currentPlayer.duration.coerceAtLeast(0)
+        val track = currentTrack()
+        val failed = currentPlayer.playerError != null || state.value.failed
+        val hasEnded = currentPlayer.playbackState == Player.STATE_ENDED
+        val isWaiting = hasEnded && track?.isComplete == false && !failed
+        val positionMs = positionMs(currentPlayer, track)
         mutableState.value = state.value.copy(
-            isPlaying = currentPlayer.playWhenReady && currentPlayer.playbackState != Player.STATE_ENDED &&
-                currentPlayer.playerError == null && !state.value.failed,
-            isLoading = currentPlayer.playbackState == Player.STATE_BUFFERING,
-            positionMs = if (completed) 0 else currentPlayer.currentPosition.coerceAtLeast(0),
-            durationMs = duration,
-            canSeek = currentPlayer.isCurrentMediaItemSeekable && duration > 0,
-            failed = currentPlayer.playerError != null || state.value.failed,
+            isPlaying = currentPlayer.playWhenReady && (!hasEnded || isWaiting) && !failed,
+            isLoading = currentPlayer.playbackState == Player.STATE_BUFFERING || isWaiting,
+            positionMs = if (completed) 0 else positionMs,
+            durationMs = durationMs(currentPlayer, track),
+            canSeek = canSeek(currentPlayer, track, failed),
+            failed = failed,
         )
     }
 

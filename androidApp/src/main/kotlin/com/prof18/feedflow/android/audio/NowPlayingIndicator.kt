@@ -62,7 +62,11 @@ internal fun NowPlayingIndicator(
                     }
                     Column(modifier = Modifier.weight(1f).padding(start = 10.dp)) {
                         Text(
-                            if (state.isPlaying) strings.audioNowPlaying else strings.audioPaused,
+                            when {
+                                state.isPreparingSpeech -> strings.readerModeTtsPreparing
+                                state.isPlaying -> strings.audioNowPlaying
+                                else -> strings.audioPaused
+                            },
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             maxLines = 1,
@@ -75,16 +79,20 @@ internal fun NowPlayingIndicator(
                         )
                     }
                 }
-                IconButton(
-                    onClick = onToggle,
-                    modifier = Modifier.padding(end = 6.dp).testTag(
-                        if (state.isPlaying) "audio_mini_pause" else "audio_mini_play",
-                    ),
-                ) {
-                    Icon(
-                        if (state.isPlaying) Icons.Default.Pause else Icons.Default.PlayArrow,
-                        if (state.isPlaying) strings.audioPause else strings.audioPlay,
-                    )
+                if (state.isPreparingSpeech) {
+                    SpeechPreparationIndicator(modifier = Modifier.padding(end = 6.dp))
+                } else {
+                    IconButton(
+                        onClick = onToggle,
+                        modifier = Modifier.padding(end = 6.dp).testTag(
+                            if (state.isPlaying) "audio_mini_pause" else "audio_mini_play",
+                        ),
+                    ) {
+                        Icon(
+                            if (state.isPlaying) Icons.Default.Pause else Icons.Default.PlayArrow,
+                            if (state.isPlaying) strings.audioPause else strings.audioPlay,
+                        )
+                    }
                 }
             }
         }

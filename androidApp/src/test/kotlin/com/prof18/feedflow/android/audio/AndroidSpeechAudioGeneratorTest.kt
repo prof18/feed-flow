@@ -5,6 +5,7 @@ import android.os.Build
 import android.speech.tts.TextToSpeech
 import androidx.test.core.app.ApplicationProvider
 import com.prof18.feedflow.core.utils.DispatcherProvider
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineStart
@@ -14,6 +15,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runCurrent
@@ -48,27 +50,6 @@ class AndroidSpeechAudioGeneratorTest {
     }
 
     @Test
-    fun `generation combines all segments and removes intermediate files`() = runTest {
-        val context = ApplicationProvider.getApplicationContext<Application>()
-        val fake = FakeSpeechEngine()
-        val generator = AndroidSpeechAudioGenerator(
-            context,
-            testDispatchers(ioDispatcher = UnconfinedTestDispatcher(testScheduler)),
-            fake.factory(),
-        )
-
-        val result = generator.generate(listOf("Title", "Article body"))
-
-        assertTrue(result.isFile)
-        assertEquals(listOf("Title", "Article body"), fake.segments)
-        assertEquals(48L, result.length())
-        assertEquals(4, littleEndianInt(result.readBytes(), 40))
-        assertEquals(1, fake.closeCount)
-        assertEquals(listOf("speech.wav"), result.parentFile?.list()?.toList())
-        result.parentFile?.deleteRecursively()
-    }
-
-    @Test
     fun `declared language is configured once before all segments`() = runTest {
         val context = ApplicationProvider.getApplicationContext<Application>()
         val fake = FakeSpeechEngine()
@@ -83,14 +64,14 @@ class AndroidSpeechAudioGeneratorTest {
             },
         )
 
-        val output = generator.generate(listOf("Ciao", "Buongiorno"), languageTag = "it-IT")
+        val output = generator.generateAll(listOf("Ciao", "Buongiorno"), languageTag = "it-IT")
 
         try {
             assertEquals(listOf("it-IT"), fake.configuredLanguages)
             assertEquals(0, detectorCalls)
             assertEquals(listOf("Ciao", "Buongiorno"), fake.segments)
         } finally {
-            output.parentFile?.deleteRecursively()
+            output.deleteRecursively()
         }
     }
 
@@ -105,17 +86,17 @@ class AndroidSpeechAudioGeneratorTest {
             SpeechLanguageDetector { "es" },
         )
 
-        val output = generator.generate(listOf("Hola"))
+        val output = generator.generateAll(listOf("Hola"))
 
         try {
             assertEquals(listOf("es"), fake.configuredLanguages)
         } finally {
-            output.parentFile?.deleteRecursively()
+            output.deleteRecursively()
         }
     }
 
     @Test
-    fun `unsupported declared language fails and removes owned files`() = runTest {
+    fun `unsupported declared language fails and closes the engine`() = runTest {
         val context = ApplicationProvider.getApplicationContext<Application>()
         val fake = FakeSpeechEngine().apply { supportsLanguage = false }
         val generator = AndroidSpeechAudioGenerator(
@@ -125,11 +106,11 @@ class AndroidSpeechAudioGeneratorTest {
             SpeechLanguageDetector { error("Declared language must bypass detection") },
         )
 
-        expectFailure<IllegalStateException> { generator.generate(listOf("Ciao"), languageTag = "it") }
+        expectFailure<IllegalStateException> { generator.generateAll(listOf("Ciao"), languageTag = "it") }
 
         assertEquals(listOf("it"), fake.configuredLanguages)
         assertEquals(1, fake.closeCount)
-        assertTrue(speechTempDirectories(context).isEmpty())
+        assertTrue(speechFiles(context).isEmpty())
     }
 
     @Test
@@ -144,7 +125,7 @@ class AndroidSpeechAudioGeneratorTest {
             ),
             fake.factory(),
         )
-        val generation = async(start = CoroutineStart.UNDISPATCHED) { generator.generate(listOf("Article")) }
+        val generation = async(start = CoroutineStart.UNDISPATCHED) { generator.generateAll(listOf("Article")) }
 
         assertEquals(0, fake.createCount)
         runCurrent()
@@ -152,9 +133,9 @@ class AndroidSpeechAudioGeneratorTest {
         try {
             assertEquals(1, fake.createCount)
             assertEquals(1, fake.closeCount)
-            assertTrue(output.isFile)
+            assertTrue(output.isDirectory)
         } finally {
-            output.parentFile?.deleteRecursively()
+            output.deleteRecursively()
         }
     }
 
@@ -178,12 +159,12 @@ class AndroidSpeechAudioGeneratorTest {
             FakeSpeechEngine().factory(),
         )
         try {
-            val output = generator.generate(listOf("Article"))
+            val output = generator.generateAll(listOf("Article"))
 
             assertFalse(orphan.exists())
             assertTrue(unrelated.isDirectory)
-            assertTrue(output.isFile)
-            output.parentFile?.deleteRecursively()
+            assertTrue(output.isDirectory)
+            output.deleteRecursively()
         } finally {
             unrelated.deleteRecursively()
         }
@@ -198,16 +179,16 @@ class AndroidSpeechAudioGeneratorTest {
             FakeSpeechEngine().factory(),
         )
 
-        val firstOutput = generator.generate(listOf("First"))
-        val secondOutput = generator.generate(listOf("Second"))
+        val firstOutput = generator.generateAll(listOf("First"))
+        val secondOutput = generator.generateAll(listOf("Second"))
 
         try {
-            assertTrue(firstOutput.isFile)
-            assertTrue(secondOutput.isFile)
-            assertFalse(firstOutput.parentFile == secondOutput.parentFile)
+            assertEquals(1, firstOutput.list()?.size)
+            assertEquals(1, secondOutput.list()?.size)
+            assertFalse(firstOutput == secondOutput)
         } finally {
-            firstOutput.parentFile?.deleteRecursively()
-            secondOutput.parentFile?.deleteRecursively()
+            firstOutput.deleteRecursively()
+            secondOutput.deleteRecursively()
         }
     }
 
@@ -221,13 +202,13 @@ class AndroidSpeechAudioGeneratorTest {
             fake.factory(),
         )
 
-        expectFailure<IllegalArgumentException> { generator.generate(emptyList()) }
-        expectFailure<IllegalArgumentException> { generator.generate(listOf("a".repeat(501))) }
+        expectFailure<IllegalArgumentException> { generator.generateAll(emptyList()) }
+        expectFailure<IllegalArgumentException> { generator.generateAll(listOf("a".repeat(501))) }
         assertEquals(0, fake.createCount)
     }
 
     @Test
-    fun `synthesis failure closes engine and removes incomplete files`() = runTest {
+    fun `synthesis failure closes engine and leaves no file`() = runTest {
         val context = ApplicationProvider.getApplicationContext<Application>()
         val fake = FakeSpeechEngine().apply { failSynthesis = true }
         val generator = AndroidSpeechAudioGenerator(
@@ -236,14 +217,14 @@ class AndroidSpeechAudioGeneratorTest {
             fake.factory(),
         )
 
-        expectFailure<IllegalStateException> { generator.generate(listOf("Article")) }
+        expectFailure<IllegalStateException> { generator.generateAll(listOf("Article")) }
 
         assertEquals(1, fake.closeCount)
-        assertTrue(speechTempDirectories(context).isEmpty())
+        assertTrue(speechFiles(context).isEmpty())
     }
 
     @Test
-    fun `native initialization error closes engine and removes owned directory`() = runTest {
+    fun `native initialization error closes engine`() = runTest {
         val context = ApplicationProvider.getApplicationContext<Application>()
         val fake = FakeSpeechEngine().apply { initializationStatus = android.speech.tts.TextToSpeech.ERROR }
         val generator = AndroidSpeechAudioGenerator(
@@ -252,14 +233,14 @@ class AndroidSpeechAudioGeneratorTest {
             fake.factory(),
         )
 
-        expectFailure<IllegalStateException> { generator.generate(listOf("Article")) }
+        expectFailure<IllegalStateException> { generator.generateAll(listOf("Article")) }
 
         assertEquals(1, fake.closeCount)
-        assertTrue(speechTempDirectories(context).isEmpty())
+        assertTrue(speechFiles(context).isEmpty())
     }
 
     @Test
-    fun `cancellation closes engine and deletes owned output`() = runTest {
+    fun `cancellation closes engine and deletes the unfinished file`() = runTest {
         val context = ApplicationProvider.getApplicationContext<Application>()
         val fake = FakeSpeechEngine().apply { blockSynthesis = CompletableDeferred() }
         val generator = AndroidSpeechAudioGenerator(
@@ -267,16 +248,16 @@ class AndroidSpeechAudioGeneratorTest {
             testDispatchers(ioDispatcher = UnconfinedTestDispatcher(testScheduler)),
             fake.factory(),
         )
-        val job = async { generator.generate(listOf("Article")) }
+        val job = async { generator.generateAll(listOf("Article")) }
         fake.synthesisStarted.await()
         job.cancelAndJoin()
 
         assertEquals(1, fake.closeCount)
-        assertTrue(speechTempDirectories(context).isEmpty())
+        assertTrue(speechFiles(context).isEmpty())
     }
 
     @Test
-    fun `cancellation after native factory returns closes engine and removes directory`() = runTest {
+    fun `cancellation after native factory returns closes engine`() = runTest {
         val context = ApplicationProvider.getApplicationContext<Application>()
         val fake = FakeSpeechEngine()
         val generator = AndroidSpeechAudioGenerator(
@@ -284,7 +265,7 @@ class AndroidSpeechAudioGeneratorTest {
             testDispatchers(ioDispatcher = UnconfinedTestDispatcher(testScheduler)),
             fake.factory(),
         )
-        val job = async(start = CoroutineStart.LAZY) { generator.generate(listOf("Article")) }
+        val job = async(start = CoroutineStart.LAZY) { generator.generateAll(listOf("Article")) }
         fake.cancelJobOnCreate = job
 
         job.start()
@@ -292,29 +273,26 @@ class AndroidSpeechAudioGeneratorTest {
 
         assertTrue(job.isCancelled)
         assertEquals(1, fake.closeCount)
-        assertTrue(speechTempDirectories(context).isEmpty())
+        assertTrue(speechFiles(context).isEmpty())
     }
 
     @Test
-    fun `cancellation at cleanup boundary removes completed but unreturned output`() = runTest {
+    fun `cancellation while the output directory is created leaves none behind`() = runTest {
         val context = ApplicationProvider.getApplicationContext<Application>()
-        val fake = FakeSpeechEngine()
         val generator = AndroidSpeechAudioGenerator(
             context,
             testDispatchers(ioDispatcher = StandardTestDispatcher(testScheduler)),
-            fake.factory(),
+            FakeSpeechEngine().factory(),
         )
-        val job = async(start = CoroutineStart.LAZY) { generator.generate(listOf("Article")) }
-        fake.cancelJobOnClose = job
+        val before = speechDirectories(context)
+        val job = async(start = CoroutineStart.UNDISPATCHED) { generator.createOutputDirectory() }
 
-        job.start()
+        job.cancel()
         runCurrent()
         job.join()
 
         assertTrue(job.isCancelled)
-        assertEquals(listOf("Article"), fake.segments)
-        assertEquals(1, fake.closeCount)
-        assertTrue(speechTempDirectories(context).isEmpty())
+        assertTrue((speechDirectories(context) - before.toSet()).isEmpty())
     }
 
     @Test
@@ -350,85 +328,125 @@ class AndroidSpeechAudioGeneratorTest {
             fake.factory(),
         )
 
-        expectFailure<IllegalStateException> { generator.generate(listOf("First", "Second")) }
+        expectFailure<IllegalStateException> { generator.generateAll(listOf("First", "Second")) }
 
         assertEquals(listOf("First"), fake.segments)
-        assertTrue(speechTempDirectories(context).isEmpty())
+        assertTrue(speechFiles(context).isEmpty())
     }
 
     @Test
-    fun `WAV with inconsistent PCM format is rejected`() = runTest {
-        val context = ApplicationProvider.getApplicationContext<Application>()
-        val first = File(context.cacheDir, "source-speech-a.wav")
-        val second = File(context.cacheDir, "source-speech-b.wav")
-        val output = File(context.cacheDir, "merged-speech-invalid.wav")
-        try {
-            writePcmWav(first, 16_000, 1, 16, byteArrayOf(1, 2))
-            writePcmWav(second, 22_050, 1, 16, byteArrayOf(3, 4))
-            expectFailure<IllegalStateException> { WavFileCombiner.combine(listOf(first, second), output) }
-            assertFalse(output.exists())
-        } finally {
-            first.delete()
-            second.delete()
-            output.delete()
-        }
+    fun `first segment is emitted while the second is still being synthesised`() = runTest {
+        val fake = FakeSpeechEngine().apply { blockedTexts["Second"] = CompletableDeferred() }
+        val generator = segmentGenerator(fake)
+        val directory = generator.createOutputDirectory()
+        val emitted = mutableListOf<SpeechAudioSegment>()
+
+        val job = async { generator.generateSegments(speechRequest(directory, "First", "Second")) { emitted += it } }
+        runCurrent()
+
+        assertEquals(listOf(0), emitted.map { it.index })
+        assertEquals(1_000L, emitted.single().durationMs)
+        assertTrue(emitted.single().file.isFile)
+        fake.blockedTexts.getValue("Second").complete(Unit)
+        job.await()
+        assertEquals(listOf(0, 1), emitted.map { it.index })
+        assertEquals(1, fake.closeCount)
+        directory.deleteRecursively()
     }
 
     @Test
-    fun `WAV merge rejects input with no PCM frames`() = runTest {
-        val context = ApplicationProvider.getApplicationContext<Application>()
-        val source = File(context.cacheDir, "source-speech-empty.wav")
-        val output = File(context.cacheDir, "merged-speech-empty.wav")
-        try {
-            writePcmWav(source, 16_000, 1, 16, byteArrayOf())
+    fun `failure in a later segment keeps finished files and removes the partial one`() = runTest {
+        val fake = FakeSpeechEngine().apply { failingTexts += "Second" }
+        val generator = segmentGenerator(fake)
+        val directory = generator.createOutputDirectory()
+        val emitted = mutableListOf<SpeechAudioSegment>()
 
-            expectFailure<IllegalStateException> { WavFileCombiner.combine(listOf(source), output) }
-
-            assertFalse(output.exists())
-        } finally {
-            source.delete()
-            output.delete()
+        expectFailure<IllegalStateException> {
+            generator.generateSegments(speechRequest(directory, "First", "Second")) { emitted += it }
         }
+
+        assertEquals(emitted.map { it.file }, directory.listFiles().orEmpty().toList())
+        assertEquals(1, emitted.size)
+        assertEquals(1, fake.closeCount)
+        directory.deleteRecursively()
     }
+
+    @Test
+    fun `generation resumes from the requested text`() = runTest {
+        val fake = FakeSpeechEngine()
+        val generator = segmentGenerator(fake)
+        val directory = generator.createOutputDirectory()
+        val emitted = mutableListOf<SpeechAudioSegment>()
+
+        generator.generateSegments(speechRequest(directory, "First", "Second").copy(firstIndex = 1)) { emitted += it }
+
+        assertEquals(listOf("Second"), fake.segments)
+        assertEquals(listOf(1), emitted.map { it.index })
+        directory.deleteRecursively()
+    }
+
+    @Test
+    fun `retry writes to its own file so the cleanup of a cancelled run cannot delete it`() = runTest {
+        val generator = segmentGenerator(FakeSpeechEngine())
+        val directory = generator.createOutputDirectory()
+        val emitted = mutableListOf<SpeechAudioSegment>()
+
+        repeat(2) { generator.generateSegments(speechRequest(directory, "First")) { emitted += it } }
+
+        assertEquals(2, emitted.map { it.file }.distinct().size)
+        directory.deleteRecursively()
+    }
+
+    @Test
+    fun `text without audio frames is skipped`() = runTest {
+        val fake = FakeSpeechEngine().apply { silentTexts += "First" }
+        val generator = segmentGenerator(fake)
+        val directory = generator.createOutputDirectory()
+        val emitted = mutableListOf<SpeechAudioSegment>()
+
+        generator.generateSegments(speechRequest(directory, "First", "Second")) { emitted += it }
+
+        assertEquals(listOf(1), emitted.map { it.index })
+        assertEquals(emitted.map { it.file }, directory.listFiles().orEmpty().toList())
+        directory.deleteRecursively()
+    }
+
+    @Test
+    fun `segment that never finishes fails after its timeout instead of looking cancelled`() = runTest {
+        val fake = FakeSpeechEngine().apply { blockedTexts["First"] = CompletableDeferred() }
+        val generator = segmentGenerator(fake)
+        val directory = generator.createOutputDirectory()
+
+        val failure = runCatching { generator.generateSegments(speechRequest(directory, "First")) { } }
+            .exceptionOrNull()
+
+        assertTrue("Expected a synthesis failure, got $failure", failure is IllegalStateException)
+        assertFalse("A timeout must not look like a cancelled job", failure is CancellationException)
+        assertEquals(60_000L, testScheduler.currentTime)
+        assertEquals(1, fake.closeCount)
+        directory.deleteRecursively()
+    }
+
+    private fun TestScope.segmentGenerator(fake: FakeSpeechEngine) = AndroidSpeechAudioGenerator(
+        ApplicationProvider.getApplicationContext<Application>(),
+        testDispatchers(ioDispatcher = UnconfinedTestDispatcher(testScheduler)),
+        fake.factory(),
+        SpeechLanguageDetector { null },
+    )
+
+    private fun speechRequest(directory: File, vararg texts: String) =
+        SpeechGenerationRequest(texts.toList(), languageTag = null, directory = directory)
 
     @Test
     fun `WAV parser skips odd padded metadata chunks`() {
         val context = ApplicationProvider.getApplicationContext<Application>()
         val source = File(context.cacheDir, "source-speech-odd-chunk.wav")
-        val output = File(context.cacheDir, "merged-speech-odd-chunk.wav")
         try {
-            writePcmWav(source, 16_000, 1, 16, byteArrayOf(1, 2), oddJunkChunk = true)
-            WavFileCombiner.combine(listOf(source), output)
-            assertEquals(46L, output.length())
-            assertEquals(2, littleEndianInt(output.readBytes(), 40))
+            writePcmWav(source, 16_000, 1, 16, ByteArray(16_000), oddJunkChunk = true)
+
+            assertEquals(500L, WavFile.durationMs(source))
         } finally {
             source.delete()
-            output.delete()
-        }
-    }
-
-    @Test
-    fun `WAV merge preserves PCM frames and creates seekable standard header`() = runTest {
-        val context = ApplicationProvider.getApplicationContext<Application>()
-        val source = File(context.cacheDir, "source-speech-test.wav")
-        val output = File(context.cacheDir, "merged-speech-test.wav")
-        try {
-            writePcmWav(source, sampleRate = 16_000, channels = 1, bitsPerSample = 16, data = byteArrayOf(1, 2, 3, 4))
-
-            WavFileCombiner.combine(listOf(source), output)
-
-            assertTrue(output.isFile)
-            assertEquals(48L, output.length())
-            val bytes = output.readBytes()
-            assertEquals("RIFF", String(bytes, 0, 4, Charsets.US_ASCII))
-            assertEquals("WAVE", String(bytes, 8, 4, Charsets.US_ASCII))
-            assertEquals("data", String(bytes, 36, 4, Charsets.US_ASCII))
-            assertEquals(4, littleEndianInt(bytes, 40))
-            assertEquals(1, bytes[44].toInt())
-            assertEquals(4, bytes[47].toInt())
-        } finally {
-            source.delete()
-            output.delete()
         }
     }
 
@@ -472,14 +490,18 @@ class AndroidSpeechAudioGeneratorTest {
         (value ushr 16).toByte(),
         (value ushr 24).toByte(),
     )
-    private fun littleEndianInt(bytes: ByteArray, offset: Int): Int =
-        (bytes[offset].toInt() and 0xff) or
-            ((bytes[offset + 1].toInt() and 0xff) shl 8) or
-            ((bytes[offset + 2].toInt() and 0xff) shl 16) or
-            ((bytes[offset + 3].toInt() and 0xff) shl 24)
+    private suspend fun AndroidSpeechAudioGenerator.generateAll(
+        texts: List<String>,
+        languageTag: String? = null,
+    ): File = createOutputDirectory().also { directory ->
+        generateSegments(SpeechGenerationRequest(texts, languageTag, directory)) { }
+    }
 
-    private fun speechTempDirectories(context: Application): List<File> =
+    private fun speechDirectories(context: Application): List<File> =
         context.cacheDir.listFiles().orEmpty().filter { it.name.startsWith("reader-speech-") }
+
+    private fun speechFiles(context: Application): List<File> =
+        speechDirectories(context).flatMap { it.listFiles().orEmpty().toList() }
 
     private suspend inline fun <reified T : Throwable> expectFailure(crossinline block: suspend () -> Unit) {
         var thrown: Throwable? = null
@@ -501,8 +523,10 @@ class AndroidSpeechAudioGeneratorTest {
         var oversizedOutput = false
         var supportsLanguage = true
         var blockSynthesis: CompletableDeferred<Unit>? = null
+        val blockedTexts = mutableMapOf<String, CompletableDeferred<Unit>>()
+        val failingTexts = mutableSetOf<String>()
+        val silentTexts = mutableSetOf<String>()
         var cancelJobOnCreate: Job? = null
-        var cancelJobOnClose: Job? = null
         val synthesisStarted = CompletableDeferred<Unit>()
 
         fun factory() = SpeechSynthesisEngineFactory { _, onInitialized ->
@@ -516,9 +540,15 @@ class AndroidSpeechAudioGeneratorTest {
                 override suspend fun synthesize(text: String, destination: File) {
                     synthesisStarted.complete(Unit)
                     blockSynthesis?.await()
+                    blockedTexts[text]?.await()
+                    if (text in failingTexts) {
+                        destination.writeBytes(byteArrayOf(1))
+                        error("fake synthesis failure")
+                    }
                     if (failSynthesis) error("fake synthesis failure")
                     segments += text
-                    writePcmWav(destination, 16_000, 1, 16, byteArrayOf(1, 2))
+                    val pcm = if (text in silentTexts) byteArrayOf() else ByteArray(ONE_SECOND_BYTES)
+                    writePcmWav(destination, 16_000, 1, 16, pcm)
                     if (oversizedOutput) {
                         RandomAccessFile(destination, "rw").use { it.setLength(256L * 1024 * 1024 + 1) }
                     }
@@ -526,12 +556,15 @@ class AndroidSpeechAudioGeneratorTest {
 
                 override fun close() {
                     closeCount++
-                    cancelJobOnClose?.cancel()
                 }
             }
             onInitialized(initializationStatus)
             cancelJobOnCreate?.cancel()
             engine
         }
+    }
+
+    private companion object {
+        const val ONE_SECOND_BYTES = 32_000
     }
 }

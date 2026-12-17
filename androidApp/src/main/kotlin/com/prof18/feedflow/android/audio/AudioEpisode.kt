@@ -17,7 +17,10 @@ data class AudioPlaybackState(
     val episode: AudioEpisode? = null,
     val isPlaying: Boolean = false,
     val isLoading: Boolean = false,
+    /** Nothing is playable yet. */
     val isPreparingSpeech: Boolean = false,
+    /** The article audio is still incomplete, even when its first part already plays. */
+    val isGeneratingSpeech: Boolean = false,
     val positionMs: Long = 0,
     val durationMs: Long = 0,
     val canSeek: Boolean = false,

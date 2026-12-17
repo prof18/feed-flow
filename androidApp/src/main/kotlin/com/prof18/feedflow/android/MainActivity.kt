@@ -158,7 +158,13 @@ class MainActivity : BaseThemeActivity() {
         val backStack = rememberNavBackStack(Home())
         val flowStrings = LocalFeedFlowStrings.current
         val indicatorState = remember {
-            audioPlayer.state.map { AudioPlaybackState(episode = it.episode, isPlaying = it.isPlaying) }
+            audioPlayer.state.map {
+                AudioPlaybackState(
+                    episode = it.episode,
+                    isPlaying = it.isPlaying,
+                    isPreparingSpeech = it.isPreparingSpeech,
+                )
+            }
                 .distinctUntilChanged()
         }
         val audioState by indicatorState.collectAsStateWithLifecycle(initialValue = AudioPlaybackState())

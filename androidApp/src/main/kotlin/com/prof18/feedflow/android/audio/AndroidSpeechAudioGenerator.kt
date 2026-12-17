@@ -12,6 +12,7 @@ import com.prof18.feedflow.shared.domain.ReaderContentLanguage
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.suspendCancellableCoroutine
@@ -26,25 +27,26 @@ import java.util.UUID
 import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
-import kotlin.system.measureTimeMillis
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.seconds
+import kotlin.time.TimeSource
 
 private const val MAX_SEGMENT_LENGTH = 500
 private const val MAX_LANGUAGE_SAMPLE_LENGTH = 4_000
 private const val MAX_OUTPUT_BYTES = 256L * 1024L * 1024L
 private const val TAG = "SpeechAudioGenerator"
+private const val MILLIS_PER_SECOND = 1_000L
+private val SEGMENT_TIMEOUT = 60.seconds
 private const val WAV_RIFF_HEADER_BYTES = 12L
 private const val WAV_CHUNK_HEADER_BYTES = 8L
 private const val PCM_FORMAT_CHUNK_BYTES = 16
-private const val WAV_OUTPUT_HEADER_BYTES = 44L
 private const val PCM_FORMAT_CODE = 1
-private const val RIFF_FIXED_CHUNK_BYTES = 36L
-private const val RIFF_MAX_SIZE = 0xffff_ffffL
 private const val RIFF_PAD_FLAG = 1L
 private const val UINT8_MASK = 0xffL
 private const val UINT8_BITS = 8
 private const val UINT32_BYTES = 4
 
-// System TTS generates the segments; one combined file gives Media3 duration, seeking and saved progress.
+// System TTS writes one file per segment, so playback can start before the whole article is synthesised.
 class AndroidSpeechAudioGenerator internal constructor(
     context: Context,
     private val dispatcherProvider: DispatcherProvider,
@@ -58,77 +60,79 @@ class AndroidSpeechAudioGenerator internal constructor(
     private val cachePreparationMutex = Mutex()
     private var cachePrepared = false
 
-    override suspend fun generate(segments: List<String>, languageTag: String?): File {
-        require(segments.isNotEmpty()) { "At least one speech segment is required" }
-        require(segments.all { it.isNotBlank() && it.length <= MAX_SEGMENT_LENGTH }) {
-            "Speech segments must be non-empty and at most $MAX_SEGMENT_LENGTH UTF-16 units"
-        }
-
-        val ownedDirectory = createOwnedDirectory()
-        val output = File(ownedDirectory, "speech.wav")
-        var engine: SpeechSynthesisEngine? = null
-        var handedOff = false
-
+    override suspend fun generateSegments(
+        request: SpeechGenerationRequest,
+        onSegment: suspend (SpeechAudioSegment) -> Unit,
+    ) {
+        requireValidTexts(request.texts)
+        val started = TimeSource.Monotonic.markNow()
+        val engine = createConfiguredEngine(request.texts, request.languageTag)
         try {
-            val generatedFile = withTimeout(timeMillis = 5 * 60 * 1_000L) {
-                val createdEngine = createEngineAndAwaitInit()
-                engine = createdEngine
-                val selectedLanguageTag = ReaderContentLanguage.normalize(languageTag)
-                    ?: withContext(dispatcherProvider.default) {
-                        ReaderContentLanguage.normalize(languageDetector.detectLanguage(languageSample(segments)))
-                    }
-                if (selectedLanguageTag != null) {
-                    val languageConfigured = withContext(dispatcherProvider.main) {
-                        createdEngine.configureLanguage(selectedLanguageTag)
-                    }
-                    check(languageConfigured) { "Speech engine does not support language: $selectedLanguageTag" }
+            var totalBytes = withContext(dispatcherProvider.io) {
+                request.directory.listFiles().orEmpty().sumOf { it.length() }
+            }
+            var emitted = 0
+            for (index in request.firstIndex..request.texts.lastIndex) {
+                val segment = synthesizeSegment(engine, request, index, totalBytes) ?: continue
+                totalBytes += withContext(dispatcherProvider.io) { segment.file.length() }
+                if (emitted == 0) {
+                    Log.i(TAG, "First speech segment ready: elapsedMs=${started.elapsedNow().inWholeMilliseconds}")
                 }
-                var outputBytes = 0L
-                val elapsed = measureTimeMillis {
-                    val wavSegments = withContext(dispatcherProvider.io) {
-                        segments.mapIndexed { index, segment -> File(ownedDirectory, "segment-$index.wav") to segment }
-                    }
-                    var generatedBytes = 0L
-                    wavSegments.forEach { (file, segment) ->
-                        createdEngine.synthesize(segment, file)
-                        generatedBytes += withContext(dispatcherProvider.io) { file.length() }
-                        check(generatedBytes <= MAX_OUTPUT_BYTES) {
-                            "Speech audio exceeds the 256 MiB limit"
-                        }
-                    }
-                    withContext(dispatcherProvider.io) {
-                        WavFileCombiner.combine(wavSegments.map { it.first }, output)
-                        outputBytes = output.length()
-                    }
-                }
-                Log.i(
-                    TAG,
-                    "Generated speech audio: elapsedMs=$elapsed bytes=$outputBytes segments=${segments.size}",
-                )
-                output
+                emitted++
+                onSegment(segment)
             }
-            withContext(NonCancellable + dispatcherProvider.main) {
-                runCatching { engine?.close() }
-                engine = null
-            }
-            withContext(NonCancellable + dispatcherProvider.io) {
-                ownedDirectory.listFiles()?.filter { it != output }?.forEach(File::delete)
-            }
-            handedOff = true
-            return generatedFile
+            Log.i(
+                TAG,
+                "Generated speech audio: elapsedMs=${started.elapsedNow().inWholeMilliseconds} " +
+                    "bytes=$totalBytes segments=$emitted",
+            )
         } finally {
-            if (!handedOff) {
-                withContext(NonCancellable + dispatcherProvider.main) {
-                    runCatching { engine?.close() }
-                }
-                withContext(NonCancellable + dispatcherProvider.io) {
-                    ownedDirectory.deleteRecursively()
-                }
+            withContext(NonCancellable + dispatcherProvider.main) { runCatching { engine.close() } }
+        }
+    }
+
+    /** Returns null when the engine produced no audio for the text. */
+    private suspend fun synthesizeSegment(
+        engine: SpeechSynthesisEngine,
+        request: SpeechGenerationRequest,
+        index: Int,
+        existingBytes: Long,
+    ): SpeechAudioSegment? {
+        // A cancelled run still deletes its unfinished file, so Retry must not write to the same one.
+        val file = File(request.directory, "segment-$index-${UUID.randomUUID()}.wav")
+        var segment: SpeechAudioSegment? = null
+        try {
+            withSpeechTimeout(SEGMENT_TIMEOUT) { engine.synthesize(request.texts[index], file) }
+            val durationMs = withContext(dispatcherProvider.io) {
+                check(existingBytes + file.length() <= MAX_OUTPUT_BYTES) { "Speech audio exceeds the 256 MiB limit" }
+                WavFile.durationMs(file)
+            }
+            segment = durationMs?.let { SpeechAudioSegment(index, file, it) }
+            return segment
+        } finally {
+            if (segment == null) {
+                withContext(NonCancellable + dispatcherProvider.io) { file.delete() }
             }
         }
     }
 
-    private suspend fun createOwnedDirectory(): File {
+    private fun requireValidTexts(texts: List<String>) {
+        require(texts.isNotEmpty()) { "At least one speech segment is required" }
+        require(texts.all { it.isNotBlank() && it.length <= MAX_SEGMENT_LENGTH }) {
+            "Speech segments must be non-empty and at most $MAX_SEGMENT_LENGTH UTF-16 units"
+        }
+    }
+
+    // A timeout is a synthesis failure. As a CancellationException the caller would mistake it for a cancelled job.
+    private suspend fun <T> withSpeechTimeout(timeout: Duration, block: suspend () -> T): T =
+        try {
+            withTimeout(timeout) { block() }
+        } catch (expired: TimeoutCancellationException) {
+            currentCoroutineContext().ensureActive()
+            throw IllegalStateException("Speech synthesis timed out", expired)
+        }
+
+    override suspend fun createOutputDirectory(): File {
         var createdDirectory: File? = null
         try {
             val directory = cachePreparationMutex.withLock {
@@ -159,6 +163,26 @@ class AndroidSpeechAudioGenerator internal constructor(
         }
     }
 
+    private suspend fun createConfiguredEngine(texts: List<String>, languageTag: String?): SpeechSynthesisEngine {
+        val engine = createEngineAndAwaitInit()
+        try {
+            val selectedLanguageTag = ReaderContentLanguage.normalize(languageTag)
+                ?: withContext(dispatcherProvider.default) {
+                    ReaderContentLanguage.normalize(languageDetector.detectLanguage(languageSample(texts)))
+                }
+            if (selectedLanguageTag != null) {
+                val languageConfigured = withContext(dispatcherProvider.main) {
+                    engine.configureLanguage(selectedLanguageTag)
+                }
+                check(languageConfigured) { "Speech engine does not support language: $selectedLanguageTag" }
+            }
+            return engine
+        } catch (failure: Throwable) {
+            withContext(NonCancellable + dispatcherProvider.main) { runCatching { engine.close() } }
+            throw failure
+        }
+    }
+
     private suspend fun createEngineAndAwaitInit(): SpeechSynthesisEngine {
         val initialized = CompletableDeferred<Int>()
         var created: SpeechSynthesisEngine? = null
@@ -170,7 +194,7 @@ class AndroidSpeechAudioGenerator internal constructor(
                 }
             }
             val engine = checkNotNull(created) { "Speech engine factory returned no engine" }
-            val status = withTimeout(timeMillis = 15_000L) { initialized.await() }
+            val status = withSpeechTimeout(15.seconds) { initialized.await() }
             check(status == TextToSpeech.SUCCESS) { "Speech engine initialization failed: $status" }
             return engine
         } catch (failure: Throwable) {
@@ -267,51 +291,21 @@ internal class AndroidSpeechSynthesisEngine(
     }
 }
 
-internal object WavFileCombiner {
-    private data class Format(
-        val code: Int,
-        val channels: Int,
-        val sampleRate: Long,
-        val byteRate: Long,
-        val blockAlign: Int,
-        val bitsPerSample: Int,
-        val fmtBytes: ByteArray,
-    )
+internal object WavFile {
+    private data class Format(val code: Int, val byteRate: Long, val blockAlign: Int)
 
-    private data class WavInfo(val format: Format, val dataOffset: Long, val dataLength: Long)
+    private data class WavInfo(val format: Format, val dataLength: Long)
 
-    fun combine(inputs: List<File>, output: File) {
-        require(inputs.isNotEmpty()) { "No WAV inputs" }
-        var reference: Format? = null
-        var totalData = 0L
-        val wavs = inputs.map { file ->
-            val info = inspect(file)
-            check(reference == null || sameFormat(reference, info.format)) { "Inconsistent speech WAV formats" }
-            reference = reference ?: info.format
-            totalData = Math.addExact(totalData, info.dataLength)
-            check(
-                totalData + WAV_OUTPUT_HEADER_BYTES + (totalData and RIFF_PAD_FLAG) <= MAX_OUTPUT_BYTES,
-            ) { "Speech audio exceeds the 256 MiB limit" }
-            info
+    /** Returns null when the file holds no audio frames. */
+    fun durationMs(file: File): Long? {
+        val info = inspect(file)
+        check(info.format.code == PCM_FORMAT_CODE) { "Only uncompressed PCM speech WAV is supported" }
+        check(info.format.byteRate > 0L) { "Invalid PCM byte rate" }
+        check(info.format.blockAlign > 0 && info.dataLength % info.format.blockAlign == 0L) {
+            "Incomplete PCM sample frame"
         }
-        val format = checkNotNull(reference)
-        check(format.code == PCM_FORMAT_CODE) { "Only uncompressed PCM speech WAV is supported" }
-        check(format.fmtBytes.size == PCM_FORMAT_CHUNK_BYTES) { "Unsupported PCM format chunk" }
-        check(totalData > 0L) { "Speech WAV contains no PCM audio" }
-        check(format.blockAlign > 0 && totalData % format.blockAlign == 0L) { "Incomplete PCM sample frame" }
-        output.parentFile?.mkdirs()
-        RandomAccessFile(output, "rw").use { target ->
-            target.setLength(0)
-            writeHeader(target, format.fmtBytes, totalData)
-            inputs.zip(wavs).forEach { (file, info) ->
-                RandomAccessFile(file, "r").use { source ->
-                    source.seek(info.dataOffset)
-                    copyExactly(source, target, info.dataLength)
-                }
-            }
-            if (totalData and RIFF_PAD_FLAG != 0L) target.write(0)
-            target.fd.sync()
-        }
+        if (info.dataLength == 0L) return null
+        return info.dataLength * MILLIS_PER_SECOND / info.format.byteRate
     }
 
     private fun inspect(file: File): WavInfo {
@@ -324,7 +318,6 @@ internal object WavFileCombiner {
             val riffEnd = WAV_CHUNK_HEADER_BYTES + riffSize
             require(riffEnd <= source.length() && riffEnd >= WAV_RIFF_HEADER_BYTES) { "Truncated WAV" }
             var format: Format? = null
-            var dataOffset: Long? = null
             var dataLength: Long? = null
             while (source.filePointer + WAV_CHUNK_HEADER_BYTES <= riffEnd) {
                 val chunkId = readAscii(source, length = 4)
@@ -339,19 +332,14 @@ internal object WavFileCombiner {
                         source.readFully(bytes)
                         val parsed = Format(
                             code = u16(bytes, offset = 0),
-                            channels = u16(bytes, offset = 2),
-                            sampleRate = u32(bytes, offset = 4),
                             byteRate = u32(bytes, offset = 8),
                             blockAlign = u16(bytes, offset = 12),
-                            bitsPerSample = u16(bytes, offset = 14),
-                            fmtBytes = bytes,
                         )
                         require(format == null) { "Duplicate WAV format chunk" }
                         format = parsed
                     }
                     "data" -> {
-                        require(dataOffset == null) { "Multiple WAV data chunks are unsupported" }
-                        dataOffset = chunkStart
+                        require(dataLength == null) { "Multiple WAV data chunks are unsupported" }
                         dataLength = chunkLength
                     }
                 }
@@ -359,37 +347,8 @@ internal object WavFileCombiner {
             }
             return WavInfo(
                 format = checkNotNull(format) { "WAV format chunk missing" },
-                dataOffset = checkNotNull(dataOffset) { "WAV data chunk missing" },
-                dataLength = checkNotNull(dataLength),
+                dataLength = checkNotNull(dataLength) { "WAV data chunk missing" },
             )
-        }
-    }
-
-    private fun sameFormat(left: Format, right: Format): Boolean =
-        left.code == right.code && left.channels == right.channels && left.sampleRate == right.sampleRate &&
-            left.byteRate == right.byteRate && left.blockAlign == right.blockAlign &&
-            left.bitsPerSample == right.bitsPerSample && left.fmtBytes.contentEquals(right.fmtBytes)
-
-    private fun writeHeader(file: RandomAccessFile, fmt: ByteArray, dataLength: Long) {
-        val riffLength = RIFF_FIXED_CHUNK_BYTES + dataLength + (dataLength and RIFF_PAD_FLAG)
-        require(riffLength <= RIFF_MAX_SIZE) { "WAV exceeds RIFF size limit" }
-        file.write("RIFF".toByteArray(Charsets.US_ASCII))
-        writeU32(file, riffLength)
-        file.write("WAVEfmt ".toByteArray(Charsets.US_ASCII))
-        writeU32(file, fmt.size.toLong())
-        file.write(fmt)
-        file.write("data".toByteArray(Charsets.US_ASCII))
-        writeU32(file, dataLength)
-    }
-
-    private fun copyExactly(source: RandomAccessFile, target: RandomAccessFile, count: Long) {
-        val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
-        var remaining = count
-        while (remaining > 0) {
-            val read = source.read(buffer, 0, minOf(buffer.size.toLong(), remaining).toInt())
-            check(read > 0) { "Truncated WAV data" }
-            target.write(buffer, 0, read)
-            remaining -= read
         }
     }
 
@@ -398,13 +357,6 @@ internal object WavFileCombiner {
 
     private fun readU32(file: RandomAccessFile): Long =
         ByteArray(UINT32_BYTES).also(file::readFully).decodeU32(0)
-
-    private fun writeU32(file: RandomAccessFile, value: Long) {
-        repeat(UINT32_BYTES) { byteIndex ->
-            val shiftBits = byteIndex * UINT8_BITS
-            file.write((value ushr shiftBits).toInt() and UINT8_MASK.toInt())
-        }
-    }
 
     private fun u16(bytes: ByteArray, offset: Int): Int =
         (bytes[offset].toInt() and UINT8_MASK.toInt()) or

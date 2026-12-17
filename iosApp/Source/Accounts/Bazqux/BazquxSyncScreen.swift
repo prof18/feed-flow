@@ -20,6 +20,7 @@ struct BazquxSyncScreen: View {
     @State private var isLoginLoading = false
     @State private var hasLocalSubscriptions = false
     @State private var didHandleLinkedAccount = false
+    @State private var loginError: ServerAccountError.Login?
 
     let onAccountLinked: (() -> Void)?
 
@@ -28,10 +29,13 @@ struct BazquxSyncScreen: View {
             uiState: uiState,
             isLoginLoading: isLoginLoading,
             hasLocalSubscriptions: hasLocalSubscriptions,
+            loginError: loginError,
+            onLoginErrorEdited: { loginError = nil },
             onDisconnectClick: {
                 vmStoreOwner.instance.disconnect()
             },
             onLoginClick: { username, password in
+                loginError = nil
                 vmStoreOwner.instance.login(
                     username: username,
                     password: password
@@ -66,34 +70,19 @@ struct BazquxSyncScreen: View {
             }
         }
         .task {
-            for await failure in vmStoreOwner.instance.errorState {
-                let errorMessage: String
-                switch onEnum(of: failure) {
-                case let .bazquxLoginFailure(failure):
-                    if failure is BazquxLoginFailure.YearSubscriptionExpired {
-                        errorMessage = feedFlowStrings.bazquxLoginSubscriptionExpired
-                    } else if failure is BazquxLoginFailure.FreeTrialExpired {
-                        errorMessage = feedFlowStrings.bazquxLoginFreeTrialExpired
-                    } else {
-                        errorMessage = feedFlowStrings.genericErrorMessage
-                    }
-                case let .networkFailure(failure):
-                    if failure is NetworkFailure.Unauthorised {
-                        errorMessage = feedFlowStrings.wrongCredentialsErrorMessage
-                    } else {
-                        errorMessage = feedFlowStrings.genericErrorMessage
-                    }
-                default:
-                    errorMessage = feedFlowStrings.genericErrorMessage
-                }
-
-                self.appState.snackbarQueue.append(
-                    SnackbarData(
-                        title: errorMessage,
-                        subtitle: nil,
-                        showBanner: true
+            for await error in vmStoreOwner.instance.errorState {
+                switch onEnum(of: error) {
+                case let .login(error):
+                    loginError = error
+                case let .sync(error):
+                    appState.snackbarQueue.append(
+                        SnackbarData(
+                            title: feedFlowStrings.serverAccountErrorMessage(error: error, account: .bazqux),
+                            subtitle: nil,
+                            showBanner: true
+                        )
                     )
-                )
+                }
             }
         }
     }

@@ -546,6 +546,8 @@ targets:
     platform: iOS
     sources:
       - path: Tests/AppLogic
+      - path: Source/Accounts/ServerLoginDraft.swift
+      - path: Source/Accounts/ServerLoginFormField.swift
       - path: Source/App/BackgroundRefreshScheduler.swift
       - path: Source/App/BackgroundTaskCompletion.swift
       - path: Source/App/Model/SnackbarPresentation.swift

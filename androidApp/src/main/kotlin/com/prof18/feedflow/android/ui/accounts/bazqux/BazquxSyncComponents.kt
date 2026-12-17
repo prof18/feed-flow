@@ -5,56 +5,49 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Visibility
-import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalLayoutDirection
-import androidx.compose.ui.platform.LocalSoftwareKeyboardController
-import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.text.input.PasswordVisualTransformation
-import androidx.compose.ui.text.input.VisualTransformation
-import com.prof18.feedflow.android.ui.accounts.AccountE2eIds
 import com.prof18.feedflow.android.ui.accounts.DisconnectAccountItem
 import com.prof18.feedflow.android.ui.accounts.DisconnectAccountKind
-import com.prof18.feedflow.android.ui.accounts.ServerAccountConnectButton
+import com.prof18.feedflow.android.ui.accounts.ServerLoginForm
 import com.prof18.feedflow.android.ui.style.Spacing
 import com.prof18.feedflow.android.ui.utils.LocalFeedFlowStrings
 import com.prof18.feedflow.core.model.AccountConnectionUiState
 import com.prof18.feedflow.core.model.AccountSyncUIState
+import com.prof18.feedflow.core.model.SyncAccounts
+import com.prof18.feedflow.shared.presentation.model.ServerAccountError
+import com.prof18.feedflow.shared.presentation.model.serverAccountErrorMessage
 
 @Composable
 fun BazquxSyncContent(
     uiState: AccountConnectionUiState,
     isLoginLoading: Boolean,
     hasLocalSubscriptions: Boolean,
+    loginError: ServerAccountError.Login?,
     onBackClick: () -> Unit,
     onDisconnectClick: () -> Unit,
+    onLoginErrorEdited: () -> Unit,
     onLoginClick: (username: String, password: String) -> Unit,
     modifier: Modifier = Modifier,
     snackbarHost: @Composable () -> Unit = {},
     showNavigateBack: Boolean = true,
 ) {
+    val strings = LocalFeedFlowStrings.current
     Scaffold(
         modifier = modifier,
         topBar = {
@@ -92,10 +85,19 @@ fun BazquxSyncContent(
                 )
 
                 AccountConnectionUiState.Loading -> LoadingView()
-                AccountConnectionUiState.Unlinked -> DisconnectedView(
+                AccountConnectionUiState.Unlinked -> ServerLoginForm(
+                    serverUrlHint = null,
+                    usernameHint = strings.bazquxUsernameHint,
+                    isUsernameEmail = true,
+                    passwordHint = strings.bazquxPasswordHint,
                     isLoginLoading = isLoginLoading,
                     hasLocalSubscriptions = hasLocalSubscriptions,
-                    onLoginClick = onLoginClick,
+                    errorMessage = loginError?.let {
+                        strings.serverAccountErrorMessage(it, SyncAccounts.BAZQUX)
+                    },
+                    errorField = loginError?.field,
+                    onErrorEdited = onLoginErrorEdited,
+                    onLoginClick = { _, username, password -> onLoginClick(username, password) },
                 )
             }
 
@@ -112,78 +114,6 @@ private fun LoadingView() {
             .fillMaxSize(),
     ) {
         CircularProgressIndicator()
-    }
-}
-
-@Composable
-private fun DisconnectedView(
-    isLoginLoading: Boolean,
-    hasLocalSubscriptions: Boolean,
-    onLoginClick: (username: String, password: String) -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    var username by remember { mutableStateOf("") }
-    var password by remember { mutableStateOf("") }
-
-    val keyboardController = LocalSoftwareKeyboardController.current
-    val scrollableState = rememberScrollState()
-
-    Column(
-        modifier = modifier
-            .fillMaxSize()
-            .verticalScroll(scrollableState)
-            .padding(Spacing.regular),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        OutlinedTextField(
-            value = username,
-            onValueChange = { username = it },
-            label = { Text(LocalFeedFlowStrings.current.accountTextFieldUsername) },
-            supportingText = {
-                Text(LocalFeedFlowStrings.current.bazquxUsernameHint)
-            },
-            modifier = Modifier
-                .testTag(AccountE2eIds.USERNAME_INPUT)
-                .fillMaxWidth()
-                .padding(bottom = Spacing.regular),
-            singleLine = true,
-        )
-
-        var passwordVisible by remember { mutableStateOf(false) }
-
-        OutlinedTextField(
-            value = password,
-            onValueChange = { password = it },
-            label = { Text(LocalFeedFlowStrings.current.accountTextFieldPassword) },
-            modifier = Modifier
-                .testTag(AccountE2eIds.PASSWORD_INPUT)
-                .fillMaxWidth()
-                .padding(bottom = Spacing.medium),
-            visualTransformation = if (passwordVisible) VisualTransformation.None else PasswordVisualTransformation(),
-            supportingText = {
-                Text(text = LocalFeedFlowStrings.current.bazquxPasswordHint)
-            },
-            trailingIcon = {
-                val image = if (passwordVisible) Icons.Filled.Visibility else Icons.Filled.VisibilityOff
-                IconButton(
-                    modifier = Modifier.testTag(AccountE2eIds.PASSWORD_VISIBILITY),
-                    onClick = { passwordVisible = !passwordVisible },
-                ) {
-                    Icon(imageVector = image, contentDescription = null)
-                }
-            },
-            singleLine = true,
-        )
-
-        ServerAccountConnectButton(
-            isLoginLoading = isLoginLoading,
-            isEnabled = username.isNotBlank() && password.isNotBlank(),
-            hasLocalSubscriptions = hasLocalSubscriptions,
-            onConnectClick = {
-                keyboardController?.hide()
-                onLoginClick(username, password)
-            },
-        )
     }
 }
 

@@ -316,6 +316,9 @@
     <string name="delete_feed_source_error">Couldn\'t delete the feed. Please try again.</string>
     <string name="wrong_credentials_error_message">The credentials are not correct. Please try again.</string>
     <string name="wrong_url_error_message">The provided link is not correct. Please try again.</string>
+    <string name="server_unreachable_error_message">Couldn’t reach the server. Check the URL and your connection.</string>
+    <string name="server_unreachable_no_url_error_message">Couldn’t reach the server. Check your connection.</string>
+    <string name="server_certificate_error_message">Couldn’t verify the server’s certificate. Self-signed certificates aren’t supported.</string>
     <string name="link_with_error_report_title">The following feeds were not added because of an error</string>
     <string name="account_text_field_server_url">Server URL</string>
     <string name="account_text_field_username">Username</string>

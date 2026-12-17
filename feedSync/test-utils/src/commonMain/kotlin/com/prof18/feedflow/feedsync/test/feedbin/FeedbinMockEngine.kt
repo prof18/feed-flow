@@ -4,6 +4,7 @@ import com.prof18.feedflow.feedsync.test.createMockHttpClient
 import com.prof18.feedflow.feedsync.test.loadFixture
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.mock.MockEngine
+import io.ktor.client.engine.mock.MockEngineConfig
 import io.ktor.client.engine.mock.MockRequestHandleScope
 import io.ktor.client.engine.mock.respond
 import io.ktor.client.request.HttpRequestData
@@ -11,6 +12,7 @@ import io.ktor.client.request.HttpResponseData
 import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.headersOf
+import kotlinx.coroutines.CoroutineDispatcher
 
 /**
  * Creates a pre-configured HttpClient with Feedbin mock responses.
@@ -55,6 +57,9 @@ internal fun createFeedbinMockEngine(
 class FeedbinMockEngineBuilder {
     private val mockResponses = mutableListOf<FeedbinMockResponseConfig>()
 
+    /** Set the test dispatcher to have every response delivered once the test scheduler is idle. */
+    var dispatcher: CoroutineDispatcher? = null
+
     fun addMockResponse(
         urlPattern: String,
         method: String = "GET",
@@ -76,7 +81,9 @@ class FeedbinMockEngineBuilder {
     }
 
     internal fun build(): MockEngine {
-        return MockEngine { request ->
+        val engineConfig = MockEngineConfig()
+        dispatcher?.let { engineConfig.dispatcher = it }
+        engineConfig.addHandler { request ->
             val config = findMatchingConfig(request)
 
             if (config == null) {
@@ -89,6 +96,7 @@ class FeedbinMockEngineBuilder {
                 createResponse(config)
             }
         }
+        return MockEngine(engineConfig)
     }
 
     private fun findMatchingConfig(request: HttpRequestData): FeedbinMockResponseConfig? {

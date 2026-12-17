@@ -10,14 +10,11 @@ import FeedFlowKit
 import SwiftUI
 
 struct MinifluxSyncContent: View {
-    @State private var serverUrl: String = ""
-    @State private var username: String = ""
-    @State private var password: String = ""
-    @State private var isPasswordVisible = false
-
     let uiState: AccountConnectionUiState
     let isLoginLoading: Bool
     let hasLocalSubscriptions: Bool
+    let loginError: ServerAccountError.Login?
+    let onLoginErrorEdited: () -> Void
     let onDisconnectClick: () -> Void
     let onLoginClick: (String, String, String) -> Void
 
@@ -47,99 +44,20 @@ struct MinifluxSyncContent: View {
         }
     }
 
-    private func serverUrlSection() -> some View {
-        Section(
-            content: {
-                TextField(feedFlowStrings.accountTextFieldServerUrl, text: $serverUrl)
-                    .textContentType(.URL)
-                    .keyboardType(.URL)
-                    .autocorrectionDisabled()
-                    .accessibilityIdentifier(AccountAccessibilityIdentifiers.serverUrlInput)
-            },
-            header: {
-                Text(feedFlowStrings.accountTextFieldServerUrl)
-            },
-            footer: {
-                Text(feedFlowStrings.minifluxUrlHint("https://miniflux.example.com"))
-                    .foregroundColor(.gray)
-                    .font(.caption)
-            }
-        )
-    }
-
-    private func usernameSection() -> some View {
-        Section(
-            content: {
-                TextField(feedFlowStrings.accountTextFieldUsername, text: $username)
-                    .textContentType(.username)
-                    .autocorrectionDisabled()
-                    .accessibilityIdentifier(AccountAccessibilityIdentifiers.usernameInput)
-            },
-            header: {
-                Text(feedFlowStrings.accountTextFieldUsername)
-            }
-        )
-    }
-
-    private func passwordSection() -> some View {
-        Section(
-            content: {
-                HStack {
-                    if isPasswordVisible {
-                        TextField(feedFlowStrings.accountTextFieldPassword, text: $password)
-                            .textContentType(.password)
-                            .accessibilityIdentifier(AccountAccessibilityIdentifiers.passwordInput)
-                    } else {
-                        SecureField(feedFlowStrings.accountTextFieldPassword, text: $password)
-                            .textContentType(.password)
-                            .accessibilityIdentifier(AccountAccessibilityIdentifiers.passwordInput)
-                    }
-
-                    Button(
-                        action: { isPasswordVisible.toggle() },
-                        label: {
-                            Image(systemName: isPasswordVisible ? "eye.fill" : "eye.slash.fill")
-                                .foregroundColor(.gray)
-                        }
-                    )
-                    .accessibilityLabel(
-                        isPasswordVisible
-                            ? feedFlowStrings.desktopAccountHidePassword
-                            : feedFlowStrings.desktopAccountShowPassword
-                    )
-                    .accessibilityIdentifier(AccountAccessibilityIdentifiers.passwordVisibility)
-                }
-            },
-            header: {
-                Text(feedFlowStrings.accountTextFieldPassword)
-            },
-            footer: {
-                Text(feedFlowStrings.minifluxPasswordHint)
-                    .foregroundColor(.gray)
-                    .font(.caption)
-            }
-        )
-    }
-
-    private func loginButton() -> some View {
-        ServerAccountConnectSection(
+    private func disconnectedView() -> some View {
+        ServerLoginForm(
+            serverUrlHint: feedFlowStrings.minifluxUrlHint("https://miniflux.example.com"),
+            isUsernameEmail: false,
+            passwordHint: feedFlowStrings.minifluxPasswordHint,
             isLoginLoading: isLoginLoading,
             hasLocalSubscriptions: hasLocalSubscriptions,
-            isEnabled: !serverUrl.isEmpty && !username.isEmpty && !password.isEmpty,
-            onConnect: { onLoginClick(serverUrl, username, password) }
+            errorMessage: loginError.map {
+                feedFlowStrings.serverAccountErrorMessage(error: $0, account: .miniflux)
+            },
+            errorField: loginError?.field,
+            onErrorEdited: onLoginErrorEdited,
+            onLoginClick: onLoginClick
         )
-    }
-
-    private func disconnectedView() -> some View {
-        Form {
-            serverUrlSection()
-            usernameSection()
-            passwordSection()
-            loginButton()
-        }
-        .scrollContentBackground(.hidden)
-        .scrollDismissesKeyboard(.interactively)
-        .background(Color.secondaryBackgroundColor)
     }
 
     @ViewBuilder

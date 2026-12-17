@@ -7,6 +7,7 @@ import com.prof18.feedflow.core.utils.DispatcherProvider
 import com.prof18.feedflow.shared.utils.getValueOrNull
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
+import kotlinx.io.IOException
 import platform.Foundation.NSError
 import platform.Foundation.NSString
 import platform.Foundation.NSUTF8StringEncoding
@@ -81,13 +82,14 @@ internal class OpmlFeedHandlerIos(
             </opml>
         """.trimIndent()
 
-        NSString.create(string = opmlString.trim())
+        val isWritten = NSString.create(string = opmlString.trim())
             .writeToURL(
                 url = opmlOutput.url,
                 atomically = true,
                 encoding = NSUTF8StringEncoding,
                 error = null,
             )
+        if (!isWritten) throw IOException("Failed to write the OPML file")
     }
 
     @Suppress("MaxLineLength")
@@ -117,6 +119,9 @@ internal class OpmlFeedHandlerIos(
 
     private fun String.cleanForXml(): String =
         this.replace("&", "&amp;")
+            .replace("\"", "&quot;")
+            .replace("<", "&lt;")
+            .replace(">", "&gt;")
 }
 
 private class NSXMLParserDelegate(

@@ -7,6 +7,11 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.text.input.TextFieldValue
 import com.prof18.feedflow.core.model.AccountConnectionUiState
+import com.prof18.feedflow.core.model.SyncAccounts
+import com.prof18.feedflow.i18n.FeedFlowStrings
+import com.prof18.feedflow.shared.presentation.model.ServerAccountError
+import com.prof18.feedflow.shared.presentation.model.ServerLoginField
+import com.prof18.feedflow.shared.presentation.model.serverAccountErrorMessage
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 
@@ -22,6 +27,7 @@ internal class CredentialsState(internal val ownerScope: CoroutineScope? = null)
     var authCodePending by mutableStateOf(false)
     var authCodeReady by mutableStateOf(false)
     var connectionError by mutableStateOf<String?>(null)
+    var connectionErrorField by mutableStateOf<ServerLoginField?>(null)
     var connectionErrorRevision by mutableIntStateOf(0)
 
     /**
@@ -46,6 +52,14 @@ internal class CredentialsState(internal val ownerScope: CoroutineScope? = null)
         onLogin(serverUrl.text.takeIf { hasServer }, username.text, password.text)
     }
 
+    /** Editing a field answers the errors that mark it, and the ones that mark no field. */
+    fun clearConnectionError(editedField: ServerLoginField) {
+        if (connectionErrorField == null || connectionErrorField == editedField) {
+            connectionError = null
+            connectionErrorField = null
+        }
+    }
+
     fun submitAuthCode(loading: Boolean, onConfirm: (String) -> Unit) {
         if (loading || authCodePending || submissionPending) return
         validationRequested = true
@@ -64,7 +78,25 @@ internal class CredentialsState(internal val ownerScope: CoroutineScope? = null)
         authCodePending = false
         authCodeReady = false
         connectionError = null
+        connectionErrorField = null
     }
+}
+
+internal fun CredentialsState.onServerAccountError(
+    error: ServerAccountError,
+    account: SyncAccounts,
+    strings: FeedFlowStrings,
+) {
+    val message = strings.serverAccountErrorMessage(error, account)
+    when (error) {
+        is ServerAccountError.Login -> {
+            connectionError = message
+            connectionErrorField = error.field
+        }
+        is ServerAccountError.Sync -> syncError = message
+    }
+    connectionErrorRevision++
+    submissionPending = false
 }
 
 internal enum class CredentialFieldType { SERVER, USERNAME, PASSWORD }

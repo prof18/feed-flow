@@ -38,7 +38,9 @@ import com.prof18.feedflow.desktop.testing.AccountE2eIds
 import com.prof18.feedflow.desktop.ui.LocalFeedFlowStrings
 import com.prof18.feedflow.desktop.ui.components.ConfirmationDialog
 import com.prof18.feedflow.desktop.ui.components.ProgressButtonLabel
+import com.prof18.feedflow.shared.presentation.model.ServerLoginField
 import org.jetbrains.jewel.foundation.ExperimentalJewelApi
+import org.jetbrains.jewel.foundation.theme.JewelTheme
 import org.jetbrains.jewel.ui.Outline
 import org.jetbrains.jewel.ui.component.DefaultButton
 import org.jetbrains.jewel.ui.component.Icon
@@ -87,12 +89,16 @@ internal fun CredentialsForm(
             .credentialDefaultAction(focus, ::requestConnect),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        CredentialFields(state, focus, serverUrlHint, usernameHint, passwordHint, !isLoginLoading)
-        errorMessage?.let { Text(it, Modifier.testTag("account-login-error").semantics { error(it) }) }
+        CredentialFields(state, focus, serverUrlHint, usernameHint, passwordHint, !isLoginLoading, errorMessage)
+        errorMessage?.takeIf { state.connectionErrorField == null }?.let { message ->
+            CredentialErrorText(
+                message = message,
+                modifier = Modifier.testTag("account-login-error").semantics { error(message) },
+            )
+        }
         CredentialConnectButton(
             loading = isLoginLoading,
-            enabled = !isLoginLoading && !state.submissionPending &&
-                state.firstMissingField(serverUrlHint != null) == null,
+            enabled = !isLoginLoading && !state.submissionPending,
             onClick = ::requestConnect,
         )
     }
@@ -138,8 +144,11 @@ private fun CredentialFields(
     usernameHint: String?,
     passwordHint: String?,
     enabled: Boolean,
+    loginError: String?,
 ) {
     val strings = LocalFeedFlowStrings.current
+    val credentialsError = loginError.takeIf { state.connectionErrorField == ServerLoginField.Credentials }
+    val onCredentialEdited = { state.clearConnectionError(ServerLoginField.Credentials) }
     var passwordVisible by remember { mutableStateOf(false) }
     Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
         if (serverHint != null) {
@@ -147,10 +156,11 @@ private fun CredentialFields(
                 label = strings.accountTextFieldServerUrl,
                 value = state.serverUrl,
                 onValueChange = { state.serverUrl = it },
+                onTextEdited = { state.clearConnectionError(ServerLoginField.ServerUrl) },
                 hint = serverHint,
                 errorMessage = strings.desktopAccountServerRequired.takeIf {
                     state.validationRequested && state.serverUrl.text.isBlank()
-                },
+                } ?: loginError.takeIf { state.connectionErrorField == ServerLoginField.ServerUrl },
                 enabled = enabled,
                 tag = AccountE2eIds.SERVER_URL_INPUT,
                 errorTag = "account-server-error",
@@ -162,10 +172,12 @@ private fun CredentialFields(
             label = strings.accountTextFieldUsername,
             value = state.username,
             onValueChange = { state.username = it },
+            onTextEdited = onCredentialEdited,
             hint = usernameHint,
             errorMessage = strings.desktopAccountUsernameRequired.takeIf {
                 state.validationRequested && state.username.text.isBlank()
             },
+            isMarked = credentialsError != null,
             enabled = enabled,
             tag = AccountE2eIds.USERNAME_INPUT,
             errorTag = "account-username-error",
@@ -176,10 +188,11 @@ private fun CredentialFields(
             label = strings.accountTextFieldPassword,
             value = state.password,
             onValueChange = { state.password = it },
+            onTextEdited = onCredentialEdited,
             hint = passwordHint,
             errorMessage = strings.desktopAccountPasswordRequired.takeIf {
                 state.validationRequested && state.password.text.isBlank()
-            },
+            } ?: credentialsError,
             enabled = enabled,
             tag = AccountE2eIds.PASSWORD_INPUT,
             errorTag = "account-password-error",
@@ -199,6 +212,7 @@ private fun CredentialField(
     label: String,
     value: TextFieldValue,
     onValueChange: (TextFieldValue) -> Unit,
+    onTextEdited: () -> Unit,
     hint: String?,
     errorMessage: String?,
     enabled: Boolean,
@@ -206,6 +220,7 @@ private fun CredentialField(
     errorTag: String,
     fieldType: CredentialFieldType,
     focus: CredentialFocus,
+    isMarked: Boolean = false,
     visualTransformation: VisualTransformation = VisualTransformation.None,
     trailingIcon: @Composable (() -> Unit)? = null,
 ) {
@@ -213,19 +228,32 @@ private fun CredentialField(
         Text(label)
         TextField(
             value = value,
-            onValueChange = onValueChange,
+            onValueChange = {
+                // The value also changes when only the cursor moves
+                if (it.text != value.text) onTextEdited()
+                onValueChange(it)
+            },
             modifier = Modifier.fillMaxWidth().testTag(tag).focusRequester(focus.requester(fieldType))
                 .onFocusChanged { focus.changed(fieldType, it.isFocused) }.semantics {
                     contentDescription = label
                     errorMessage?.let { error(it) }
                 },
             enabled = enabled,
-            outline = if (errorMessage != null) Outline.Error else Outline.None,
+            outline = if (isMarked || errorMessage != null) Outline.Error else Outline.None,
             visualTransformation = visualTransformation,
             trailingIcon = trailingIcon,
         )
-        if (errorMessage != null) Text(errorMessage, Modifier.testTag(errorTag)) else hint?.let { Text(it) }
+        if (errorMessage != null) {
+            CredentialErrorText(errorMessage, Modifier.testTag(errorTag))
+        } else {
+            hint?.let { Text(it) }
+        }
     }
+}
+
+@Composable
+private fun CredentialErrorText(message: String, modifier: Modifier = Modifier) {
+    Text(message, modifier, color = JewelTheme.globalColors.text.error)
 }
 
 @Composable

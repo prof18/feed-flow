@@ -9,25 +9,18 @@ import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import com.prof18.feedflow.android.ui.components.ConfirmationDialog
 import com.prof18.feedflow.android.ui.style.Spacing
 import com.prof18.feedflow.android.ui.utils.LocalFeedFlowStrings
 
 @Composable
 fun ServerAccountConnectButton(
     isLoginLoading: Boolean,
-    isEnabled: Boolean,
     hasLocalSubscriptions: Boolean,
     onConnectClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    var showConfirmation by remember { mutableStateOf(false) }
     val strings = LocalFeedFlowStrings.current
 
     Column(modifier = modifier.fillMaxWidth()) {
@@ -43,34 +36,17 @@ fun ServerAccountConnectButton(
         }
 
         Button(
-            onClick = {
-                if (hasLocalSubscriptions) {
-                    showConfirmation = true
-                } else {
-                    onConnectClick()
-                }
-            },
+            onClick = onConnectClick,
             modifier = Modifier
                 .testTag(AccountE2eIds.CONNECT_BUTTON)
                 .fillMaxWidth(),
-            enabled = !isLoginLoading && isEnabled,
+            enabled = !isLoginLoading,
         ) {
             if (isLoginLoading) {
                 CircularProgressIndicator(color = LocalContentColor.current)
             } else {
                 Text(strings.accountConnectButton)
             }
-        }
-
-        if (showConfirmation && hasLocalSubscriptions) {
-            ConfirmationDialog(
-                title = strings.serverAccountReplaceLocalTitle,
-                message = strings.serverAccountReplaceLocalMessage,
-                confirmButtonText = strings.serverAccountReplaceAndConnectButton,
-                onConfirm = onConnectClick,
-                onDismiss = { showConfirmation = false },
-                isDestructive = true,
-            )
         }
     }
 }

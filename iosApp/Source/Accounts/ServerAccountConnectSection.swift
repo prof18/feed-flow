@@ -1,12 +1,12 @@
 import SwiftUI
 
 struct ServerAccountConnectSection: View {
-    @State private var showConfirmation = false
+    @Binding var showConfirmation: Bool
 
     let isLoginLoading: Bool
     let hasLocalSubscriptions: Bool
-    let isEnabled: Bool
-    let onConnect: () -> Void
+    let onConnectClick: () -> Void
+    let onConfirm: () -> Void
 
     var body: some View {
         Section {
@@ -17,13 +17,7 @@ struct ServerAccountConnectSection: View {
             }
 
             Button(
-                action: {
-                    if hasLocalSubscriptions {
-                        showConfirmation = true
-                    } else {
-                        onConnect()
-                    }
-                },
+                action: onConnectClick,
                 label: {
                     HStack {
                         Spacer()
@@ -32,13 +26,13 @@ struct ServerAccountConnectSection: View {
                     }
                 }
             )
-            .disabled(isLoginLoading || !isEnabled)
+            .disabled(isLoginLoading)
             .accessibilityIdentifier(AccountAccessibilityIdentifiers.connectButton)
         }
         .alert(feedFlowStrings.serverAccountReplaceLocalTitle, isPresented: $showConfirmation) {
             Button(feedFlowStrings.cancelButton, role: .cancel) {}
             Button(feedFlowStrings.serverAccountReplaceAndConnectButton, role: .destructive) {
-                onConnect()
+                onConfirm()
             }
         } message: {
             Text(feedFlowStrings.serverAccountReplaceLocalMessage)

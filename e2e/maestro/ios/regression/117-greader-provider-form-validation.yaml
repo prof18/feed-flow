@@ -36,9 +36,9 @@ appId: com.prof18.feedflow.dev
     id: accounts_provider_fresh_rss
 - assertVisible: "FreshRSS"
 - assertNotVisible: "This account uses the feeds stored on its server."
-- assertVisible:
+- tapOn:
     id: account_connect_button
-    enabled: false
+- assertVisible: "Enter the server URL.*"
 - assertVisible:
     id: account_server_url_input
 - assertVisible:

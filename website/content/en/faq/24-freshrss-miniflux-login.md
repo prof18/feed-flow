@@ -10,4 +10,4 @@ FeedFlow connects through the Google Reader API, which uses its own password:
 
 If login succeeds but sync fails with “the server rejected the sync token”, your server is probably behind a reverse proxy that doesn't forward the `Authorization` header. Configure the proxy to pass it through.
 
-Servers with a self-signed certificate aren't supported.
+Servers with a self-signed certificate aren't supported: FeedFlow says it couldn't verify the server's certificate.

@@ -22,6 +22,7 @@ import com.prof18.feedflow.desktop.testing.AccountE2eIds
 import com.prof18.feedflow.desktop.ui.LocalFeedFlowStrings
 import com.prof18.feedflow.desktop.ui.components.FeedFlowTheme
 import com.prof18.feedflow.i18n.EnFeedFlowStrings
+import com.prof18.feedflow.shared.presentation.model.ServerLoginField
 import org.junit.Rule
 import org.junit.Test
 import kotlin.test.assertEquals
@@ -84,6 +85,38 @@ class CredentialsFormTest {
         rule.onNodeWithTag(AccountE2eIds.SERVER_URL_INPUT).assertIsFocused()
         rule.onNodeWithTag("account-server-error").assertExists()
         rule.runOnIdle { assertEquals(0, requests) }
+    }
+
+    @Test
+    fun `Connect on an empty form explains what is missing without submitting`() {
+        var requests = 0
+        setForm(onLogin = { _, _, _ -> requests++ })
+
+        rule.onNodeWithTag(AccountE2eIds.CONNECT_BUTTON).performClick()
+
+        rule.onNodeWithTag("account-server-error")
+            .assertTextEquals(EnFeedFlowStrings.desktopAccountServerRequired)
+        rule.onNodeWithTag(AccountE2eIds.SERVER_URL_INPUT).assertIsFocused()
+        rule.runOnIdle { assertEquals(0, requests) }
+    }
+
+    @Test
+    fun `rejected credentials show under the password until a credential changes`() {
+        val state = CredentialsState().apply {
+            connectionError = EnFeedFlowStrings.wrongCredentialsErrorMessage
+            connectionErrorField = ServerLoginField.Credentials
+        }
+        setForm(errorMessage = { state.connectionError }, credentialsState = state)
+
+        rule.onNodeWithTag("account-password-error")
+            .assertTextEquals(EnFeedFlowStrings.wrongCredentialsErrorMessage)
+        rule.onNodeWithTag("account-login-error").assertDoesNotExist()
+
+        rule.onNodeWithTag(AccountE2eIds.SERVER_URL_INPUT).performTextInput("https://rss.example")
+        rule.onNodeWithTag("account-password-error").assertExists()
+
+        rule.onNodeWithTag(AccountE2eIds.USERNAME_INPUT).performTextInput("reader")
+        rule.onNodeWithText(EnFeedFlowStrings.wrongCredentialsErrorMessage).assertDoesNotExist()
     }
 
     @Test
@@ -180,6 +213,7 @@ class CredentialsFormTest {
         loading: () -> Boolean = { false },
         errorMessage: () -> String? = { null },
         errorRevision: () -> Int = { 0 },
+        credentialsState: CredentialsState? = null,
         onLogin: (String?, String, String) -> Unit = { _, _, _ -> },
     ) {
         rule.setContent {
@@ -193,6 +227,7 @@ class CredentialsFormTest {
                         errorMessage = errorMessage(),
                         errorRevision = errorRevision(),
                         hasLocalSubscriptions = false,
+                        credentialsState = credentialsState,
                         onLogin = onLogin,
                     )
                 }

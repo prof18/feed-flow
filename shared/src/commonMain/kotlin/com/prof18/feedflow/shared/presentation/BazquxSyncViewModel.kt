@@ -5,11 +5,13 @@ import androidx.lifecycle.viewModelScope
 import com.prof18.feedflow.core.domain.DateFormatter
 import com.prof18.feedflow.core.model.AccountConnectionUiState
 import com.prof18.feedflow.core.model.AccountSyncUIState
-import com.prof18.feedflow.core.model.Failure
+import com.prof18.feedflow.core.model.SyncAccounts
 import com.prof18.feedflow.core.model.fold
 import com.prof18.feedflow.feedsync.greader.domain.GReaderRepository
 import com.prof18.feedflow.shared.domain.feed.FeedStateRepository
 import com.prof18.feedflow.shared.domain.feedsync.AccountsRepository
+import com.prof18.feedflow.shared.presentation.model.ServerAccountError
+import com.prof18.feedflow.shared.presentation.model.loginField
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asSharedFlow
@@ -29,7 +31,7 @@ class BazquxSyncViewModel internal constructor(
     )
     val uiState = uiMutableState.asStateFlow()
 
-    private val errorMutableState: MutableSharedFlow<Failure> = MutableSharedFlow()
+    private val errorMutableState: MutableSharedFlow<ServerAccountError> = MutableSharedFlow()
     val errorState = errorMutableState.asSharedFlow()
 
     private val loginLoadingMutableState: MutableStateFlow<Boolean> = MutableStateFlow(false)
@@ -53,15 +55,15 @@ class BazquxSyncViewModel internal constructor(
         username: String,
         password: String,
     ) {
+        if (!loginLoadingMutableState.compareAndSet(expect = false, update = true)) return
         viewModelScope.launch {
-            loginLoadingMutableState.update { true }
             gReaderRepository.login(
                 username,
                 password,
                 BAZQUX_BASE_URL,
             ).fold(
                 onFailure = {
-                    errorMutableState.emit(it)
+                    errorMutableState.emit(ServerAccountError.Login(it, it.loginField(SyncAccounts.BAZQUX)))
                     loginLoadingMutableState.update { false }
                 },
                 onSuccess = {
@@ -73,7 +75,7 @@ class BazquxSyncViewModel internal constructor(
                     gReaderRepository.sync()
                         .fold(
                             onFailure = {
-                                errorMutableState.emit(it)
+                                errorMutableState.emit(ServerAccountError.Sync(it))
                                 uiMutableState.update {
                                     AccountConnectionUiState.Linked(
                                         syncState = getSyncState(),

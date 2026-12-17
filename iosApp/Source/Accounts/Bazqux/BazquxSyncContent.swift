@@ -10,13 +10,11 @@ import FeedFlowKit
 import SwiftUI
 
 struct BazquxSyncContent: View {
-    @State private var username: String = ""
-    @State private var password: String = ""
-    @State private var isPasswordVisible = false
-
     let uiState: AccountConnectionUiState
     let isLoginLoading: Bool
     let hasLocalSubscriptions: Bool
+    let loginError: ServerAccountError.Login?
+    let onLoginErrorEdited: () -> Void
     let onDisconnectClick: () -> Void
     let onLoginClick: (String, String) -> Void
 
@@ -46,84 +44,20 @@ struct BazquxSyncContent: View {
         }
     }
 
-    private func usernameSection() -> some View {
-        Section(
-            content: {
-                TextField(feedFlowStrings.accountTextFieldUsername, text: $username)
-                    .textContentType(.username)
-                    .keyboardType(.emailAddress)
-                    .autocorrectionDisabled()
-                    .accessibilityIdentifier(AccountAccessibilityIdentifiers.usernameInput)
-            },
-            header: {
-                Text(feedFlowStrings.accountTextFieldUsername)
-            },
-            footer: {
-                Text(feedFlowStrings.bazquxUsernameHint)
-                    .foregroundColor(.gray)
-                    .font(.caption)
-            }
-        )
-    }
-
-    private func passwordSection() -> some View {
-        Section(
-            content: {
-                HStack {
-                    if isPasswordVisible {
-                        TextField(feedFlowStrings.accountTextFieldPassword, text: $password)
-                            .textContentType(.password)
-                            .accessibilityIdentifier(AccountAccessibilityIdentifiers.passwordInput)
-                    } else {
-                        SecureField(feedFlowStrings.accountTextFieldPassword, text: $password)
-                            .textContentType(.password)
-                            .accessibilityIdentifier(AccountAccessibilityIdentifiers.passwordInput)
-                    }
-
-                    Button(
-                        action: { isPasswordVisible.toggle() },
-                        label: {
-                            Image(systemName: isPasswordVisible ? "eye.fill" : "eye.slash.fill")
-                                .foregroundColor(.gray)
-                        }
-                    )
-                    .accessibilityLabel(
-                        isPasswordVisible
-                            ? feedFlowStrings.desktopAccountHidePassword
-                            : feedFlowStrings.desktopAccountShowPassword
-                    )
-                    .accessibilityIdentifier(AccountAccessibilityIdentifiers.passwordVisibility)
-                }
-            },
-            header: {
-                Text(feedFlowStrings.accountTextFieldPassword)
-            },
-            footer: {
-                Text(feedFlowStrings.bazquxPasswordHint)
-                    .foregroundColor(.gray)
-                    .font(.caption)
-            }
-        )
-    }
-
-    private func loginButton() -> some View {
-        ServerAccountConnectSection(
+    private func disconnectedView() -> some View {
+        ServerLoginForm(
+            usernameHint: feedFlowStrings.bazquxUsernameHint,
+            isUsernameEmail: true,
+            passwordHint: feedFlowStrings.bazquxPasswordHint,
             isLoginLoading: isLoginLoading,
             hasLocalSubscriptions: hasLocalSubscriptions,
-            isEnabled: !username.isEmpty && !password.isEmpty,
-            onConnect: { onLoginClick(username, password) }
+            errorMessage: loginError.map {
+                feedFlowStrings.serverAccountErrorMessage(error: $0, account: .bazqux)
+            },
+            errorField: loginError?.field,
+            onErrorEdited: onLoginErrorEdited,
+            onLoginClick: { _, username, password in onLoginClick(username, password) }
         )
-    }
-
-    private func disconnectedView() -> some View {
-        Form {
-            usernameSection()
-            passwordSection()
-            loginButton()
-        }
-        .scrollContentBackground(.hidden)
-        .scrollDismissesKeyboard(.interactively)
-        .background(Color.secondaryBackgroundColor)
     }
 
     @ViewBuilder

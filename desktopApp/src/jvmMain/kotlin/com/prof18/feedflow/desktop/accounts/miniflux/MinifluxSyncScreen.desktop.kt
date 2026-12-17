@@ -5,14 +5,14 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import com.prof18.feedflow.core.model.AccountConnectionUiState
-import com.prof18.feedflow.core.model.DataNotFound
-import com.prof18.feedflow.core.model.NetworkFailure
+import com.prof18.feedflow.core.model.SyncAccounts
 import com.prof18.feedflow.desktop.accounts.AccountLoading
 import com.prof18.feedflow.desktop.accounts.AccountScreen
 import com.prof18.feedflow.desktop.accounts.CloudAccountContent
 import com.prof18.feedflow.desktop.accounts.CredentialsForm
 import com.prof18.feedflow.desktop.accounts.CredentialsState
 import com.prof18.feedflow.desktop.accounts.ObserveAccountConnection
+import com.prof18.feedflow.desktop.accounts.onServerAccountError
 import com.prof18.feedflow.desktop.ui.LocalFeedFlowStrings
 import com.prof18.feedflow.shared.presentation.MinifluxSyncViewModel
 import org.koin.compose.viewmodel.koinViewModel
@@ -34,17 +34,8 @@ internal fun MinifluxSyncScreen(
         uiState = viewModel.uiState,
         messages = viewModel.errorState,
         loginLoading = viewModel.loginLoading,
-    ) { failure ->
-        val message = when (failure) {
-            is NetworkFailure.Unauthorised -> strings.wrongCredentialsErrorMessage
-            NetworkFailure.BadToken -> strings.minifluxBadTokenErrorMessage
-            is DataNotFound -> strings.wrongUrlErrorMessage
-            else -> strings.genericErrorMessage
-        }
-        draft.connectionErrorRevision++
-        draft.connectionError = message
-        draft.syncError = message
-        draft.submissionPending = false
+    ) { error ->
+        draft.onServerAccountError(error, SyncAccounts.MINIFLUX, strings)
     }
 
     AccountScreen {
@@ -93,6 +84,7 @@ internal fun MinifluxAccountContent(
                     credentialsState = credentialsState,
                     onLogin = { serverUrl, username, password ->
                         credentialsState.connectionError = null
+                        credentialsState.connectionErrorField = null
                         credentialsState.syncError = null
                         onLogin(serverUrl, username, password)
                     },

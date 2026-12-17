@@ -7,6 +7,7 @@ import com.prof18.feedflow.desktop.e2e.harness.Flow
 import com.prof18.feedflow.desktop.e2e.harness.SEED_NEWEST_TITLE
 import com.prof18.feedflow.desktop.e2e.harness.Seed
 import com.prof18.feedflow.desktop.e2e.harness.awaitTagIn
+import com.prof18.feedflow.desktop.e2e.harness.awaitTextIn
 import com.prof18.feedflow.desktop.e2e.harness.clickIn
 import com.prof18.feedflow.desktop.e2e.harness.clickSidebar
 import com.prof18.feedflow.desktop.e2e.harness.closeWindow
@@ -162,10 +163,11 @@ class AccountsDataFlowsTest {
     /**
      * credentials form: desktop accounts/CredentialsForm.kt (AccountE2eIds inputs and connect button)
      *
-     * The flow never presses Connect.
+     * The flow never connects: it presses Connect on an empty form, with a server that refuses the
+     * connection, and with local feeds, where it cancels the replace warning.
      *
      * Not on desktop: the server subscriptions warning (serverAccountSubscriptionsWarning has no desktop
-     * caller), so the restart with local feeds is skipped.
+     * caller).
      */
     @Test
     fun `REG-117 greader provider form validation`() {
@@ -176,19 +178,30 @@ class AccountsDataFlowsTest {
         }
 
         flow.click(flow.provider(SyncAccounts.FRESH_RSS))
-        assertTrue(flow.connectButton().isDisabled)
-        flow.typeInto(flow.awaitTagIn(SETTINGS, AccountE2eIds.SERVER_URL_INPUT), "https://e2e.example.com")
-        flow.typeInto(flow.awaitTagIn(SETTINGS, AccountE2eIds.USERNAME_INPUT), "e2e")
-        flow.typeInto(flow.awaitTagIn(SETTINGS, AccountE2eIds.PASSWORD_INPUT), "e2e-password")
-        flow.await("Connect to be enabled") { flow.connectButton().takeIf { !it.isDisabled } }
+        flow.click(flow.connectButton())
+        flow.awaitTextIn(SETTINGS, flow.strings.desktopAccountServerRequired)
+        flow.fillFreshRss()
+        flow.click(flow.connectButton())
+        flow.awaitTextIn(SETTINGS, flow.strings.serverUnreachableErrorMessage)
         flow.backToServices()
         flow.click(flow.provider(SyncAccounts.MINIFLUX))
-        assertTrue(flow.connectButton().isDisabled)
+        flow.click(flow.connectButton())
+        flow.awaitTextIn(SETTINGS, flow.strings.desktopAccountServerRequired)
         flow.backToServices()
         flow.click(flow.provider(SyncAccounts.BAZQUX))
         flow.backToServices()
         flow.click(flow.provider(SyncAccounts.FEEDBIN))
-        assertTrue(flow.connectButton().isDisabled)
+        flow.click(flow.connectButton())
+        flow.awaitTextIn(SETTINGS, flow.strings.desktopAccountUsernameRequired)
+
+        flow.restart(Seed.ContentRich)
+        flow.openAccounts()
+        flow.click(flow.provider(SyncAccounts.FRESH_RSS))
+        flow.fillFreshRss()
+        flow.click(flow.connectButton())
+        val warning = flow.strings.serverAccountReplaceLocalTitle
+        flow.clickIn(warning, flow.strings.cancelButton)
+        flow.awaitWindowGone(warning)
     }
 
     /**
@@ -340,6 +353,12 @@ class AccountsDataFlowsTest {
 
     private fun Flow.connectButton() = awaitTagIn(SETTINGS, AccountE2eIds.CONNECT_BUTTON)
 
+    private fun Flow.fillFreshRss() {
+        typeInto(awaitTagIn(SETTINGS, AccountE2eIds.SERVER_URL_INPUT), UNREACHABLE_SERVER)
+        typeInto(awaitTagIn(SETTINGS, AccountE2eIds.USERNAME_INPUT), "e2e")
+        typeInto(awaitTagIn(SETTINGS, AccountE2eIds.PASSWORD_INPUT), "e2e-password")
+    }
+
     private fun Flow.backToServices() = clickIn(SETTINGS, strings.desktopAccountsBackToServices)
 
     private fun Flow.exportArticles(filter: String, fileName: String) {
@@ -358,6 +377,7 @@ class AccountsDataFlowsTest {
 
     private companion object {
         val SETTINGS = com.prof18.feedflow.i18n.EnFeedFlowStrings.settingsTitle
+        const val UNREACHABLE_SERVER = "http://localhost:1"
         const val MAIN_SURFACE_TAG = "desktop_main_window_surface"
         const val BACKUP_BUTTON_TAG = "account_backup_button"
         const val INVALID_OPML = "e2e/fixtures/opml/zz-feedflow-invalid-opml.xml"

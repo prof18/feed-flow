@@ -33,12 +33,12 @@ appId: com.prof18.feedflow.debug
     id: accounts_provider_fresh_rss
 - assertVisible: "FreshRSS"
 - assertNotVisible: "This account uses the feeds stored on its server."
-- assertVisible:
+- tapOn:
     id: account_connect_button
-    enabled: false
+- assertVisible: "Enter the server URL."
 - tapOn:
     id: account_server_url_input
-- inputText: "https://e2e.example.com"
+- inputText: "http://localhost:1"
 - tapOn:
     id: account_username_input
 - inputText: "e2e-user"
@@ -49,16 +49,18 @@ appId: com.prof18.feedflow.debug
 - tapOn:
     id: account_password_visibility
 - assertVisible: "e2e-pass"
-- assertVisible:
+- tapOn:
     id: account_connect_button
-    enabled: true
+- extendedWaitUntil:
+    visible: "Couldn’t reach the server. Check the URL and your connection."
+    timeout: 10000
 - back
 - tapOn:
     id: accounts_provider_miniflux
 - assertVisible: "Miniflux"
-- assertVisible:
+- tapOn:
     id: account_connect_button
-    enabled: false
+- assertVisible: "Enter the server URL."
 - openLink: feedflow://e2e/reset-and-seed?profile=content-rich
 - extendedWaitUntil:
     visible: "E2E seed complete"
@@ -106,9 +108,10 @@ appId: com.prof18.feedflow.debug
     id: account_username_input
 - assertVisible:
     id: account_password_input
-- assertVisible:
+- tapOn:
     id: account_connect_button
-    enabled: false
+- assertVisible: "Enter your username."
+- runFlow: ../../shared/android-hide-keyboard.yaml
 - back
 - tapOn:
     id: accounts_provider_feedbin
@@ -117,6 +120,6 @@ appId: com.prof18.feedflow.debug
     id: account_username_input
 - assertVisible:
     id: account_password_input
-- assertVisible:
+- tapOn:
     id: account_connect_button
-    enabled: false
+- assertVisible: "Enter your username."

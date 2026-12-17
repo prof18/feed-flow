@@ -13,7 +13,11 @@ final class WebsiteVerificationAlertPresenter {
     private weak var anchor: UIViewController?
     private var desiredItem: WebsiteVerificationExplanationItem?
     private var alert: UIAlertController?
-    private var shownID: String?
+    private var shownItem: WebsiteVerificationExplanationItem?
+    // Kept apart from onCancel and onConfirm: the host can hold the next website's callbacks
+    // before this alert is gone.
+    private var shownOnCancel: () -> Void = {}
+    private var shownOnConfirm: () -> Void = {}
     private var isTransitioning = false
 
     func update(item: WebsiteVerificationExplanationItem?, anchor: UIViewController) {
@@ -39,15 +43,21 @@ final class WebsiteVerificationAlertPresenter {
         if let alert, alert.presentingViewController == nil {
             // UIKit removed it without an action, for example along with the sheet below it.
             self.alert = nil
-            shownID = nil
+            shownItem = nil
         }
 
         if let alert {
-            guard desiredItem?.id != shownID else { return }
+            if let desiredItem, desiredItem.id == shownItem?.id {
+                if desiredItem != shownItem {
+                    alert.message = message(for: desiredItem)
+                    show(desiredItem)
+                }
+                return
+            }
             isTransitioning = true
             alert.dismiss(animated: true) {
                 self.alert = nil
-                self.shownID = nil
+                self.shownItem = nil
                 self.isTransitioning = false
                 self.reconcile()
             }
@@ -60,7 +70,7 @@ final class WebsiteVerificationAlertPresenter {
 
         let controller = makeAlert(for: desiredItem)
         alert = controller
-        shownID = desiredItem.id
+        show(desiredItem)
         isTransitioning = true
         presenter.present(controller, animated: true) {
             self.isTransitioning = false
@@ -71,40 +81,49 @@ final class WebsiteVerificationAlertPresenter {
         // UIKit refused the presentation, for example while another one is still running,
         // and never calls the completion. Try again once that transition ends.
         alert = nil
-        shownID = nil
+        shownItem = nil
         isTransitioning = false
         presenter.transitionCoordinator?.animate(alongsideTransition: nil) { [weak self] _ in
             self?.reconcile()
         }
     }
 
-    private func makeAlert(for item: WebsiteVerificationExplanationItem) -> UIAlertController {
-        let host = URL(string: item.url)?.host ?? item.url
-        let message = [host, feedFlowStrings.feedVerificationExplanationBody, hint]
-            .compactMap(\.self)
-            .joined(separator: "\n\n")
+    private func show(_ item: WebsiteVerificationExplanationItem) {
+        shownItem = item
+        shownOnCancel = onCancel
+        shownOnConfirm = onConfirm
+    }
 
+    private func makeAlert(for item: WebsiteVerificationExplanationItem) -> UIAlertController {
         let controller = UIAlertController(
             title: feedFlowStrings.feedVerificationExplanationTitle,
-            message: message,
+            message: message(for: item),
             preferredStyle: .alert
         )
         controller.addAction(UIAlertAction(title: feedFlowStrings.cancelButton, style: .cancel) { [weak self] _ in
             self?.userDismissed()
-            self?.onCancel()
+            self?.shownOnCancel()
         })
         controller.addAction(
             UIAlertAction(title: feedFlowStrings.feedVerificationOpenWebsite, style: .default) { [weak self] _ in
                 self?.userDismissed()
-                self?.onConfirm()
+                self?.shownOnConfirm()
             }
         )
         return controller
     }
 
+    private func message(for item: WebsiteVerificationExplanationItem) -> String {
+        let host = URL(string: item.url)?.host ?? item.url
+        let website = [item.feedLabel, host].compactMap(\.self).joined(separator: "\n")
+        return [website, feedFlowStrings.feedVerificationExplanationBody, hint]
+            .compactMap(\.self)
+            .joined(separator: "\n\n")
+    }
+
     private func userDismissed() {
         alert = nil
-        shownID = nil
+        shownItem = nil
         desiredItem = nil
         onDismissedByUser()
     }

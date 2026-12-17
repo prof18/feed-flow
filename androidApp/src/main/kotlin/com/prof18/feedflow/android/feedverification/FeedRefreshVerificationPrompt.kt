@@ -29,7 +29,6 @@ internal fun FeedRefreshVerificationPrompt() {
             when (event) {
                 Lifecycle.Event.ON_START -> {
                     foreground = true
-                    viewModel.onForeground()
                 }
                 Lifecycle.Event.ON_STOP -> {
                     foreground = false
@@ -49,10 +48,8 @@ internal fun FeedRefreshVerificationPrompt() {
             WebsiteVerificationExplanationDialog(
                 websiteUrl = next.record.effectiveUrl,
                 onDismiss = { viewModel.dismiss(next) },
-                onConfirm = {
-                    viewModel.dismiss(next)
-                    viewModel.verify(next)
-                },
+                onConfirm = { viewModel.verify(next) },
+                feedTitles = next.feedTitles,
             )
         }
     }

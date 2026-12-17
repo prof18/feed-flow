@@ -63,6 +63,7 @@ internal fun FeedSourceContextMenu(
                 showVerificationExplanation = false
                 viewModel.verifyWebsite(feedSource)
             },
+            feedTitles = listOf(feedSource.title),
         )
     }
     if (showDeleteDialog) {

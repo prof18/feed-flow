@@ -146,6 +146,7 @@ struct FeedSourceListItem: View {
         .accessibilityIdentifier(FeedSourceListAccessibilityIdentifiers.row(feedSource.id))
         .websiteVerificationExplanation(
             url: verificationExplanationUrl,
+            feedLabel: feedFlowStrings.feedVerificationFeed(feedSource.title),
             onCancel: { verificationExplanationUrl = nil },
             onConfirm: {
                 verificationExplanationUrl = nil

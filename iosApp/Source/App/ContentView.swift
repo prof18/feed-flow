@@ -29,7 +29,7 @@ struct ContentView: View {
     @State private var hasTriggeredLaunch = false
     @State private var openingAudioEpisode = false
     @State private var isAppForeground = false
-    @State private var wasInBackground = true
+    @State private var isRecoveringFeed = false
     @State private var visibleWebsiteVerificationRequest: WebsiteVerificationRequest?
     @State private var pendingForegroundVerification: PendingFeedVerification?
     @State private var foregroundVerificationExplanationURL: String?
@@ -67,29 +67,25 @@ struct ContentView: View {
         .websiteVerificationExplanation(
             url: foregroundVerificationExplanationURL,
             identity: foregroundVerificationIdentity,
-            onCancel: {
-                guard let pendingForegroundVerification else { return }
-                refreshVerificationVmStoreOwner.instance.dismiss(pending: pendingForegroundVerification)
+            feedLabel: foregroundVerificationFeedLabel,
+            onCancel: { [pending = pendingForegroundVerification] in
+                guard let pending else { return }
+                refreshVerificationVmStoreOwner.instance.dismiss(pending: pending)
             },
-            onConfirm: {
-                guard let pendingForegroundVerification else { return }
-                refreshVerificationVmStoreOwner.instance.verify(pending: pendingForegroundVerification)
+            onConfirm: { [pending = pendingForegroundVerification] in
+                guard let pending else { return }
+                refreshVerificationVmStoreOwner.instance.verify(pending: pending)
             }
         )
         .onChange(of: scenePhase, initial: true) { _, newPhase in
             isAppForeground = newPhase == .active
             switch newPhase {
             case .active:
-                if wasInBackground {
-                    wasInBackground = false
-                    refreshVerificationVmStoreOwner.instance.onForeground()
-                }
                 updateForegroundVerificationExplanation()
                 WebsiteVerificationPresenter.shared.update(
                     sessionID: visibleWebsiteVerificationRequest?.sessionId
                 )
             case .background:
-                wasInBackground = true
                 foregroundVerificationExplanationURL = nil
                 visibleWebsiteVerificationRequest = nil
                 guard !WebsiteVerificationPresenter.shared.hasForegroundActiveScene else { break }
@@ -131,6 +127,7 @@ struct ContentView: View {
         .task {
             for await request in Deps.shared.getFeedRecoveryCoordinator().visibleState {
                 visibleWebsiteVerificationRequest = request
+                updateForegroundVerificationExplanation()
                 guard isAppForeground else { continue }
                 WebsiteVerificationPresenter.shared.update(sessionID: request?.sessionId)
             }
@@ -145,6 +142,12 @@ struct ContentView: View {
         .task {
             for await pending in refreshVerificationVmStoreOwner.instance.pending {
                 pendingForegroundVerification = pending.first
+                updateForegroundVerificationExplanation()
+            }
+        }
+        .task {
+            for await isRecovering in refreshVerificationVmStoreOwner.instance.isRecovering {
+                isRecoveringFeed = isRecovering.boolValue
                 updateForegroundVerificationExplanation()
             }
         }
@@ -235,6 +238,8 @@ private extension ContentView {
     private func updateForegroundVerificationExplanation() {
         guard isAppForeground else { return }
         guard isWebsiteVerificationAvailable,
+              !isRecoveringFeed,
+              visibleWebsiteVerificationRequest == nil,
               let pendingForegroundVerification
         else {
             foregroundVerificationExplanationURL = nil
@@ -245,8 +250,15 @@ private extension ContentView {
 
     private var foregroundVerificationIdentity: String? {
         guard let record = pendingForegroundVerification?.record else { return nil }
-        return [record.accountEpoch, record.sourceId, record.subscriptionUrl, record.effectiveUrl]
-            .joined(separator: "|")
+        return [record.accountEpoch, record.origin].joined(separator: "|")
+    }
+
+    private var foregroundVerificationFeedLabel: String? {
+        guard let pending = pendingForegroundVerification else { return nil }
+        guard pending.feedTitles.count > 1 else {
+            return feedFlowStrings.feedVerificationFeed(pending.source.title)
+        }
+        return feedFlowStrings.feedVerificationFeeds(pending.feedTitles.joined(separator: ", "))
     }
 
     private static func message(for failure: VerificationFailure) -> String {

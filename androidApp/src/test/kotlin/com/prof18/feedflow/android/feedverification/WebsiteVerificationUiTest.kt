@@ -66,6 +66,19 @@ class WebsiteVerificationUiTest {
     }
 
     @Test
+    fun explanationNamesEveryFeed() {
+        setContent {
+            WebsiteVerificationExplanationDialog(
+                websiteUrl = WEBSITE_URL,
+                onDismiss = {},
+                onConfirm = {},
+                feedTitles = listOf("Android Weekly", "Kotlin Blog"),
+            )
+        }
+        compose.onNodeWithText("Feeds: Android Weekly, Kotlin Blog").assertIsDisplayed()
+    }
+
+    @Test
     fun explanationDismissalDoesNotConfirm() {
         var confirms = 0
         var dismissals = 0

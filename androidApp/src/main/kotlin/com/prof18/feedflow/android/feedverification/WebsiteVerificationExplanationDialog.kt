@@ -30,6 +30,7 @@ internal fun WebsiteVerificationExplanationDialog(
     onDismiss: () -> Unit,
     onConfirm: () -> Unit,
     hint: String? = null,
+    feedTitles: List<String> = emptyList(),
 ) {
     val strings = LocalFeedFlowStrings.current
     val keyboard = LocalSoftwareKeyboardController.current
@@ -42,6 +43,17 @@ internal fun WebsiteVerificationExplanationDialog(
         title = { Text(strings.feedVerificationExplanationTitle) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState())) {
+                if (feedTitles.isNotEmpty()) {
+                    Text(
+                        text = if (feedTitles.size > 1) {
+                            strings.feedVerificationFeeds(feedTitles.joinToString())
+                        } else {
+                            strings.feedVerificationFeed(feedTitles.first())
+                        },
+                        style = MaterialTheme.typography.titleSmall,
+                    )
+                    Spacer(Modifier.height(4.dp))
+                }
                 Text(verificationWebsiteName(websiteUrl), style = MaterialTheme.typography.titleSmall)
                 Spacer(Modifier.height(12.dp))
                 Text(strings.feedVerificationExplanationBody)

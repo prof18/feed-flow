@@ -9,7 +9,10 @@ import com.prof18.feedflow.core.model.FeedSourceCacheInfo
 import com.prof18.feedflow.core.model.RecoveryMode
 import com.prof18.feedflow.database.DatabaseHelper
 import com.prof18.feedflow.shared.data.SettingsRepository
+import com.prof18.feedflow.shared.domain.recovery.FeedChallenge
 import com.prof18.feedflow.shared.domain.recovery.FeedRecoveryCoordinator
+import com.prof18.feedflow.shared.domain.recovery.FeedRecoveryRepository
+import com.prof18.feedflow.shared.domain.recovery.RecoveryUpdate
 import com.prof18.feedflow.shared.test.KoinTestBase
 import com.prof18.feedflow.shared.test.TestDispatcherProvider.testDispatcher
 import com.prof18.feedflow.shared.test.fakes.FakeWebsiteSessionHttp
@@ -75,6 +78,26 @@ class FeedRefreshVerificationViewModelTest : KoinTestBase() {
     }
 
     @Test
+    fun `a new server cooldown withdraws a pending verification`() = runTest(testDispatcher) {
+        val source = insertSource("challenged-again")
+        recordChallenge(source)
+
+        viewModel.pending.test {
+            runCurrent()
+            assertEquals(source.id, expectMostRecentItem().single().source.id)
+
+            val now = getKoin().get<DateFormatter>().currentTimeMillis()
+            databaseHelper.updateFeedSourcesCacheInfo(
+                listOf(FeedSourceCacheInfo(source.id, null, null, null, null, now + 60_000)),
+            )
+            recordChallenge(source)
+            runCurrent()
+            assertTrue(viewModel.pending.value.isEmpty())
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
+
+    @Test
     fun `challenge from another account epoch is never listed`() = runTest(testDispatcher) {
         val source = insertSource("old-account")
         recordChallenge(source)
@@ -102,26 +125,89 @@ class FeedRefreshVerificationViewModelTest : KoinTestBase() {
     }
 
     @Test
-    fun `dismissed verification stays hidden until the app is foregrounded`() = runTest(testDispatcher) {
-        val source = insertSource("dismissed")
-        recordChallenge(source)
+    fun `feeds of one website share one pending verification that names them all`() = runTest(testDispatcher) {
+        recordChallenge(insertSource("first"))
+        recordChallenge(insertSource("second"))
+        recordChallenge(insertSource("other"), origin = OTHER_ORIGIN)
 
         viewModel.pending.test {
             runCurrent()
-            val pending = expectMostRecentItem().single()
-
-            viewModel.dismiss(pending)
-            runCurrent()
-            assertTrue(expectMostRecentItem().isEmpty())
-
-            viewModel.onForeground()
-            runCurrent()
-            assertEquals(pending, expectMostRecentItem().single())
+            assertEquals(
+                listOf(ORIGIN to listOf("first", "second"), OTHER_ORIGIN to listOf("other")),
+                expectMostRecentItem().map { it.record.origin to it.feedTitles }.sortedBy { it.first },
+            )
         }
     }
 
     @Test
-    fun `cancelling the browser leaves the challenge pending`() = runTest(testDispatcher) {
+    fun `dismissed website stays hidden for a new screen until the app restarts`() = runTest(testDispatcher) {
+        recordChallenge(insertSource("first"))
+        recordChallenge(insertSource("second"))
+        val other = insertSource("other")
+        recordChallenge(other, origin = OTHER_ORIGIN)
+
+        viewModel.pending.test {
+            runCurrent()
+            viewModel.dismiss(expectMostRecentItem().first { it.record.origin == ORIGIN })
+            runCurrent()
+            assertEquals(listOf(other.id), expectMostRecentItem().map { it.source.id })
+        }
+        val newScreenViewModel = FeedRefreshVerificationViewModel(
+            feedSources = { databaseHelper.getFeedSourcesFlow() },
+            recoveryRepository = getKoin().get(),
+            coordinator = coordinator,
+            recoveryService = getKoin().get(),
+            databaseHelper = databaseHelper,
+            dateFormatter = getKoin().get(),
+        )
+        newScreenViewModel.pending.test {
+            runCurrent()
+            assertEquals(listOf(other.id), expectMostRecentItem().map { it.source.id })
+        }
+    }
+
+    @Test
+    fun `a verified website that is challenged again is pending after a dismissal`() = runTest(testDispatcher) {
+        val first = insertSource("first")
+        val second = insertSource("second")
+        recordChallenge(first)
+
+        viewModel.pending.test {
+            runCurrent()
+            viewModel.dismiss(expectMostRecentItem().single())
+            runCurrent()
+            assertTrue(expectMostRecentItem().isEmpty())
+
+            challengeApproved(first)
+            runCurrent()
+            val pendingAgain = expectMostRecentItem().single()
+            assertEquals(first.id, pendingAgain.source.id)
+
+            viewModel.dismiss(pendingAgain)
+            runCurrent()
+            challengeApproved(second)
+            runCurrent()
+            assertTrue(expectMostRecentItem().isEmpty())
+        }
+    }
+
+    @Test
+    fun `a check from a previous account does not open the browser`() = runTest(testDispatcher) {
+        recordChallenge(insertSource("old-account"))
+
+        viewModel.pending.test {
+            runCurrent()
+            val pending = expectMostRecentItem().single()
+            settingsRepository.rotateCloudSyncSession()
+            viewModel.verify(pending)
+            runCurrent()
+            assertNull(coordinator.visibleState.value)
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
+
+    @Test
+    fun `cancelling the browser keeps the record and hides the prompt`() = runTest(testDispatcher) {
         val source = insertSource("cancel")
         recordChallenge(source)
 
@@ -138,7 +224,7 @@ class FeedRefreshVerificationViewModelTest : KoinTestBase() {
             assertNull(coordinator.visibleState.value)
             assertFalse(viewModel.isRecovering.value)
             assertEquals(RecoveryMode.VerificationRequired, databaseHelper.recoveryRecords(epoch).single().mode)
-            assertEquals(pending, viewModel.pending.value.single())
+            assertTrue(expectMostRecentItem().isEmpty())
         }
     }
 
@@ -187,24 +273,44 @@ class FeedRefreshVerificationViewModelTest : KoinTestBase() {
     private val epoch: String get() = settingsRepository.cloudSyncSessionState.value
 
     private suspend fun insertSource(id: String): FeedSource {
-        val source = FeedSourceGenerator.feedSource(id = id, url = "https://example.test/$id/feed.xml")
+        val source = FeedSourceGenerator.feedSource(id = id, title = id, url = "https://example.test/$id/feed.xml")
         databaseHelper.insertFeedSource(listOf(source.toParsedFeedSource()))
         return source
     }
 
-    private suspend fun recordChallenge(source: FeedSource) {
-        databaseHelper.upsertRecoveryRecord(
-            FeedRecoveryRecord(
-                accountEpoch = epoch,
-                sourceId = source.id,
-                subscriptionUrl = source.url,
-                effectiveUrl = source.url,
-                origin = "https://example.test:443",
-                mode = RecoveryMode.VerificationRequired,
-                profileId = null,
-                statusCode = 403,
-                retryAfter = null,
+    private suspend fun recordChallenge(source: FeedSource, origin: String = ORIGIN) {
+        databaseHelper.upsertRecoveryRecord(record(source, origin)) { it() }
+    }
+
+    private suspend fun challengeApproved(source: FeedSource) {
+        val approved = record(source, ORIGIN).copy(mode = RecoveryMode.SessionApproved, statusCode = null)
+        databaseHelper.upsertRecoveryRecord(approved) { it() }
+        val repository = getKoin().get<FeedRecoveryRepository>()
+        repository.apply(
+            RecoveryUpdate.RecordChallenge(
+                source = source,
+                challenge = FeedChallenge(source.url, source.url, 403, null),
+                previous = approved,
             ),
-        ) { it() }
+            repository.issueTicket(),
+        )
+    }
+
+    private fun record(source: FeedSource, origin: String) =
+        FeedRecoveryRecord(
+            accountEpoch = epoch,
+            sourceId = source.id,
+            subscriptionUrl = source.url,
+            effectiveUrl = source.url,
+            origin = origin,
+            mode = RecoveryMode.VerificationRequired,
+            profileId = null,
+            statusCode = 403,
+            retryAfter = null,
+        )
+
+    private companion object {
+        const val ORIGIN = "https://example.test:443"
+        const val OTHER_ORIGIN = "https://other.test:443"
     }
 }

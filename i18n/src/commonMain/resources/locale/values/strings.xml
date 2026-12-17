@@ -665,6 +665,8 @@
     <string name="reader_content_save_failed">The article opened, but an offline copy couldn\'t be kept.</string>
     <string name="feed_verification_explanation_title">This website needs a quick check</string>
     <string name="feed_verification_explanation_body">The website uses an extra security check before sharing its content. Open the website and complete any verification. FeedFlow will continue automatically when it is ready.</string>
+    <string name="feed_verification_feed">Feed: %s</string>
+    <string name="feed_verification_feeds">Feeds: %s</string>
     <string name="reader_verification_content_options">Choose feed content or the full article in Settings &gt; Reading Behavior, or by editing this feed.</string>
     <string name="feed_verification_too_early">The website asked to wait before checking again. Try again later.</string>
     <string name="feed_verification_open_website">Open website</string>

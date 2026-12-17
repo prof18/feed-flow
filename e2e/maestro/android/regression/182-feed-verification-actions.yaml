@@ -10,10 +10,18 @@ appId: com.prof18.feedflow.debug
     id: e2e_open_app
 # The seeded pending challenge prompts once in the foreground.
 - assertVisible: "This website needs a quick check"
+- assertVisible: "Feeds: Android Central RSS Feed, Android Police"
 - assertVisible: "Cancel"
 - tapOn: "Cancel"
 - assertNotVisible:
     id: website_verification_explanation
+# Cancel holds when the app returns from the background.
+- pressKey: Home
+- launchApp:
+    stopApp: false
+- waitForAnimationToEnd:
+    timeout: 5000
+- assertNotVisible: "Open website"
 - tapOn:
     id: drawer_menu_button
 - tapOn:
@@ -36,6 +44,7 @@ appId: com.prof18.feedflow.debug
 - assertVisible:
     id: website_verification_explanation
 - assertVisible: "This website needs a quick check"
+- assertVisible: "Feed: Android Central RSS Feed"
 - assertVisible: "Cancel"
 - tapOn: "Cancel"
 - assertNotVisible:

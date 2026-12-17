@@ -252,22 +252,24 @@ class E2eSeedActivity : BaseThemeActivity() {
             .forEach(block)
     }
 
-    /** Points a seeded feed at an unreachable HTTPS URL and records it as waiting for verification. */
+    /** Points two seeded feeds at one unreachable HTTPS website and records them as waiting for verification. */
     private suspend fun applyFeedVerificationFixture(fixture: String) {
         check(fixture == "pending") { "Unknown feed verification fixture: $fixture" }
-        val seededSource = databaseHelper.getFeedSources().first { it.id == VERIFICATION_FIXTURE_SOURCE_ID }
-        val source = seededSource.copy(url = VERIFICATION_FIXTURE_URL, websiteUrl = null)
-        databaseHelper.updateFeedSource(source)
-        val challenge = FeedChallenge(
-            requestedUrl = source.url,
-            effectiveUrl = source.url,
-            statusCode = 403,
-            retryAfter = null,
-        )
-        feedRecoveryRepository.apply(
-            update = RecoveryUpdate.RecordChallenge(source = source, challenge = challenge, previous = null),
-            ticket = feedRecoveryRepository.issueTicket(),
-        )
+        VERIFICATION_FIXTURE_URLS.forEach { (sourceId, url) ->
+            val seededSource = databaseHelper.getFeedSources().first { it.id == sourceId }
+            val source = seededSource.copy(url = url, websiteUrl = null)
+            databaseHelper.updateFeedSource(source)
+            val challenge = FeedChallenge(
+                requestedUrl = source.url,
+                effectiveUrl = source.url,
+                statusCode = 403,
+                retryAfter = null,
+            )
+            feedRecoveryRepository.apply(
+                update = RecoveryUpdate.RecordChallenge(source = source, challenge = challenge, previous = null),
+                ticket = feedRecoveryRepository.issueTicket(),
+            )
+        }
     }
 
     private fun openMainActivity(deepLinkUrl: String? = null) {
@@ -285,8 +287,10 @@ class E2eSeedActivity : BaseThemeActivity() {
         const val ACTION_OPEN_DEEP_LINK = "open-deep-link"
         const val ACTION_RESTORE_DEVELOPMENT = "restore-development"
         const val E2E_WIDGET_ID = 1
-        const val VERIFICATION_FIXTURE_SOURCE_ID = "e2e-feed-android-weekly"
-        const val VERIFICATION_FIXTURE_URL = "https://feed-verification.invalid/rss"
+        val VERIFICATION_FIXTURE_URLS = mapOf(
+            "e2e-feed-android-weekly" to "https://feed-verification.invalid/rss",
+            "e2e-feed-swift-weekly" to "https://feed-verification.invalid/second",
+        )
     }
 }
 

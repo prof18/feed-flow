@@ -12,6 +12,7 @@ appId: com.prof18.feedflow.dev
     optional: true
 # The seeded pending challenge prompts once in the foreground. Cancel it, then open
 # the same explanation from the feed's Verify website context-menu action.
+- assertVisible: ".*Feeds: Android Central RSS Feed, Android Police.*"
 - assertVisible: ".*feed-verification.invalid.*"
 - assertVisible: "Open website"
 - tapOn: "Cancel"
@@ -21,6 +22,13 @@ appId: com.prof18.feedflow.dev
     timeout: 15000
 - tapOn:
     id: e2e_seed_complete
+# Cancel holds when the app returns from the background.
+- pressKey: Home
+- launchApp:
+    stopApp: false
+- waitForAnimationToEnd:
+    timeout: 5000
+- assertNotVisible: "Open website"
 - tapOn:
     id: drawer_menu_button
 - tapOn:
@@ -39,6 +47,7 @@ appId: com.prof18.feedflow.dev
 - longPressOn:
     text: "Android Central RSS Feed"
 - tapOn: "Verify website"
+- assertVisible: ".*Feed: Android Central RSS Feed.*"
 - assertVisible: ".*feed-verification.invalid.*"
 - assertVisible: "Open website"
 - tapOn: "Cancel"

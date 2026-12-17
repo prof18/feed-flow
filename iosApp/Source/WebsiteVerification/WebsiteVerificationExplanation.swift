@@ -5,6 +5,7 @@ extension View {
     func websiteVerificationExplanation(
         url: String?,
         identity: String? = nil,
+        feedLabel: String? = nil,
         hint: String? = nil,
         onCancel: @escaping () -> Void = {},
         onConfirm: @escaping () -> Void
@@ -13,6 +14,7 @@ extension View {
             WebsiteVerificationExplanationModifier(
                 url: url,
                 identity: identity,
+                feedLabel: feedLabel,
                 hint: hint,
                 onCancel: onCancel,
                 onConfirm: onConfirm
@@ -24,6 +26,7 @@ extension View {
 private struct WebsiteVerificationExplanationModifier: ViewModifier {
     let url: String?
     let identity: String?
+    let feedLabel: String?
     let hint: String?
     let onCancel: () -> Void
     let onConfirm: () -> Void
@@ -32,7 +35,7 @@ private struct WebsiteVerificationExplanationModifier: ViewModifier {
     @State private var lastPresentedIdentity: String?
 
     private var explanation: WebsiteVerificationExplanationItem? {
-        url.map { WebsiteVerificationExplanationItem(url: $0, id: identity ?? $0) }
+        url.map { WebsiteVerificationExplanationItem(url: $0, id: identity ?? $0, feedLabel: feedLabel) }
     }
 
     func body(content: Content) -> some View {
@@ -43,7 +46,10 @@ private struct WebsiteVerificationExplanationModifier: ViewModifier {
                     activeExplanation = nil
                     return
                 }
-                guard lastPresentedIdentity != newExplanation.id else { return }
+                guard lastPresentedIdentity != newExplanation.id else {
+                    if activeExplanation != nil { activeExplanation = newExplanation }
+                    return
+                }
                 lastPresentedIdentity = newExplanation.id
                 activeExplanation = newExplanation
             }

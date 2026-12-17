@@ -8,6 +8,7 @@ import com.prof18.feedflow.core.model.FeedSource
 import com.prof18.feedflow.core.model.RecoveryMode
 import com.prof18.feedflow.database.DatabaseHelper
 import com.prof18.feedflow.shared.domain.feed.FeedSourcesRepository
+import com.prof18.feedflow.shared.domain.recovery.DismissedPrompt
 import com.prof18.feedflow.shared.domain.recovery.FeedRecoveryCoordinator
 import com.prof18.feedflow.shared.domain.recovery.FeedRecoveryRepository
 import com.prof18.feedflow.shared.domain.recovery.FeedRecoveryRequest
@@ -26,9 +27,9 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.transformLatest
-import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -61,7 +62,6 @@ class FeedRefreshVerificationViewModel internal constructor(
     private val busy = MutableStateFlow(false)
     val isRecovering: StateFlow<Boolean> = busy.asStateFlow()
 
-    private val dismissed = MutableStateFlow(emptySet<String>())
     private var ticket: RecoveryTicket? = null
 
     val pending: StateFlow<List<PendingFeedVerification>> = candidates().transformLatest { candidates ->
@@ -69,39 +69,50 @@ class FeedRefreshVerificationViewModel internal constructor(
         val groups = candidates.groupBy { waits[it.source.id] ?: 0L }
         var elapsed = 0L
         var ready = groups[0L].orEmpty()
-        emit(ready)
+        emit(ready.onePerWebsite())
         groups.entries.filter { it.key > 0 }.sortedBy { it.key }.forEach { (waitMillis, group) ->
             delay(waitMillis - elapsed)
             elapsed = waitMillis
             ready = ready + group
-            emit(ready)
+            emit(ready.onePerWebsite())
         }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(stopTimeoutMillis = 5_000), emptyList())
 
     private fun candidates(): Flow<List<PendingFeedVerification>> =
         recoveryRepository.accountEpochState.flatMapLatest { epoch ->
-            recoveryRepository.recordsFlow(epoch).flatMapLatest { records ->
-                val required = records.filter {
-                    it.accountEpoch == epoch && it.mode == RecoveryMode.VerificationRequired
+            combine(
+                recoveryRepository.recordsFlow(epoch),
+                recoveryRepository.dismissedPrompts,
+            ) { records, dismissed ->
+                records.filter {
+                    it.accountEpoch == epoch && it.mode == RecoveryMode.VerificationRequired &&
+                        DismissedPrompt(it.accountEpoch, it.origin) !in dismissed
                 }
+            }.flatMapLatest { required ->
+                // Equal records still pass: a repeated challenge can bring a new server cooldown
                 // Most users have no records: do not watch the feed sources or the cache info for them
                 if (required.isEmpty()) {
                     flowOf(emptyList())
                 } else {
-                    combine(feedSources(), dismissed) { sources, dismissedIds ->
-                        required.filterNot { it.sourceId in dismissedIds }
-                            .mapNotNull { record ->
-                                sources.firstOrNull { it.id == record.sourceId && it.url == record.subscriptionUrl }
-                                    ?.let { PendingFeedVerification(it, record) }
-                            }
+                    feedSources().map { sources ->
+                        required.mapNotNull { record ->
+                            sources.firstOrNull { it.id == record.sourceId && it.url == record.subscriptionUrl }
+                                ?.let { PendingFeedVerification(it, record) }
+                        }
                     }
                 }
             }
         }
 
+    private fun List<PendingFeedVerification>.onePerWebsite(): List<PendingFeedVerification> =
+        groupBy { it.record.origin }.values
+            .map { feeds -> feeds.first().copy(feedTitles = feeds.map { it.source.title }) }
+
     fun verify(pending: PendingFeedVerification) {
-        if (busy.value) return
+        if (busy.value || pending.record.accountEpoch != recoveryRepository.accountEpoch) return
         busy.value = true
+        // After busy, which hides the prompts, so the next website's prompt does not flash
+        dismiss(pending)
         val verificationTicket = recoveryRepository.issueTicket()
         ticket = verificationTicket
         viewModelScope.launch {
@@ -119,13 +130,9 @@ class FeedRefreshVerificationViewModel internal constructor(
         }
     }
 
-    /** Hides [pending] until the app returns to the foreground. */
+    /** Hides the prompt for the website of [pending] until the app restarts. */
     fun dismiss(pending: PendingFeedVerification) {
-        dismissed.update { it + pending.source.id }
-    }
-
-    fun onForeground() {
-        dismissed.value = emptySet()
+        recoveryRepository.dismissPrompt(pending.record)
     }
 
     fun cancel() {
@@ -143,4 +150,9 @@ class FeedRefreshVerificationViewModel internal constructor(
     }
 }
 
-data class PendingFeedVerification(val source: FeedSource, val record: FeedRecoveryRecord)
+/** One website waiting for a check: [source] is its first waiting feed, [feedTitles] names them all. */
+data class PendingFeedVerification(
+    val source: FeedSource,
+    val record: FeedRecoveryRecord,
+    val feedTitles: List<String> = listOf(source.title),
+)

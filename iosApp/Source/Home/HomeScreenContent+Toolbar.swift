@@ -54,30 +54,32 @@ extension HomeContent {
     func makeCompactPhoneToolbarContent(proxy: ScrollViewProxy) -> some ToolbarContent {
         makeCompactPhoneHeaderToolbarView()
 
-        if isiOS26OrLater() {
-            if #available(iOS 26.0, *) {
-                ToolbarSpacer(.fixed)
-            }
-
-            ToolbarItem {
-                Button {
-                    self.appState.navigate(
-                        route: searchRoute
-                    )
-                } label: {
-                    Label(feedFlowStrings.searchButtonContentDescription, systemImage: "magnifyingglass")
+        if !showsSearchInMenu {
+            if isiOS26OrLater() {
+                if #available(iOS 26.0, *) {
+                    ToolbarSpacer(.fixed)
                 }
-                .accessibilityIdentifier(HomeToolbarAccessibilityIdentifiers.searchButton)
-            }
 
-            if #available(iOS 26.0, *) {
-                ToolbarSpacer(.fixed)
+                ToolbarItem {
+                    Button {
+                        self.appState.navigate(
+                            route: searchRoute
+                        )
+                    } label: {
+                        Label(feedFlowStrings.searchButtonContentDescription, systemImage: "magnifyingglass")
+                    }
+                    .accessibilityIdentifier(HomeToolbarAccessibilityIdentifiers.searchButton)
+                }
+
+                if #available(iOS 26.0, *) {
+                    ToolbarSpacer(.fixed)
+                }
+            } else {
+                makeSearchToolbarView()
             }
-        } else {
-            makeSearchToolbarView()
         }
 
-        makeMenuToolbarView(proxy: proxy)
+        makeMenuToolbarView(proxy: proxy, includesSearch: showsSearchInMenu)
     }
 
     @ToolbarContentBuilder
@@ -212,15 +214,15 @@ extension HomeContent {
     }
 
     @ToolbarContentBuilder
-    func makeMenuToolbarView(proxy: ScrollViewProxy) -> some ToolbarContent {
+    func makeMenuToolbarView(proxy: ScrollViewProxy, includesSearch: Bool = false) -> some ToolbarContent {
         ToolbarItem(placement: .primaryAction) {
-            makeMoreMenu(proxy: proxy)
+            makeMoreMenu(proxy: proxy, includesSearch: includesSearch)
         }
     }
 
-    private func makeMoreMenu(proxy: ScrollViewProxy) -> some View {
+    private func makeMoreMenu(proxy: ScrollViewProxy, includesSearch: Bool = false) -> some View {
         Menu {
-            makeMenuActions(proxy: proxy)
+            makeMenuActions(proxy: proxy, includesSearch: includesSearch)
         } label: {
             Label(
                 feedFlowStrings.moreOptionsButtonContentDescription,
@@ -231,7 +233,11 @@ extension HomeContent {
     }
 
     @ViewBuilder
-    func makeMenuActions(proxy: ScrollViewProxy) -> some View {
+    func makeMenuActions(proxy: ScrollViewProxy, includesSearch: Bool = false) -> some View {
+        if includesSearch {
+            makeSearchToolbarButton()
+        }
+
         if showFeedSyncButton {
             Button {
                 self.onFeedSyncClick()

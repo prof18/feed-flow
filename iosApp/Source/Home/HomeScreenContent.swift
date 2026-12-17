@@ -48,6 +48,7 @@ struct HomeContent: View {
     let viewMenuState: HomeViewMenuState
     let pendingNewArticlesCount: Int
 
+    @State private var windowWidth: CGFloat = .infinity
     @State private var keepsLoadingHeaderSpace = false
     @State private var showMarkAllReadDialog = false
     @State private var showClearOldArticlesDialog = false
@@ -83,6 +84,14 @@ struct HomeContent: View {
 
     var isCompactPhone: Bool {
         horizontalSizeClass == .compact
+    }
+
+    var showsSearchInMenu: Bool {
+        mergesSearchIntoMenu(
+            hasWindowControls: isiOS26OrLater() && UIDevice.current.userInterfaceIdiom == .pad,
+            windowWidth: windowWidth,
+            headerWidth: compactPhoneHeaderMaxWidth
+        )
     }
 
     private var showNewArticlesPill: Bool {
@@ -264,6 +273,13 @@ private extension HomeContent {
 
     func feedListView(proxy: ScrollViewProxy) -> some View {
         feedListWithToolbar(proxy: proxy)
+            // The loading view is narrower than the window, so fill it before measuring.
+            .frame(maxWidth: .infinity)
+            .onGeometryChange(for: CGFloat.self) { geometry in
+                geometry.size.width
+            } action: { width in
+                windowWidth = width
+            }
             .onChange(of: toggleListScroll) {
                 proxy.scrollTo(feedState.first?.id)
                 indexHolder.clear()

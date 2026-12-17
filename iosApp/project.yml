@@ -550,6 +550,7 @@ targets:
       - path: Source/Settings/Components/BrowserURLBuilder.swift
       - path: Source/Utils/FeedConditionalGetURLProtocol.swift
       - path: Source/Utils/ShareableURL.swift
+      - path: Source/Utils/SizeClassUtils.swift
       - path: Source/Utils/SVGImageDecoder.swift
     settings:
       base:

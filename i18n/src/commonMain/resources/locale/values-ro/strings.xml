@@ -672,4 +672,11 @@
     <string name="menu_bring_all_to_front">Adu tot în prim-plan</string>
     <string name="support_tips_unavailable_title">Donațiile nu sunt disponibile momentan</string>
     <string name="support_tips_unavailable_message">Nu s-au putut încărca opțiunile de donație din App Store. Verifică conexiunea și încearcă din nou mai târziu.</string>
+    <string name="server_unreachable_error_message">Nu s-a putut accesa serverul. Verifică adresa URL și conexiunea la internet.</string>
+    <string name="server_unreachable_no_url_error_message">Nu s-a putut accesa serverul. Verifică-ți conexiunea.</string>
+    <string name="server_certificate_error_message">Nu s-a putut verifica certificatul serverului. Certificatele autosemnate nu sunt acceptate.</string>
+    <string name="reader_mode_tts_preparing_rest">Se pregătește…</string>
+    <string name="feed_verification_feed">Flux: %s</string>
+    <string name="feed_verification_feeds">Fluxuri: %s</string>
+    <string name="feed_verification_too_early">Site-ul web a cerut să aștepți înainte de a verifica din nou. Încearcă din nou mai târziu.</string>
 </resources>

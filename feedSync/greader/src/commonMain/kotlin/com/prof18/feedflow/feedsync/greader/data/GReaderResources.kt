@@ -2,14 +2,11 @@ package com.prof18.feedflow.feedsync.greader.data
 
 import io.ktor.resources.Resource
 
-@Suppress("ConstructorParameterNaming")
 @Resource("accounts")
 class AccountsRes {
     @Resource("ClientLogin")
     class ClientLogin(
         val parent: AccountsRes = AccountsRes(),
-        val Email: String,
-        val Passwd: String,
     )
 }
 

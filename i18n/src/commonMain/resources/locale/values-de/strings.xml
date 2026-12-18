@@ -671,4 +671,13 @@
     <string name="menu_quit">Beenden</string>
     <string name="menu_bring_all_to_front">Alle nach vorne bringen</string>
     <string name="desktop_add_feeds_button">Feeds hinzufügen</string>
+    <string name="server_unreachable_error_message">Der Server kann nicht erreicht werden. Prüfen sie die URL und ihre Verbindung.</string>
+    <string name="server_unreachable_no_url_error_message">Der Server kann nicht erreicht werden. Prüfen sie ihre Verbindung.</string>
+    <string name="server_certificate_error_message">Das Zertifikat des Servers konnte nicht überprüft werden. Selbstsignierte Zertifikate werden nicht unterstützt.</string>
+    <string name="support_tips_unavailable_title">Trinkgelder sind derzeit nicht verfügbar</string>
+    <string name="support_tips_unavailable_message">Die Optionen für Trinkgeld konnten nicht aus dem App Store geladen werden. Überprüfen sie die Verbindung und versuchen sie es später nochmals.</string>
+    <string name="reader_mode_tts_preparing_rest">Vorbereitung…</string>
+    <string name="feed_verification_feed">Feed: %s</string>
+    <string name="feed_verification_feeds">Feeds: %s</string>
+    <string name="feed_verification_too_early">Die Webseite fordert eine Wartezeit vor der nächsten Prüfung. Versuchen sie es später wiederum.</string>
 </resources>

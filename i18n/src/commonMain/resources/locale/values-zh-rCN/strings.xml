@@ -673,4 +673,11 @@
     <string name="desktop_add_feeds_button">添加订阅源</string>
     <string name="support_tips_unavailable_title">捐赠现在不可用</string>
     <string name="support_tips_unavailable_message">无法从 App Store 加载捐赠选项。请检查您的连接并稍后重试。</string>
+    <string name="server_unreachable_error_message">无法访问服务器。请检查 URL 和您的连接。</string>
+    <string name="server_unreachable_no_url_error_message">无法访问服务器。请检查您的连接。</string>
+    <string name="server_certificate_error_message">无法验证服务器的证书。不支持自签名证书。</string>
+    <string name="reader_mode_tts_preparing_rest">正在准备…</string>
+    <string name="feed_verification_feed">订阅源：%s</string>
+    <string name="feed_verification_feeds">订阅源：%s</string>
+    <string name="feed_verification_too_early">该网站要求等待再次检查。请稍后重试。</string>
 </resources>

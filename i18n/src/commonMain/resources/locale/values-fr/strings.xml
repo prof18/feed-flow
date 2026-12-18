@@ -673,4 +673,11 @@
     <string name="desktop_add_feeds_button">Ajouter des flux</string>
     <string name="support_tips_unavailable_message">Les options de pourboire n\'ont pas pu être chargées depuis l\'App Store. Vérifiez votre connexion et réessayez plus tard.</string>
     <string name="support_tips_unavailable_title">Les pourboires ne sont pas disponibles pour le moment</string>
+    <string name="server_unreachable_error_message">Serveur injoignable. Vérifiez l\'URL et votre connexion.</string>
+    <string name="server_unreachable_no_url_error_message">Serveur injoignable. Vérifiez votre connexion.</string>
+    <string name="server_certificate_error_message">Impossible de vérifier le certificat du serveur. Les certificats auto-signés ne sont pas pris en charge.</string>
+    <string name="reader_mode_tts_preparing_rest">Préparation…</string>
+    <string name="feed_verification_feed">Flux : %s</string>
+    <string name="feed_verification_feeds">Flux : %s</string>
+    <string name="feed_verification_too_early">Le site a demandé d’attendre avant de vérifier à nouveau. Réessayez plus tard.</string>
 </resources>

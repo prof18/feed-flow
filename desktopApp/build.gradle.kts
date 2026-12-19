@@ -372,6 +372,7 @@ compose {
 // product-def.plist (macOS 10.11) and App Store Connect rejects the pkg (CMP-11207).
 if (isAppStoreRelease) {
     val pkgResourcesDir = layout.buildDirectory.dir("compose/pkg-resources")
+    // Copied out: inside the task block, the task's own macMinimumSystemVersion property shadows the script value.
     val pkgMinimumSystemVersion = macMinimumSystemVersion
     tasks.withType<AbstractJPackageTask>().matching {
         it.name == "packagePkg" || it.name == "packageReleasePkg"

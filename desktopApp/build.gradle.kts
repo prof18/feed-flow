@@ -226,6 +226,7 @@ val macCodesignIdentity = if (isAppStoreRelease) {
 } else {
     "Developer ID Application: $macSigningIdentity"
 }
+val macMinimumSystemVersion = "12.0"
 val macEntitlementsFile = if (isAppStoreRelease) {
     project.file("entitlements.plist")
 } else {
@@ -341,7 +342,7 @@ compose {
                         identity.set(macSigningIdentity)
                     }
 
-                    minimumSystemVersion = "12.0"
+                    minimumSystemVersion = macMinimumSystemVersion
 
                     entitlementsFile.set(macEntitlementsFile)
                     if (isAppStoreRelease) {
@@ -362,6 +363,36 @@ compose {
                     }
                 }
             }
+        }
+    }
+}
+
+// TODO: remove when moving to Compose Multiplatform 1.13.1. Compose 1.13.0 doesn't pass
+// --resource-dir to the installer step of the pkg build, so jpackage falls back to its default
+// product-def.plist (macOS 10.11) and App Store Connect rejects the pkg (CMP-11207).
+if (isAppStoreRelease) {
+    val pkgResourcesDir = layout.buildDirectory.dir("compose/pkg-resources")
+    val pkgMinimumSystemVersion = macMinimumSystemVersion
+    tasks.withType<AbstractJPackageTask>().matching {
+        it.name == "packagePkg" || it.name == "packageReleasePkg"
+    }.configureEach {
+        freeArgs.addAll("--resource-dir", pkgResourcesDir.get().asFile.absolutePath)
+        doFirst {
+            val dir = pkgResourcesDir.get().asFile.apply { mkdirs() }
+            dir.resolve("product-def.plist").writeText(
+                """
+                <?xml version="1.0" encoding="UTF-8"?>
+                <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+                <plist version="1.0">
+                <dict>
+                    <key>os</key>
+                    <array>
+                        <string>$pkgMinimumSystemVersion</string>
+                    </array>
+                </dict>
+                </plist>
+                """.trimIndent(),
+            )
         }
     }
 }

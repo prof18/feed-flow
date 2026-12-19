@@ -15,7 +15,7 @@ PR runs cancel when a newer push arrives. macOS runners are the scarce, slow res
 
 A Linux job that fails in "Setup environment" with `429 Too Many Requests` hit Maven Central's rate limit after a Gradle cache miss, not a code problem: rerun it.
 
-Every macOS job (`checks`, the iOS build and release jobs, and both macOS desktop release jobs) runs on GitHub's `xcode-27` runner (a preview image) and selects Xcode 27.1 with `maxim-lobanov/setup-xcode`: the iPhone Duo layout uses iOS 27.1 SDK APIs, so Xcode 27.0 cannot build the app, and Swift packages such as Nuke 14 need Swift 6.4, which the `macos-26` image's Xcode 26 lacks.
+The macOS TestFlight job temporarily runs on `macos-26` with its default Xcode, until Compose Multiplatform 1.13.1 fixes the App Store pkg build (CMP-11207). Every other macOS job (`checks`, the iOS build and release jobs, and the macOS desktop release job) runs on GitHub's `xcode-27` runner (a preview image) and selects Xcode 27.1 with `maxim-lobanov/setup-xcode`: the iPhone Duo layout uses iOS 27.1 SDK APIs, so Xcode 27.0 cannot build the app, and Swift packages such as Nuke 14 need Swift 6.4, which the `macos-26` image's Xcode 26 lacks.
 
 ## iOS
 

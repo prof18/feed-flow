@@ -38,7 +38,10 @@ on:
 
 jobs:
   deploy:
-    runs-on: xcode-27
+    # TODO: move back to xcode-27 with Xcode 27.1 (like the other macOS jobs) once
+    # Compose Multiplatform 1.13.1 is out: 1.13.0 drops product-def.plist from the
+    # App Store pkg and App Store Connect rejects it (CMP-11207).
+    runs-on: macos-26
     timeout-minutes: 60
     outputs:
       release_path: ${{ steps.path_variables.outputs.release_path }}
@@ -46,11 +49,6 @@ jobs:
 
     steps:
       - uses: actions/checkout@v7
-
-      # Same toolchain as the iOS jobs: Nuke 14 needs Swift 6.4, which only Xcode 27 ships.
-      - uses: maxim-lobanov/setup-xcode@v1
-        with:
-          xcode-version: '27.1'
 
       - name: Setup environment
         uses: ./.github/actions/setup-gradle

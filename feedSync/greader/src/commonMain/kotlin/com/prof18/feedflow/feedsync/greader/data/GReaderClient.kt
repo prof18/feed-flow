@@ -79,14 +79,19 @@ internal class GReaderClient internal constructor(
             }
         }
 
-        val loginRes = AccountsRes.ClientLogin(
-            Email = username,
-            Passwd = password,
-        )
         return@withContext executeLogin {
             // Ktor sends a request without a host to localhost
             require(URLBuilder().takeFrom(baseURL).host.isNotEmpty()) { "The server URL has no host" }
-            client.post(loginRes)
+            client.post(AccountsRes.ClientLogin()) {
+                setBody(
+                    FormDataContent(
+                        Parameters.build {
+                            append("Email", username)
+                            append("Passwd", password)
+                        },
+                    ),
+                )
+            }
         }
     }
 

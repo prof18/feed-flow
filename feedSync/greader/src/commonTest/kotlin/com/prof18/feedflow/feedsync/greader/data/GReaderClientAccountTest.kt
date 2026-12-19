@@ -10,14 +10,19 @@ import com.prof18.feedflow.feedsync.networkcore.NetworkSettings
 import com.russhwolf.settings.MapSettings
 import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.respond
+import io.ktor.client.request.HttpRequestData
 import io.ktor.client.request.forms.FormDataContent
+import io.ktor.http.ContentType
 import io.ktor.http.HttpHeaders
+import io.ktor.http.HttpMethod
 import io.ktor.http.headersOf
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNotNull
+import kotlin.test.assertTrue
 
 class GReaderClientAccountTest {
 
@@ -90,6 +95,34 @@ class GReaderClientAccountTest {
             requests.filter { io.ktor.http.Url(it.first).encodedPath.endsWith("/ClientLogin") }
                 .map { io.ktor.http.Url(it.first).host to it.second },
         )
+    }
+
+    @Test
+    fun `login sends the credentials in a form body and not in the URL`() = runBlocking {
+        var loginRequest: HttpRequestData? = null
+        val client = GReaderClient(
+            logger = Logger.withTag("GReaderClientAccountTest"),
+            networkSettings = NetworkSettings(MapSettings()),
+            appEnvironment = AppEnvironment.Release,
+            dispatcherProvider = TestDispatchers,
+            appVersion = "test",
+            httpClientEngine = MockEngine { request ->
+                loginRequest = request
+                respond("Auth=token")
+            },
+        )
+
+        val result = client.login("user@example.com", "p&ss=word", "https://rss.example.com/api/greader.php")
+
+        val request = assertNotNull(loginRequest)
+        assertEquals(DataResult.Success("Auth=token"), result)
+        assertEquals(HttpMethod.Post, request.method)
+        assertEquals("/api/greader.php/accounts/ClientLogin", request.url.encodedPath)
+        assertTrue(request.url.parameters.isEmpty(), "Login URL carries a query: ${request.url}")
+        val body = request.body as FormDataContent
+        assertEquals(ContentType.Application.FormUrlEncoded, body.contentType.withoutParameters())
+        assertEquals("user@example.com", body.formData["Email"])
+        assertEquals("p&ss=word", body.formData["Passwd"])
     }
 
     @Test

@@ -348,9 +348,17 @@ private fun DelayedReaderSpinner(articleKey: String?) {
 
 // Klead keeps inline SVG (diagrams, logos) because web renderers can draw it. Jewel's Markdown cannot and prints
 // the markup as text, whether it lands in an HTML block or inline in a paragraph, so the desktop reader drops it.
-internal fun String.withoutInlineSvg(): String = replace(inlineSvgRegex, "")
+// Code blocks, inline code and escaped text (\<svg>) that only mention the tags match first and are kept, so a
+// mention can't pair up with a later one and delete the article text between them.
+internal fun String.withoutInlineSvg(): String =
+    replace(inlineSvgRegex) { match -> if (match.groups["svg"] != null) "" else match.value }
 
-private val inlineSvgRegex = Regex("<svg\\b.*?</svg\\s*>", setOf(RegexOption.IGNORE_CASE, RegexOption.DOT_MATCHES_ALL))
+private val inlineSvgRegex = Regex(
+    """^((?:[ \t]*>)*[ \t]{0,3})(`{3,}|~{3,})[^\n]*\n[\s\S]*?^(?:[ \t]*>)*[ \t]{0,3}\2[`~]*[ \t]*$""" +
+        """|(?<![\\`])(`+)[\s\S]*?(?<!`)\3(?!`)""" +
+        """|(?<svg>(?<!\\)<svg\b[\s\S]*?(?<!\\)</svg\s*>)""",
+    setOf(RegexOption.IGNORE_CASE, RegexOption.MULTILINE),
+)
 
 // An image that fails to load (for example AVIF, which Skia can't decode) becomes a link labelled with its alt text,
 // or with its full URL when the alt is empty. A short label reads better than the URL.

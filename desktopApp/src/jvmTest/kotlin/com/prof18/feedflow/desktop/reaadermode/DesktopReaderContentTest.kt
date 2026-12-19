@@ -205,6 +205,28 @@ class DesktopReaderContentTest {
     }
 
     @Test
+    fun `svg tags written as text or code stay in the article while real svg is left out`() {
+        val kept = """
+            Use `<svg>` to start.
+
+            This paragraph sits between the two mentions.
+
+            Close with `</svg>`.
+
+            ```html
+            <svg width="1">
+            </svg>
+            ```
+
+            Type \<svg> by hand, then \</svg>.
+        """.trimIndent()
+        val markdown = "$kept\n\nA logo <svg viewBox=\"0 0 1 1\"><path d=\"M0,0\"></path></svg> inline.\n\n" +
+            "<svg viewBox=\"0 0 1 1\"><rect></rect></svg>\n\nEnd."
+
+        assertEquals("$kept\n\nA logo  inline.\n\n\n\nEnd.", markdown.withoutInlineSvg())
+    }
+
+    @Test
     fun `right-to-left article lays out from the right edge in a left-to-right app`() {
         val state = success()
         showBody(

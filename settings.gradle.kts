@@ -51,7 +51,7 @@ include("feedSync:test-utils")
 
 // Uncomment to use a local Klead checkout instead of the Maven Central dependency.
 // val kleadPath = providers.gradleProperty("feedflow.kleadPath")
-//     .getOrElse("../../../klead")
+//     .getOrElse("../../../klead/repos/klead")
 // includeBuild(kleadPath) {
 //     dependencySubstitution {
 //         substitute(module("com.prof18:klead")).using(project(":"))

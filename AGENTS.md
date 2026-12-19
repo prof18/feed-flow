@@ -74,7 +74,7 @@ Start the app yourself, in the background, with the Gradle daemon so repeated ru
 
 ### Local Klead development
 
-Klead resolves from Maven Central by default. Its composite-build substitution in `settings.gradle.kts` is deliberately commented out; only enable it for explicit local Klead work, using `-Pfeedflow.kleadPath=<checkout>` (default: `../../../klead`, which is `~/Workspace/klead` from `~/Workspace/feedflow/repos/feed-flow`), and do not commit that local substitution.
+Klead resolves from Maven Central by default. Its composite-build substitution in `settings.gradle.kts` is deliberately commented out; only enable it for explicit local Klead work, using `-Pfeedflow.kleadPath=<checkout>` (default: `../../../klead/repos/klead`, which is `~/Workspace/klead/repos/klead` from `~/Workspace/feedflow/repos/feed-flow`), and do not commit that local substitution.
 
 ### Maestro E2E tests
 

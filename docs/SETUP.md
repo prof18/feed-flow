@@ -1,9 +1,10 @@
 # Local setup
 
-A fresh clone or git worktree has none of the gitignored configuration files the build needs. Before the first build or gate run in a worktree, copy `local.properties`, `keystore.properties`, the `google-services.json` files, both `GoogleService-Info*.plist` files and `iosApp/Assets/Config.xcconfig` from the main checkout, or create them from the dummies below.
+A fresh clone or git worktree has none of the gitignored configuration files the build needs. Before the first build or gate run in a worktree, copy `local.properties`, `keystore.properties`, the `google-services.json` files, both `GoogleService-Info*.plist` files, `iosApp/Assets/Config.xcconfig` and `desktopApp/src/jvmMain/resources/props.properties` from the main checkout, or create them from the dummies below.
 
 - Without the iOS files, `allTests` fails in `generate-project.sh`'s XcodeGen spec validation.
 - Without `keystore.properties`, debug builds have no RevenueCat test-store key, so Settings hides Support the project, and no Dropbox key.
+- Without `props.properties`, the desktop app has no Dropbox key, Sentry DSN or TelemetryDeck ID, so it hides Dropbox and the desktop Dropbox E2E flows fail. It has no dummy: copy it from the main checkout.
 
 ## Creating the files from the dummies
 

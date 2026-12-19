@@ -134,7 +134,7 @@ While iterating, compile only the platform you changed (the quick compile tasks 
 
 ### Fresh checkout or worktree
 
-A new clone or worktree lacks the gitignored config files (`local.properties`, `keystore.properties`, `google-services.json`, `GoogleService-Info*.plist`, `iosApp/Assets/Config.xcconfig`). Copy them from the main checkout or create them as [docs/SETUP.md](docs/SETUP.md) shows before the first build: without the iOS files `allTests` fails in XcodeGen spec validation.
+A new clone or worktree lacks the gitignored config files (`local.properties`, `keystore.properties`, `google-services.json`, `GoogleService-Info*.plist`, `iosApp/Assets/Config.xcconfig`, `desktopApp/src/jvmMain/resources/props.properties`). Copy them from the main checkout or create them as [docs/SETUP.md](docs/SETUP.md) shows before the first build: without the iOS files `allTests` fails in XcodeGen spec validation.
 
 ## Adding a feature
 
@@ -218,6 +218,7 @@ For Miniflux/GReader sync failures, compare FeedFlow's exact requests and header
 
 ### Internationalization
 - Translations come from Weblate (project `feedflow`). Weblate tracks `main` through its GitHub App and delivers translations as one pull request it keeps updated and auto-merges with rebase; there is no `localization` branch. Every component is linked to `app-strings`, which owns the repository settings.
+- Don't resolve a conflicting Weblate pull request by hand in Git: Weblate's own repository keeps the original commits, so its next rebase conflicts again and it opens a duplicate PR. Tell the user; the fix is a reset in Weblate.
 - Each website FAQ entry is its own Weblate component, created by the Component discovery add-on on `app-strings` from `website/content/en/faq/NN-*.md`. Renaming an English FAQ file replaces its component. A language only gets a published FAQ if it is listed in `website/config.toml`.
 - String resources are located in `i18n/src/commonMain/resources/locale/values-[language]/`
 - Gradle regenerates the Lyricist string code whenever a file under `locale/` changes (`i18n/build.gradle.kts` declares the folder as a KSP input), so no manual refresh step is needed

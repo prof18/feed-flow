@@ -727,7 +727,10 @@ class E2eSeedRunner internal constructor(
                 "FeedFlow renders it entirely from the content included inside the RSS feed item, " +
                 "and opening it goes straight into the reader. Because there is no URL, the reader " +
                 "hides the open-in-browser, share, and archive actions that only make sense for a " +
-                "real web address.</p>"
+                "real web address.</p>" +
+                "<details><summary>E2E details summary</summary>" +
+                "<p>E2E details body hidden until the summary is opened.</p></details>" +
+                "<p>E2E paragraph after the details block.</p>"
 
         private val AUDIO_EPISODE_HTML = "<p>Listen to this episode about language notes.</p>" +
             (

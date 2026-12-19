@@ -325,6 +325,25 @@ class DesktopOnlyFlowsTest {
         }
     }
 
+    /**
+     * Collapsible `<details>`: desktop reaadermode/DetailsProcessorExtension.kt and DetailsRendererExtension.kt.
+     * The seeded feed content is HTML, so the flow also covers Klead's conversion to Markdown.
+     */
+    @Test
+    fun `DSK-012 details block expands and collapses`() {
+        val flow = e2e.start(Seed.FeedContent)
+
+        flow.openArticle(DETAILS_ARTICLE_ID)
+        flow.awaitText(DETAILS_FOLLOWING_PARAGRAPH)
+        flow.assertAbsent(DETAILS_BODY)
+
+        flow.click(DETAILS_SUMMARY)
+        flow.awaitText(DETAILS_BODY)
+        flow.key(KeyEvent.VK_ENTER)
+        flow.awaitGone(DETAILS_BODY)
+        flow.awaitText(DETAILS_FOLLOWING_PARAGRAPH)
+    }
+
     private fun com.prof18.feedflow.desktop.e2e.harness.Flow.treeRows(): List<String> =
         nodes().filter { it.role == "Tab" && it.key.startsWith("window:1:0:") && it.isOnScreen }
             .sortedBy { it.bounds.y }
@@ -350,6 +369,10 @@ class DesktopOnlyFlowsTest {
         const val READER_LONG_ID = "e2e-article-reader-long"
         const val READER_FALLBACK_ID = "e2e-article-reader-fallback"
         const val READER_FALLBACK_TITLE = "E2E Reader Mode Fallback Article: The Witcher 3"
+        const val DETAILS_ARTICLE_ID = "e2e-article-feed-content-no-url"
+        const val DETAILS_SUMMARY = "E2E details summary"
+        const val DETAILS_BODY = "E2E details body hidden until the summary is opened."
+        const val DETAILS_FOLLOWING_PARAGRAPH = "E2E paragraph after the details block."
         const val MAIN_WINDOW_KEY = "window:1:"
         const val READER_LONG_PARAGRAPH = "E2E long reader filler paragraph 01."
         const val READER_LONG_TITLE = "E2E Reader Mode Long Article: Scroll Retention"

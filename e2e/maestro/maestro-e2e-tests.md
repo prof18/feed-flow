@@ -175,6 +175,7 @@ Flows for features only the desktop app has. They live in `desktopApp/src/jvmTes
 | DSK-009 | `DesktopOnlyFlowsTest` | In Settings → Feeds → Blocked words, Escape returns to the Feeds page, and a second Escape on the top-level page leaves Settings open (macOS). |
 | DSK-010 | `DesktopOnlyFlowsTest` | Reader and article list keyboard: Down right after launch, with no click, focuses the top article row; Page Down scrolls the long cached reader article and Home returns to its top; Escape moves focus from the reader to the open article's row; Up opens the previous article in the reader while focus stays on its row, and Enter moves focus into the reader; Home moves the list focus to the first row. |
 | DSK-011 | `DesktopOnlyFlowsTest` | Open the long cached article, choose Mark as unread in the reader's More options menu: the Timeline count goes up by one, the article stays open, and the menu then offers Mark as read. |
+| DSK-012 | `DesktopOnlyFlowsTest` | A `<details>` block in the `feed-content` article starts collapsed; clicking its summary shows the body and Enter hides it again. |
 
 ## Known Limitations
 

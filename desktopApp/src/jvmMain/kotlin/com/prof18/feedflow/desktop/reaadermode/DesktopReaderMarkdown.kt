@@ -62,6 +62,7 @@ internal fun DesktopReaderMarkdown(
     val processor = remember {
         MarkdownProcessor(
             extensions = listOf(
+                DetailsProcessorExtension,
                 GitHubTableProcessorExtension,
                 GitHubStrikethroughProcessorExtension(),
                 AutolinkProcessorExtension,
@@ -76,6 +77,7 @@ internal fun DesktopReaderMarkdown(
         DesktopReaderMarkdownRenderer(
             styling = styling,
             extensions = listOf(
+                DetailsRendererExtension,
                 GitHubTableRendererExtension(tables, styling),
                 GitHubStrikethroughRendererExtension,
                 Coil3ImageRendererExtension(imageLoader),

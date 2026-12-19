@@ -522,6 +522,7 @@
     <string name="reader_mode_browser_button_content_description">Open in browser</string>
     <string name="reader_mode_comments_button_content_description">Open comments</string>
     <string name="reader_mode_unnamed_image_link">Open image</string>
+    <string name="reader_mode_details_default_summary">Details</string>
     <string name="article_bookmarked_content_description">Bookmarked</string>
     <string name="article_unread_state">Unread</string>
     <string name="article_unread_bookmarked_state">Unread, bookmarked</string>

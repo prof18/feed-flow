@@ -3,21 +3,26 @@ package com.prof18.feedflow.desktop.reaadermode
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performMouseInput
 import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.test.requestFocus
 import androidx.compose.ui.text.TextLayoutResult
 import coil3.ImageLoader
 import coil3.PlatformContext
 import com.prof18.feedflow.core.model.ThemeMode
 import com.prof18.feedflow.desktop.ui.components.FeedFlowTheme
+import com.prof18.feedflow.i18n.EnFeedFlowStrings
 import com.prof18.feedflow.shared.domain.readerLineHeightToTextLineHeightSp
 import org.jetbrains.jewel.foundation.theme.JewelTheme
 import org.junit.After
@@ -227,6 +232,124 @@ class DesktopReaderMarkdownTest(private val theme: ThemeMode) {
         rule.onNodeWithContentDescription("Fixture image").assertIsDisplayed()
     }
 
+    @Test
+    fun `a details block hides its body until the summary is clicked`() {
+        setMarkdown(
+            """
+            <details>
+            <summary>Why List&lt;T&gt; &amp; not Set?</summary>
+
+            Hidden **bold** answer.
+
+            </details>
+
+            After the block.
+            """.trimIndent(),
+        )
+        awaitText("After the block.")
+        rule.onNodeWithText("Hidden bold answer.").assertDoesNotExist()
+
+        rule.onNodeWithText("Why List<T> & not Set?").performClick()
+        rule.onNodeWithText("Hidden bold answer.").assertIsDisplayed()
+
+        rule.onNodeWithText("Why List<T> & not Set?").performClick()
+        rule.onNodeWithText("Hidden bold answer.").assertDoesNotExist()
+        rule.onNodeWithText("After the block.").assertIsDisplayed()
+    }
+
+    @Test
+    fun `nested details and quoted code keep the outer block together`() {
+        setMarkdown(
+            """
+            > <details open>
+            > <summary>Outer</summary>
+            >
+            > ```html
+            > </details>
+            > ```
+            >
+            > <details>
+            > <summary>Inner</summary>
+            >
+            > Inner answer.
+            >
+            > </details>
+            >
+            > Outer ending.
+            >
+            > </details>
+
+            After the block.
+            """.trimIndent(),
+        )
+        awaitText("After the block.")
+        rule.onNodeWithText("</details>").assertIsDisplayed()
+        rule.onNodeWithText("Outer ending.").assertIsDisplayed()
+        rule.onNodeWithText("Inner answer.").assertDoesNotExist()
+
+        rule.onNodeWithText("Inner").performClick()
+        rule.onNodeWithText("Inner answer.").assertIsDisplayed()
+
+        rule.onNodeWithText("Outer").performClick()
+        rule.onNodeWithText("Outer ending.").assertDoesNotExist()
+        rule.onNodeWithText("After the block.").assertIsDisplayed()
+    }
+
+    @Test
+    fun `a details summary keeps its label when it contains unicode line separators`() {
+        setMarkdown("<details>\n<summary>One\u2028two\u0085three</summary>\n\nBody.\n\n</details>")
+
+        awaitText("One\u2028two\u0085three")
+    }
+
+    @Test
+    fun `a details block without a summary gets a default label`() {
+        setMarkdown("<details>\n\nBody.\n\n</details>")
+        awaitText(EnFeedFlowStrings.readerModeDetailsDefaultSummary)
+        rule.onNodeWithText("Body.").assertDoesNotExist()
+
+        rule.onNodeWithText(EnFeedFlowStrings.readerModeDetailsDefaultSummary).performClick()
+        rule.onNodeWithText("Body.").assertIsDisplayed()
+    }
+
+    @Test
+    fun `keyboard focus on a details summary draws a readable outline`() {
+        setMarkdown("<details>\n<summary>Summary</summary>\n\nBody.\n\n</details>")
+        awaitText("Summary")
+        val summary = rule.onNodeWithText("Summary")
+
+        summary.requestFocus()
+        rule.waitForIdle()
+
+        val edge = summary.captureToImage().toPixelMap().let { it[it.width / 2, 0] }
+        val outlineContrast = contrast(edge, readerBackground)
+        assertTrue(outlineContrast >= MIN_FOCUS_CONTRAST, "Contrast $outlineContrast")
+    }
+
+    private var readerBackground = Color.Transparent
+
+    private fun setMarkdown(markdown: String) {
+        rule.setContent {
+            FeedFlowTheme(darkTheme = theme != ThemeMode.LIGHT, useOledTheme = theme == ThemeMode.OLED) {
+                readerBackground = JewelTheme.globalColors.panelBackground
+                DesktopReaderMarkdown(
+                    markdown = markdown,
+                    fontSize = FONT_SIZE,
+                    lineHeight = LINE_HEIGHT,
+                    imageLoader = imageLoader,
+                    onUrlClick = {},
+                    onHoveredLinkChange = {},
+                )
+            }
+        }
+    }
+
+    private fun awaitText(text: String) {
+        rule.waitUntil(timeoutMillis = 5_000) {
+            rule.onAllNodesWithText(text).fetchSemanticsNodes().isNotEmpty()
+        }
+    }
+
     @After
     fun closeImageLoader() {
         imageLoader.shutdown()
@@ -238,6 +361,7 @@ class DesktopReaderMarkdownTest(private val theme: ThemeMode) {
         private const val FIXTURE_WIDTH = 40
         private const val FIXTURE_HEIGHT = 24
         private const val MIN_CONTRAST = 4.5
+        private const val MIN_FOCUS_CONTRAST = 3.0
         private const val LUMINANCE_OFFSET = 0.05
         private const val LINE_HEIGHT = 3
 

@@ -185,7 +185,8 @@ struct HomeScreen: View {
                         SnackbarData(
                             title: feedFlowStrings.syncErrorMessage(errorState.errorCode.code),
                             subtitle: nil,
-                            showBanner: true
+                            showBanner: true,
+                            action: errorState.canRetry ? retryRefreshAction() : nil
                         )
                     )
 
@@ -203,7 +204,8 @@ struct HomeScreen: View {
                         SnackbarData(
                             title: feedFlowStrings.offlineRefreshMessage,
                             subtitle: nil,
-                            showBanner: true
+                            showBanner: true,
+                            action: retryRefreshAction()
                         )
                     )
                 }
@@ -281,6 +283,12 @@ struct HomeScreen: View {
             default:
                 break
             }
+        }
+    }
+
+    private func retryRefreshAction() -> SnackbarAction {
+        SnackbarAction(label: feedFlowStrings.retryButton) { [homeViewModel] in
+            homeViewModel.refreshCurrentFilter()
         }
     }
 

@@ -15,12 +15,14 @@ import com.prof18.feedflow.shared.presentation.PendingFeedVerification
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.koin.core.context.GlobalContext
+import org.koin.core.context.stopKoin
 import org.koin.dsl.module
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
@@ -31,6 +33,11 @@ import org.robolectric.annotation.Config
 class FeedVerificationLazinessTest {
     @get:Rule
     val compose = createComposeRule()
+
+    @After
+    fun tearDown() {
+        stopKoin()
+    }
 
     @Test
     fun webViewProfilesAreTouchedOnlyWhenAVerificationStarts() {

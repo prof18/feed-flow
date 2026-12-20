@@ -99,14 +99,13 @@ private fun VerificationFooter(state: VerificationPageState, canRetry: Boolean, 
         Column(
             modifier = Modifier.fillMaxWidth().navigationBarsPadding().padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
+            horizontalAlignment = Alignment.Start,
         ) {
             if (state == VerificationPageState.Waiting) {
                 Text(
                     strings.feedVerificationAutomaticHint,
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    textAlign = TextAlign.Center,
                 )
             }
             if (canRetry) {
@@ -125,10 +124,12 @@ private fun VerificationFooter(state: VerificationPageState, canRetry: Boolean, 
 @Composable
 private fun VerificationProgress(state: VerificationPageState) {
     val strings = LocalFeedFlowStrings.current
+    val failed = state == VerificationPageState.Failed
+    val textAlign = if (failed) TextAlign.Start else TextAlign.Center
     Column(
         modifier = Modifier.widthIn(max = 400.dp).padding(24.dp).testTag(FeedVerificationE2eIds.CHECKING),
         verticalArrangement = Arrangement.spacedBy(20.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
+        horizontalAlignment = if (failed) Alignment.Start else Alignment.CenterHorizontally,
     ) {
         Surface(shape = MaterialTheme.shapes.extraLarge, color = MaterialTheme.colorScheme.primaryContainer) {
             Icon(
@@ -139,21 +140,17 @@ private fun VerificationProgress(state: VerificationPageState) {
             )
         }
         Text(
-            strings.feedVerificationCheckingTitle,
+            if (failed) strings.feedVerificationFailedTitle else strings.feedVerificationCheckingTitle,
             style = MaterialTheme.typography.headlineSmall,
-            textAlign = TextAlign.Center,
+            textAlign = textAlign,
         )
         Text(
-            if (state == VerificationPageState.Failed) {
-                strings.feedVerificationRetryBody
-            } else {
-                strings.feedVerificationCheckingBody
-            },
+            if (failed) strings.feedVerificationRetryBody else strings.feedVerificationCheckingBody,
             style = MaterialTheme.typography.bodyMedium,
-            textAlign = TextAlign.Center,
+            textAlign = textAlign,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        if (state != VerificationPageState.Failed) {
+        if (!failed) {
             CircularProgressIndicator(Modifier.size(24.dp), strokeWidth = 2.dp)
         }
     }

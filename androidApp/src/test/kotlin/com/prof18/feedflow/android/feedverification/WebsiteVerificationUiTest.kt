@@ -171,6 +171,7 @@ class WebsiteVerificationUiTest {
                 browser = { modifier -> Box(modifier.fillMaxSize()) { Text(SECURITY_CHECK_MARKER) } },
             )
         }
+        compose.onNodeWithText("Couldn't check the website").assertIsDisplayed()
         compose.onNodeWithTag(FeedVerificationE2eIds.CONTINUE).performClick()
 
         compose.onNodeWithTag(FeedVerificationE2eIds.CONTINUE).assertDoesNotExist()

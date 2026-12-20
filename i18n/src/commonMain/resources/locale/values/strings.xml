@@ -682,4 +682,6 @@
     <string name="feed_verification_checking_body">FeedFlow will continue automatically when the content is ready.</string>
     <string name="feed_verification_check_again">Check again</string>
     <string name="feed_verification_retry_body">The content could not be retrieved. Try checking again, or close this screen and retry.</string>
+    <string name="feed_verification_timed_out">Website verification took too long. Try again.</string>
+    <string name="feed_verification_failed_title">Couldn\'t check the website</string>
 </resources>

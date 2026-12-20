@@ -120,8 +120,10 @@ chunks to native code.
 
 A recovered feed's items, metadata and approval are committed together. Reader offline
 content is staged beside the previous copy and promoted only while its article and ticket
-are current; a failed save keeps the previous copy. Backgrounding, cancelling, or changing
-the account or the open article revokes unfinished verification work.
+are current; a failed save keeps the previous copy. Cancelling, or changing the account or
+the open article, revokes unfinished verification work. On Android the check stays open while
+the person is in another app, for example to fetch a password or a code, and closes with a
+message after 2 minutes; on iOS moving the app to the background still cancels it.
 
 **Clear website verification** retires the profile for every feed using it and deletes its
 website data. Existing articles and other websites' sessions are untouched.

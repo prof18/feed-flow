@@ -62,6 +62,14 @@ appId: com.prof18.feedflow.debug
     id: website_verification_screen
 - assertVisible: "feed-verification.invalid"
 - assertNotVisible: "This XML file does not appear.*"
+# Leaving the app, for a password manager or a code, keeps the check open.
+- pressKey: Home
+- launchApp:
+    stopApp: false
+- waitForAnimationToEnd:
+    timeout: 5000
+- assertVisible:
+    id: website_verification_screen
 - assertVisible:
     id: website_verification_cancel
 - tapOn:

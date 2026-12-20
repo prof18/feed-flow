@@ -32,7 +32,6 @@ internal fun FeedRefreshVerificationPrompt() {
                 }
                 Lifecycle.Event.ON_STOP -> {
                     foreground = false
-                    viewModel.cancel()
                 }
                 else -> Unit
             }

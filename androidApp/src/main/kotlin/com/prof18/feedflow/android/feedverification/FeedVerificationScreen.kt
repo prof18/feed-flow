@@ -4,7 +4,6 @@ import android.view.ViewGroup
 import android.widget.Toast
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
@@ -21,9 +20,10 @@ import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.window.DialogWindowProvider
 import androidx.core.view.WindowCompat
 import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.repeatOnLifecycle
+import androidx.lifecycle.withStarted
 import com.prof18.feedflow.android.ui.utils.LocalFeedFlowStrings
 import com.prof18.feedflow.i18n.FeedFlowStrings
 import com.prof18.feedflow.shared.domain.recovery.FeedRecoveryCoordinator
@@ -54,6 +54,7 @@ internal fun FeedVerificationScreen() {
     val epoch by repository.accountEpochState.collectAsStateWithLifecycle()
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
     VerificationScreenEffects(coordinator, epoch)
     val active = request ?: return
     var session by remember(active.sessionId) { mutableStateOf<AndroidFeedVerificationSession?>(null) }
@@ -133,23 +134,23 @@ internal fun FeedVerificationScreen() {
         }
     }
     // Checks that finish without a page navigation are picked up here; the browser stays visible
-    // and a still-challenged or failed attempt leaves the screen as it is.
+    // and a still-challenged or failed attempt leaves the screen as it is. It pauses while the app is
+    // in the background, so the person can fetch a password or a code and come back to the same check.
     LaunchedEffect(active.id, pageState, session) {
         if (pageState != VerificationPageState.Waiting) return@LaunchedEffect
-        while (true) {
-            delay(RECHECK_INTERVAL_MILLIS)
-            if (captureJob?.isActive != true && active.canCapturePage(pageLoaded, session)) {
-                captureJob = scope.launch {
-                    val result = captureVerification(active, session, repository, coordinator)
-                    if (result == VerificationPageState.Checking) pageState = result
+        lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            while (true) {
+                delay(RECHECK_INTERVAL_MILLIS)
+                if (captureJob?.isActive != true && active.canCapturePage(pageLoaded, session)) {
+                    captureJob = scope.launch {
+                        val result = captureVerification(active, session, repository, coordinator)
+                        if (result == VerificationPageState.Checking) pageState = result
+                    }
                 }
             }
         }
     }
-    LaunchedEffect(active.sessionId) {
-        delay(RecoveryPolicy.VERIFICATION_TIMEOUT_MILLIS)
-        coordinator.cancelAll()
-    }
+    VerificationTimeout(coordinator, active.sessionId)
 
     VerificationDialog(
         active = active,
@@ -169,28 +170,32 @@ internal fun FeedVerificationScreen() {
 }
 
 @Composable
+private fun VerificationTimeout(coordinator: FeedRecoveryCoordinator, sessionId: String) {
+    LaunchedEffect(sessionId) {
+        delay(RecoveryPolicy.VERIFICATION_TIMEOUT_MILLIS)
+        // In the background this screen keeps an old request, so check the check is still open
+        if (coordinator.visibleState.value?.sessionId != sessionId) return@LaunchedEffect
+        coordinator.cancelAll()
+        coordinator.reportFailure(VerificationFailure.Timeout)
+    }
+}
+
+@Composable
 private fun VerificationScreenEffects(coordinator: FeedRecoveryCoordinator, epoch: String) {
     val lifecycle = LocalLifecycleOwner.current.lifecycle
-    val scope = rememberCoroutineScope()
     val context = LocalContext.current
     val strings = LocalFeedFlowStrings.current
     LaunchedEffect(coordinator) {
         coordinator.failures.collect { reason ->
-            val message = reason.message(strings)
-            Toast.makeText(context, message, Toast.LENGTH_LONG).show()
+            // A timeout can fire while the person is in another app: show it once they are back
+            lifecycle.withStarted {
+                val message = reason.message(strings)
+                Toast.makeText(context, message, Toast.LENGTH_LONG).show()
+            }
         }
     }
     LaunchedEffect(epoch) {
         coordinator.cancelAll()
-    }
-    DisposableEffect(lifecycle) {
-        val observer = LifecycleEventObserver { _, event ->
-            if (event == Lifecycle.Event.ON_STOP) scope.launch { coordinator.cancelAll() }
-        }
-        lifecycle.addObserver(observer)
-        onDispose {
-            lifecycle.removeObserver(observer)
-        }
     }
 }
 
@@ -283,7 +288,8 @@ private fun WebsiteVerificationRequest.canCapturePage(
 ): Boolean =
     loaded && session != null && !validating && failure == null
 
-private fun VerificationFailure.message(strings: FeedFlowStrings): String = when (this) {
+internal fun VerificationFailure.message(strings: FeedFlowStrings): String = when (this) {
+    VerificationFailure.Timeout -> strings.feedVerificationTimedOut
     VerificationFailure.SaveFailed -> strings.feedVerificationSaveFailed
     VerificationFailure.BrowserStopped -> strings.feedVerificationBrowserFailed
     VerificationFailure.Unsupported -> strings.feedVerificationUnsupported

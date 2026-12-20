@@ -63,7 +63,7 @@ struct FeedSourceListItem: View {
 
             if let imageUrl = feedSource.logoUrl {
                 LazyImage(
-                    request: ImageRequest.resized(
+                    request: ImageRequest.feedSourceLogo(
                         url: URL(string: imageUrl),
                         size: CGSize(width: 24, height: 24)
                     )

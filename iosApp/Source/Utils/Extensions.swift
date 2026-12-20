@@ -39,4 +39,13 @@ extension ImageRequest {
             processors: [.resize(size: size, contentMode: .aspectFill)]
         )
     }
+
+    /// Feed favicons rarely change, so a cached copy wins over the network, also offline.
+    static func feedSourceLogo(url: URL?, size: CGSize) -> ImageRequest? {
+        guard let url else { return nil }
+        return ImageRequest(
+            urlRequest: URLRequest(url: url, cachePolicy: .returnCacheDataElseLoad),
+            processors: [.resize(size: size, contentMode: .aspectFill)]
+        )
+    }
 }

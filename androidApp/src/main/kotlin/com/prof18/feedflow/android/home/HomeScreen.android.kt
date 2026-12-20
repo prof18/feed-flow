@@ -3,6 +3,7 @@ package com.prof18.feedflow.android.home
 import android.content.Context
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.adaptive.currentWindowAdaptiveInfo
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
@@ -113,29 +114,37 @@ internal fun HomeScreen(
                 is UIErrorState.DatabaseError -> {
                     snackbarHostState.showSnackbar(
                         strings.databaseError(errorState.errorCode.code),
-                        duration = SnackbarDuration.Short,
+                        duration = SnackbarDuration.Long,
                     )
                 }
 
                 is UIErrorState.SyncError -> {
-                    snackbarHostState.showSnackbar(
-                        strings.syncErrorMessage(errorState.errorCode),
-                        duration = SnackbarDuration.Short,
+                    val result = snackbarHostState.showSnackbar(
+                        message = strings.syncErrorMessage(errorState.errorCode),
+                        actionLabel = strings.retryButton.takeIf { errorState.canRetry },
+                        duration = SnackbarDuration.Long,
                     )
+                    if (result == SnackbarResult.ActionPerformed) {
+                        homeViewModel.refreshCurrentFilter()
+                    }
                 }
 
                 is UIErrorState.DeleteFeedSourceError -> {
                     snackbarHostState.showSnackbar(
                         strings.deleteFeedSourceError,
-                        duration = SnackbarDuration.Short,
+                        duration = SnackbarDuration.Long,
                     )
                 }
 
                 is UIErrorState.Offline -> {
-                    snackbarHostState.showSnackbar(
-                        strings.offlineRefreshMessage,
-                        duration = SnackbarDuration.Short,
+                    val result = snackbarHostState.showSnackbar(
+                        message = strings.offlineRefreshMessage,
+                        actionLabel = strings.retryButton,
+                        duration = SnackbarDuration.Long,
                     )
+                    if (result == SnackbarResult.ActionPerformed) {
+                        homeViewModel.refreshCurrentFilter()
+                    }
                 }
             }
         }

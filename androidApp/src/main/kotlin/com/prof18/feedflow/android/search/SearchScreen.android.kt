@@ -78,28 +78,28 @@ internal fun SearchScreen(
                 is UIErrorState.DatabaseError -> {
                     snackbarHostState.showSnackbar(
                         strings.databaseError(errorState.errorCode.code),
-                        duration = SnackbarDuration.Short,
+                        duration = SnackbarDuration.Long,
                     )
                 }
 
                 is UIErrorState.SyncError -> {
                     snackbarHostState.showSnackbar(
                         strings.syncErrorMessage(errorState.errorCode),
-                        duration = SnackbarDuration.Short,
+                        duration = SnackbarDuration.Long,
                     )
                 }
 
                 is UIErrorState.DeleteFeedSourceError -> {
                     snackbarHostState.showSnackbar(
                         strings.deleteFeedSourceError,
-                        duration = SnackbarDuration.Short,
+                        duration = SnackbarDuration.Long,
                     )
                 }
 
                 is UIErrorState.Offline -> {
                     snackbarHostState.showSnackbar(
                         strings.offlineRefreshMessage,
-                        duration = SnackbarDuration.Short,
+                        duration = SnackbarDuration.Long,
                     )
                 }
             }

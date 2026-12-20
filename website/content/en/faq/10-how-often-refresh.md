@@ -10,7 +10,7 @@ FeedFlow has no server: every check for new articles runs on your device. It che
 - **When the app starts**, if **Refresh feeds on app start** is on (Settings → Sync & refresh). This only happens when the app is launched from scratch, not when you switch back to it while it's still running.
 - **In the background**, depending on the platform (see below).
 
-Automatic checks skip a feed that was checked recently, to avoid flooding websites with requests. The wait is at least an hour, and it can grow up to a day for feeds that rarely change. A manual refresh always checks again. If one feed fails, the others are still updated.
+Automatic checks skip a feed that was checked recently, to avoid flooding websites with requests. The wait is at least an hour, and it can grow up to a day for feeds that rarely change. A manual refresh always checks again. A feed that failed to update is checked again at the next automatic check, unless the website asked FeedFlow to wait. If one feed fails, the others are still updated.
 
 **Android**: choose how often in **Background refresh** (Settings → Sync & refresh), from every 15 minutes to once a day, and optionally only on Wi-Fi or only while charging. Android can still delay the check when the battery is low or battery optimisation is on for FeedFlow.
 

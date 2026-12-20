@@ -1,0 +1,38 @@
+appId: com.prof18.feedflow.debug
+onFlowComplete:
+  - setAirplaneMode: disabled
+---
+- launchApp
+- openLink: feedflow://e2e/reset-and-seed?profile=content-rich
+- assertVisible: "E2E seed complete"
+- tapOn:
+    id: e2e_open_app
+- setAirplaneMode: enabled
+- swipe:
+    start: "50%, 30%"
+    end: "50%, 80%"
+- assertVisible: "You're offline. Showing saved articles."
+- tapOn: "Retry"
+- assertVisible: "You're offline. Showing saved articles."
+- tapOn:
+    id: drawer_menu_button
+- tapOn:
+    id: drawer_settings_button
+- scrollUntilVisible:
+    element:
+      id: feed_source_list_settings_row
+    direction: DOWN
+    timeout: 10000
+    centerElement: true
+- tapOn:
+    id: feed_source_list_settings_row
+- assertVisible:
+    id: feed_source_list_screen
+- tapOn:
+    id: feed_source_list_category_e2e_category_news
+- assertVisible:
+    id: feed_source_list_warning_e2e_feed_fetch_failed
+- assertVisible:
+    id: feed_source_list_row_e2e_feed_world_news
+- assertNotVisible:
+    id: feed_source_list_warning_e2e_feed_world_news

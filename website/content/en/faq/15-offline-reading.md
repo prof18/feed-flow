@@ -11,3 +11,5 @@ Yes. On Android and iOS, the options are in **Settings → Storage → Offline c
 Offline copies are used when an article opens in reader mode, also for feeds whose **Feed settings** open them in reader mode.
 
 Images are cached while you browse. You can delete offline copies and clear cached images in **Settings → Storage**. **Delete offline copies** also removes the copies of bookmarked articles.
+
+If you refresh without a connection on Android or iOS, FeedFlow shows “You're offline. Showing saved articles.” with a **Retry** button, and your feeds are not marked as failed.

@@ -209,7 +209,7 @@ class FeedSourceListViewModel internal constructor(
 
                         is SyncError -> {
                             mutableUIErrorState.emit(
-                                UIErrorState.SyncError(errorCode = error.errorCode),
+                                UIErrorState.SyncError(errorCode = error.errorCode, canRetry = error.canRetryRefresh),
                             )
                         }
 

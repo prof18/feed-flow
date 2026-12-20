@@ -123,3 +123,23 @@ fun GReaderMockEngineBuilder.configureMinifluxMocksWithBadTokenSyncFailure() {
         responseContent = "Unauthorized",
     )
 }
+
+/**
+ * Configures Miniflux mocks with successful login but a sync that fails with [statusCode].
+ */
+fun GReaderMockEngineBuilder.configureMinifluxMocksWithSyncFailure(statusCode: HttpStatusCode) {
+    addMockResponse(
+        urlPattern = "/accounts/ClientLogin",
+        method = "POST",
+        responseFile = "login_success.txt",
+        statusCode = HttpStatusCode.OK,
+        headers = mapOf(HttpHeaders.ContentType to "text/plain"),
+    )
+
+    addMockResponse(
+        urlPattern = "/reader/api/0/subscription/list",
+        method = "GET",
+        statusCode = statusCode,
+        responseContent = statusCode.description,
+    )
+}

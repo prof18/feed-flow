@@ -43,6 +43,7 @@ class FeedFetcherRepositoryMinifluxBadTokenTest : FeedFetcherRepositoryTestBase(
 
             val error = assertIs<SyncError>(awaitItem())
             assertEquals(FeedSyncError.GReaderBadToken, error.errorCode)
+            assertEquals(false, error.canRetryRefresh)
             cancelAndIgnoreRemainingEvents()
         }
     }

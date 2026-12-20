@@ -155,7 +155,14 @@ class FeedFetcherRepository internal constructor(
         } else {
             gReaderRepository.sync()
                 .onErrorSuspend { failure ->
-                    feedStateRepository.emitErrorState(SyncError(failure.toGReaderSyncErrorCode()))
+                    feedStateRepository.emitErrorState(
+                        SyncError(
+                            errorCode = failure.toGReaderSyncErrorCode(),
+                            // Rejected credentials need the user, not another refresh.
+                            canRetryRefresh = failure != NetworkFailure.BadToken &&
+                                failure != NetworkFailure.Unauthorised,
+                        ),
+                    )
                 }
         }
         // If the sync is skipped quickly, sometimes the loading spinner stays out
@@ -176,8 +183,13 @@ class FeedFetcherRepository internal constructor(
             feedStateRepository.emitUpdateStatus(NoFeedSourcesStatus)
         } else {
             feedbinRepository.sync()
-                .onErrorSuspend {
-                    feedStateRepository.emitErrorState(SyncError(FeedSyncError.SyncFeedsFailed))
+                .onErrorSuspend { failure ->
+                    feedStateRepository.emitErrorState(
+                        SyncError(
+                            errorCode = FeedSyncError.SyncFeedsFailed,
+                            canRetryRefresh = failure != NetworkFailure.Unauthorised,
+                        ),
+                    )
                 }
         }
         // If the sync is skipped quickly, sometimes the loading spinner stays out

@@ -9,7 +9,10 @@ internal sealed interface ErrorState {
 
 internal data class DatabaseError(override val errorCode: ErrorCode) : ErrorState
 
-internal data class SyncError(override val errorCode: ErrorCode) : ErrorState
+internal data class SyncError(
+    override val errorCode: ErrorCode,
+    val canRetryRefresh: Boolean = false,
+) : ErrorState
 
 internal data object OfflineError : ErrorState {
     override val errorCode: ErrorCode = NoCode

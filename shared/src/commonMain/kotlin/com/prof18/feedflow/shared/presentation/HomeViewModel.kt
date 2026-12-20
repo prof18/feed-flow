@@ -295,6 +295,7 @@ class HomeViewModel internal constructor(
                             mutableUIErrorState.send(
                                 UIErrorState.SyncError(
                                     errorCode = error.errorCode,
+                                    canRetry = error.canRetryRefresh,
                                 ),
                             )
                         }

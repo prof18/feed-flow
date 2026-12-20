@@ -8,6 +8,7 @@ sealed class UIErrorState {
     ) : UIErrorState()
     data class SyncError(
         val errorCode: ErrorCode,
+        val canRetry: Boolean = false,
     ) : UIErrorState()
 
     data object DeleteFeedSourceError : UIErrorState()

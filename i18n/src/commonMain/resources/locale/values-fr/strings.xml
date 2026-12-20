@@ -680,4 +680,5 @@
     <string name="feed_verification_feed">Flux : %s</string>
     <string name="feed_verification_feeds">Flux : %s</string>
     <string name="feed_verification_too_early">Le site a demandé d’attendre avant de vérifier à nouveau. Réessayez plus tard.</string>
+    <string name="reader_mode_details_default_summary">Détails</string>
 </resources>

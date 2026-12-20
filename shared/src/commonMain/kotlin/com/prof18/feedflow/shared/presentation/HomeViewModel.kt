@@ -41,6 +41,7 @@ import com.prof18.feedflow.shared.presentation.model.DatabaseError
 import com.prof18.feedflow.shared.presentation.model.DeleteFeedSourceError
 import com.prof18.feedflow.shared.presentation.model.HomeViewMenuState
 import com.prof18.feedflow.shared.presentation.model.NextFeedPreviewState
+import com.prof18.feedflow.shared.presentation.model.OfflineError
 import com.prof18.feedflow.shared.presentation.model.SyncError
 import com.prof18.feedflow.shared.presentation.model.UIErrorState
 import kotlinx.collections.immutable.ImmutableList
@@ -50,19 +51,18 @@ import kotlinx.collections.immutable.toImmutableList
 import kotlinx.collections.immutable.toPersistentMap
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -97,8 +97,9 @@ class HomeViewModel internal constructor(
     val isUnreadCountHidden: StateFlow<Boolean> = feedAppearanceSettingsRepository.hideUnreadCount
 
     // Error
-    private val mutableUIErrorState: MutableSharedFlow<UIErrorState> = MutableSharedFlow()
-    val errorState: SharedFlow<UIErrorState> = mutableUIErrorState.asSharedFlow()
+    // Buffered so an error from the app-start refresh waits for Home to start collecting.
+    private val mutableUIErrorState = Channel<UIErrorState>(Channel.BUFFERED)
+    val errorState: Flow<UIErrorState> = mutableUIErrorState.receiveAsFlow()
 
     // Drawer State
     private val drawerMutableState = MutableStateFlow(NavDrawerState())
@@ -283,7 +284,7 @@ class HomeViewModel internal constructor(
                 .collect { error ->
                     when (error) {
                         is DatabaseError -> {
-                            mutableUIErrorState.emit(
+                            mutableUIErrorState.send(
                                 UIErrorState.DatabaseError(
                                     errorCode = error.errorCode,
                                 ),
@@ -291,15 +292,19 @@ class HomeViewModel internal constructor(
                         }
 
                         is SyncError -> {
-                            mutableUIErrorState.emit(
+                            mutableUIErrorState.send(
                                 UIErrorState.SyncError(
                                     errorCode = error.errorCode,
                                 ),
                             )
                         }
 
+                        is OfflineError -> {
+                            mutableUIErrorState.send(UIErrorState.Offline)
+                        }
+
                         is DeleteFeedSourceError -> {
-                            mutableUIErrorState.emit(UIErrorState.DeleteFeedSourceError)
+                            mutableUIErrorState.send(UIErrorState.DeleteFeedSourceError)
                         }
                     }
                 }

@@ -24,7 +24,9 @@ import com.prof18.feedflow.shared.domain.feeditem.ArticleContentParser
 import com.prof18.feedflow.shared.domain.feeditem.FeedItemContentFileHandler
 import com.prof18.feedflow.shared.domain.feedsync.FeedSyncWorker
 import com.prof18.feedflow.shared.domain.feedsync.FeedbinHistorySyncScheduler
+import com.prof18.feedflow.shared.domain.network.NetworkConnectivity
 import com.prof18.feedflow.shared.test.ContentPrefetchRepositoryFake
+import com.prof18.feedflow.shared.test.FakeNetworkConnectivity
 import com.prof18.feedflow.shared.test.FeedItemContentFileHandlerTestImpl
 import com.prof18.feedflow.shared.test.TestDispatcherProvider
 import com.prof18.feedflow.shared.test.createInMemoryDriver
@@ -72,6 +74,7 @@ object TestModules {
         ) + createTestOverridesModule()
 
     fun createTestOverridesModule(): Module = module {
+        single<NetworkConnectivity> { FakeNetworkConnectivity() }
         single<HttpClient>(named("article-report")) { ArticleReporter.httpClient(MockEngine { respondOk() }) }
         single<SqlDriver> { createInMemoryDriver() }
         single { testLogger }

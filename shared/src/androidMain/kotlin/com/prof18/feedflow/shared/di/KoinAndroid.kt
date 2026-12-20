@@ -32,6 +32,8 @@ import com.prof18.feedflow.shared.domain.feedsync.PendingCloudChangesManager
 import com.prof18.feedflow.shared.domain.feedsync.SyncDatabaseFileProvider
 import com.prof18.feedflow.shared.domain.feedsync.SyncWorkManager
 import com.prof18.feedflow.shared.domain.model.CurrentOS
+import com.prof18.feedflow.shared.domain.network.AndroidNetworkConnectivity
+import com.prof18.feedflow.shared.domain.network.NetworkConnectivity
 import com.prof18.feedflow.shared.domain.opml.OpmlFeedHandler
 import com.prof18.feedflow.shared.domain.opml.OpmlFeedHandlerAndroid
 import com.prof18.feedflow.shared.domain.parser.JvmFeedItemContentFileHandler
@@ -54,6 +56,8 @@ import org.koin.dsl.module
 import java.io.File
 
 internal actual fun getPlatformModule(appEnvironment: AppEnvironment): Module = module {
+    single<NetworkConnectivity> { AndroidNetworkConnectivity(context = get<Context>()) }
+
     single<SyncDatabaseFileProvider> {
         AndroidSyncDatabaseFileProvider(
             context = get(),

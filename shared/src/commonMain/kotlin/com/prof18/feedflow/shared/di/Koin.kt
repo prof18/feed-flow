@@ -770,6 +770,7 @@ private fun getCoreModule(appConfig: AppConfig) = module {
             feedHttpCacheStore = get(),
             feedAttempt = get(),
             recoveryRepository = get(),
+            networkConnectivity = get(),
         )
     }
 

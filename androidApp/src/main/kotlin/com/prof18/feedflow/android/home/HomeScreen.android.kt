@@ -130,6 +130,13 @@ internal fun HomeScreen(
                         duration = SnackbarDuration.Short,
                     )
                 }
+
+                is UIErrorState.Offline -> {
+                    snackbarHostState.showSnackbar(
+                        strings.offlineRefreshMessage,
+                        duration = SnackbarDuration.Short,
+                    )
+                }
             }
         }
     }

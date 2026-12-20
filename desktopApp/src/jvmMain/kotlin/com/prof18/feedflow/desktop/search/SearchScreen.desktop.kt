@@ -104,6 +104,14 @@ internal fun SearchScreen(
                         tone = DesktopFeedbackTone.Error,
                     )
                 }
+
+                is UIErrorState.Offline -> {
+                    snackbarHostState.showFeedback(
+                        message = strings.offlineRefreshMessage,
+                        duration = DesktopFeedbackDuration.Short,
+                        tone = DesktopFeedbackTone.Error,
+                    )
+                }
             }
         }
     }

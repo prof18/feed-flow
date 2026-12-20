@@ -39,6 +39,7 @@ import com.prof18.feedflow.desktop.ui.desktopExternalLinkAction
 import com.prof18.feedflow.desktop.ui.scrollToItemConditionally
 import com.prof18.feedflow.desktop.utils.copyToClipboard
 import com.prof18.feedflow.desktop.utils.openUriSafely
+import com.prof18.feedflow.i18n.FeedFlowStrings
 import com.prof18.feedflow.shared.data.DesktopHomeSettingsRepository
 import com.prof18.feedflow.shared.presentation.ChangeFeedCategoryViewModel
 import com.prof18.feedflow.shared.presentation.HomeViewModel
@@ -121,41 +122,17 @@ internal fun HomeScreen(
 
     LaunchedEffect(homeViewModel, snackbarHostState) {
         homeViewModel.errorState.collect { errorState ->
-            when (errorState) {
-                is UIErrorState.DatabaseError -> {
-                    snackbarHostState.showFeedback(
-                        message = if (errorState.errorCode == DatabaseErrorCode.SaveFailed) {
-                            strings.databaseSaveError(errorState.errorCode.code)
-                        } else {
-                            strings.databaseError(errorState.errorCode.code)
-                        },
-                        duration = DesktopFeedbackDuration.Short,
-                        tone = DesktopFeedbackTone.Error,
-                    )
-                }
-
-                is UIErrorState.SyncError -> {
-                    showDesktopSyncFailureFeedback(
-                        state = snackbarHostState,
-                        errorCode = errorState.errorCode,
-                        strings = currentErrorStrings,
-                        onRetryRefresh = desktopWorkspaceAction(
-                            DesktopWorkspaceCommand.Refresh,
-                            homeViewModel::desktopWorkspaceCommandAvailability,
-                            homeViewModel::refreshFeeds,
-                        ),
-                        onOpenAccounts = { currentOnAccountsClick() },
-                    )
-                }
-
-                is UIErrorState.DeleteFeedSourceError -> {
-                    snackbarHostState.showFeedback(
-                        message = strings.deleteFeedSourceError,
-                        duration = DesktopFeedbackDuration.Short,
-                        tone = DesktopFeedbackTone.Error,
-                    )
-                }
-            }
+            showHomeError(
+                errorState = errorState,
+                state = snackbarHostState,
+                strings = currentErrorStrings,
+                onRetryRefresh = desktopWorkspaceAction(
+                    DesktopWorkspaceCommand.Refresh,
+                    homeViewModel::desktopWorkspaceCommandAvailability,
+                    homeViewModel::refreshFeeds,
+                ),
+                onOpenAccounts = { currentOnAccountsClick() },
+            )
         }
     }
 
@@ -484,4 +461,52 @@ private fun handleOpenUrlForDesktop(
 private fun NextFeedPreviewState.asDisplayState(): NextFeedDisplayState = when (this) {
     is NextFeedPreviewDisabledState -> NextFeedDisplayState.NextFeedDisplayDisabledState
     is NextFeedPreviewEnabledState -> NextFeedDisplayState.NextFeedDisplayEnabledState(this.title)
+}
+
+private suspend fun showHomeError(
+    errorState: UIErrorState,
+    state: DesktopFeedbackState,
+    strings: FeedFlowStrings,
+    onRetryRefresh: () -> Unit,
+    onOpenAccounts: () -> Unit,
+) {
+    when (errorState) {
+        is UIErrorState.DatabaseError -> {
+            state.showFeedback(
+                message = if (errorState.errorCode == DatabaseErrorCode.SaveFailed) {
+                    strings.databaseSaveError(errorState.errorCode.code)
+                } else {
+                    strings.databaseError(errorState.errorCode.code)
+                },
+                duration = DesktopFeedbackDuration.Short,
+                tone = DesktopFeedbackTone.Error,
+            )
+        }
+
+        is UIErrorState.SyncError -> {
+            showDesktopSyncFailureFeedback(
+                state = state,
+                errorCode = errorState.errorCode,
+                strings = strings,
+                onRetryRefresh = onRetryRefresh,
+                onOpenAccounts = onOpenAccounts,
+            )
+        }
+
+        is UIErrorState.DeleteFeedSourceError -> {
+            state.showFeedback(
+                message = strings.deleteFeedSourceError,
+                duration = DesktopFeedbackDuration.Short,
+                tone = DesktopFeedbackTone.Error,
+            )
+        }
+
+        is UIErrorState.Offline -> {
+            state.showFeedback(
+                message = strings.offlineRefreshMessage,
+                duration = DesktopFeedbackDuration.Short,
+                tone = DesktopFeedbackTone.Error,
+            )
+        }
+    }
 }

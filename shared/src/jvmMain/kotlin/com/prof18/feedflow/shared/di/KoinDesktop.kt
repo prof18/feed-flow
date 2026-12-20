@@ -31,6 +31,8 @@ import com.prof18.feedflow.shared.domain.feedsync.FeedbinHistorySyncScheduler
 import com.prof18.feedflow.shared.domain.feedsync.FeedbinHistorySyncSchedulerIosDesktop
 import com.prof18.feedflow.shared.domain.feedsync.PendingCloudChangesManager
 import com.prof18.feedflow.shared.domain.model.CurrentOS
+import com.prof18.feedflow.shared.domain.network.DesktopNetworkConnectivity
+import com.prof18.feedflow.shared.domain.network.NetworkConnectivity
 import com.prof18.feedflow.shared.domain.opml.OpmlFeedHandler
 import com.prof18.feedflow.shared.domain.opml.OpmlFeedHandlerJvm
 import com.prof18.feedflow.shared.domain.parser.JvmFeedItemContentFileHandler
@@ -82,6 +84,8 @@ private fun getDatabaseModule(appEnvironment: AppEnvironment): Module =
     }
 
 internal actual fun getPlatformModule(appEnvironment: AppEnvironment): Module = module {
+    single<NetworkConnectivity> { DesktopNetworkConnectivity() }
+
     single<RssParserWrapper> {
         val feedHttpCacheStore = get<FeedHttpCacheStore>()
         RssParserWrapperImpl(

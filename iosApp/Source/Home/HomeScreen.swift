@@ -197,6 +197,15 @@ struct HomeScreen: View {
                             showBanner: true
                         )
                     )
+
+                case .offline:
+                    self.appState.snackbarQueue.append(
+                        SnackbarData(
+                            title: feedFlowStrings.offlineRefreshMessage,
+                            subtitle: nil,
+                            showBanner: true
+                        )
+                    )
                 }
             }
         }

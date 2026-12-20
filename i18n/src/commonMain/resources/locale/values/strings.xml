@@ -590,6 +590,7 @@
     <string name="delete_all_feeds_confirmation_message">Are you sure you want to delete all feeds in this category? This action cannot be undone.</string>
     <string name="feed_fetch_failed_tooltip">Feed update failed. Please check if the site is working</string>
     <string name="feed_fetch_failed_tooltip_short">Feed update failed</string>
+    <string name="offline_refresh_message">You&#39;re offline. Showing saved articles.</string>
     <string name="support_the_project">Support the project</string>
     <string name="support_paywall_title">Keep FeedFlow growing 💙</string>
     <string name="support_tips_unavailable_title">Tips aren\'t available right now</string>

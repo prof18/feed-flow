@@ -31,6 +31,7 @@ import com.prof18.feedflow.shared.domain.feed.httpcache.FeedRefreshScheduler
 import com.prof18.feedflow.shared.domain.feed.httpcache.FeedSourceCacheInfoFactory
 import com.prof18.feedflow.shared.domain.feedsync.FeedSyncRepository
 import com.prof18.feedflow.shared.domain.mappers.RssChannelMapper
+import com.prof18.feedflow.shared.domain.network.NetworkConnectivity
 import com.prof18.feedflow.shared.domain.recovery.FeedAttempt
 import com.prof18.feedflow.shared.domain.recovery.FeedOutcome
 import com.prof18.feedflow.shared.domain.recovery.FeedRecoveryRepository
@@ -40,6 +41,7 @@ import com.prof18.feedflow.shared.domain.recovery.RecoveryUpdate
 import com.prof18.feedflow.shared.domain.recovery.staleChallengeUpdate
 import com.prof18.feedflow.shared.logging.reportDatabaseFailure
 import com.prof18.feedflow.shared.presentation.model.DatabaseError
+import com.prof18.feedflow.shared.presentation.model.OfflineError
 import com.prof18.feedflow.shared.presentation.model.SyncError
 import com.prof18.feedflow.shared.utils.getNumberOfConcurrentParsingRequests
 import com.prof18.rssparser.exception.HttpException
@@ -75,6 +77,7 @@ class FeedFetcherRepository internal constructor(
     private val feedHttpCacheStore: FeedHttpCacheStore,
     private val feedAttempt: FeedAttempt,
     private val recoveryRepository: FeedRecoveryRepository,
+    private val networkConnectivity: NetworkConnectivity,
 ) {
     private val fetchMutex = Mutex()
     private val feedToUpdate = hashSetOf<String>()
@@ -89,6 +92,16 @@ class FeedFetcherRepository internal constructor(
         val storedLogoChecks = fetchMutex.withLock {
             withContext(dispatcherProvider.io) {
                 feedSourceLogoRetriever.invalidateLookupCaches()
+                if (!networkConnectivity.isOnline()) {
+                    // Offline is not the sites' fault: fetch nothing, so no feed is marked failed.
+                    if (databaseHelper.getFeedSources().isEmpty()) {
+                        feedStateRepository.emitUpdateStatus(NoFeedSourcesStatus)
+                    } else {
+                        feedStateRepository.emitUpdateStatus(FinishedFeedUpdateStatus)
+                        if (publishToFeedList) feedStateRepository.emitErrorState(OfflineError)
+                    }
+                    return@withContext emptyList()
+                }
                 feedStateRepository.emitUpdateStatus(StartedFeedUpdateStatus)
                 try {
                     when {

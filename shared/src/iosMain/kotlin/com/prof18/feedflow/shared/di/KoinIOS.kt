@@ -42,6 +42,8 @@ import com.prof18.feedflow.shared.domain.feedsync.FeedbinHistorySyncScheduler
 import com.prof18.feedflow.shared.domain.feedsync.FeedbinHistorySyncSchedulerIosDesktop
 import com.prof18.feedflow.shared.domain.feedsync.PendingCloudChangesManager
 import com.prof18.feedflow.shared.domain.model.CurrentOS
+import com.prof18.feedflow.shared.domain.network.IosNetworkConnectivity
+import com.prof18.feedflow.shared.domain.network.NetworkConnectivity
 import com.prof18.feedflow.shared.domain.notification.ArticleNotificationRepository
 import com.prof18.feedflow.shared.domain.notification.Notifier
 import com.prof18.feedflow.shared.domain.notification.ReadNotificationResolver
@@ -199,6 +201,8 @@ private fun recoveryModule(bridge: IosWebsiteSessionBridge, feedUrlProtocolClass
 }
 
 internal actual fun getPlatformModule(appEnvironment: AppEnvironment): Module = module {
+    single<NetworkConnectivity> { IosNetworkConnectivity() }
+
     single<SqlDriver> {
         createDatabaseDriver(appEnvironment)
     }

@@ -18,6 +18,9 @@ import com.prof18.feedflow.feedsync.networkcore.NetworkSettings
 import com.prof18.feedflow.shared.data.SettingsRepository
 import com.prof18.feedflow.shared.domain.feed.httpcache.FeedHttpCacheStore
 import com.prof18.feedflow.shared.domain.feed.httpcache.FeedHttpValidators
+import com.prof18.feedflow.shared.domain.network.NetworkConnectivity
+import com.prof18.feedflow.shared.presentation.model.OfflineError
+import com.prof18.feedflow.shared.test.FakeNetworkConnectivity
 import com.prof18.feedflow.shared.test.buildFeedItem
 import com.prof18.feedflow.shared.test.generators.RssChannelGenerator
 import com.prof18.feedflow.shared.test.generators.RssItemGenerator
@@ -54,6 +57,7 @@ class FeedFetcherRepositoryLocalTest : FeedFetcherRepositoryTestBase() {
     private val settingsRepository: SettingsRepository by inject()
     private val dateFormatter: DateFormatter by inject()
     private val feedHttpCacheStore: FeedHttpCacheStore by inject()
+    private val networkConnectivity: NetworkConnectivity by inject()
 
     override fun getTestModules(): List<Module> =
         super.getTestModules() + module {
@@ -123,6 +127,7 @@ class FeedFetcherRepositoryLocalTest : FeedFetcherRepositoryTestBase() {
                             feedHttpCacheStore = get(),
                             feedAttempt = get(),
                             recoveryRepository = get(),
+                            networkConnectivity = get(),
                         )
                     }
                 },
@@ -139,6 +144,38 @@ class FeedFetcherRepositoryLocalTest : FeedFetcherRepositoryTestBase() {
     @Test
     fun `fetchFeeds emits NoFeedSourcesStatus when no feed sources`() = runTest(testDispatcher) {
         setupLocalAccount()
+
+        feedFetcherRepository.fetchFeeds()
+        advanceUntilIdle()
+
+        assertEquals(NoFeedSourcesStatus, feedStateRepository.updateState.value)
+    }
+
+    @Test
+    fun `fetchFeeds while offline does not mark feeds as failed`() = runTest(testDispatcher) {
+        setupLocalAccount()
+        val feedSource = createFeedSource(id = "offline-source", title = "Offline Feed")
+        databaseHelper.insertFeedSource(listOf(feedSource.toParsedFeedSource()))
+        // A fetch attempt fails, as it does with no network.
+        fakeRssParserWrapper.setError(feedSource.url)
+        (networkConnectivity as FakeNetworkConnectivity).online = false
+
+        feedStateRepository.errorState.test {
+            feedFetcherRepository.fetchFeeds(forceRefresh = true)
+            advanceUntilIdle()
+            assertEquals(OfflineError, awaitItem())
+            expectNoEvents()
+        }
+
+        val updatedFeedSource = assertNotNull(databaseHelper.getFeedSource(feedSource.id))
+        assertTrue(!updatedFeedSource.fetchFailed, "Being offline must not mark a feed as failed")
+        assertEquals(FinishedFeedUpdateStatus, feedStateRepository.updateState.value)
+    }
+
+    @Test
+    fun `fetchFeeds while offline with no feed sources shows the empty library`() = runTest(testDispatcher) {
+        setupLocalAccount()
+        (networkConnectivity as FakeNetworkConnectivity).online = false
 
         feedFetcherRepository.fetchFeeds()
         advanceUntilIdle()

@@ -20,6 +20,7 @@ import com.prof18.feedflow.shared.domain.feed.FeedStateRepository
 import com.prof18.feedflow.shared.domain.mappers.toFeedItem
 import com.prof18.feedflow.shared.presentation.model.DatabaseError
 import com.prof18.feedflow.shared.presentation.model.DeleteFeedSourceError
+import com.prof18.feedflow.shared.presentation.model.OfflineError
 import com.prof18.feedflow.shared.presentation.model.SearchRequest
 import com.prof18.feedflow.shared.presentation.model.SearchRequestState
 import com.prof18.feedflow.shared.presentation.model.SyncError
@@ -121,6 +122,10 @@ class SearchViewModel internal constructor(
                         mutableUIErrorState.emit(
                             UIErrorState.SyncError(errorCode = error.errorCode),
                         )
+                    }
+
+                    is OfflineError -> {
+                        mutableUIErrorState.emit(UIErrorState.Offline)
                     }
 
                     is DeleteFeedSourceError -> {

@@ -29,6 +29,7 @@ import com.prof18.feedflow.shared.domain.recovery.WebsiteProfileCleaner
 import com.prof18.feedflow.shared.domain.recovery.WebsiteVerificationFailure
 import com.prof18.feedflow.shared.presentation.model.DatabaseError
 import com.prof18.feedflow.shared.presentation.model.DeleteFeedSourceError
+import com.prof18.feedflow.shared.presentation.model.OfflineError
 import com.prof18.feedflow.shared.presentation.model.SyncError
 import com.prof18.feedflow.shared.presentation.model.UIErrorState
 import kotlinx.collections.immutable.persistentListOf
@@ -210,6 +211,10 @@ class FeedSourceListViewModel internal constructor(
                             mutableUIErrorState.emit(
                                 UIErrorState.SyncError(errorCode = error.errorCode),
                             )
+                        }
+
+                        is OfflineError -> {
+                            mutableUIErrorState.emit(UIErrorState.Offline)
                         }
 
                         is DeleteFeedSourceError -> {

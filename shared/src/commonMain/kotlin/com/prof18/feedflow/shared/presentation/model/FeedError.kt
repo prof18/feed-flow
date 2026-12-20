@@ -11,6 +11,10 @@ internal data class DatabaseError(override val errorCode: ErrorCode) : ErrorStat
 
 internal data class SyncError(override val errorCode: ErrorCode) : ErrorState
 
+internal data object OfflineError : ErrorState {
+    override val errorCode: ErrorCode = NoCode
+}
+
 internal data class DeleteFeedSourceError(
     override val errorCode: ErrorCode = NoCode,
 ) : ErrorState

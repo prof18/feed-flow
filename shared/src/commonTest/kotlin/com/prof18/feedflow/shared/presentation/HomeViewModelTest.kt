@@ -24,10 +24,12 @@ import com.prof18.feedflow.database.DatabaseHelper
 import com.prof18.feedflow.shared.data.SettingsRepository
 import com.prof18.feedflow.shared.domain.feed.FeedStateRepository
 import com.prof18.feedflow.shared.domain.feed.RssParserWrapper
+import com.prof18.feedflow.shared.domain.network.NetworkConnectivity
 import com.prof18.feedflow.shared.presentation.model.DatabaseError
 import com.prof18.feedflow.shared.presentation.model.DeleteFeedSourceError
 import com.prof18.feedflow.shared.presentation.model.SyncError
 import com.prof18.feedflow.shared.presentation.model.UIErrorState
+import com.prof18.feedflow.shared.test.FakeNetworkConnectivity
 import com.prof18.feedflow.shared.test.KoinTestBase
 import com.prof18.feedflow.shared.test.TestDispatcherProvider.testDispatcher
 import com.prof18.feedflow.shared.test.buildFeedItem
@@ -139,6 +141,20 @@ class HomeViewModelTest : KoinTestBase() {
         assertTrue(state.feedSourcesWithoutCategory.isEmpty())
         assertEquals(1, state.feedSourcesByCategory.size)
         assertEquals(1, state.categories.size)
+    }
+
+    @Test
+    fun `offline error from a refresh before Home collects is delivered once collected`() = runTest(testDispatcher) {
+        insertFeedSources(createFeedSource(id = "source-1", title = "Source 1"))
+        (get<NetworkConnectivity>() as FakeNetworkConnectivity).online = false
+        val viewModel = getViewModel()
+
+        viewModel.refreshCurrentFilter()
+        advanceUntilIdle()
+
+        viewModel.errorState.test {
+            assertEquals(UIErrorState.Offline, awaitItem())
+        }
     }
 
     @Test

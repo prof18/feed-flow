@@ -11,4 +11,6 @@ sealed class UIErrorState {
     ) : UIErrorState()
 
     data object DeleteFeedSourceError : UIErrorState()
+
+    data object Offline : UIErrorState()
 }

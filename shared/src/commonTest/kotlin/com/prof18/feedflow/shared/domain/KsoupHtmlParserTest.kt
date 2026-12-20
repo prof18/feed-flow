@@ -321,4 +321,51 @@ class KsoupHtmlParserTest {
         assertNotNull(text)
         assertEquals(2_000_000, text.length)
     }
+
+    @Test
+    fun `getTextFromHTML strips double-escaped HTML tags and entities`() {
+        val html = "Un &lt;b&gt;muro alto&lt;/b&gt;.&amp;nbsp;&lt;br&gt;&lt;br&gt;" +
+            "Secondo &lt;a href=&quot;https://example.com/study&quot;&gt;uno studio&lt;/a&gt;."
+
+        val text = parser.getTextFromHTML(html)
+
+        assertEquals("Un muro alto. Secondo uno studio.", text)
+    }
+
+    @Test
+    fun `parseFeedContent strips double-escaped HTML and removes URL-only anchor text`() {
+        val html = "Vedi &lt;a href=&quot;https://example.com/page&quot;&gt;https://example.com/page&lt;/a&gt; " +
+            "e &lt;a href=&quot;https://example.com/info&quot;&gt;questo articolo&lt;/a&gt;.&amp;nbsp;" +
+            "&lt;br&gt;&lt;b&gt;Fine&lt;/b&gt;"
+
+        val parsed = parser.parseFeedContent(html, baseUrl = null)
+
+        assertEquals("Vedi e questo articolo. Fine", parsed.text)
+    }
+
+    @Test
+    fun `getTextFromHTML keeps escaped generics and comparisons intact`() {
+        assertEquals("Use <T> in Kotlin", parser.getTextFromHTML("Use &lt;T&gt; in Kotlin"))
+        assertEquals("2 < 3 && 5 > 4", parser.getTextFromHTML("2 &lt; 3 &amp;&amp; 5 &gt; 4"))
+    }
+
+    @Test
+    fun `getTextFromHTML removes bare URL inside normal anchor while keeping readable links`() {
+        val html = "Fonte: <a href=\"https://www.romatoday.it/news\">https://www.romatoday.it/news</a> " +
+            "oppure <a href=\"https://example.com/report\">il rapporto</a>."
+
+        val text = parser.getTextFromHTML(html)
+
+        assertEquals("Fonte: oppure il rapporto.", text)
+    }
+
+    @Test
+    fun `getTextFromHTML handles smart quotes and trailing truncated tag`() {
+        val html = "Consultabile alla pagina web: " +
+            "<a href=”https://example.com/?page_id=753&voceamt=358”>Link<"
+
+        val text = parser.getTextFromHTML(html)
+
+        assertEquals("Consultabile alla pagina web: Link<", text)
+    }
 }

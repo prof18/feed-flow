@@ -284,6 +284,11 @@ class FeedFetcherRepository internal constructor(
             return false
         }
 
+        // A failed feed stays due, so the next normal refresh can clear its warning.
+        if (feedSource.fetchFailed) {
+            return true
+        }
+
         // A user-initiated refresh revalidates every feed (conditional GET, usually a 304),
         // like a browser reload; only the Retry-After backoff above can veto it.
         if (forceRefresh) {

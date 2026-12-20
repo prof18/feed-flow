@@ -665,6 +665,42 @@ class FeedFetcherRepositoryLocalTest : FeedFetcherRepositoryTestBase() {
     }
 
     @Test
+    fun `fetchFeeds refetches a failed feed even when its next fetch timestamp is in the future`() =
+        runTest(testDispatcher) {
+            setupLocalAccount()
+
+            val now = dateFormatter.currentTimeMillis()
+            val feedSource = createFeedSource(
+                id = "source-1",
+                title = "Failed Feed",
+            )
+            databaseHelper.insertFeedSource(listOf(feedSource.toParsedFeedSource()))
+            databaseHelper.setFeedFetchFailed(feedSource.id, true)
+            databaseHelper.updateFeedSourcesCacheInfo(
+                listOf(
+                    FeedSourceCacheInfo(
+                        feedSourceId = feedSource.id,
+                        etag = null,
+                        lastModified = null,
+                        validatorsTimestamp = null,
+                        nextFetchTimestamp = now + 4.hours.inWholeMilliseconds,
+                        backoffTimestamp = null,
+                    ),
+                ),
+            )
+            fakeRssParserWrapper.setChannel(
+                feedSource.url,
+                createRssChannel(title = "Failed Feed", link = "https://example.com", items = emptyList()),
+            )
+
+            feedFetcherRepository.fetchFeeds()
+            advanceUntilIdle()
+
+            val updatedFeedSource = assertNotNull(databaseHelper.getFeedSource(feedSource.id))
+            assertTrue(!updatedFeedSource.fetchFailed, "A failed feed must be refetched by a normal refresh")
+        }
+
+    @Test
     fun `fetchFeeds honors backoff`() = runTest(testDispatcher) {
         setupLocalAccount()
 

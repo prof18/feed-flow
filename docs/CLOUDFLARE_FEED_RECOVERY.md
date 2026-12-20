@@ -69,9 +69,10 @@ widget) have no recovery binding, so they never record a challenge and never sho
 3. Confirming opens a native verification screen for the approved HTTPS origin. The
    browser stays hidden while checking and appears when the website needs interaction.
 4. After navigation completes, FeedFlow fetches the requested URL inside the verified
-   browser and captures the response. **Check again** retries checks that finish without
-   another navigation. A response that is still a challenge, a redirect or too large is
-   rejected.
+   browser and captures the response. While the challenge is on screen the check repeats
+   every few seconds, for checks that finish without another navigation. A response that is
+   still a challenge, a redirect or too large is rejected. A failed check offers **Check
+   again** on both platforms, unless the response was already being saved.
 5. The result is committed only while its ticket is still valid. Cancelling or failing
    keeps existing subscriptions, preferences and offline content unchanged.
 

@@ -684,4 +684,6 @@
     <string name="feed_verification_retry_body">The content could not be retrieved. Try checking again, or close this screen and retry.</string>
     <string name="feed_verification_timed_out">Website verification took too long. Try again.</string>
     <string name="feed_verification_failed_title">Couldn\'t check the website</string>
+    <string name="feed_verification_skipped_add">Verification skipped. The feed wasn\'t added.</string>
+    <string name="feed_verification_skipped_edit">Verification skipped. Your changes weren\'t saved.</string>
 </resources>

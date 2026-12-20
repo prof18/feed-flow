@@ -25,6 +25,12 @@ final class WebsiteBrowserSession: NSObject {
     private var captureOutcome = WebsiteBrowserCaptureOutcome()
     private var submittingCapture = false
     private var closed: Bool { attachLifecycle.isClosed }
+
+    /// A failure that stayed on this screen can be checked again; one the coordinator recorded cannot.
+    var canRetry: Bool {
+        pageState == .failed && request?.failure == nil && request?.validating == false
+            && captureTask == nil && !closed
+    }
     private var approvedURL: URL?
     private var approvedOrigin: String?
 
@@ -279,16 +285,17 @@ extension WebsiteBrowserSession {
             } catch {
                 // A background re-check never ends the session: the challenge simply stays on screen.
                 guard !silent, self.isCurrentCapture(requestID: active.id, generation: generation) else { return }
-                await self.handleCaptureError(error)
+                // Before startRead the request is still open, so the failure stays here and can be retried
+                await self.handleCaptureError(error, report: self.submittingCapture)
             }
         }
     }
 
-    private func handleCaptureError(_ error: Error) async {
+    private func handleCaptureError(_ error: Error, report: Bool) async {
         if let transfer = error as? WebsiteBrowserTransferError {
-            await handle(transfer)
+            await handle(transfer, report: report)
         } else {
-            await fail(VerificationFailure.invalidContent)
+            await fail(VerificationFailure.invalidContent, report: report)
         }
     }
 
@@ -347,20 +354,20 @@ extension WebsiteBrowserSession {
             && capture.data.count <= Int(RecoveryPolicy.shared.MAX_BODY_BYTES)
     }
 
-    private func handle(_ transfer: WebsiteBrowserTransferError) async {
+    private func handle(_ transfer: WebsiteBrowserTransferError, report: Bool) async {
         guard transfer.reason == "challenge" else {
-            await fail(transfer.failure)
+            await fail(transfer.failure, report: report)
             return
         }
         isBrowserVisible = true
         pageState = .interactive
     }
 
-    private func fail(_ failure: VerificationFailure) async {
+    private func fail(_ failure: VerificationFailure, report: Bool = true) async {
         guard !closed else { return }
         self.failure = failure
         pageState = .failed
-        if let request, let coordinator {
+        if report, let request, let coordinator {
             try? await coordinator.failed(id: request.id, reason: failure)
         }
         captureTask?.cancel()

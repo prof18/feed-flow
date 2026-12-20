@@ -30,11 +30,19 @@ struct WebsiteVerificationSessionScreen: View {
                     Text(feedFlowStrings.feedVerificationAutomaticHint)
                         .multilineTextAlignment(.leading)
                 case .failed:
-                    ContentUnavailableView(
-                        feedFlowStrings.feedVerificationFailed,
-                        systemImage: "exclamationmark.triangle",
-                        description: Text(failureDescription)
-                    )
+                    VStack(alignment: .leading, spacing: 12) {
+                        Text(feedFlowStrings.feedVerificationFailedTitle)
+                            .font(.headline)
+                        Text(session.canRetry ? feedFlowStrings.feedVerificationRetryBody : failureDescription)
+                            .foregroundStyle(.secondary)
+                        if session.canRetry {
+                            Button(feedFlowStrings.feedVerificationCheckAgain) {
+                                session.retry()
+                            }
+                            .buttonStyle(.borderedProminent)
+                            .accessibilityIdentifier(WebsiteVerificationAccessibilityIDs.checkAgainButton)
+                        }
+                    }
                 case .complete:
                     VStack(spacing: 12) {
                         ProgressView()
@@ -66,9 +74,15 @@ struct WebsiteVerificationSessionScreen: View {
                     .accessibilityIdentifier(WebsiteVerificationAccessibilityIDs.cancelButton)
                 }
                 ToolbarItem(placement: .principal) {
-                    Text(session.host)
-                        .font(.subheadline)
-                        .lineLimit(1)
+                    VStack(spacing: 0) {
+                        Text(feedFlowStrings.feedVerificationScreenTitle)
+                            .font(.headline)
+                            .lineLimit(1)
+                        Text(session.host)
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                            .lineLimit(1)
+                    }
                 }
             }
             .task { session.start() }
@@ -91,6 +105,7 @@ struct WebsiteVerificationSessionScreen: View {
         switch session.failure {
         case .browserStopped: feedFlowStrings.feedVerificationBrowserFailed
         case .unsupported: feedFlowStrings.feedVerificationUnsupported
+        case .timeout: feedFlowStrings.feedVerificationTimedOut
         default: feedFlowStrings.feedVerificationFailed
         }
     }

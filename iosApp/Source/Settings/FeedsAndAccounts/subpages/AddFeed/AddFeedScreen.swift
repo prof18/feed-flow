@@ -86,7 +86,7 @@ struct AddFeedScreen: View {
             onCancel: {
                 clearVerification()
                 vmStoreOwner.instance.cancelRecovery()
-                errorMessage = feedFlowStrings.feedFetchRefusedError
+                errorMessage = feedFlowStrings.feedVerificationSkippedAdd
                 showError = true
                 canForceAdd = true
             },

@@ -133,7 +133,7 @@ struct EditFeedScreen: View {
                 onCancel: {
                     clearVerification()
                     vmStoreOwner.instance.cancelRecovery()
-                    errorMessage = feedFlowStrings.feedFetchRefusedError
+                    errorMessage = feedFlowStrings.feedVerificationSkippedEdit
                     showError = true
                 },
                 onConfirm: {

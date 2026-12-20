@@ -16,6 +16,9 @@ struct ImportExportContent: View {
     let feedImportExportState: FeedImportExportState
     @Binding var articleExportFilter: ArticleExportFilter
 
+    @State private var showExportArticlesDialog = false
+    @State private var pendingArticleExportFilter: ArticleExportFilter = .all
+
     let onImportClick: () -> Void
     let onExportClick: () -> Void
     let onImportArticlesClick: () -> Void
@@ -101,16 +104,15 @@ private extension ImportExportContent {
                     )
                     .accessibilityIdentifier(ImportExportAccessibilityIdentifiers.importArticles)
 
-                    Menu {
-                        ForEach(articleExportFilters, id: \.self) { filter in
-                            Button(articleExportFilterLabel(filter)) {
-                                articleExportFilter = filter
-                                onExportArticlesClick(filter)
-                            }
+                    Button(
+                        action: {
+                            pendingArticleExportFilter = articleExportFilter
+                            showExportArticlesDialog = true
+                        },
+                        label: {
+                            Label(feedFlowStrings.exportArticlesButton, systemImage: "arrow.up.doc")
                         }
-                    } label: {
-                        Label(feedFlowStrings.exportArticlesButton, systemImage: "arrow.up.doc")
-                    }
+                    )
                     .accessibilityIdentifier(ImportExportAccessibilityIdentifiers.exportArticles)
                 } header: {
                     Text(feedFlowStrings.importExportArticlesSectionTitle)
@@ -119,6 +121,46 @@ private extension ImportExportContent {
                 }
             }
             Spacer()
+        }
+        .sheet(isPresented: $showExportArticlesDialog) {
+            exportArticlesDialog
+                .snackbarPresentationSurface()
+        }
+    }
+
+    private var exportArticlesDialog: some View {
+        NavigationStack {
+            Form {
+                Section {
+                    Picker(
+                        selection: $pendingArticleExportFilter,
+                        label: Text(feedFlowStrings.articlesExportFilterTitle)
+                    ) {
+                        ForEach(articleExportFilters, id: \.self) { filter in
+                            Text(articleExportFilterLabel(filter))
+                                .tag(filter)
+                        }
+                    }
+                } header: {
+                    Text(feedFlowStrings.articlesExportFilterTitle)
+                }
+            }
+            .navigationTitle(feedFlowStrings.articlesExportFilterTitle)
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button(feedFlowStrings.cancelButton) {
+                        showExportArticlesDialog = false
+                    }
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button(feedFlowStrings.confirmButton) {
+                        articleExportFilter = pendingArticleExportFilter
+                        showExportArticlesDialog = false
+                        onExportArticlesClick(pendingArticleExportFilter)
+                    }
+                }
+            }
         }
     }
 

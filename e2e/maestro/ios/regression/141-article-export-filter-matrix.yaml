@@ -22,43 +22,45 @@ appId: com.prof18.feedflow.dev
     id: settings_import_export
 - tapOn:
     id: import_export_export_articles
+- tapOn: "Confirm"
+- extendedWaitUntil:
+    visible: "Cancel"
+    timeout: 10000
+- tapOn:
+    point: "87%,12%"
+# An export from an earlier run the same day already has this file name; tap Replace if iOS asks.
+- tapOn:
+    text: "^Replace$"
+    optional: true
+- extendedWaitUntil:
+    visible:
+      id: import_export_article_export_success
+    timeout: 10000
+- launchApp
+- openLink: feedflow://e2e/reset-and-seed?profile=content-rich
+- tapOn:
+    text: "^Open$"
+    optional: true
+- extendedWaitUntil:
+    visible:
+      id: e2e_seed_complete
+    timeout: 10000
+- tapOn:
+    id: drawer_menu_button
+- tapOn:
+    id: drawer_settings_button
+- scrollUntilVisible:
+    element:
+      id: settings_import_export
+    direction: DOWN
+    timeout: 10000
+- tapOn:
+    id: settings_import_export
+- tapOn:
+    id: import_export_export_articles
 - tapOn: "All articles"
-- extendedWaitUntil:
-    visible: "Cancel"
-    timeout: 10000
-- tapOn:
-    point: "87%,12%"
-# An export from an earlier run the same day already has this file name; tap Replace if iOS asks.
-- tapOn:
-    text: "^Replace$"
-    optional: true
-- extendedWaitUntil:
-    visible:
-      id: import_export_article_export_success
-    timeout: 10000
-- launchApp
-- openLink: feedflow://e2e/reset-and-seed?profile=content-rich
-- tapOn:
-    text: "^Open$"
-    optional: true
-- extendedWaitUntil:
-    visible:
-      id: e2e_seed_complete
-    timeout: 10000
-- tapOn:
-    id: drawer_menu_button
-- tapOn:
-    id: drawer_settings_button
-- scrollUntilVisible:
-    element:
-      id: settings_import_export
-    direction: DOWN
-    timeout: 10000
-- tapOn:
-    id: settings_import_export
-- tapOn:
-    id: import_export_export_articles
 - tapOn: "Read articles"
+- tapOn: "Confirm"
 - extendedWaitUntil:
     visible: "Cancel"
     timeout: 10000
@@ -94,7 +96,9 @@ appId: com.prof18.feedflow.dev
     id: settings_import_export
 - tapOn:
     id: import_export_export_articles
+- tapOn: "All articles"
 - tapOn: "Unread articles"
+- tapOn: "Confirm"
 - extendedWaitUntil:
     visible: "Cancel"
     timeout: 10000

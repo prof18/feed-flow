@@ -22,38 +22,22 @@ appId: com.prof18.feedflow.dev
     id: settings_import_export
 - tapOn:
     id: import_export_import_feeds
+# Browse to the fixture: the Files search misses files a fresh simulator has not indexed.
 - tapOn:
-    text: "Search"
-- tapOn:
-    text: "Search"
+    text: "feedflow-e2e, .*items"
     optional: true
-- inputText: "zz-feedflow-invalid-opml"
-- tapOn:
-    text: "Continue"
-    optional: true
-- waitForAnimationToEnd:
-    timeout: 5000
-- tapOn:
-    point: 18%,43%
+- tapOn: "zz-feedflow-invalid-opml, xml.*"
 - extendedWaitUntil:
     visible:
       id: import_export_invalid_opml
     timeout: 10000
 - tapOn:
     id: import_export_choose_another_file
+# Browse to the fixture: the Files search misses files a fresh simulator has not indexed.
 - tapOn:
-    text: "Search"
-- tapOn:
-    text: "Search"
+    text: "feedflow-e2e, .*items"
     optional: true
-- inputText: "feedflow-valid-opml-smoke"
-- tapOn:
-    text: "Continue"
-    optional: true
-- waitForAnimationToEnd:
-    timeout: 5000
-- tapOn:
-    point: 18%,43%
+- tapOn: "feedflow-valid-opml-smoke, xml.*"
 - extendedWaitUntil:
     visible:
       id: import_export_feed_import_success

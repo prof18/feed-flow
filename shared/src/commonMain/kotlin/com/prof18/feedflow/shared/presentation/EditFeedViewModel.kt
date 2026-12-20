@@ -55,7 +55,7 @@ class EditFeedViewModel internal constructor(
     private val feedStateRepository: FeedStateRepository,
     private val recoveryService: FeedRecoveryService,
     private val recoveryRepository: FeedRecoveryRepository,
-    private val coordinator: FeedRecoveryCoordinator,
+    coordinator: FeedRecoveryCoordinator,
     private val notificationRefreshEnabler: NotificationRefreshEnabler,
     settingsRepository: SettingsRepository,
 ) : ViewModel() {
@@ -361,10 +361,10 @@ class EditFeedViewModel internal constructor(
                     feedEditedMutableState.emit(pending.challenge.copy(verificationTooEarly = true))
                     return@launch
                 }
-                coordinator.reportFailure(e.reason)
-                feedEditedMutableState.emit(FeedEditedState.Error.InvalidUrl)
+                feedEditedMutableState.emit(FeedEditedState.Error.VerificationFailed(e.reason))
             } catch (_: Exception) {
-                feedEditedMutableState.emit(FeedEditedState.Error.InvalidUrl)
+                val failure = FeedEditedState.Error.VerificationFailed(VerificationFailure.InvalidContent)
+                feedEditedMutableState.emit(failure)
             }
         }
     }

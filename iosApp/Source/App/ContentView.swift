@@ -135,7 +135,7 @@ struct ContentView: View {
         .task {
             for await failure in Deps.shared.getFeedRecoveryCoordinator().failures {
                 appState.snackbarQueue.append(
-                    SnackbarData(title: Self.message(for: failure), subtitle: nil, showBanner: true)
+                    SnackbarData(title: failure.message, subtitle: nil, showBanner: true)
                 )
             }
         }
@@ -259,19 +259,6 @@ private extension ContentView {
             return feedFlowStrings.feedVerificationFeed(pending.source.title)
         }
         return feedFlowStrings.feedVerificationFeeds(pending.feedTitles.joined(separator: ", "))
-    }
-
-    private static func message(for failure: VerificationFailure) -> String {
-        switch failure {
-        case .saveFailed:
-            feedFlowStrings.feedVerificationSaveFailed
-        case .browserStopped:
-            feedFlowStrings.feedVerificationBrowserFailed
-        case .unsupported:
-            feedFlowStrings.feedVerificationUnsupported
-        default:
-            feedFlowStrings.feedVerificationFailed
-        }
     }
 
     private func consumePendingDeepLinksIfActive() {

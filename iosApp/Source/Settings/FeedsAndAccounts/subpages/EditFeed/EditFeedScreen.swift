@@ -205,6 +205,9 @@ struct EditFeedScreen: View {
                         case .genericError:
                             errorMessage = feedFlowStrings.editFeedGenericError
 
+                        case let .verificationFailed(failed):
+                            errorMessage = failed.reason.message
+
                         case let .feedAlreadyExists(existing):
                             errorMessage = feedFlowStrings.feedAlreadyExistsMessage(existing.feedName)
 

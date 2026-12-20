@@ -10,6 +10,7 @@ import com.prof18.feedflow.shared.domain.model.FeedEditedState
 import com.prof18.feedflow.shared.domain.recovery.CapturedFeedParser
 import com.prof18.feedflow.shared.domain.recovery.FeedRecoveryCoordinator
 import com.prof18.feedflow.shared.domain.recovery.FeedRecoveryRepository
+import com.prof18.feedflow.shared.domain.recovery.VerificationFailure
 import com.prof18.feedflow.shared.test.KoinTestBase
 import com.prof18.feedflow.shared.test.TestDispatcherProvider.testDispatcher
 import com.prof18.feedflow.shared.test.fakes.FakeVerificationBrowser
@@ -44,13 +45,14 @@ class EditFeedViewModelRecoveryTest : KoinTestBase() {
     private val databaseHelper: DatabaseHelper by inject()
     private val settingsRepository: SettingsRepository by inject()
     private var now = Clock.System.now()
+    private var parsable = true
 
     override fun getTestModules(): List<Module> =
         super.getTestModules() +
             module { single<RssParserWrapper> { wrapper } } +
             RecoveryTestModules.enabled(FakeWebsiteSessionHttp(), channel) +
             module {
-                single { CapturedFeedParser { channel } }
+                single { CapturedFeedParser { if (parsable) channel else error("not a feed") } }
                 single<Clock> {
                     object : Clock {
                         override fun now(): Instant = now
@@ -83,6 +85,31 @@ class EditFeedViewModelRecoveryTest : KoinTestBase() {
         assertEquals(NEW_URL, databaseHelper.getFeedSource(original.id)?.url)
         val record = databaseHelper.recoveryRecord(settingsRepository.cloudSyncSessionState.value, original.id)
         assertEquals(RecoveryMode.SessionApproved, record?.mode)
+    }
+
+    @Test
+    fun `a failed verification reports a verification failure instead of an invalid feed`() = runTest(testDispatcher) {
+        val original = FeedSourceGenerator.feedSource(id = "edit", title = "Old", url = "https://old.test/rss.xml")
+        databaseHelper.insertFeedSource(listOf(original.toParsedFeedSource()))
+        FakeVerificationBrowser(get<FeedRecoveryCoordinator>(), get<FeedRecoveryRepository>()).start(backgroundScope)
+        wrapper.challengeEverything(retryAfter = null)
+        parsable = false
+        val viewModel: EditFeedViewModel = get()
+        viewModel.loadFeedToEdit(original)
+        advanceUntilIdle()
+        viewModel.updateFeedUrlTextFieldValue(NEW_URL)
+        advanceUntilIdle()
+
+        viewModel.feedEditedState.test {
+            viewModel.editFeed()
+            assertEquals(FeedEditedState.Loading, awaitItem())
+            assertIs<FeedEditedState.Error.FetchFailed>(awaitItem())
+
+            viewModel.verifyWebsite()
+            assertEquals(FeedEditedState.Error.VerificationFailed(VerificationFailure.InvalidContent), awaitItem())
+        }
+
+        assertEquals(original.url, databaseHelper.getFeedSource(original.id)?.url)
     }
 
     @Test

@@ -35,6 +35,7 @@ import com.prof18.feedflow.android.BrowserManager
 import com.prof18.feedflow.android.categoryselection.EditCategorySheet
 import com.prof18.feedflow.android.feed.ArticleOpenModeSelector
 import com.prof18.feedflow.android.feedverification.WebsiteVerificationExplanationDialog
+import com.prof18.feedflow.android.feedverification.message
 import com.prof18.feedflow.android.notifications.BackgroundRefreshTurnedOnSnackbar
 import com.prof18.feedflow.android.notifications.rememberNotificationPermission
 import com.prof18.feedflow.android.ui.feed.FeedFormE2eIds
@@ -396,6 +397,7 @@ private fun FeedEditedState.Error.toMessage(strings: FeedFlowStrings): String = 
     FeedEditedState.Error.InvalidUrl -> strings.invalidRssUrl
     FeedEditedState.Error.InvalidTitleLink -> strings.missingTitleAndLink
     FeedEditedState.Error.GenericError -> strings.editFeedGenericError
+    is FeedEditedState.Error.VerificationFailed -> reason.message(strings)
     is FeedEditedState.Error.FeedAlreadyExists -> strings.feedAlreadyExistsMessage(feedName)
     is FeedEditedState.Error.FetchFailed -> if (verificationUrl != null) {
         strings.feedVerificationUnsupported

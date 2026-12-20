@@ -68,6 +68,7 @@ private fun EditFeedScreenContent(feedSource: FeedSource, onCloseRequest: () -> 
                         FeedEditedState.Error.InvalidUrl -> strings.invalidRssUrl
                         FeedEditedState.Error.InvalidTitleLink -> strings.missingTitleAndLink
                         FeedEditedState.Error.GenericError -> strings.editFeedGenericError
+                        is FeedEditedState.Error.VerificationFailed -> strings.feedVerificationFailed
                         is FeedEditedState.Error.FeedAlreadyExists -> strings.feedAlreadyExistsMessage(state.feedName)
                         is FeedEditedState.Error.FetchFailed ->
                             strings.feedFetchRefusedError

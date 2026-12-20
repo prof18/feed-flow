@@ -1,5 +1,7 @@
 package com.prof18.feedflow.shared.domain.model
 
+import com.prof18.feedflow.shared.domain.recovery.VerificationFailure
+
 sealed class FeedEditedState {
     data object Idle : FeedEditedState()
     data object Loading : FeedEditedState()
@@ -21,5 +23,6 @@ sealed class FeedEditedState {
         data object InvalidUrl : Error()
         data object InvalidTitleLink : Error()
         data object GenericError : Error()
+        data class VerificationFailed(val reason: VerificationFailure) : Error()
     }
 }

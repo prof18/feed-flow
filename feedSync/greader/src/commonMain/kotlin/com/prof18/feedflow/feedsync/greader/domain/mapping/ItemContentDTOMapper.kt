@@ -42,6 +42,7 @@ internal class ItemContentDTOMapper(
             dateString = null, // This is not saved on database, so we can skip it for this mapper
             commentsUrl = parsedContent?.commentsUrl,
             isBookmarked = itemContentDTO.starred,
+            author = itemContentDTO.author?.trim()?.takeIf { it.isNotBlank() },
         )
     }
 }

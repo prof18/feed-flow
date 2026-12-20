@@ -84,6 +84,27 @@ class SearchFeedMapperTest {
     }
 
     @Test
+    fun `toFeedItem trims author and hides it when requested`() {
+        val visible = createSearch(author = "  Jane Doe  ").toFeedItem(
+            dateFormatter = dateFormatter,
+            settings = FeedItemMappingSettings(),
+        )
+        assertEquals("Jane Doe", visible.author)
+
+        val blank = createSearch(author = "   ").toFeedItem(
+            dateFormatter = dateFormatter,
+            settings = FeedItemMappingSettings(),
+        )
+        assertNull(blank.author)
+
+        val hidden = createSearch(author = "Jane Doe").toFeedItem(
+            dateFormatter = dateFormatter,
+            settings = FeedItemMappingSettings(hideAuthor = true),
+        )
+        assertNull(hidden.author)
+    }
+
+    @Test
     fun `toFeedItem shows description by default`() {
         val search = createSearch(subtitle = "Description")
 
@@ -141,6 +162,7 @@ class SearchFeedMapperTest {
         feedSourceHideImages: Boolean? = false,
         articleOpenMode: ArticleOpenMode? = null,
         audioUrl: String? = null,
+        author: String? = null,
     ): Search = Search(
         url_hash = "item-1",
         url = "https://example.com/item-1",
@@ -157,6 +179,7 @@ class SearchFeedMapperTest {
         is_blocked = false,
         content_fetched = false,
         audio_url = audioUrl,
+        author = author,
         feed_source_title = "Feed Source",
         feed_source_id_ = "source-1",
         feed_source_url = "https://example.com/feed.xml",

@@ -178,6 +178,7 @@ internal fun SettingsWindow(
                         onFeedLayoutUpdate = feedListSettingsViewModel::updateFeedLayout,
                         onGridLayoutEnabledUpdate = feedListSettingsViewModel::updateGridLayoutEnabled,
                         onHideDescriptionUpdate = feedListSettingsViewModel::updateHideDescription,
+                        onHideAuthorUpdate = feedListSettingsViewModel::updateHideAuthor,
                         onHideImagesUpdate = feedListSettingsViewModel::updateHideImages,
                         onHideDateUpdate = feedListSettingsViewModel::updateHideDate,
                         onRemoveTitleFromDescUpdate = feedListSettingsViewModel::updateRemoveTitleFromDescription,

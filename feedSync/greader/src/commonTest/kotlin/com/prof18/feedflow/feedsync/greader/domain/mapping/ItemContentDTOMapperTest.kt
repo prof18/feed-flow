@@ -56,6 +56,18 @@ class ItemContentDTOMapperTest {
     }
 
     @Test
+    fun `mapToFeedItem trims author and drops blank author`() {
+        val withAuthor = createItemContentDTO(
+            canonicalHref = "https://example.com/article",
+            contentText = "<p>Body</p>",
+        ).copy(author = "  Jane Doe  ")
+        val blankAuthor = withAuthor.copy(author = "   ")
+
+        assertEquals("Jane Doe", mapper.mapToFeedItem(withAuthor, testFeedSource)?.author)
+        assertNull(mapper.mapToFeedItem(blankAuthor, testFeedSource)?.author)
+    }
+
+    @Test
     fun `mapToFeedItem keeps first valid audio enclosure and canonical article url`() {
         val audioUrl = "https://cdn.example.com/download?token=a%2Fb"
         val itemContentDTO = createItemContentDTO(

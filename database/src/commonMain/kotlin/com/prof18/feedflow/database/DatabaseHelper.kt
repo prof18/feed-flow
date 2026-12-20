@@ -374,6 +374,7 @@ class DatabaseHelper(
                 if (isDeleted) return@with
 
                 val validatedAudioUrl = AudioEnclosure.validatedUrl(audioUrl)
+                val normalizedAuthor = author?.trim()?.takeIf { it.isNotBlank() }
                 dbRef.feedItemQueries.insertFeedItem(
                     url_hash = id,
                     url = url,
@@ -385,11 +386,20 @@ class DatabaseHelper(
                     pub_date = pubDateMillis,
                     comments_url = commentsUrl,
                     audio_url = validatedAudioUrl,
+                    author = normalizedAuthor,
                 )
                 // INSERT OR IGNORE leaves existing items untouched; enrich or rotate their audio URL.
                 validatedAudioUrl?.let {
                     dbRef.feedItemQueries.updateFeedItemAudioUrl(
                         audioUrl = validatedAudioUrl,
+                        urlHash = id,
+                        feedSourceId = feedSource.id,
+                    )
+                }
+                // Likewise, backfill author on articles fetched before the column existed.
+                normalizedAuthor?.let {
+                    dbRef.feedItemQueries.updateFeedItemAuthor(
+                        author = normalizedAuthor,
                         urlHash = id,
                         feedSourceId = feedSource.id,
                     )
@@ -1551,6 +1561,7 @@ class DatabaseHelper(
                     imageUrl = url.image_url,
                     feedSourceTitle = url.feed_source_title,
                     feedSourceBaseUrl = url.feed_source_website_url ?: url.feed_source_url,
+                    author = url.author,
                 )
             }
     }

@@ -556,23 +556,24 @@ private fun ArticleHero(
 
 @Composable
 private fun ArticleInlineDate(feedItem: FeedItem, feedFontSize: FeedFontSizes, readAlpha: Float) {
-    feedItem.dateString?.let { dateString ->
+    feedItem.dateAndAuthorText()?.let { metaText ->
         Text(
-            text = dateString,
+            text = metaText,
             fontSize = feedFontSize.feedMetaFontSize.sp,
             style = DesktopDesignTokens.metadataText,
             lineHeight = (feedFontSize.feedMetaFontSize + 6).sp,
             color = JewelTheme.globalColors.text.normal.copy(alpha = articleTextAlpha(readAlpha, ArticleDateAlpha)),
             maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
         )
     }
 }
 
 @Composable
 private fun ArticleDate(feedItem: FeedItem, feedFontSize: FeedFontSizes, readAlpha: Float) {
-    feedItem.dateString?.let { dateString ->
+    feedItem.dateAndAuthorText()?.let { metaText ->
         Text(
-            text = dateString,
+            text = metaText,
             modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
             fontSize = feedFontSize.feedMetaFontSize.sp,
             style = DesktopDesignTokens.metadataText,
@@ -581,6 +582,11 @@ private fun ArticleDate(feedItem: FeedItem, feedFontSize: FeedFontSizes, readAlp
         )
     }
 }
+
+private fun FeedItem.dateAndAuthorText(): String? = listOfNotNull(
+    dateString?.takeIf { it.isNotBlank() },
+    author?.trim()?.takeIf { it.isNotBlank() },
+).takeIf { it.isNotEmpty() }?.joinToString(separator = " • ")
 
 // Dimming only helps where read and unread articles mix. The Read view holds read articles only, so dimming every
 // row there would add no information and just lower readability; Bookmarks keeps saved articles at full contrast.

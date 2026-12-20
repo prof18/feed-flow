@@ -36,6 +36,7 @@ class FeedListSettingsViewModel internal constructor(
 
     private fun loadSettings() {
         val isHideDescriptionEnabled = feedAppearanceSettingsRepository.getHideDescription()
+        val isHideAuthorEnabled = feedAppearanceSettingsRepository.getHideAuthor()
         val isHideImagesEnabled = feedAppearanceSettingsRepository.getHideImages()
         val isHideDateEnabled = feedAppearanceSettingsRepository.getHideDate()
         val dateFormat = feedAppearanceSettingsRepository.getDateFormat()
@@ -54,6 +55,7 @@ class FeedListSettingsViewModel internal constructor(
         stateMutableFlow.update {
             FeedListSettingsState(
                 isHideDescriptionEnabled = isHideDescriptionEnabled,
+                isHideAuthorEnabled = isHideAuthorEnabled,
                 isHideImagesEnabled = isHideImagesEnabled,
                 isHideDateEnabled = isHideDateEnabled,
                 dateFormat = dateFormat,
@@ -76,6 +78,16 @@ class FeedListSettingsViewModel internal constructor(
         feedAppearanceSettingsRepository.setHideDescription(value)
         stateMutableFlow.update {
             it.copy(isHideDescriptionEnabled = value)
+        }
+        viewModelScope.launch {
+            feedStateRepository.getFeeds()
+        }
+    }
+
+    fun updateHideAuthor(value: Boolean) {
+        feedAppearanceSettingsRepository.setHideAuthor(value)
+        stateMutableFlow.update {
+            it.copy(isHideAuthorEnabled = value)
         }
         viewModelScope.launch {
             feedStateRepository.getFeeds()

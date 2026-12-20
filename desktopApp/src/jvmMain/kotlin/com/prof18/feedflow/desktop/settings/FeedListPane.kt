@@ -54,6 +54,7 @@ internal fun FeedListPane(
     onFeedLayoutUpdate: (FeedLayout) -> Unit,
     onGridLayoutEnabledUpdate: (Boolean) -> Unit,
     onHideDescriptionUpdate: (Boolean) -> Unit,
+    onHideAuthorUpdate: (Boolean) -> Unit,
     onHideImagesUpdate: (Boolean) -> Unit,
     onHideDateUpdate: (Boolean) -> Unit,
     onRemoveTitleFromDescUpdate: (Boolean) -> Unit,
@@ -76,6 +77,7 @@ internal fun FeedListPane(
                 fontSizes = fontSizesState,
                 layout = settingsState.feedLayout,
                 showDescription = !settingsState.isHideDescriptionEnabled,
+                showAuthor = !settingsState.isHideAuthorEnabled,
                 showImage = !settingsState.isHideImagesEnabled,
                 showDate = !settingsState.isHideDateEnabled,
                 dateFormat = settingsState.dateFormat,
@@ -189,6 +191,11 @@ internal fun FeedListPane(
                 supportingText = descriptionReason,
             )
             SettingsSwitch(
+                title = strings.settingsShowAuthor,
+                checked = !settingsState.isHideAuthorEnabled,
+                onCheckedChange = { onHideAuthorUpdate(!it) },
+            )
+            SettingsSwitch(
                 title = strings.settingsShowImages,
                 checked = !settingsState.isHideImagesEnabled,
                 onCheckedChange = { onHideImagesUpdate(!it) },
@@ -279,6 +286,7 @@ private fun FeedItemPreview(
     fontSizes: FeedFontSizes,
     layout: FeedLayout,
     showDescription: Boolean,
+    showAuthor: Boolean,
     showImage: Boolean,
     showDate: Boolean,
     dateFormat: DateFormat,
@@ -314,6 +322,7 @@ private fun FeedItemPreview(
         dateString = feedPreviewDate(dateFormat, timeFormat).takeIf { showDate },
         commentsUrl = null,
         isBookmarked = false,
+        author = strings.settingsFontScaleAuthorExample.takeIf { showAuthor },
     )
     Box(
         modifier = Modifier.fillMaxWidth()

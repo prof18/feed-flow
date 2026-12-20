@@ -15,6 +15,7 @@ fun getReaderModeStyledHtml(
     imageUrl: String? = null,
     leadingContent: String = "",
     siteName: String? = null,
+    author: String? = null,
     audioBanner: ReaderAudioBanner? = null,
     languageTag: String? = null,
     bodyFont: ReaderFontFamily = ReaderModeDefaults.BODY_FONT,
@@ -27,8 +28,12 @@ fun getReaderModeStyledHtml(
         ""
     }
 
-    val subtitleTag = if (!siteName.isNullOrBlank()) {
-        "<h4>${siteName.escapeHtml()}</h4>"
+    val metaText = listOfNotNull(
+        siteName?.trim()?.takeIf { it.isNotBlank() },
+        author?.trim()?.takeIf { it.isNotBlank() },
+    ).joinToString(separator = " • ")
+    val subtitleTag = if (metaText.isNotEmpty()) {
+        "<h4>${metaText.escapeHtml()}</h4>"
     } else {
         ""
     }

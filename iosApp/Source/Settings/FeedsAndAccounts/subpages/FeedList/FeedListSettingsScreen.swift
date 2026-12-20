@@ -12,6 +12,7 @@ struct FeedListSettingsScreen: View {
 
     @State private var settingsState = FeedListSettingsState(
         isHideDescriptionEnabled: false,
+        isHideAuthorEnabled: false,
         isHideImagesEnabled: false,
         isHideDateEnabled: false,
         dateFormat: .normal,
@@ -41,6 +42,12 @@ struct FeedListSettingsScreen: View {
                 get: { settingsState.isHideDescriptionEnabled },
                 set: { newValue in
                     vmStoreOwner.instance.updateHideDescription(value: newValue)
+                }
+            ),
+            isHideAuthorEnabled: Binding(
+                get: { settingsState.isHideAuthorEnabled },
+                set: { newValue in
+                    vmStoreOwner.instance.updateHideAuthor(value: newValue)
                 }
             ),
             isHideImagesEnabled: Binding(

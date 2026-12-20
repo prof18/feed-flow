@@ -11,6 +11,7 @@ data class FeedItemUrlInfo(
     val imageUrl: String? = null,
     val feedSourceTitle: String? = null,
     val feedSourceBaseUrl: String? = null,
+    val author: String? = null,
 )
 
 // Whether the item's web page can be parsed for reader mode. URL-less items are not eligible here,

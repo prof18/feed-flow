@@ -40,6 +40,7 @@ struct ReaderModeScreen: View {
     @State private var commentsUrl: String?
     @State private var currentImageUrl: String?
     @State private var currentSiteName: String?
+    @State private var currentAuthor: String?
     @State private var currentAudioUrl: String?
     @State private var currentAudioImageUrl: String?
     @State private var isShowingAudioOpenFailedAlert = false
@@ -318,6 +319,7 @@ struct ReaderModeScreen: View {
                     self.hasArticleUrl = !data.url.isEmpty
                     self.canToggleContentSource = false
                     self.currentSiteName = nil
+                    self.currentAuthor = nil
                     // A challenged page or a url-less item has no page to fall back to.
                     if viewModel.verificationState.value.verificationUrl != nil {
                         self.readerStatus = .contentUnavailable
@@ -332,6 +334,7 @@ struct ReaderModeScreen: View {
                     self.readerStatus = .fetching
                     self.canToggleContentSource = false
                     self.currentSiteName = nil
+                    self.currentAuthor = nil
                 case let .success(data):
                     let readerModeData = data.readerModeData
 
@@ -343,6 +346,7 @@ struct ReaderModeScreen: View {
                     self.currentBaseUrl = readerModeData.baseUrl
                     self.currentImageUrl = readerModeData.imageUrl
                     self.currentSiteName = readerModeData.siteName
+                    self.currentAuthor = readerModeData.author
                     self.currentAudioUrl = AudioEnclosure.shared.validatedUrl(
                         url: readerModeData.audioUrl
                     )
@@ -472,6 +476,7 @@ private extension ReaderModeScreen {
             imageUrl: currentImageUrl,
             leadingContent: "",
             siteName: currentSiteName,
+            author: currentAuthor,
             audioBanner: readerAudioBanner,
             languageTag: currentLanguageTag,
             bodyFont: bodyFont,
@@ -510,6 +515,7 @@ private extension ReaderModeScreen {
         hasher.combine(currentLanguageTag)
         hasher.combine(feedItemTitle)
         hasher.combine(currentSiteName)
+        hasher.combine(currentAuthor)
         hasher.combine(currentImageUrl)
         hasher.combine(currentAudioUrl)
         hasher.combine(currentAudioImageUrl)

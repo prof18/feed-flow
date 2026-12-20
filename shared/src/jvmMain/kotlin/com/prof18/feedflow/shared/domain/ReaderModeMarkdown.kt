@@ -13,13 +13,18 @@ fun buildReaderModeMarkdown(
     title: String?,
     imageUrl: String?,
     siteName: String?,
+    author: String? = null,
 ): String = buildString {
     if (!title.isNullOrBlank()) {
         appendLine("# $title")
         appendLine()
     }
-    if (!siteName.isNullOrBlank()) {
-        appendLine("**$siteName**")
+    val metaText = listOfNotNull(
+        siteName?.trim()?.takeIf { it.isNotBlank() },
+        author?.trim()?.takeIf { it.isNotBlank() },
+    ).joinToString(separator = " • ")
+    if (metaText.isNotEmpty()) {
+        appendLine("**$metaText**")
         appendLine()
     }
     if (!imageUrl.isNullOrBlank() && !hasLeadingMarkdownImage(content)) {

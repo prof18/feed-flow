@@ -287,6 +287,28 @@ class RssChannelMapperTest {
         kotlin.test.assertNotEquals(first.id, second.id)
     }
 
+    @Test
+    fun `maps trimmed author and ignores blank author`() {
+        val channel = RssChannelGenerator.rssChannel(
+            items = listOf(
+                RssItemGenerator.rssItem(
+                    guid = "with-author",
+                    link = "https://example.com/with-author",
+                    author = "  Jane Doe  ",
+                ),
+                RssItemGenerator.rssItem(
+                    guid = "blank-author",
+                    link = "https://example.com/blank-author",
+                    author = "   ",
+                ),
+            ),
+        )
+
+        val items = mapper.getFeedItems(channel, FeedSourceGenerator.feedSource())
+        assertEquals("Jane Doe", items[0].author)
+        kotlin.test.assertNull(items[1].author)
+    }
+
     private class FakeHtmlParser : HtmlParser {
         override fun getTextFromHTML(html: String): String? = html
             .replace("<p>", "")

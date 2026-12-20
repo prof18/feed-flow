@@ -503,6 +503,7 @@ private fun getCoreModule(appConfig: AppConfig) = module {
     viewModel {
         ReaderModeViewModel(
             settingsRepository = get(),
+            feedAppearanceSettingsRepository = get(),
             feedActionsRepository = get(),
             articleContentParser = get(),
             readerContentFetcher = get(),

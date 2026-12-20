@@ -231,10 +231,10 @@ internal fun FeedItemImageCardContent(
                 )
             }
 
-            feedItem.dateString?.let { dateString ->
+            feedItem.dateAndAuthorText()?.let { metaText ->
                 Text(
                     modifier = Modifier.padding(top = Spacing.small),
-                    text = dateString,
+                    text = metaText,
                     fontSize = feedFontSize.feedMetaFontSize.sp,
                     style = MaterialTheme.typography.bodySmall,
                     color = feedItem.textColor(currentFeedFilter),
@@ -356,3 +356,8 @@ private fun UnreadDot(
             .background(MaterialTheme.colorScheme.primary),
     )
 }
+
+internal fun FeedItem.dateAndAuthorText(): String? = listOfNotNull(
+    dateString?.takeIf { it.isNotBlank() },
+    author?.trim()?.takeIf { it.isNotBlank() },
+).takeIf { it.isNotEmpty() }?.joinToString(separator = " • ")

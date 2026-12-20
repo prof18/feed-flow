@@ -680,6 +680,7 @@ private fun ReaderMode(
             imageUrl = readerModeData.imageUrl,
             leadingContent = "<div id=\"__feedflow_top_spacer\" style=\"height: ${spacerHeightDp}px;\"></div>",
             siteName = readerModeData.siteName,
+            author = readerModeData.author,
             languageTag = readerModeData.languageTag,
             audioBanner = AudioEnclosure.validatedUrl(readerModeData.audioUrl)?.let {
                 ReaderAudioBanner(

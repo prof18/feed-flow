@@ -131,6 +131,7 @@ internal fun DesktopReaderContent(
                 },
                 title = s.readerModeData.title,
                 siteName = s.readerModeData.siteName,
+                author = s.readerModeData.author,
                 fontSize = fontSize,
                 lineHeight = lineHeight,
                 bodyFontFamily = bodyFontFamily,
@@ -182,6 +183,7 @@ private fun ReaderArticle(
     titleFontSize: Int,
     scrollState: ScrollState,
     modifier: Modifier = Modifier,
+    author: String? = null,
     body: (@Composable () -> Unit)? = null,
 ) {
     LaunchedEffect(articleKey) { scrollState.scrollTo(0) }
@@ -207,6 +209,7 @@ private fun ReaderArticle(
                     ReaderArticleHeader(
                         title = title,
                         siteName = siteName,
+                        author = author,
                         fontSize = fontSize,
                         lineHeight = lineHeight,
                         bodyFontFamily = bodyFontFamily,
@@ -225,6 +228,7 @@ private fun ReaderArticle(
 private fun ReaderArticleHeader(
     title: String?,
     siteName: String?,
+    author: String?,
     fontSize: Int,
     lineHeight: Int,
     bodyFontFamily: FontFamily?,
@@ -242,6 +246,7 @@ private fun ReaderArticleHeader(
             ReaderArticleHeaderTexts(
                 title = title,
                 siteName = siteName,
+                author = author,
                 bodyStyle = bodyStyle,
                 titleFontSize = titleFontSize,
                 headlineFontFamily = headlineFontFamily ?: DesktopDesignTokens.chromeText.fontFamily,
@@ -254,6 +259,7 @@ private fun ReaderArticleHeader(
 private fun ColumnScope.ReaderArticleHeaderTexts(
     title: String?,
     siteName: String?,
+    author: String?,
     bodyStyle: TextStyle,
     titleFontSize: Int,
     headlineFontFamily: FontFamily?,
@@ -269,9 +275,13 @@ private fun ColumnScope.ReaderArticleHeaderTexts(
             ),
         )
     }
-    if (!siteName.isNullOrBlank()) {
+    val metaText = listOfNotNull(
+        siteName?.trim()?.takeIf { it.isNotBlank() },
+        author?.trim()?.takeIf { it.isNotBlank() },
+    ).joinToString(separator = " • ")
+    if (metaText.isNotEmpty()) {
         Text(
-            text = siteName,
+            text = metaText,
             modifier = Modifier.padding(top = READER_BLOCK_SPACING),
             style = bodyStyle.copy(fontWeight = FontWeight.SemiBold),
         )

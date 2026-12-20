@@ -40,6 +40,7 @@ class FeedPreferencesTest {
                         onFeedLayoutUpdate = {},
                         onGridLayoutEnabledUpdate = {},
                         onHideDescriptionUpdate = {},
+                        onHideAuthorUpdate = {},
                         onHideImagesUpdate = {},
                         onHideDateUpdate = {},
                         onRemoveTitleFromDescUpdate = {},

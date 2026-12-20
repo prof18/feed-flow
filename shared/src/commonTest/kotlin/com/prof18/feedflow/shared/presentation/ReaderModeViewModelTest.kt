@@ -16,6 +16,7 @@ import com.prof18.feedflow.core.model.SearchState
 import com.prof18.feedflow.core.model.ShownContentSource
 import com.prof18.feedflow.core.model.resolveArticleOpenMode
 import com.prof18.feedflow.database.DatabaseHelper
+import com.prof18.feedflow.shared.data.FeedAppearanceSettingsRepository
 import com.prof18.feedflow.shared.data.SettingsRepository
 import com.prof18.feedflow.shared.data.SettingsRepository.Companion.DEFAULT_READER_MODE_FONT_SIZE
 import com.prof18.feedflow.shared.domain.ReaderContentLanguage
@@ -83,8 +84,33 @@ class ReaderModeViewModelTest : KoinTestBase() {
         assertEquals(content, data.content)
     }
 
+    @Test
+    fun `reader mode carries stored author and hides it when hideAuthor is enabled`() = runTest {
+        val item = seedItemWithContent(
+            id = "authored-item",
+            url = "https://example.com/authored",
+            content = "<p>$SUBSTANTIAL_CONTENT</p>",
+        )
+        databaseHelper.insertFeedItems(
+            feedItems = listOf(item.copy(author = "  Jane Doe  ")),
+            lastSyncTimestamp = 1_000L,
+        )
+
+        viewModel.loadReaderContent(item.toUrlInfo(ArticleOpenMode.FEED_CONTENT))
+        advanceUntilIdle()
+        val visible = assertIs<ReaderModeState.Success>(viewModel.readerModeState.value).readerModeData
+        assertEquals("Jane Doe", visible.author)
+
+        feedAppearanceSettingsRepository.setHideAuthor(true)
+        viewModel.loadReaderContent(item.toUrlInfo(ArticleOpenMode.FEED_CONTENT))
+        advanceUntilIdle()
+        val hidden = assertIs<ReaderModeState.Success>(viewModel.readerModeState.value).readerModeData
+        assertNull(hidden.author)
+    }
+
     private val viewModel: ReaderModeViewModel by inject()
     private val databaseHelper: DatabaseHelper by inject()
+    private val feedAppearanceSettingsRepository: FeedAppearanceSettingsRepository by inject()
     private val feedStateRepository: FeedStateRepository by inject()
     private val articleNavigationRepository: ArticleNavigationRepository by inject()
     private val feedItemContentFileHandler: FeedItemContentFileHandler by inject()

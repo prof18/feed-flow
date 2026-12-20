@@ -93,6 +93,12 @@ class FeedAppearanceSettingsRepository(
     fun setHideDescription(value: Boolean) =
         settings.set(FeedAppearanceSettingsFields.HIDE_DESCRIPTION.name, value)
 
+    fun getHideAuthor(): Boolean =
+        settings.getBoolean(FeedAppearanceSettingsFields.HIDE_AUTHOR.name, false)
+
+    fun setHideAuthor(value: Boolean) =
+        settings.set(FeedAppearanceSettingsFields.HIDE_AUTHOR.name, value)
+
     fun getFeedListFontScaleFactor(): Int =
         settings.getInt(
             FeedAppearanceSettingsFields.FEED_LIST_FONT_SCALE_FACTOR.name,
@@ -159,6 +165,7 @@ class FeedAppearanceSettingsRepository(
     internal fun getFeedItemMappingSettings(): FeedItemMappingSettings = FeedItemMappingSettings(
         removeTitleFromDescription = getRemoveTitleFromDescription(),
         hideDescription = getHideDescription(),
+        hideAuthor = getHideAuthor(),
         hideImages = getHideImages(),
         hideDate = getHideDate(),
         dateFormat = getDateFormat(),
@@ -223,6 +230,7 @@ private enum class FeedAppearanceSettingsFields {
     FEED_ORDER,
     REMOVE_TITLE_FROM_DESCRIPTION,
     HIDE_DESCRIPTION,
+    HIDE_AUTHOR,
     FEED_LIST_FONT_SCALE_FACTOR,
     HIDE_IMAGES,
     HIDE_DATE,

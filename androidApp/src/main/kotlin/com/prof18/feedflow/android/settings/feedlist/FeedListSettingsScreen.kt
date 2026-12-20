@@ -22,6 +22,7 @@ fun FeedListSettingsScreen(
         setFeedLayout = viewModel::updateFeedLayout,
         setGridLayoutEnabled = viewModel::updateGridLayoutEnabled,
         setHideDescription = viewModel::updateHideDescription,
+        setHideAuthor = viewModel::updateHideAuthor,
         setHideImages = viewModel::updateHideImages,
         setHideDate = viewModel::updateHideDate,
         onDateFormatSelected = viewModel::updateDateFormat,

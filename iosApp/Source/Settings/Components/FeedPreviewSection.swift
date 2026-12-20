@@ -51,7 +51,8 @@ struct FeedPreviewSection: View {
                         commentsUrl: nil,
                         isBookmarked: false,
                         contentDirection: nil,
-                        audioUrl: nil
+                        audioUrl: nil,
+                        author: nil
                     ),
                     index: 0,
                     feedFontSizes: feedFontSizes

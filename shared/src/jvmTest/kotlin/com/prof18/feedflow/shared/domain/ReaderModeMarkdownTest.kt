@@ -31,6 +31,28 @@ class ReaderModeMarkdownTest {
     }
 
     @Test
+    fun `reader markdown renders author next to site name`() {
+        val markdown = buildReaderModeMarkdown(
+            content = "Article body",
+            title = "Article title",
+            imageUrl = null,
+            siteName = "Example Site",
+            author = "  Jane Doe  ",
+        )
+
+        assertEquals(
+            """
+            # Article title
+
+            **Example Site • Jane Doe**
+
+            Article body
+            """.trimIndent(),
+            markdown,
+        )
+    }
+
+    @Test
     fun `reader markdown does not duplicate an existing image`() {
         val content = "![](https://example.com/hero.jpg)\n\nArticle body"
 

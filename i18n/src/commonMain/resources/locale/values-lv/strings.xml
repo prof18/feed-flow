@@ -14,7 +14,6 @@
     <string name="settings_title">Iestatījumi</string>
     <string name="browser_selection_button">Lietotnes pārlūks</string>
     <string name="export_dialog_title">Saglabāt OPML datni</string>
-    <string name="load_file_error_message">Nevar ielādēt datni</string>
     <string name="author_label">Ar ❤️ izstrādāja</string>
     <string name="about_nav_bar">Par</string>
     <string name="report_issue_button">Ziņot par problēmu</string>
@@ -143,7 +142,6 @@
     <string name="dropbox_sync_desktop_description">Noklikšķinot \"Pievienot\", jūs tiksiet novirzīti uz Dropbox vietni. Pēc konta pievienošanas nokopējiet autorizācijas kodu un ievadiet to šeit</string>
     <string name="fresh_rss_account_connected">Jūsu FreshRSS konts veiksmīgi pievienots</string>
     <string name="invalid_rss_url">Dotā saite nav RSS ziņu plūsma</string>
-    <string name="wrong_link_report_title">Sekojošās ziņu plūsmas netika pievienotas, jo tās nav derīgas</string>
     <string name="cancel_button">Atcelt</string>
     <string name="delete_category_confirmation_message">Vai tiešām vēlaties dzēst šo kategoriju? Šīs kategorijas ziņu plūsmas tiks ievietotas \"Nekategorizētie\" kategorijā.</string>
     <string name="open_feed_settings">Atvērt ziņu plūsmas iestatījumus</string>

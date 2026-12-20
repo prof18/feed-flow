@@ -27,7 +27,6 @@
     <string name="export_started_message">Exporteren genereren</string>
     <string name="generic_error_message">Sorry, er is iets misgegaan :(</string>
     <string name="browser_launch_error">Controleer aub uw browser instellingen.</string>
-    <string name="load_file_error_message">Bestand laden niet mogelijk</string>
     <string name="default_browser">Standaard browser</string>
     <string name="author_label">Ontwikkeld met ❤️ door</string>
     <string name="open_source_licenses">Open-source licenties</string>

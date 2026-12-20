@@ -22,7 +22,16 @@ appId: com.prof18.feedflow.dev
     id: settings_import_export
 - tapOn:
     id: import_export_export_articles
-- tapOn: "Confirm"
+- tapOn: "All articles"
+- extendedWaitUntil:
+    visible: "Cancel"
+    timeout: 10000
+- tapOn:
+    point: "87%,12%"
+# An export from an earlier run the same day already has this file name; tap Replace if iOS asks.
+- tapOn:
+    text: "^Replace$"
+    optional: true
 - extendedWaitUntil:
     visible:
       id: import_export_article_export_success
@@ -49,9 +58,16 @@ appId: com.prof18.feedflow.dev
     id: settings_import_export
 - tapOn:
     id: import_export_export_articles
-- tapOn: "All articles"
 - tapOn: "Read articles"
-- tapOn: "Confirm"
+- extendedWaitUntil:
+    visible: "Cancel"
+    timeout: 10000
+- tapOn:
+    point: "87%,12%"
+# An export from an earlier run the same day already has this file name; tap Replace if iOS asks.
+- tapOn:
+    text: "^Replace$"
+    optional: true
 - extendedWaitUntil:
     visible:
       id: import_export_article_export_success
@@ -78,9 +94,16 @@ appId: com.prof18.feedflow.dev
     id: settings_import_export
 - tapOn:
     id: import_export_export_articles
-- tapOn: "All articles"
 - tapOn: "Unread articles"
-- tapOn: "Confirm"
+- extendedWaitUntil:
+    visible: "Cancel"
+    timeout: 10000
+- tapOn:
+    point: "87%,12%"
+# An export from an earlier run the same day already has this file name; tap Replace if iOS asks.
+- tapOn:
+    text: "^Replace$"
+    optional: true
 - extendedWaitUntil:
     visible:
       id: import_export_article_export_success

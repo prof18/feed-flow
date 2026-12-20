@@ -24,7 +24,7 @@
     <string name="mark_all_read_button">Mark all as read</string>
     <string name="clear_old_articles_button">Delete week-old articles</string>
     <string name="settings_button">Settings</string>
-    <string name="feeds_importing_message">Importing feed</string>
+    <string name="feeds_importing_message">Importing feeds…</string>
     <string name="feeds_import_done_message">Import done</string>
     <string name="feeds_export_done_message">Export done</string>
     <string name="settings_title">Settings</string>
@@ -36,8 +36,11 @@
     <string name="export_dialog_title">Save OPML file</string>
     <string name="export_started_message">Generating export</string>
     <string name="generic_error_message">Sorry, something went wrong :(</string>
+    <string name="import_feeds_error_message">Couldn\'t import feeds from this file</string>
+    <string name="export_feeds_error_message">Couldn\'t export feeds</string>
+    <string name="import_articles_error_message">Couldn\'t import articles. Check that the file is a FeedFlow CSV export.</string>
+    <string name="export_articles_error_message">Couldn\'t export articles</string>
     <string name="browser_launch_error">Unable to open the link. Please check your browser settings.</string>
-    <string name="load_file_error_message">Unable to load file</string>
     <string name="default_browser">Default browser</string>
     <string name="author_label">Developed with ❤️ by</string>
     <string name="open_source_licenses">Open source licenses</string>
@@ -71,8 +74,6 @@
     <string name="ok_button">OK</string>
     <string name="invalid_opml_import_title">Can’t import this file</string>
     <string name="invalid_opml_import_description">This doesn’t look like a valid OPML file. Try exporting your feeds as OPML from your RSS app and import it again.</string>
-    <string name="wrong_link_report_title">The following feeds were not added because they are not valid</string>
-    <string name="feed_add_in_progress_message">Importing feed...</string>
     <string name="issue_content_title">Issue with FeedFlow</string>
     <string name="issue_content_template">Please describe the issue, specify the platform that you are using, the app version, and provide a link to the RSS Feed that causes the issues. If you can, please attach a screenshot and the OPML file</string>
     <string name="missing_title_and_link">There was an error while getting the title of the feed</string>

@@ -27,7 +27,6 @@
     <string name="export_dialog_title">Simpan file OPML</string>
     <string name="export_started_message">Menghasilkan ekspor</string>
     <string name="generic_error_message">Maaf, terjadi kesalahan :(</string>
-    <string name="load_file_error_message">Tidak dapat memuat berkas</string>
     <string name="default_browser">Peramban bawaan</string>
     <string name="author_label">Dikembangkan dengan ❤️ oleh</string>
     <string name="about_nav_bar">Tentang</string>
@@ -39,7 +38,6 @@
     <string name="import_export_opml_title">Impor dan ekspor</string>
     <string name="retry_button">Coba lagi</string>
     <string name="ok_button">Oke</string>
-    <string name="wrong_link_report_title">Umpan berikut tidak ditambahkan karena tidak valid</string>
     <string name="issue_content_title">Masalah dengan FeedFlow</string>
     <string name="issue_content_template">Harap jelaskan masalahnya, sebutkan platform yang Anda gunakan, versi aplikasi, dan berikan tautan ke Feed RSS yang menyebabkan masalah. Jika memungkinkan, lampirkan tangkapan layar dan file OPML</string>
     <string name="missing_title_and_link">Terjadi kesalahan saat mendapatkan judul umpan</string>
@@ -129,7 +127,6 @@
     <string name="account_text_field_username">Nama pengguna</string>
     <string name="trigger_feed_sync">Cadangkan sekarang</string>
     <string name="import_export_label">Impor dan ekspor</string>
-    <string name="feed_add_in_progress_message">Mengimpor feed...</string>
     <string name="import_export_opml_section_title">Langganan (OPML)</string>
     <string name="import_export_articles_section_title">Artikel (CSV)</string>
     <string name="import_export_articles_description">Ekspor dan impor artikel Anda sebagai berkas CSV.\nUntuk mengimpor artikel, umpan dan kategori harus sudah disiapkan.</string>

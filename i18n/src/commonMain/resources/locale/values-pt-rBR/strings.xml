@@ -26,7 +26,6 @@
     <string name="export_dialog_title">Salvar arquivo OPML</string>
     <string name="export_started_message">Gerando exportação</string>
     <string name="generic_error_message">Desculpe, algo deu errado :(</string>
-    <string name="load_file_error_message">O arquivo foi incapaz de carregar</string>
     <string name="default_browser">Navegador padrão</string>
     <string name="author_label">Desenvolvido com ❤️ por</string>
     <string name="open_source_licenses">Licenças Open source</string>
@@ -39,7 +38,6 @@
     <string name="import_export_opml_title">Importe e exporte</string>
     <string name="retry_button">Tentar novamente</string>
     <string name="ok_button">OK</string>
-    <string name="wrong_link_report_title">Os seguintes feeds não foram adicionados porque são inválidos</string>
     <string name="issue_content_title">Problema com FeedFlow</string>
     <string name="issue_content_template">Por favor, descreva o problema e forneça um link para o Feed RSS que está o causando. Se você puder, anexe uma captura de tela e o arquivo OPML</string>
     <string name="missing_title_and_link">Houve um erro ao obter o título do feed</string>
@@ -85,7 +83,6 @@
     <string name="add_feed_anyway_acknowledgement">Esse feed ainda não foi verificado. Ainda assim será feita uma tentativa de busca, e pode posteriormente ser removida caso não funcione.</string>
     <string name="add_feed_anyway_button">Adicionar mesmo assim</string>
     <string name="invalid_opml_import_description">Não parece ser um arquivo OPML válido. Tente exportar seus feeds como OPML do seu outro aplicativo RSS e importe novamente.</string>
-    <string name="feed_add_in_progress_message">Importando feed...</string>
     <string name="reorder_drag_handle">Reordenar</string>
     <string name="reorder_mode_enter">Reordenar</string>
     <string name="reorder_mode_done">Feito</string>

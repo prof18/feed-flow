@@ -41,6 +41,7 @@ import androidx.compose.ui.unit.sp
 import com.prof18.feedflow.core.model.ArticleExportFilter
 import com.prof18.feedflow.core.model.FeedImportExportState
 import com.prof18.feedflow.core.model.ImportExportContentType
+import com.prof18.feedflow.core.model.ImportExportOperation
 import com.prof18.feedflow.core.model.ParsedFeedSource
 import com.prof18.feedflow.desktop.settings.SettingsBlock
 import com.prof18.feedflow.desktop.settings.SettingsSection
@@ -148,7 +149,7 @@ private fun ImportExportResultContent(
                 text = when (state) {
                     is FeedImportExportState.LoadingImport -> {
                         if (state.contentType == ImportExportContentType.FeedsOpml) {
-                            strings.feedAddInProgressMessage
+                            strings.feedsImportingMessage
                         } else {
                             strings.articlesImportingMessage
                         }
@@ -159,12 +160,13 @@ private fun ImportExportResultContent(
                 textAlign = TextAlign.Center,
             )
         }
-        FeedImportExportState.Error -> ResultView(
-            message = strings.genericErrorMessage,
+        is FeedImportExportState.Error -> ResultView(
+            message = state.operation.errorMessage(),
             action = strings.retryButton,
             onAction = onRetryClick,
             modifier = modifier,
             messageTestTag = ImportExportE2eIds.ERROR,
+            actionTestTag = ImportExportE2eIds.RETRY,
         )
         FeedImportExportState.InvalidOpml -> ResultView(
             message = strings.invalidOpmlImportTitle,
@@ -199,7 +201,7 @@ private fun ImportExportResultContent(
             actionTestTag = ImportExportE2eIds.DONE,
         )
         is FeedImportExportState.ImportSuccess -> {
-            if (state.notValidFeedSources.isEmpty() && state.feedSourceWithError.isEmpty()) {
+            if (state.feedSourceWithError.isEmpty()) {
                 ResultView(
                     message = strings.feedsImportDoneMessage,
                     action = strings.okButton,
@@ -461,15 +463,6 @@ private fun ImportReport(
                 modifier = Modifier.fillMaxSize().padding(end = DesktopDesignTokens.spaceSection),
                 verticalArrangement = Arrangement.spacedBy(DesktopDesignTokens.spaceSection),
             ) {
-                if (state.notValidFeedSources.isNotEmpty()) {
-                    item(key = "invalid-heading") { ReportHeading(strings.wrongLinkReportTitle) }
-                    itemsIndexed(
-                        items = state.notValidFeedSources,
-                        key = { index, source -> "invalid-$index-${source.id}" },
-                    ) { _, source ->
-                        ReportSource(source)
-                    }
-                }
                 if (state.feedSourceWithError.isNotEmpty()) {
                     item(key = "error-heading") { ReportHeading(strings.linkWithErrorReportTitle) }
                     itemsIndexed(
@@ -598,4 +591,16 @@ private enum class ImportExportAction {
     ExportFeeds,
     ImportArticles,
     ExportArticles,
+}
+
+@Composable
+@ReadOnlyComposable
+private fun ImportExportOperation.errorMessage(): String {
+    val strings = LocalFeedFlowStrings.current
+    return when (this) {
+        ImportExportOperation.ImportFeeds -> strings.importFeedsErrorMessage
+        ImportExportOperation.ExportFeeds -> strings.exportFeedsErrorMessage
+        ImportExportOperation.ImportArticles -> strings.importArticlesErrorMessage
+        ImportExportOperation.ExportArticles -> strings.exportArticlesErrorMessage
+    }
 }

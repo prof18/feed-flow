@@ -3,6 +3,7 @@ package com.prof18.feedflow.shared.presentation
 import com.prof18.feedflow.core.model.ArticleExportFilter
 import com.prof18.feedflow.core.model.FeedImportExportState
 import com.prof18.feedflow.core.model.FeedSourceCategory
+import com.prof18.feedflow.core.model.ImportExportOperation
 import com.prof18.feedflow.database.DatabaseHelper
 import com.prof18.feedflow.shared.domain.csv.CsvInput
 import com.prof18.feedflow.shared.domain.opml.OpmlInput
@@ -47,7 +48,6 @@ class ImportExportFileIntegrationJvmTest : KoinTestBase() {
             advanceUntilIdle()
 
             val success = assertIs<FeedImportExportState.ImportSuccess>(viewModel.importExportState.value)
-            assertTrue(success.notValidFeedSources.isEmpty())
             assertTrue(success.feedSourceWithError.isEmpty())
             val sources = databaseHelper.getFeedSources().associateBy { it.url }
             assertEquals(setOf("https://example.com/alpha.xml", "https://example.com/beta.xml"), sources.keys)
@@ -183,12 +183,18 @@ class ImportExportFileIntegrationJvmTest : KoinTestBase() {
 
         viewModel.importArticles(createCsvInput("url_hash,title\nother,Missing required columns"))
         advanceUntilIdle()
-        assertEquals(FeedImportExportState.Error, viewModel.importExportState.value)
+        assertEquals(
+            FeedImportExportState.Error(ImportExportOperation.ImportArticles),
+            viewModel.importExportState.value,
+        )
         assertEquals(before, databaseHelper.getFeedItemsForExport(ArticleExportFilter.All))
 
         viewModel.exportArticles(createFailingCsvOutput(), ArticleExportFilter.All)
         advanceUntilIdle()
-        assertEquals(FeedImportExportState.Error, viewModel.importExportState.value)
+        assertEquals(
+            FeedImportExportState.Error(ImportExportOperation.ExportArticles),
+            viewModel.importExportState.value,
+        )
         assertEquals(before, databaseHelper.getFeedItemsForExport(ArticleExportFilter.All))
     }
 

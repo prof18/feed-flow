@@ -16,10 +16,11 @@ sealed class FeedImportExportState {
 
     data object InvalidOpml : FeedImportExportState()
 
-    data object Error : FeedImportExportState()
+    data class Error(
+        val operation: ImportExportOperation,
+    ) : FeedImportExportState()
 
     data class ImportSuccess(
-        val notValidFeedSources: ImmutableList<ParsedFeedSource>,
         val feedSourceWithError: ImmutableList<ParsedFeedSource>,
     ) : FeedImportExportState()
 

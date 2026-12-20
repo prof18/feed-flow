@@ -16,9 +16,6 @@ struct ImportExportContent: View {
     let feedImportExportState: FeedImportExportState
     @Binding var articleExportFilter: ArticleExportFilter
 
-    @State private var showExportArticlesDialog = false
-    @State private var pendingArticleExportFilter: ArticleExportFilter = .all
-
     let onImportClick: () -> Void
     let onExportClick: () -> Void
     let onImportArticlesClick: () -> Void
@@ -45,8 +42,8 @@ extension ImportExportContent {
         case .idle:
             idleView
 
-        case .error:
-            errorView
+        case let .error(state):
+            makeErrorView(operation: state.operation)
 
         case .invalidOpml:
             invalidOpmlView
@@ -77,10 +74,6 @@ private extension ImportExportContent {
         VStack {
             Form {
                 Section {
-                    Text(feedFlowStrings.importExportDescription)
-                        .font(.body)
-                        .multilineTextAlignment(.leading)
-
                     Button(
                         action: onImportClick,
                         label: {
@@ -95,13 +88,11 @@ private extension ImportExportContent {
                     .accessibilityIdentifier(ImportExportAccessibilityIdentifiers.exportFeeds)
                 } header: {
                     Text(feedFlowStrings.importExportOpmlSectionTitle)
+                } footer: {
+                    Text(feedFlowStrings.importExportDescription)
                 }
 
                 Section {
-                    Text(feedFlowStrings.importExportArticlesDescription)
-                        .font(.body)
-                        .multilineTextAlignment(.leading)
-
                     Button(
                         action: onImportArticlesClick,
                         label: {
@@ -110,70 +101,36 @@ private extension ImportExportContent {
                     )
                     .accessibilityIdentifier(ImportExportAccessibilityIdentifiers.importArticles)
 
-                    Button(
-                        action: {
-                            pendingArticleExportFilter = articleExportFilter
-                            showExportArticlesDialog = true
-                        },
-                        label: {
-                            Label(feedFlowStrings.exportArticlesButton, systemImage: "arrow.up.doc")
+                    Menu {
+                        ForEach(articleExportFilters, id: \.self) { filter in
+                            Button(articleExportFilterLabel(filter)) {
+                                articleExportFilter = filter
+                                onExportArticlesClick(filter)
+                            }
                         }
-                    )
+                    } label: {
+                        Label(feedFlowStrings.exportArticlesButton, systemImage: "arrow.up.doc")
+                    }
                     .accessibilityIdentifier(ImportExportAccessibilityIdentifiers.exportArticles)
                 } header: {
                     Text(feedFlowStrings.importExportArticlesSectionTitle)
+                } footer: {
+                    Text(feedFlowStrings.importExportArticlesDescription)
                 }
             }
             Spacer()
         }
-        .sheet(isPresented: $showExportArticlesDialog) {
-            exportArticlesDialog
-                .snackbarPresentationSurface()
-        }
     }
 
-    private var exportArticlesDialog: some View {
-        NavigationStack {
-            Form {
-                Section {
-                    Picker(
-                        selection: $pendingArticleExportFilter,
-                        label: Text(feedFlowStrings.articlesExportFilterTitle)
-                    ) {
-                        ForEach(articleExportFilters, id: \.self) { filter in
-                            Text(articleExportFilterLabel(filter))
-                                .tag(filter)
-                        }
-                    }
-                } header: {
-                    Text(feedFlowStrings.articlesExportFilterTitle)
-                }
-            }
-            .navigationTitle(feedFlowStrings.articlesExportFilterTitle)
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button(feedFlowStrings.cancelButton) {
-                        showExportArticlesDialog = false
-                    }
-                }
-                ToolbarItem(placement: .confirmationAction) {
-                    Button(feedFlowStrings.confirmButton) {
-                        articleExportFilter = pendingArticleExportFilter
-                        showExportArticlesDialog = false
-                        onExportArticlesClick(pendingArticleExportFilter)
-                    }
-                }
-            }
-        }
-    }
-
-    @ViewBuilder private var errorView: some View {
+    @ViewBuilder
+    private func makeErrorView(operation: ImportExportOperation) -> some View {
         VStack {
             Spacer()
 
-            Text(feedFlowStrings.genericErrorMessage)
+            Text(errorMessage(for: operation))
                 .font(.body)
+                .multilineTextAlignment(.center)
+                .padding(.horizontal, Spacing.medium)
                 .accessibilityIdentifier(ImportExportAccessibilityIdentifiers.error)
 
             Button(action: onRetryClick) {
@@ -292,9 +249,7 @@ private extension ImportExportContent {
     @ViewBuilder
     private func makeImportDoneView(state: FeedImportExportState.ImportSuccess) -> some View {
         VStack {
-            if !state.notValidFeedSources.isEmpty {
-                makeInvalidFeedSourceView(state: state)
-            } else if !state.feedSourceWithError.isEmpty {
+            if !state.feedSourceWithError.isEmpty {
                 makeErrorFeedSourceView(state: state)
             } else {
                 allFeedSourceValidView
@@ -392,42 +347,6 @@ private extension ImportExportContent {
         .accessibilityIdentifier(ImportExportAccessibilityIdentifiers.done)
         .padding(Spacing.regular)
     }
-
-    @ViewBuilder
-    private func makeInvalidFeedSourceView(state: FeedImportExportState.ImportSuccess) -> some View {
-        Text(feedFlowStrings.wrongLinkReportTitle)
-            .font(.body)
-            .padding(Spacing.regular)
-
-        List {
-            ForEach(state.notValidFeedSources, id: \.self.url) { feedSource in
-                VStack(alignment: .leading) {
-                    Text(feedSource.title)
-                        .font(.system(size: 16))
-                        .padding(.top, Spacing.xsmall)
-
-                    Text(feedSource.url)
-                        .font(.system(size: 14))
-                        .padding(.top, Spacing.xxsmall)
-                        .padding(.bottom, Spacing.xsmall)
-                }
-            }
-        }
-        .listStyle(PlainListStyle())
-
-        Spacer()
-
-        Button {
-            onDoneClick()
-            dismiss()
-        } label: {
-            Text(feedFlowStrings.okButton)
-                .frame(maxWidth: .infinity)
-        }
-        .buttonStyle(.bordered)
-        .accessibilityIdentifier(ImportExportAccessibilityIdentifiers.done)
-        .padding(Spacing.regular)
-    }
 }
 
 private extension ImportExportContent {
@@ -444,10 +363,23 @@ private extension ImportExportContent {
         }
     }
 
+    private func errorMessage(for operation: ImportExportOperation) -> String {
+        switch operation {
+        case .importFeeds:
+            return feedFlowStrings.importFeedsErrorMessage
+        case .exportFeeds:
+            return feedFlowStrings.exportFeedsErrorMessage
+        case .importArticles:
+            return feedFlowStrings.importArticlesErrorMessage
+        case .exportArticles:
+            return feedFlowStrings.exportArticlesErrorMessage
+        }
+    }
+
     private func loadingMessage(for contentType: ImportExportContentType) -> String {
         switch contentType {
         case .feedsOpml:
-            return feedFlowStrings.feedAddInProgressMessage
+            return feedFlowStrings.feedsImportingMessage
         case .articlesCsv:
             return feedFlowStrings.articlesImportingMessage
         }

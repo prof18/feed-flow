@@ -26,7 +26,6 @@
     <string name="export_dialog_title">Ruaj skedarin OPML</string>
     <string name="export_started_message">Duke gjeneruar eksportin</string>
     <string name="generic_error_message">Ndjesë, diçka nuk shkoi siç duhet :(</string>
-    <string name="load_file_error_message">S’është e mundur të ngarkohet skedari</string>
     <string name="default_browser">Shfletuesi i parazgjedhur</string>
     <string name="author_label">Krijuar me ❤️ nga</string>
     <string name="open_source_licenses">Licencat open source</string>
@@ -39,7 +38,6 @@
     <string name="import_export_opml_title">Importo dhe eksporto</string>
     <string name="retry_button">Provo sërish</string>
     <string name="ok_button">OK</string>
-    <string name="wrong_link_report_title">Prurjet e mëposhtme nuk u shtuan sepse nuk janë të vlefshme</string>
     <string name="issue_content_title">Problem me FeedFlow</string>
     <string name="issue_content_template">Të lutem përshkruaj problemin, specifiko platformën që po përdor, versionin e aplikacionit dhe jep një lidhje të prurjes RSS që shkakton problemet. Nëse mundesh, bashkëngjit edhe një pamje të ekranit dhe skedarin OPML</string>
     <string name="missing_title_and_link">Ndodhi një gabim gjatë marrjes së titullit të prurjes</string>

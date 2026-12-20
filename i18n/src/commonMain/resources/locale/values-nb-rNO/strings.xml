@@ -32,13 +32,11 @@
     <string name="import_feed_button">Importer informasjonskanal fra OPML</string>
     <string name="app_name" translatable="false">FeedFlow</string>
     <string name="feeds_title">Informasjonskanaler</string>
-    <string name="load_file_error_message">Kunne ikke laste inn fil</string>
     <string name="add_feed">Legg til informasjonskanal</string>
     <string name="database_error">Kunne ikke hente informasjonskanalene. Prøv igjen eller start programmet på ny - error code: %s :(</string>
     <string name="invalid_rss_url">Lenken du angav er ikke en gyldig RSS-informasjonskanal</string>
     <string name="issue_content_template">Beskriv problemet og angi en lenke til RSS-informasjonskanalen som forårsaker problemene. Hvis du kan bør du legge ved en skjermavbildning og OPML-filen.</string>
     <string name="issue_content_title">Problem med FeedFlow</string>
-    <string name="wrong_link_report_title">Følgende informasjonskanaler ble ikke lagt til fordi de ikke er gyldige</string>
     <string name="browser_selection_button">Favorittnettleser</string>
     <string name="mark_all_read_button">Marker alle som lest</string>
 </resources>

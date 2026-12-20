@@ -22,7 +22,6 @@
     <string name="export_dialog_title">Guardar el archivo OPML</string>
     <string name="export_started_message">Generando la exportación</string>
     <string name="generic_error_message">Disculpa, algo salió mal :(</string>
-    <string name="load_file_error_message">No se puede cargar el archivo</string>
     <string name="default_browser">Navegador por defecto</string>
     <string name="author_label">Desarrollado con ❤️ por</string>
     <string name="about_nav_bar">Acerca de</string>
@@ -63,7 +62,6 @@
     <string name="import_export_opml_title">Importar y exportar</string>
     <string name="retry_button">Reintentar</string>
     <string name="ok_button">De acuerdo</string>
-    <string name="wrong_link_report_title">Los siguientes feeds no se agregaron porque no son válidos</string>
     <string name="action_done">Hecho</string>
     <string name="issue_content_template">Por favor describe el problema, especifique la plataforma que está usando, la versión de la app, y proporcione un enlace a la fuente RSS que causa los problemas. Si puede, adjunte una captura de pantalla y el archivo OPML</string>
     <string name="import_export_description">FeedFlow admite la importación y exportación de tus suscripciones con un archivo OPML, para una mejor interoperabilidad con los otros lectores de feeds.</string>
@@ -196,7 +194,6 @@
     <string name="choose_another_file_button">Elegir otro archivo</string>
     <string name="invalid_opml_import_title">No se puede importar este archivo</string>
     <string name="drawer_title_library">Biblioteca</string>
-    <string name="feed_add_in_progress_message">Importando feed...</string>
     <string name="settings_sync_period">Sincronización en segundo plano</string>
     <string name="settings_sync_and_storage">Sincronización y almacenamiento</string>
     <string name="widget_configuration_description">Las actualizaciones de widget siguen tus ajustes de sincronización en segundo plano de Sincronización y almacenamiento.</string>

@@ -27,7 +27,6 @@
     <string name="export_dialog_title">OPML dosyasını kaydedin</string>
     <string name="export_started_message">Dışa aktarma dosyası oluşturuluyor</string>
     <string name="generic_error_message">Üzgünüz, bir şeyler ters gitti :(</string>
-    <string name="load_file_error_message">Dosya yüklenemedi</string>
     <string name="default_browser">Varsayılan tarayıcı</string>
     <string name="author_label">❤️ ile geliştiren</string>
     <string name="open_source_licenses">Açık kaynak lisansları</string>
@@ -40,7 +39,6 @@
     <string name="import_export_opml_title">İçe ve Dışa Aktarma</string>
     <string name="retry_button">Tekrar dene</string>
     <string name="ok_button">Tamam</string>
-    <string name="wrong_link_report_title">Aşağıdaki akışlar geçersiz oldukları için eklenmedi</string>
     <string name="issue_content_title">FeedFlow ile ilgili sorun</string>
     <string name="issue_content_template">Lütfen sorunu açıklayın, kullandığınız platformu ve uygulama sürümünü belirtin ve soruna neden olan RSS akışının bağlantısını sağlayın. Mümkünse lütfen bir ekran görüntüsü ve OPML dosyasını da ekleyin.</string>
     <string name="missing_title_and_link">Akış başlığı alınırken bir hata oluştu</string>
@@ -198,7 +196,6 @@
     <string name="icloud_connection_error">Üzgünüz, iCloud\'a bağlanılamıyor. Lütfen oturum açıp açmadığınızı, iCloud Drive\'ın açık olup olmadığını ve yeterli alanınızın olup olmadığını kontrol edin - error code: %s.</string>
     <string name="trigger_feed_sync">Değişiklikleri yükle</string>
     <string name="import_export_label">İçe ve dışa aktar</string>
-    <string name="feed_add_in_progress_message">Feed içe aktarılıyor...</string>
     <string name="import_export_opml_section_title">Abonelikler (OPML)</string>
     <string name="import_export_articles_section_title">Makaleler (CSV)</string>
     <string name="import_export_articles_description">Makalelerinizi bir CSV dosyası olarak dışa ve içe aktarın.\nMakaleleri içe aktarmak için akış kaynaklarının ve kategorilerin önceden ayarlanmış olması gerekir.</string>

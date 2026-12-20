@@ -24,7 +24,6 @@
     <string name="issue_content_title">Fehler mit FeedFlow</string>
     <string name="delete_feed">Löschen</string>
     <string name="about_nav_bar">Über</string>
-    <string name="wrong_link_report_title">Die folgenden Feeds wurden nicht hinzugefügt, da sie nicht gültig sind</string>
     <string name="missing_title_and_link">Es gab einen Fehler beim Abrufen des Feed-Titels</string>
     <string name="open_source_licenses">Open-Source-Lizenzen</string>
     <string name="browser_selection_button">Browser</string>
@@ -43,7 +42,6 @@
     <string name="import_feed_button">Feed aus OPML importieren</string>
     <string name="app_name" translatable="false">FeedFlow</string>
     <string name="feeds_title">Feeds</string>
-    <string name="load_file_error_message">Laden der Datei fehlgeschlagen</string>
     <string name="add_feed">Feed hinzufügen</string>
     <string name="in_app_browser">In-App-Browser</string>
     <string name="feeds_import_done_message">Import abgeschlossen</string>
@@ -233,7 +231,6 @@
     <string name="reader_mode_fallback_message">Der Inhalt dieser Seite kann nicht für den Lesemodus verwendet werden. Du kannst die Seite direkt in deinem Browser öffnen.</string>
     <string name="reader_mode_fallback_open_browser_button">Im Browser öffnen</string>
     <string name="trigger_feed_sync">Jetzt sichern</string>
-    <string name="feed_add_in_progress_message">Feed wird importiert...</string>
     <string name="menu_mark_all_above_as_read">Alle oberhalb als gelesen markieren</string>
     <string name="menu_mark_all_below_as_read">Alle unterhalb als gelesen markieren</string>
     <string name="google_drive_sync_common_description">Verknüpfe dein Google Drive Konto, um deine Feeds, Kategorien, gelesene und gespeicherte Artikel zwischen deinen Android-, iOS-, iPadOS- und Desktop-Geräten zu synchronisieren. Die Daten werden in einem App-spezifischen Ordner gespeichert; FeedFlow hat keinen Zugriff auf deine Dateien</string>

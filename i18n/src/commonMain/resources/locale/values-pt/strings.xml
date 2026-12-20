@@ -26,7 +26,6 @@
     <string name="export_started_message">A gerar exportação</string>
     <string name="generic_error_message">Desculpe, algo deu errado :(</string>
     <string name="browser_launch_error">Não foi possível abrir a ligação. Por favor, verifique as configurações do seu navegador.</string>
-    <string name="load_file_error_message">O ficheiro foi incapaz de carregar</string>
     <string name="default_browser">Navegador padrão</string>
     <string name="author_label">Desenvolvido com ❤️ por</string>
     <string name="open_source_licenses">Licenças Open source</string>
@@ -43,7 +42,6 @@
     <string name="choose_another_file_button">Escolha outro ficheiro</string>
     <string name="ok_button">OK</string>
     <string name="invalid_opml_import_title">Não foi possível importar este ficheiro</string>
-    <string name="wrong_link_report_title">Os seguintes feeds não foram adicionados porque são inválidos</string>
     <string name="issue_content_title">Problema com FeedFlow</string>
     <string name="missing_title_and_link">Houve um erro ao obter o título do feed</string>
     <string name="no_category_selected_header">Sem categoria</string>
@@ -74,7 +72,6 @@
     <string name="in_app_browser">Navegador interno</string>
     <string name="trigger_feed_sync">Enviar alterações</string>
     <string name="add_feed_anyway_button">Adicionar na mesma</string>
-    <string name="feed_add_in_progress_message">A importar feed...</string>
     <string name="drawer_title_library">Biblioteca</string>
     <string name="settings_app_title">Geral</string>
     <string name="import_export_articles_section_title">Artigos (CSV)</string>

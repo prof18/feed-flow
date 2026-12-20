@@ -30,7 +30,6 @@
     <string name="export_feeds_button">Exportovať feedy do OPML</string>
     <string name="import_dialog_title">Vybrať OPML súbor</string>
     <string name="export_dialog_title">Uložiť OPML súbor</string>
-    <string name="load_file_error_message">Nie je možné načítať súbor</string>
     <string name="default_browser">Predvolený prehliadač</string>
     <string name="author_label">Vytvoril s ❤️</string>
     <string name="open_source_licenses">Open Source licencie</string>
@@ -43,7 +42,6 @@
     <string name="ok_button">OK</string>
     <string name="import_export_opml_title">Import a export</string>
     <string name="retry_button">Skúsiť znova</string>
-    <string name="wrong_link_report_title">Nasledujúce feedy neboli pridané, pretože nie sú platné</string>
     <string name="issue_content_title">Problém s FeedFlow</string>
     <string name="issue_content_template">Popíš problém a poskytni odkaz na RSS feed, ktorý spôsobuje problémy. Ak môžeš, prilož snímku obrazovky a OPML súbor</string>
     <string name="missing_title_and_link">Pri získavaní názvu feedu sa vyskytla chyba</string>

@@ -5,6 +5,7 @@ import com.prof18.feedflow.core.model.FeedImportExportState
 import com.prof18.feedflow.core.model.FeedSource
 import com.prof18.feedflow.core.model.FeedSourceCategory
 import com.prof18.feedflow.core.model.ImportExportContentType
+import com.prof18.feedflow.core.model.ImportExportOperation
 import com.prof18.feedflow.core.model.ParsedFeedSource
 import com.prof18.feedflow.database.DatabaseHelper
 import com.prof18.feedflow.shared.domain.feed.FeedStateRepository
@@ -69,7 +70,6 @@ class ImportExportViewModelTest : KoinTestBase() {
         )
         advanceUntilIdle()
         val success = viewModel.importExportState.value as FeedImportExportState.ImportSuccess
-        assertEquals(emptyList(), success.notValidFeedSources.toList())
         assertEquals(emptyList(), success.feedSourceWithError.toList())
     }
 
@@ -156,7 +156,10 @@ class ImportExportViewModelTest : KoinTestBase() {
             viewModel.importExportState.value,
         )
         advanceUntilIdle()
-        assertEquals(FeedImportExportState.Error, viewModel.importExportState.value)
+        assertEquals(
+            FeedImportExportState.Error(ImportExportOperation.ImportFeeds),
+            viewModel.importExportState.value,
+        )
     }
 
     @Test
@@ -194,7 +197,10 @@ class ImportExportViewModelTest : KoinTestBase() {
             viewModel.importExportState.value,
         )
         advanceUntilIdle()
-        assertEquals(FeedImportExportState.Error, viewModel.importExportState.value)
+        assertEquals(
+            FeedImportExportState.Error(ImportExportOperation.ExportFeeds),
+            viewModel.importExportState.value,
+        )
     }
 
     @Test
@@ -206,7 +212,10 @@ class ImportExportViewModelTest : KoinTestBase() {
         viewModel.importArticles(csvInput)
 
         advanceUntilIdle()
-        assertEquals(FeedImportExportState.Error, viewModel.importExportState.value)
+        assertEquals(
+            FeedImportExportState.Error(ImportExportOperation.ImportArticles),
+            viewModel.importExportState.value,
+        )
     }
 
     @Test
@@ -218,7 +227,10 @@ class ImportExportViewModelTest : KoinTestBase() {
         viewModel.importArticles(csvInput)
 
         advanceUntilIdle()
-        assertEquals(FeedImportExportState.Error, viewModel.importExportState.value)
+        assertEquals(
+            FeedImportExportState.Error(ImportExportOperation.ImportArticles),
+            viewModel.importExportState.value,
+        )
     }
 
     @Test
@@ -233,7 +245,10 @@ class ImportExportViewModelTest : KoinTestBase() {
         )
 
         advanceUntilIdle()
-        assertEquals(FeedImportExportState.Error, viewModel.importExportState.value)
+        assertEquals(
+            FeedImportExportState.Error(ImportExportOperation.ExportArticles),
+            viewModel.importExportState.value,
+        )
     }
 
     @Test
@@ -255,10 +270,13 @@ class ImportExportViewModelTest : KoinTestBase() {
     }
 
     @Test
-    fun `reportExportError updates error state`() = runTest {
-        viewModel.reportExportError()
+    fun `reportError keeps the reported operation`() = runTest {
+        viewModel.reportError(ImportExportOperation.ImportArticles)
 
-        assertEquals(FeedImportExportState.Error, viewModel.importExportState.value)
+        assertEquals(
+            FeedImportExportState.Error(ImportExportOperation.ImportArticles),
+            viewModel.importExportState.value,
+        )
     }
 
     @Test

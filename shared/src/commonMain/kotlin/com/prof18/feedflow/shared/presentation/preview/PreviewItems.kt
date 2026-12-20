@@ -12,6 +12,7 @@ import com.prof18.feedflow.core.model.FeedSource
 import com.prof18.feedflow.core.model.FeedSourceCategory
 import com.prof18.feedflow.core.model.FeedSourceState
 import com.prof18.feedflow.core.model.ImportExportContentType
+import com.prof18.feedflow.core.model.ImportExportOperation
 import com.prof18.feedflow.core.model.ParsedFeedSource
 import kotlinx.collections.immutable.persistentListOf
 
@@ -88,19 +89,17 @@ val feedSourcesForPreview = persistentListOf(
 val importExportStates = listOf(
     FeedImportExportState.Idle,
     FeedImportExportState.InvalidOpml,
-    FeedImportExportState.Error,
+    FeedImportExportState.Error(ImportExportOperation.ImportFeeds),
     FeedImportExportState.LoadingImport(ImportExportContentType.FeedsOpml),
     FeedImportExportState.LoadingExport(ImportExportContentType.FeedsOpml),
     FeedImportExportState.ExportSuccess,
     FeedImportExportState.ImportSuccess(
-        notValidFeedSources = persistentListOf(),
         feedSourceWithError = persistentListOf(),
     ),
     FeedImportExportState.ArticleExportSuccess,
     FeedImportExportState.ArticleImportSuccess,
     FeedImportExportState.ImportSuccess(
-        feedSourceWithError = persistentListOf(),
-        notValidFeedSources = persistentListOf(
+        feedSourceWithError = persistentListOf(
             ParsedFeedSource(
                 id = "1",
                 url = "https://www.ilpost.it",

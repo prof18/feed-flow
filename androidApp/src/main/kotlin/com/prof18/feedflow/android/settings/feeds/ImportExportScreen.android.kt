@@ -17,6 +17,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -31,6 +32,7 @@ import com.prof18.feedflow.android.ui.utils.LocalFeedFlowStrings
 import com.prof18.feedflow.core.model.ArticleExportFilter
 import com.prof18.feedflow.core.model.FeedImportExportState
 import com.prof18.feedflow.core.model.ImportExportContentType
+import com.prof18.feedflow.core.model.ImportExportOperation
 import com.prof18.feedflow.shared.domain.csv.CsvInput
 import com.prof18.feedflow.shared.domain.csv.CsvOutput
 import com.prof18.feedflow.shared.domain.opml.OpmlInput
@@ -50,7 +52,7 @@ fun ImportExportScreen(
     val context = LocalContext.current
     val importingFeedMessage = LocalFeedFlowStrings.current.feedsImportingMessage
     val importingArticlesMessage = LocalFeedFlowStrings.current.articlesImportingMessage
-    var articleExportFilter by remember { mutableStateOf(ArticleExportFilter.All) }
+    var articleExportFilter by rememberSaveable { mutableStateOf(ArticleExportFilter.All) }
     val opmlMimeTypes = remember {
         arrayOf("*/*")
     }
@@ -96,6 +98,21 @@ fun ImportExportScreen(
 
     val feedImporterState by viewModel.importExportState.collectAsStateWithLifecycle()
 
+    val exportFeeds = {
+        val deviceName = "${Build.MANUFACTURER}-${Build.MODEL}"
+        val formattedDate = viewModel.getCurrentDateForExport()
+        val fileName = "feedflow-export_${formattedDate}_$deviceName.opml".lowercase()
+        createOpmlFileAction.launch(fileName)
+    }
+    val exportArticles = { filter: ArticleExportFilter ->
+        articleExportFilter = filter
+        viewModel.startExport(ImportExportContentType.ArticlesCsv)
+        val deviceName = "${Build.MANUFACTURER}-${Build.MODEL}"
+        val formattedDate = viewModel.getCurrentDateForExport()
+        val fileName = "feedflow-articles-export_${formattedDate}_${deviceName}_${filter.name.lowercase()}.csv"
+        createArticlesFileAction.launch(fileName)
+    }
+
     Scaffold(
         modifier = modifier,
         topBar = {
@@ -122,7 +139,15 @@ fun ImportExportScreen(
                 viewModel.clearState()
             },
             onRetryClick = {
+                val operation = (feedImporterState as? FeedImportExportState.Error)?.operation
                 viewModel.clearState()
+                when (operation) {
+                    ImportExportOperation.ImportFeeds -> openOpmlFileAction.launch(opmlMimeTypes)
+                    ImportExportOperation.ExportFeeds -> exportFeeds()
+                    ImportExportOperation.ImportArticles -> openArticlesFileAction.launch(arrayOf("*/*"))
+                    ImportExportOperation.ExportArticles -> exportArticles(articleExportFilter)
+                    null -> Unit
+                }
             },
             onChooseAnotherFileClick = {
                 viewModel.clearState()
@@ -131,23 +156,11 @@ fun ImportExportScreen(
             onImportClick = {
                 openOpmlFileAction.launch(opmlMimeTypes)
             },
-            onExportClick = {
-                val deviceName = "${Build.MANUFACTURER}-${Build.MODEL}"
-                val formattedDate = viewModel.getCurrentDateForExport()
-                val fileName = "feedflow-export_${formattedDate}_$deviceName.opml".lowercase()
-                createOpmlFileAction.launch(fileName)
-            },
+            onExportClick = exportFeeds,
             onImportArticlesClick = {
                 openArticlesFileAction.launch(arrayOf("*/*"))
             },
-            onExportArticlesClick = { filter ->
-                articleExportFilter = filter
-                viewModel.startExport(ImportExportContentType.ArticlesCsv)
-                val deviceName = "${Build.MANUFACTURER}-${Build.MODEL}"
-                val formattedDate = viewModel.getCurrentDateForExport()
-                val fileName = "feedflow-articles-export_${formattedDate}_${deviceName}_${filter.name.lowercase()}.csv"
-                createArticlesFileAction.launch(fileName)
-            },
+            onExportArticlesClick = exportArticles,
             modifier = Modifier
                 .fillMaxSize()
                 .padding(top = paddingValues.calculateTopPadding())

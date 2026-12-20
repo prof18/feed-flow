@@ -20,7 +20,6 @@
     <string name="import_dialog_title">Выберите OPML-файл</string>
     <string name="export_started_message">Генерация экспорта</string>
     <string name="generic_error_message">Извините, что-то пошло не так :(</string>
-    <string name="load_file_error_message">Невозможно загрузить файл</string>
     <string name="author_label">Разработано с ❤️ от</string>
     <string name="open_source_licenses">Открытые лицензии</string>
     <string name="about_nav_bar">О приложении</string>
@@ -77,7 +76,6 @@
     <string name="open_source_nav_bar">Открытые лицензии</string>
     <string name="database_error">Что-то пошло не так при получении лент. Пожалуйста, попробуйте еще раз или перезапустите приложение - error code: %s :(</string>
     <string name="ok_button">ОК</string>
-    <string name="wrong_link_report_title">Следующие ленты не были добавлены, так как они недействительны</string>
     <string name="issue_content_template">Пожалуйста, опишите проблему, укажите используемую платформу и версию приложения и дайте ссылку на ленту RSS, которая вызывает проблемы. Если возможно, пришлите снимок экрана и файл OPML</string>
     <string name="no_category_selected_header">Без категории</string>
     <string name="no_category">Без категории</string>
@@ -217,7 +215,6 @@
     <string name="reader_mode_fallback_open_browser_button">Открыть в браузере</string>
     <string name="trigger_feed_sync">Создать резервную копию</string>
     <string name="import_export_label">Импорт/экспорт</string>
-    <string name="feed_add_in_progress_message">Импорт ленты...</string>
     <string name="import_export_opml_section_title">Подписки (OPML)</string>
     <string name="import_export_articles_section_title">Статьи (CSV)</string>
     <string name="import_export_articles_description">Экспортируйте и импортируйте статьи в виде CSV-файла.\nДля импорта статей необходимо, чтобы ленты и категории уже были настроены.</string>

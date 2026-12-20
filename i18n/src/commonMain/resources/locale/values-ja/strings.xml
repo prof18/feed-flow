@@ -27,7 +27,6 @@
     <string name="export_dialog_title">OPMLファイルを保存</string>
     <string name="export_started_message">エクスポートを生成</string>
     <string name="generic_error_message">問題が発生しました :(</string>
-    <string name="load_file_error_message">ファイルを読み込めませんでした</string>
     <string name="default_browser">デフォルトのブラウザ</string>
     <string name="author_label">❤️ によって開発されています。開発者:</string>
     <string name="open_source_licenses">オープンソースライセンス</string>
@@ -40,7 +39,6 @@
     <string name="import_export_opml_title">インポートとエクスポート</string>
     <string name="retry_button">再試行</string>
     <string name="ok_button">了解</string>
-    <string name="wrong_link_report_title">以下のフィードは正しくないため追加されませんでした</string>
     <string name="issue_content_title">FeedFlowの問題</string>
     <string name="issue_content_template">問題を説明し、問題が発生したRSSフィードのリンクを提供してください。可能であれば、スクリーンショットとOPMLファイルを添付してください。</string>
     <string name="missing_title_and_link">フィードのタイトルの取得中に問題が発生しました</string>
@@ -184,7 +182,6 @@
     <string name="settings_sync_period_fifteen_minutes">15分毎</string>
     <string name="settings_sync_period_thirty_minutes">30分毎</string>
     <string name="import_export_label">インポートとエクスポート</string>
-    <string name="feed_add_in_progress_message">インポートしています</string>
     <string name="import_articles_button">CSVからインポート</string>
     <string name="export_articles_button">記事をCSVにエクスポート</string>
     <string name="import_articles_dialog_title">CSVファイルを選択</string>

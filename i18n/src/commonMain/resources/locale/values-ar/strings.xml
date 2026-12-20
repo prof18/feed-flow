@@ -26,7 +26,6 @@
     <string name="export_dialog_title">حفظ ملف OPML</string>
     <string name="export_started_message">جارٍ إنشاء ملف التصدير</string>
     <string name="generic_error_message">عذرًا، حدث خطأ ما :(</string>
-    <string name="load_file_error_message">تعذّر تحميل الملف</string>
     <string name="default_browser">المتصفح الافتراضي</string>
     <string name="author_label">تم تطويره بكل ❤️ بواسطة</string>
     <string name="open_source_licenses">تراخيص مفتوحة المصدر</string>
@@ -39,7 +38,6 @@
     <string name="import_export_opml_title">استيراد وتصدير</string>
     <string name="retry_button">إعادة المحاولة</string>
     <string name="ok_button">موافق</string>
-    <string name="wrong_link_report_title">لم تتم إضافة الخلاصات التالية لأنها غير صالحة</string>
     <string name="issue_content_title">مشكلة في FeedFlow</string>
     <string name="issue_content_template">يرجى وصف المشكلة، وتحديد المنصة التي تستخدمها، وإصدار التطبيق، وتزويدنا برابط خلاصة RSS الذي يسبب المشكلة. إذا أمكن، يرجى إرفاق لقطة شاشة (Screenshot) وملف OPML</string>
     <string name="missing_title_and_link">حدث خطأ أثناء جلب عنوان الخلاصة</string>

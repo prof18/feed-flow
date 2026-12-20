@@ -26,7 +26,6 @@
     <string name="loading_feed_message">Caricamento feed %s</string>
     <string name="issue_content_title">Problema con FeedFlow</string>
     <string name="about_nav_bar">Informazioni</string>
-    <string name="wrong_link_report_title">I seguenti feed non sono stati aggiunti perché non sono validi</string>
     <string name="missing_title_and_link">Si è verificato un errore durante il recupero del titolo del feed</string>
     <string name="open_source_licenses">License Open source</string>
     <string name="browser_selection_button">Web browser</string>
@@ -44,7 +43,6 @@
     <string name="import_feed_button">Importa feed da OPML</string>
     <string name="app_name" translatable="false">FeedFlow</string>
     <string name="feeds_title">Elenco dei feed</string>
-    <string name="load_file_error_message">Impossibile caricare il file</string>
     <string name="add_feed">Aggiungi feed</string>
     <string name="drawer_title_timeline">Timeline</string>
     <string name="drawer_title_categories">Categorie</string>
@@ -195,7 +193,6 @@
     <string name="dropbox_auth_code_expired">Il codice di autenticazione non è più valido. Per favore riprova.</string>
     <string name="trigger_feed_sync">Esegui il backup</string>
     <string name="import_export_label">Importa ed esporta</string>
-    <string name="feed_add_in_progress_message">Importazione del feed in corso...</string>
     <string name="import_export_opml_section_title">Iscrizioni (OPML)</string>
     <string name="import_export_articles_section_title">Articoli (CSV)</string>
     <string name="import_export_articles_description">Esporta e importa i tuoi articoli come file CSV.\nL\'importazione degli articoli richiede che i feed e le categorie siano già impostati.</string>

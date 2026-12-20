@@ -41,6 +41,7 @@ import com.prof18.feedflow.android.ui.utils.PreviewTheme
 import com.prof18.feedflow.core.model.ArticleExportFilter
 import com.prof18.feedflow.core.model.FeedImportExportState
 import com.prof18.feedflow.core.model.ImportExportContentType
+import com.prof18.feedflow.core.model.ImportExportOperation
 import com.prof18.feedflow.core.model.ParsedFeedSource
 import kotlinx.collections.immutable.ImmutableList
 
@@ -106,9 +107,10 @@ private fun ImportExportBody(
                 onExportArticlesClick = onOpenExportArticlesDialog,
             )
 
-        FeedImportExportState.Error ->
+        is FeedImportExportState.Error ->
             ImportExportErrorView(
                 modifier = modifier.fillMaxSize(),
+                message = feedImportExportState.operation.errorMessage(),
                 onRetryClick = onRetryClick,
             )
 
@@ -123,7 +125,7 @@ private fun ImportExportBody(
                 modifier = modifier.fillMaxSize(),
                 message = when (feedImportExportState.contentType) {
                     ImportExportContentType.FeedsOpml ->
-                        LocalFeedFlowStrings.current.feedAddInProgressMessage
+                        LocalFeedFlowStrings.current.feedsImportingMessage
                     ImportExportContentType.ArticlesCsv ->
                         LocalFeedFlowStrings.current.articlesImportingMessage
                 },
@@ -150,7 +152,6 @@ private fun ImportExportBody(
         is FeedImportExportState.ImportSuccess ->
             ImportDoneView(
                 modifier = modifier.fillMaxSize(),
-                feedSourcesInvalid = feedImportExportState.notValidFeedSources,
                 feedSourceWithError = feedImportExportState.feedSourceWithError,
                 onDoneClick = onDoneClick,
             )
@@ -323,18 +324,21 @@ private fun ImportExportLoadingView(
 
 @Composable
 private fun ImportExportErrorView(
+    message: String,
     onRetryClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(
         modifier = modifier
-            .fillMaxSize(),
+            .fillMaxSize()
+            .padding(horizontal = Spacing.medium),
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Text(
             modifier = Modifier.testTag(ImportExportE2eIds.ERROR),
-            text = LocalFeedFlowStrings.current.genericErrorMessage,
+            text = message,
+            textAlign = TextAlign.Center,
             style = MaterialTheme.typography.bodyMedium,
         )
         Button(
@@ -509,22 +513,14 @@ private fun ArticleExportFilterSelector(
 
 @Composable
 private fun ImportDoneView(
-    feedSourcesInvalid: ImmutableList<ParsedFeedSource>,
     feedSourceWithError: ImmutableList<ParsedFeedSource>,
     onDoneClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val feedSources = feedSourcesInvalid.ifEmpty { feedSourceWithError }
-    val errorMessage = if (feedSourcesInvalid.isNotEmpty()) {
-        LocalFeedFlowStrings.current.wrongLinkReportTitle
-    } else {
-        LocalFeedFlowStrings.current.linkWithErrorReportTitle
-    }
-
     Column(
         modifier = modifier,
     ) {
-        if (feedSources.isEmpty()) {
+        if (feedSourceWithError.isEmpty()) {
             Column(
                 modifier = Modifier
                     .fillMaxSize(),
@@ -550,7 +546,7 @@ private fun ImportDoneView(
                 modifier = Modifier
                     .padding(horizontal = Spacing.regular)
                     .padding(top = Spacing.regular),
-                text = errorMessage,
+                text = LocalFeedFlowStrings.current.linkWithErrorReportTitle,
                 style = MaterialTheme.typography.titleMedium,
             )
 
@@ -558,7 +554,7 @@ private fun ImportDoneView(
                 modifier = Modifier
                     .weight(1f)
                     .padding(top = Spacing.regular),
-                feedSources = feedSources,
+                feedSources = feedSourceWithError,
             )
 
             Button(
@@ -611,6 +607,16 @@ private fun FeedsNotAddedList(
         }
     }
 }
+
+@Composable
+@ReadOnlyComposable
+private fun ImportExportOperation.errorMessage(): String =
+    when (this) {
+        ImportExportOperation.ImportFeeds -> LocalFeedFlowStrings.current.importFeedsErrorMessage
+        ImportExportOperation.ExportFeeds -> LocalFeedFlowStrings.current.exportFeedsErrorMessage
+        ImportExportOperation.ImportArticles -> LocalFeedFlowStrings.current.importArticlesErrorMessage
+        ImportExportOperation.ExportArticles -> LocalFeedFlowStrings.current.exportArticlesErrorMessage
+    }
 
 @Composable
 @ReadOnlyComposable

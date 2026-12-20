@@ -5,6 +5,7 @@ import co.touchlab.kermit.Logger
 import co.touchlab.kermit.Severity
 import co.touchlab.kermit.StaticConfig
 import com.prof18.feedflow.core.model.FeedImportExportState
+import com.prof18.feedflow.core.model.ImportExportOperation
 import com.prof18.feedflow.shared.domain.csv.CsvInput
 import com.prof18.feedflow.shared.test.KoinTestBase
 import com.prof18.feedflow.shared.test.TestDispatcherProvider.testDispatcher
@@ -36,7 +37,10 @@ class ImportExportUnreadableFileJvmTest : KoinTestBase() {
             viewModel.importArticles(CsvInput(missingFile))
             advanceUntilIdle()
 
-            assertEquals(FeedImportExportState.Error, viewModel.importExportState.value)
+            assertEquals(
+                FeedImportExportState.Error(ImportExportOperation.ImportArticles),
+                viewModel.importExportState.value,
+            )
             assertTrue(logWriter.errors.isEmpty(), "Unexpected error logs: ${logWriter.errors}")
         }
 
@@ -48,7 +52,10 @@ class ImportExportUnreadableFileJvmTest : KoinTestBase() {
             viewModel.importArticles(CsvInput(folder))
             advanceUntilIdle()
 
-            assertEquals(FeedImportExportState.Error, viewModel.importExportState.value)
+            assertEquals(
+                FeedImportExportState.Error(ImportExportOperation.ImportArticles),
+                viewModel.importExportState.value,
+            )
             assertTrue(logWriter.errors.isEmpty(), "Unexpected error logs: ${logWriter.errors}")
         }
 }

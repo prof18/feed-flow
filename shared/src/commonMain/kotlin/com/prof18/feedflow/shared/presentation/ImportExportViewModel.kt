@@ -7,6 +7,7 @@ import com.prof18.feedflow.core.domain.DateFormatter
 import com.prof18.feedflow.core.model.ArticleExportFilter
 import com.prof18.feedflow.core.model.FeedImportExportState
 import com.prof18.feedflow.core.model.ImportExportContentType
+import com.prof18.feedflow.core.model.ImportExportOperation
 import com.prof18.feedflow.shared.domain.csv.CsvInput
 import com.prof18.feedflow.shared.domain.csv.CsvOutput
 import com.prof18.feedflow.shared.domain.feed.FeedImportExportRepository
@@ -39,11 +40,10 @@ class ImportExportViewModel internal constructor(
                 FeedImportExportState.LoadingImport(ImportExportContentType.FeedsOpml)
             }
             try {
-                val notValidFeedSources = feedImportExportRepository.addFeedsFromFile(opmlInput)
+                val notAdded = feedImportExportRepository.addFeedsFromFile(opmlInput)
                 importerMutableState.update {
                     FeedImportExportState.ImportSuccess(
-                        notValidFeedSources = notValidFeedSources.feedSources.toImmutableList(),
-                        feedSourceWithError = notValidFeedSources.feedSourcesWithError.toImmutableList(),
+                        feedSourceWithError = notAdded.toImmutableList(),
                     )
                 }
             } catch (e: InvalidOpmlImportException) {
@@ -51,7 +51,7 @@ class ImportExportViewModel internal constructor(
                 importerMutableState.update { FeedImportExportState.InvalidOpml }
             } catch (e: Throwable) {
                 logger.d(e) { "Error while importing feed" }
-                importerMutableState.update { FeedImportExportState.Error }
+                importerMutableState.update { FeedImportExportState.Error(ImportExportOperation.ImportFeeds) }
             }
         }
     }
@@ -66,7 +66,7 @@ class ImportExportViewModel internal constructor(
                 importerMutableState.update { FeedImportExportState.ExportSuccess }
             } catch (e: Throwable) {
                 logger.e(e) { "Error while exporting feed" }
-                importerMutableState.update { FeedImportExportState.Error }
+                importerMutableState.update { FeedImportExportState.Error(ImportExportOperation.ExportFeeds) }
             }
         }
     }
@@ -84,17 +84,17 @@ class ImportExportViewModel internal constructor(
                 }
             } catch (e: IllegalArgumentException) {
                 logger.d(e) { "Invalid article CSV import file" }
-                importerMutableState.update { FeedImportExportState.Error }
+                importerMutableState.update { FeedImportExportState.Error(ImportExportOperation.ImportArticles) }
             } catch (e: IllegalStateException) {
                 logger.d(e) { "Invalid article CSV import file" }
-                importerMutableState.update { FeedImportExportState.Error }
+                importerMutableState.update { FeedImportExportState.Error(ImportExportOperation.ImportArticles) }
             } catch (e: IOException) {
                 // The picked path can be missing, a folder or unreadable: the user chose it, the app didn't fail.
                 logger.d(e) { "Unreadable article CSV import file" }
-                importerMutableState.update { FeedImportExportState.Error }
+                importerMutableState.update { FeedImportExportState.Error(ImportExportOperation.ImportArticles) }
             } catch (e: Throwable) {
                 logger.e(e) { "Error while importing articles" }
-                importerMutableState.update { FeedImportExportState.Error }
+                importerMutableState.update { FeedImportExportState.Error(ImportExportOperation.ImportArticles) }
             }
         }
     }
@@ -115,7 +115,7 @@ class ImportExportViewModel internal constructor(
                 importerMutableState.update { FeedImportExportState.ArticleExportSuccess }
             } catch (e: Throwable) {
                 logger.e(e) { "Error while exporting articles" }
-                importerMutableState.update { FeedImportExportState.Error }
+                importerMutableState.update { FeedImportExportState.Error(ImportExportOperation.ExportArticles) }
             }
         }
     }
@@ -128,8 +128,8 @@ class ImportExportViewModel internal constructor(
         importerMutableState.update { FeedImportExportState.LoadingExport(contentType) }
     }
 
-    fun reportExportError() {
-        importerMutableState.update { FeedImportExportState.Error }
+    fun reportError(operation: ImportExportOperation) {
+        importerMutableState.update { FeedImportExportState.Error(operation) }
     }
 
     fun getCurrentDateForExport(): String =

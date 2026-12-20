@@ -27,6 +27,5 @@
     <string name="export_started_message">Generer ekstort</string>
     <string name="generic_error_message">Beklager, men noget gik galt :(</string>
     <string name="browser_launch_error">Kunne ikke åbne linket. Kontroller venligst din browsers indstillinger.</string>
-    <string name="load_file_error_message">Kunne ikke hente fil</string>
     <string name="default_browser">Standard browser</string>
 </resources>

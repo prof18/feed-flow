@@ -67,7 +67,6 @@
     <string name="import_dialog_title">Seleccionar ficheiro OPML</string>
     <string name="no_feeds_found_message">Non hai canles. Engade unha nova canle!</string>
     <string name="settings_button">Axustes</string>
-    <string name="load_file_error_message">Non se puido cargar o ficheiro</string>
     <string name="report_issue_button">Informar de incidencia</string>
     <string name="issue_content_title">Incidencia con FeedFlow</string>
     <string name="open_source_nav_bar">Licenzas de código aberto</string>
@@ -78,7 +77,6 @@
     <string name="invalid_rss_url">O enderezo proporcionado non é unha canle RSS válida</string>
     <string name="import_export_opml_title">Importar e exportar</string>
     <string name="drawer_title_bookmarks">Marcadores</string>
-    <string name="wrong_link_report_title">As seguintes canles non se engadiron porque non son válidas</string>
     <string name="add_feed_categories_title">Categorías</string>
     <string name="dropbox_sync_desktop_description">Ao premer no botón Conectar ímoste redirixir ao sitio web de Dropbox. Despois de acceder á conta, copia o código de autorización e escríbeo aquí na app</string>
     <string name="add_account_button">Engadir conta</string>
@@ -240,7 +238,6 @@
     <string name="choose_another_file_button">Elixe outro ficheiro</string>
     <string name="invalid_opml_import_title">Non se puido importar este ficheiro</string>
     <string name="invalid_opml_import_description">Non semella ser un ficheiro OPML válido. Intenta exportar as túas canles como OPML desde a túa app RSS e impórtao outra vez.</string>
-    <string name="feed_add_in_progress_message">Importando canle…</string>
     <string name="drawer_title_library">Biblioteca</string>
     <string name="import_export_opml_section_title">Subscricións (OPML)</string>
     <string name="import_export_articles_section_title">Artigos (CSV)</string>

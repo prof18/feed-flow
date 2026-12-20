@@ -28,7 +28,6 @@
     <string name="export_started_message">Se generează exportul</string>
     <string name="generic_error_message">Scuze, a apărut o problemă :(</string>
     <string name="browser_launch_error">Nu se poate deschide linkul. Te rog să verifici setările browserului.</string>
-    <string name="load_file_error_message">Nu se poate încărca fișierul</string>
     <string name="default_browser">Browser implicit</string>
     <string name="author_label">Creat cu ❤️ de către</string>
     <string name="open_source_licenses">Licențe cu sursă deschisă</string>
@@ -51,8 +50,6 @@
     <string name="ok_button">OK</string>
     <string name="invalid_opml_import_title">Nu se poate importa acest fișier</string>
     <string name="invalid_opml_import_description">Acesta nu pare să fie un fișier OPML valid. Încearcă să exporți fluxurile ca OPML din aplicația ta RSS și să le imporți din nou.</string>
-    <string name="wrong_link_report_title">Următoarele fluxuri nu au fost adăugate deoarece nu sunt valide</string>
-    <string name="feed_add_in_progress_message">Se importă fluxul...</string>
     <string name="issue_content_title">Problemă cu FeedFlow</string>
     <string name="issue_content_template">Te rog să descrii problema, să specifici platforma pe care o utilizezi, versiunea aplicației și să furnizezi un link către fluxul RSS care generează problemele. Dacă este posibil, te rog să atașezi o captură de ecran și fișierul OPML</string>
     <string name="missing_title_and_link">A apărut o eroare la preluarea titlului fluxului</string>

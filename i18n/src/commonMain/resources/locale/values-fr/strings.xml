@@ -23,7 +23,6 @@
     <string name="issue_content_title">Problème avec FeedFlow</string>
     <string name="delete_feed">Supprimer</string>
     <string name="about_nav_bar">À propos</string>
-    <string name="wrong_link_report_title">Les flux suivants n\'ont pas été ajoutés car ils ne sont pas valides</string>
     <string name="open_source_licenses">Licences Open Source</string>
     <string name="browser_selection_button">Navigateur</string>
     <string name="export_dialog_title">Enregistrer un fichier OPML</string>
@@ -38,7 +37,6 @@
     <string name="import_feed_button">Importer un flux depuis OPML</string>
     <string name="app_name" translatable="false">FeedFlow</string>
     <string name="feeds_title">Flux</string>
-    <string name="load_file_error_message">Impossible de charger le fichier</string>
     <string name="add_feed">Ajouter un flux</string>
     <string name="add_feed_category_title">Categorie</string>
     <string name="import_export_opml_title">Importer et exporter</string>
@@ -214,7 +212,6 @@
     <string name="cancel_button">Annuler</string>
     <string name="trigger_feed_sync">Sauvegarder maintenant</string>
     <string name="import_export_label">Imports et exports</string>
-    <string name="feed_add_in_progress_message">Importation du flux...</string>
     <string name="import_export_opml_section_title">Abonnements (OPML)</string>
     <string name="import_export_articles_section_title">Articles (CSV)</string>
     <string name="browser_launch_error">Impossible d\'ouvrir le lien. Veuillez vérifier les paramètres de votre navigateur.</string>

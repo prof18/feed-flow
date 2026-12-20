@@ -89,6 +89,24 @@ class AccountsDataFlowsTest {
         flow.assertAbsent(CSV_UNREAD)
     }
 
+    // Retry after a failed import: desktop importexport/ImportExportScreen.desktop.kt (onRetryClick)
+    @Test
+    fun `REG-120 failed CSV import retry reopens the picker`() {
+        val flow = e2e.start(Seed.Empty)
+        flow.openImportExport()
+
+        flow.respondToFileDialog(File(flow.repoRoot, "e2e/fixtures/opml/$VALID_OPML"))
+        flow.click(flow.awaitTagIn(SETTINGS, ImportExportE2eIds.IMPORT_FEEDS))
+        flow.awaitTagIn(SETTINGS, ImportExportE2eIds.FEED_IMPORT_SUCCESS)
+        flow.click(flow.awaitTagIn(SETTINGS, ImportExportE2eIds.DONE))
+        flow.respondToFileDialog(File(flow.repoRoot, INVALID_OPML))
+        flow.click(flow.awaitTagIn(SETTINGS, ImportExportE2eIds.IMPORT_ARTICLES))
+        flow.awaitTagIn(SETTINGS, ImportExportE2eIds.ERROR)
+        flow.respondToFileDialog(File(flow.repoRoot, ARTICLES_CSV))
+        flow.click(flow.awaitTagIn(SETTINGS, ImportExportE2eIds.RETRY))
+        flow.awaitTagIn(SETTINGS, ImportExportE2eIds.ARTICLE_IMPORT_SUCCESS)
+    }
+
     // bookmarked export: desktop importexport/ImportExportScreen.desktop.kt (articlesExportFilterBookmarked)
     @Test
     fun `REG-139 article export filter`() {

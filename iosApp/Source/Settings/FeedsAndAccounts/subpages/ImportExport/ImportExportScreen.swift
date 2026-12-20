@@ -14,9 +14,6 @@ struct ImportExportScreen: View {
     @Environment(\.dismiss)
     private var dismiss
 
-    @Environment(AppState.self)
-    private var appState
-
     @StateObject private var vmStoreOwner = VMStoreOwner<ImportExportViewModel>(Deps.shared.getImportExportViewModel())
 
     @State private var feedImportExportState: FeedImportExportState = .Idle()
@@ -24,6 +21,8 @@ struct ImportExportScreen: View {
     @State private var showFileExporter = false
     @State private var exportDocument: ExportDocument?
     @State private var exportContentType: UTType = .xml
+    @State private var exportOperation: ImportExportOperation = .exportFeeds
+    @State private var isAwaitingSave = false
     @State private var exportDefaultFileName = ""
     @State private var articleExportFilter: ArticleExportFilter = .all
 
@@ -33,36 +32,17 @@ struct ImportExportScreen: View {
     var body: some View {
         NavigationStack {
             ImportExportContent(
-                feedImportExportState: feedImportExportState,
+                feedImportExportState: displayedState,
                 articleExportFilter: $articleExportFilter,
                 onImportClick: {
                     sheetToShow = .opmlFilePicker
                 },
-                onExportClick: {
-                    vmStoreOwner.instance.startExport(contentType: .feedsOpml)
-                    if let url = getUrlForOpmlExport() {
-                        vmStoreOwner.instance.exportFeed(opmlOutput: OpmlOutput(url: url))
-                    } else {
-                        vmStoreOwner.instance.reportExportError()
-                    }
-                },
+                onExportClick: exportFeeds,
                 onImportArticlesClick: {
                     sheetToShow = .csvFilePicker
                 },
-                onExportArticlesClick: { filter in
-                    vmStoreOwner.instance.startExport(contentType: .articlesCsv)
-                    if let url = getUrlForArticlesExport(filter: filter) {
-                        vmStoreOwner.instance.exportArticles(
-                            csvOutput: CsvOutput(url: url),
-                            filter: filter
-                        )
-                    } else {
-                        vmStoreOwner.instance.reportExportError()
-                    }
-                },
-                onRetryClick: {
-                    vmStoreOwner.instance.clearState()
-                },
+                onExportArticlesClick: exportArticles,
+                onRetryClick: retryFailedOperation,
                 onChooseAnotherFileClick: {
                     vmStoreOwner.instance.clearState()
                     sheetToShow = .opmlFilePicker
@@ -95,16 +75,20 @@ struct ImportExportScreen: View {
                 for await state in vmStoreOwner.instance.importExportState {
                     self.feedImportExportState = state
                     if state is FeedImportExportState.ExportSuccess {
+                        isAwaitingSave = true
                         prepareExport(
                             url: getUrlForOpmlExport(),
                             contentType: .xml,
-                            defaultFileName: getDefaultOpmlFilename()
+                            defaultFileName: getDefaultOpmlFilename(),
+                            operation: .exportFeeds
                         )
                     } else if state is FeedImportExportState.ArticleExportSuccess {
+                        isAwaitingSave = true
                         prepareExport(
                             url: getUrlForArticlesExport(filter: articleExportFilter),
                             contentType: .commaSeparatedText,
-                            defaultFileName: getDefaultArticlesFilename(filter: articleExportFilter)
+                            defaultFileName: getDefaultArticlesFilename(filter: articleExportFilter),
+                            operation: .exportArticles
                         )
                     }
                 }
@@ -121,7 +105,7 @@ struct ImportExportScreen: View {
                                 let data = try await readFileData(from: url)
                                 vmStoreOwner.instance.importFeed(opmlInput: OpmlInput(opmlData: data))
                             } catch {
-                                reportFileLoadError()
+                                reportFileLoadError(operation: .importFeeds)
                             }
                         }
                     }
@@ -135,7 +119,7 @@ struct ImportExportScreen: View {
                                 let data = try await readFileData(from: url)
                                 vmStoreOwner.instance.importArticles(csvInput: CsvInput(csvData: data))
                             } catch {
-                                reportFileLoadError()
+                                reportFileLoadError(operation: .importArticles)
                             }
                         }
                     }
@@ -144,17 +128,67 @@ struct ImportExportScreen: View {
             .fileExporter(
                 isPresented: $showFileExporter,
                 document: exportDocument,
-                contentType: exportContentType,
-                defaultFilename: exportDefaultFileName
-            ) { result in
-                switch result {
-                case .success(let url):
-                    print("File exported to: \(url)")
-                case .failure(let error):
-                    print("Export failed: \(error)")
-                    vmStoreOwner.instance.reportExportError()
+                contentTypes: [exportContentType],
+                defaultFilename: exportDefaultFileName,
+                onCompletion: { result in
+                    isAwaitingSave = false
+                    if case .failure = result {
+                        vmStoreOwner.instance.reportError(operation: exportOperation)
+                    }
+                },
+                onCancellation: {
+                    isAwaitingSave = false
+                    vmStoreOwner.instance.clearState()
                 }
-            }
+            )
+        }
+    }
+
+    /// While the save dialog is open, the export is not done yet: keep showing its progress.
+    private var displayedState: FeedImportExportState {
+        guard isAwaitingSave else { return feedImportExportState }
+        if feedImportExportState is FeedImportExportState.ExportSuccess {
+            return FeedImportExportState.LoadingExport(contentType: .feedsOpml)
+        }
+        if feedImportExportState is FeedImportExportState.ArticleExportSuccess {
+            return FeedImportExportState.LoadingExport(contentType: .articlesCsv)
+        }
+        return feedImportExportState
+    }
+
+    private func exportFeeds() {
+        vmStoreOwner.instance.startExport(contentType: .feedsOpml)
+        if let url = getUrlForOpmlExport() {
+            vmStoreOwner.instance.exportFeed(opmlOutput: OpmlOutput(url: url))
+        } else {
+            vmStoreOwner.instance.reportError(operation: .exportFeeds)
+        }
+    }
+
+    private func exportArticles(filter: ArticleExportFilter) {
+        vmStoreOwner.instance.startExport(contentType: .articlesCsv)
+        if let url = getUrlForArticlesExport(filter: filter) {
+            vmStoreOwner.instance.exportArticles(
+                csvOutput: CsvOutput(url: url),
+                filter: filter
+            )
+        } else {
+            vmStoreOwner.instance.reportError(operation: .exportArticles)
+        }
+    }
+
+    private func retryFailedOperation() {
+        guard let error = feedImportExportState as? FeedImportExportState.Error else { return }
+        vmStoreOwner.instance.clearState()
+        switch error.operation {
+        case .importFeeds:
+            sheetToShow = .opmlFilePicker
+        case .exportFeeds:
+            exportFeeds()
+        case .importArticles:
+            sheetToShow = .csvFilePicker
+        case .exportArticles:
+            exportArticles(filter: articleExportFilter)
         }
     }
 
@@ -193,10 +227,13 @@ struct ImportExportScreen: View {
     private func prepareExport(
         url: URL?,
         contentType: UTType,
-        defaultFileName: String
+        defaultFileName: String,
+        operation: ImportExportOperation
     ) {
+        exportOperation = operation
         guard let url else {
-            vmStoreOwner.instance.reportExportError()
+            isAwaitingSave = false
+            vmStoreOwner.instance.reportError(operation: operation)
             return
         }
         Task {
@@ -208,7 +245,8 @@ struct ImportExportScreen: View {
                 exportDefaultFileName = defaultFileName
                 showFileExporter = true
             } catch {
-                vmStoreOwner.instance.reportExportError()
+                isAwaitingSave = false
+                vmStoreOwner.instance.reportError(operation: operation)
             }
         }
     }
@@ -219,15 +257,8 @@ struct ImportExportScreen: View {
         }.value
     }
 
-    private func reportFileLoadError() {
-        vmStoreOwner.instance.reportExportError()
-        appState.snackbarQueue.append(
-            SnackbarData(
-                title: feedFlowStrings.loadFileErrorMessage,
-                subtitle: nil,
-                showBanner: true
-            )
-        )
+    private func reportFileLoadError(operation: ImportExportOperation) {
+        vmStoreOwner.instance.reportError(operation: operation)
     }
 
     private func articleExportFilterSuffix(_ filter: ArticleExportFilter) -> String {

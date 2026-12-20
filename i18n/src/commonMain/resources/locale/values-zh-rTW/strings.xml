@@ -26,7 +26,6 @@
     <string name="export_dialog_title">另存為 OPML 檔案</string>
     <string name="export_started_message">正在產生匯出資料</string>
     <string name="generic_error_message">抱歉，出了點問題 :(</string>
-    <string name="load_file_error_message">無法載入檔案</string>
     <string name="default_browser">預設瀏覽器</string>
     <string name="author_label">用❤️打造的開發者：</string>
     <string name="open_source_licenses">開放原始碼授權</string>
@@ -39,8 +38,6 @@
     <string name="import_export_opml_title">匯入與匯出</string>
     <string name="retry_button">重試</string>
     <string name="ok_button">確定</string>
-    <string name="wrong_link_report_title">下列消息來源無效，因此無法新增</string>
-    <string name="feed_add_in_progress_message">正在匯入消息來源…</string>
     <string name="issue_content_title">有關 FeedFlow 的問題</string>
     <string name="issue_content_template">請描述問題，註明您使用的平台、應用程式版本，並提供導致問題的RSS訂閱源連結。如果可以，請附上螢幕截圖和OPML檔案</string>
     <string name="missing_title_and_link">取得消息來源標題時發生錯誤</string>

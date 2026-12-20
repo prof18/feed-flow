@@ -10,6 +10,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.awt.AwtWindow
 import com.prof18.feedflow.core.model.ArticleExportFilter
 import com.prof18.feedflow.core.model.FeedImportExportState
+import com.prof18.feedflow.core.model.ImportExportOperation
 import com.prof18.feedflow.desktop.testing.DesktopE2eHooks
 import com.prof18.feedflow.desktop.testing.FileDialogScript
 import com.prof18.feedflow.desktop.ui.LocalFeedFlowStrings
@@ -43,7 +44,13 @@ internal fun ImportExportScreen(
             }
             viewModel.clearState()
         },
-        onRetryClick = viewModel::clearState,
+        onRetryClick = {
+            val operation = (state as? FeedImportExportState.Error)?.operation
+            viewModel.clearState()
+            if (operation != null) {
+                pickerState.open(operation.toFileAction(), pickerState.lastArticleFilter)
+            }
+        },
         onChooseAnotherFileClick = {
             viewModel.clearState()
             pickerState.open(ImportExportFileAction.ImportFeeds)
@@ -106,6 +113,14 @@ private fun ImportExportViewModel.handleFileResult(request: ImportExportFileRequ
     }
 }
 
+private fun ImportExportOperation.toFileAction(): ImportExportFileAction =
+    when (this) {
+        ImportExportOperation.ImportFeeds -> ImportExportFileAction.ImportFeeds
+        ImportExportOperation.ExportFeeds -> ImportExportFileAction.ExportFeeds
+        ImportExportOperation.ImportArticles -> ImportExportFileAction.ImportArticles
+        ImportExportOperation.ExportArticles -> ImportExportFileAction.ExportArticles
+    }
+
 private fun File.withExtension(extension: String): File =
     if (name.endsWith(".$extension")) this else File("$absolutePath.$extension")
 
@@ -113,8 +128,14 @@ internal class ImportExportFilePickerState {
     var request by mutableStateOf<ImportExportFileRequest?>(null)
         private set
 
+    var lastArticleFilter by mutableStateOf(ArticleExportFilter.All)
+        private set
+
     fun open(action: ImportExportFileAction, filter: ArticleExportFilter = ArticleExportFilter.All) {
-        if (request == null) request = ImportExportFileRequest(action, filter)
+        if (request == null) {
+            request = ImportExportFileRequest(action, filter)
+            if (action == ImportExportFileAction.ExportArticles) lastArticleFilter = filter
+        }
     }
 
     fun close() {

@@ -19,7 +19,6 @@
     <string name="import_dialog_title">Vali OPML-fail</string>
     <string name="export_started_message">Loome eksporditavaid andmeid</string>
     <string name="generic_error_message">Vabandust, midagi läks valesti :(</string>
-    <string name="load_file_error_message">Faili laadimine ei õnnestu</string>
     <string name="default_browser">Vaikimisi brauser</string>
     <string name="author_label">Suure ❤️\'ga arendanud</string>
     <string name="open_source_licenses">Avatud lähtekoodiga tarkvara litsentsid</string>
@@ -31,7 +30,6 @@
     <string name="import_export_opml_title">Import ja eksport</string>
     <string name="retry_button">Proovi uuesti</string>
     <string name="ok_button">Sobib</string>
-    <string name="wrong_link_report_title">Kuna järgnevad uudisvood polnud korrektsed, siis jäid lisamata</string>
     <string name="issue_content_title">FeedFlow viga või probleem</string>
     <string name="missing_title_and_link">Uudisvoo pealkirja tuvastamisel tekkis viga</string>
     <string name="new_category_hint">Uue kategooria nimi</string>
@@ -232,7 +230,6 @@
     <string name="reader_mode_fallback_title">Artikli töötlemine ei õnnestu</string>
     <string name="reader_mode_fallback_message">Selle lehe sisu pole võimalik lugemisvaateks ette valmistada. Sa võid lehe avada otse veebibrauserist.</string>
     <string name="reader_mode_fallback_open_browser_button">Ava veebibrauseris</string>
-    <string name="feed_add_in_progress_message">Impordin uudisvoogu...</string>
     <string name="delete_feed_source_error">Uudisvoo kustutamine ei õnnestunud. Palun proovi uuesti.</string>
     <string name="search_button_content_description">Otsi</string>
     <string name="more_options_button_content_description">Lisavalikud</string>

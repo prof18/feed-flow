@@ -24,7 +24,6 @@
     <string name="issue_content_title">Probléma a FeedFlow alkalmazással</string>
     <string name="delete_feed">Törlés</string>
     <string name="about_nav_bar">Névjegy</string>
-    <string name="wrong_link_report_title">A következő hírforrások nem lettek hozzáadva, mert érvénytelenek</string>
     <string name="open_source_licenses">Nyílt forráskódú licencek</string>
     <string name="browser_selection_button">Böngésző</string>
     <string name="export_dialog_title">OPML-fájl mentése</string>
@@ -39,7 +38,6 @@
     <string name="import_feed_button">Hírforrás importálása OPML-fájlból</string>
     <string name="app_name" translatable="false">FeedFlow</string>
     <string name="feeds_title">Hírforrások</string>
-    <string name="load_file_error_message">Nem sikerült betölteni a fájlt</string>
     <string name="add_feed">Hírforrás hozzáadása</string>
     <string name="in_app_browser">Beépített böngésző</string>
     <string name="empty_screen_back_to_timeline">Vissza az idővonalra</string>
@@ -239,7 +237,6 @@
     <string name="choose_another_file_button">Válassz más fájlt</string>
     <string name="invalid_opml_import_title">Nem tudom importálni a fájlt</string>
     <string name="invalid_opml_import_description">Nem tűnik helyes OPML fájlnak. Próbáld újra exportálni az RSS alkalmazásodból és utána ismételd meg a feltöltést.</string>
-    <string name="feed_add_in_progress_message">Hírfolyam betöltése...</string>
     <string name="reorder_drag_handle">Újrarendezés</string>
     <string name="reorder_mode_enter">Újrarendezés</string>
     <string name="reorder_mode_done">Rendben</string>

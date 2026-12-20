@@ -32,6 +32,7 @@ import androidx.compose.ui.unit.dp
 import com.prof18.feedflow.core.model.ArticleExportFilter
 import com.prof18.feedflow.core.model.FeedImportExportState
 import com.prof18.feedflow.core.model.ImportExportContentType
+import com.prof18.feedflow.core.model.ImportExportOperation
 import com.prof18.feedflow.core.model.ParsedFeedSource
 import com.prof18.feedflow.core.model.SuggestedFeed
 import com.prof18.feedflow.core.model.SuggestedFeedCategory
@@ -67,15 +68,10 @@ class DesktopSecondaryJourneysTest {
     val rule = createComposeRule()
 
     @Test
-    fun `mixed OPML result shows invalid feeds and fetch errors together`() {
-        val invalid = source("invalid", "Invalid fixture")
+    fun `OPML result lists the feeds that were not added`() {
         val failed = source("failed", "Fetch error fixture")
-        content {
-            ImportExport(FeedImportExportState.ImportSuccess(persistentListOf(invalid), persistentListOf(failed)))
-        }
-        rule.onNodeWithText(EnFeedFlowStrings.wrongLinkReportTitle).assertIsDisplayed()
+        content { ImportExport(FeedImportExportState.ImportSuccess(persistentListOf(failed))) }
         rule.onNodeWithText(EnFeedFlowStrings.linkWithErrorReportTitle).assertIsDisplayed()
-        rule.onNodeWithText(invalid.url, substring = true).assertIsDisplayed()
         rule.onNodeWithText(failed.url, substring = true).assertIsDisplayed()
     }
 
@@ -84,7 +80,7 @@ class DesktopSecondaryJourneysTest {
         val first = source("collision", "First fixture").copy(url = "https://first.example.invalid/rss")
         val second = source("collision", "Second fixture").copy(url = "https://second.example.invalid/rss")
         content {
-            ImportExport(FeedImportExportState.ImportSuccess(persistentListOf(first, second), persistentListOf()))
+            ImportExport(FeedImportExportState.ImportSuccess(persistentListOf(first, second)))
         }
         rule.onNodeWithText(first.url, substring = true).assertIsDisplayed()
         rule.onNodeWithText(second.url, substring = true).assertIsDisplayed()
@@ -96,7 +92,7 @@ class DesktopSecondaryJourneysTest {
         var done = 0
         content { ImportExport(state.value, onDone = { done++ }) }
         val results = listOf(
-            FeedImportExportState.ImportSuccess(persistentListOf(), persistentListOf()) to
+            FeedImportExportState.ImportSuccess(persistentListOf()) to
                 ImportExportE2eIds.FEED_IMPORT_SUCCESS,
             FeedImportExportState.ExportSuccess to ImportExportE2eIds.FEED_EXPORT_SUCCESS,
             FeedImportExportState.ArticleImportSuccess to ImportExportE2eIds.ARTICLE_IMPORT_SUCCESS,
@@ -116,7 +112,7 @@ class DesktopSecondaryJourneysTest {
     }
 
     @Test
-    fun `invalid OPML offers another file and generic failure offers retry`() {
+    fun `invalid OPML offers another file and a failed export names it and offers retry`() {
         val state = mutableStateOf<FeedImportExportState>(FeedImportExportState.InvalidOpml)
         var choose = 0
         var retries = 0
@@ -127,9 +123,9 @@ class DesktopSecondaryJourneysTest {
         rule.runOnIdle {
             assertEquals(1, choose)
             assertEquals(0, retries)
-            state.value = FeedImportExportState.Error
+            state.value = FeedImportExportState.Error(ImportExportOperation.ExportArticles)
         }
-        rule.onNodeWithTag(ImportExportE2eIds.ERROR).assertIsDisplayed()
+        rule.onNodeWithText(EnFeedFlowStrings.exportArticlesErrorMessage).assertIsDisplayed()
         rule.onNodeWithText(EnFeedFlowStrings.retryButton).performSemanticsAction(SemanticsActions.OnClick) { it() }
         rule.runOnIdle { assertEquals(1, retries) }
     }
@@ -140,7 +136,7 @@ class DesktopSecondaryJourneysTest {
             FeedImportExportState.LoadingImport(ImportExportContentType.FeedsOpml),
         )
         content { ImportExport(state.value) }
-        rule.onNodeWithText(EnFeedFlowStrings.feedAddInProgressMessage).assertIsDisplayed()
+        rule.onNodeWithText(EnFeedFlowStrings.feedsImportingMessage).assertIsDisplayed()
         rule.onNodeWithTag(ImportExportE2eIds.IMPORT_FEEDS).assertDoesNotExist()
         rule.runOnIdle { state.value = FeedImportExportState.LoadingImport(ImportExportContentType.ArticlesCsv) }
         rule.onNodeWithText(EnFeedFlowStrings.articlesImportingMessage).assertIsDisplayed()
@@ -182,7 +178,7 @@ class DesktopSecondaryJourneysTest {
     fun `enlarged RTL report keeps OK readable below a long scrolling report`() {
         val failed = List(size = 30) { source("failed-$it", "A long fixture title ".repeat(n = 20)) }
         compact {
-            ImportExport(FeedImportExportState.ImportSuccess(failed.toImmutableList(), persistentListOf()))
+            ImportExport(FeedImportExportState.ImportSuccess(failed.toImmutableList()))
         }
         assertReadableAction(EnFeedFlowStrings.okButton)
     }

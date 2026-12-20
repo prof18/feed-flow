@@ -19,7 +19,6 @@
     <string name="import_dialog_title">Виберіть файл OPML</string>
     <string name="export_dialog_title">Збережіть файл OPML</string>
     <string name="export_started_message">Підготовка файлу для експорту</string>
-    <string name="load_file_error_message">Не вдалося завантажити файл</string>
     <string name="default_browser">Браузер за замовчуванням</string>
     <string name="author_label">Розроблено з ❤️</string>
     <string name="about_nav_bar">Про застосунок</string>
@@ -52,7 +51,6 @@
     <string name="add_feed_categories_title">Категорії</string>
     <string name="issue_content_template">Опишіть проблему, зазначте платформу та версію застосунку й надайте посилання на RSS-стрічку, яка спричиняє проблему. За можливості додайте знімок екрана та файл OPML</string>
     <string name="missing_title_and_link">Не вдалося отримати назву стрічки</string>
-    <string name="wrong_link_report_title">Наведені нижче стрічки не додано, оскільки вони недійсні</string>
     <string name="feed_url">Посилання стрічки</string>
     <string name="about_button">Про застосунок</string>
     <string name="import_export_description">FeedFlow підтримує імпорт та експорт ваших підписок за допомогою файлу OPML для кращої сумісності з іншими програмами для читання стрічок.</string>
@@ -232,7 +230,6 @@
     <string name="reader_mode_fallback_title">Не вдалося обробити статтю</string>
     <string name="reader_mode_fallback_message">Не вдалося отримати вміст цієї сторінки для режиму читання. Ви можете відкрити її безпосередньо в браузері.</string>
     <string name="reader_mode_fallback_open_browser_button">Відкрити у браузері</string>
-    <string name="feed_add_in_progress_message">Імпортування стрічки…</string>
     <string name="delete_feed_source_error">Не вдалося видалити стрічку. Спробуйте ще раз.</string>
     <string name="search_button_content_description">Пошук</string>
     <string name="more_options_button_content_description">Інші параметри</string>

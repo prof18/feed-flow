@@ -2,6 +2,7 @@ package com.prof18.feedflow.shared.domain.feed
 
 import com.prof18.feedflow.core.model.ArticleExportFilter
 import com.prof18.feedflow.core.model.FeedItemImportData
+import com.prof18.feedflow.core.model.ParsedFeedSource
 import com.prof18.feedflow.core.model.SyncAccounts
 import com.prof18.feedflow.core.model.onError
 import com.prof18.feedflow.core.utils.DispatcherProvider
@@ -13,7 +14,6 @@ import com.prof18.feedflow.shared.domain.csv.CsvInput
 import com.prof18.feedflow.shared.domain.csv.CsvOutput
 import com.prof18.feedflow.shared.domain.feedsync.AccountsRepository
 import com.prof18.feedflow.shared.domain.feedsync.FeedSyncRepository
-import com.prof18.feedflow.shared.domain.model.NotValidFeedSources
 import com.prof18.feedflow.shared.domain.opml.OpmlFeedHandler
 import com.prof18.feedflow.shared.domain.opml.OpmlInput
 import com.prof18.feedflow.shared.domain.opml.OpmlOutput
@@ -33,7 +33,7 @@ internal class FeedImportExportRepository(
 ) {
     suspend fun addFeedsFromFile(
         opmlInput: OpmlInput,
-    ): NotValidFeedSources = withContext(dispatcherProvider.io) {
+    ): List<ParsedFeedSource> = withContext(dispatcherProvider.io) {
         val (feeds, unusableFeeds) = opmlFeedHandler.generateFeedSources(opmlInput)
             .partition { HttpHostValidator.isUrlSafeForHttpClient(it.url) }
         val categories = feeds.mapNotNull { it.category }.distinct()
@@ -50,10 +50,7 @@ internal class FeedImportExportRepository(
                         feedSourcesWithError.add(feed)
                     }
                 }
-                return@withContext NotValidFeedSources(
-                    feedSources = emptyList(),
-                    feedSourcesWithError = feedSourcesWithError,
-                )
+                return@withContext feedSourcesWithError
             }
 
             SyncAccounts.FEEDBIN -> {
@@ -66,10 +63,7 @@ internal class FeedImportExportRepository(
                         feedSourcesWithError.add(feed)
                     }
                 }
-                return@withContext NotValidFeedSources(
-                    feedSources = emptyList(),
-                    feedSourcesWithError = feedSourcesWithError,
-                )
+                return@withContext feedSourcesWithError
             }
 
             SyncAccounts.LOCAL,
@@ -93,10 +87,7 @@ internal class FeedImportExportRepository(
                 feedSyncRepository.localEditCommitted(cloudSessionId)
                 feedSyncRepository.performBackup()
 
-                return@withContext NotValidFeedSources(
-                    feedSources = emptyList(),
-                    feedSourcesWithError = feedSourcesWithError,
-                )
+                return@withContext feedSourcesWithError
             }
         }
     }

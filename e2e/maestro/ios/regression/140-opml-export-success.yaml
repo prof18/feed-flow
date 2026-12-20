@@ -20,6 +20,19 @@ appId: com.prof18.feedflow.dev
     timeout: 10000
 - tapOn:
     id: settings_import_export
+# Cancelling the save dialog must not report the export as done.
+- tapOn:
+    id: import_export_export_feeds
+- extendedWaitUntil:
+    visible: "Cancel"
+    timeout: 10000
+- tapOn: "Cancel"
+- extendedWaitUntil:
+    visible:
+      id: import_export_export_feeds
+    timeout: 10000
+- assertNotVisible:
+    id: import_export_feed_export_success
 - tapOn:
     id: import_export_export_feeds
 - extendedWaitUntil:

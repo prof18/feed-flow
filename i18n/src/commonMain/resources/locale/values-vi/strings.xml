@@ -68,13 +68,11 @@
     <string name="about_button">Giới thiệu</string>
     <string name="dropbox_sync_common_description">Kết nối tài khoản Dropbox của bạn để đồng bộ các nguồn tin, danh mục, bài viết đã đọc và đã lưu giữa các thiết bị Android, iOS, iPadOS và máy tính để bàn. Dữ liệu sẽ được lưu trong một thư mục dành riêng cho ứng dụng; FeedFlow không có quyền truy cập vào bất kỳ file nào của bạn.</string>
     <string name="last_download">Tải xuống lần cuối: %s</string>
-    <string name="wrong_link_report_title">Các nguồn tin sau đây không được thêm vào vì chúng không hợp lệ</string>
     <string name="ok_button">OK</string>
     <string name="settings_title_feed">Nguồn tin</string>
     <string name="browser_selection_button">Trình duyệt</string>
     <string name="delete_feed">Xóa</string>
     <string name="mark_all_read_button">Đánh dấu đã đọc hết</string>
-    <string name="load_file_error_message">Không thể đọc file</string>
     <string name="retry_button">Thử lại</string>
     <string name="drawer_title_categories">Phân loại</string>
     <string name="issue_content_title">Vấn đề gặp phải</string>
@@ -232,7 +230,6 @@
     <string name="reader_mode_fallback_title">Không thể phân tích bài viết</string>
     <string name="reader_mode_fallback_message">Không thể trích xuất nội dung trang này ở chế độ đọc. Bạn có thể mở trực tiếp trong trình duyệt của mình.</string>
     <string name="reader_mode_fallback_open_browser_button">Mở trong trình duyệt</string>
-    <string name="feed_add_in_progress_message">Đang nhập nguồn tin...</string>
     <string name="delete_feed_source_error">Không thể xóa nguồn tin. Vui lòng thử lại.</string>
     <string name="search_button_content_description">Tìm kiếm</string>
     <string name="more_options_button_content_description">Tùy chọn khác</string>

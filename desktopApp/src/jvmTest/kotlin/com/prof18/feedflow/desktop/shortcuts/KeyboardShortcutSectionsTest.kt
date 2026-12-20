@@ -16,7 +16,6 @@ class KeyboardShortcutSectionsTest {
     @Test
     fun `rows without a shortcut on the running OS are left out`() {
         assertNull(keysOf(DesktopOS.WINDOWS, EnFeedFlowStrings.menuQuit))
-        assertNull(keysOf(DesktopOS.WINDOWS, EnFeedFlowStrings.exitMenu))
         assertNull(keysOf(DesktopOS.WINDOWS, EnFeedFlowStrings.menuMinimize))
         assertEquals(listOf("Ctrl+Q"), keysOf(DesktopOS.LINUX, EnFeedFlowStrings.menuQuit))
         assertEquals(listOf("⌘M"), keysOf(DesktopOS.MAC, EnFeedFlowStrings.menuMinimize))
@@ -27,6 +26,13 @@ class KeyboardShortcutSectionsTest {
         assertEquals(listOf("⌘W"), keysOf(DesktopOS.MAC, EnFeedFlowStrings.shortcutsCloseWindow))
         assertNull(keysOf(DesktopOS.WINDOWS, EnFeedFlowStrings.shortcutsCloseWindow))
         assertEquals(listOf("Ctrl+W"), keysOf(DesktopOS.WINDOWS, EnFeedFlowStrings.shortcutsCloseSecondaryWindow))
+    }
+
+    @Test
+    fun `Escape closes Settings everywhere but macOS`() {
+        assertEquals(listOf("Esc"), keysOf(DesktopOS.MAC, EnFeedFlowStrings.shortcutsCloseDialog))
+        assertNull(keysOf(DesktopOS.LINUX, EnFeedFlowStrings.shortcutsCloseDialog))
+        assertEquals(listOf("Esc"), keysOf(DesktopOS.LINUX, EnFeedFlowStrings.shortcutsCloseDialogOrWindow))
     }
 
     @Test

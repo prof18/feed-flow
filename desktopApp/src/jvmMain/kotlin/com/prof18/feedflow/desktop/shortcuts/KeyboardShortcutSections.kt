@@ -143,7 +143,11 @@ private fun windowsSection(os: DesktopOS, strings: FeedFlowStrings) = ShortcutSe
             if (os.isMacOs()) strings.shortcutsCloseWindow else strings.shortcutsCloseSecondaryWindow,
             listOf(command(os, Key.W).label(os)),
         ),
-        ShortcutRow(strings.shortcutsCloseDialog, listOf(esc(os))),
+        // Settings ignores Escape on macOS; elsewhere it closes when nothing is pending (SettingsEscape.kt).
+        ShortcutRow(
+            if (os.isMacOs()) strings.shortcutsCloseDialog else strings.shortcutsCloseDialogOrWindow,
+            listOf(esc(os)),
+        ),
         menuRow(os, strings.menuMinimize, DesktopMenuShortcut.Minimize),
         ShortcutRow(
             strings.shortcutsResizePanes,

@@ -499,6 +499,7 @@
     <string name="shortcuts_close_window">Close the window</string>
     <string name="shortcuts_close_secondary_window">Close a secondary window</string>
     <string name="shortcuts_close_dialog">Close a dialog or a secondary window other than Settings</string>
+    <string name="shortcuts_close_dialog_or_window">Close a dialog or a secondary window</string>
     <string name="shortcuts_resize_panes">Resize the pane next to the focused divider</string>
     <string name="menu_minimize">Minimize</string>
     <string name="menu_zoom">Zoom</string>

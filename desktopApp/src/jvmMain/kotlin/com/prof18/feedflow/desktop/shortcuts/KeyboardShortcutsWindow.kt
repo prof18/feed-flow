@@ -1,5 +1,6 @@
 package com.prof18.feedflow.desktop.shortcuts
 
+import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -10,15 +11,20 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import com.prof18.feedflow.core.utils.getDesktopOS
+import com.prof18.feedflow.desktop.reaadermode.rememberReaderScrollKeys
 import com.prof18.feedflow.desktop.ui.LocalFeedFlowStrings
 import com.prof18.feedflow.desktop.ui.components.DesktopDesignTokens
 import com.prof18.feedflow.desktop.ui.components.Dialog
@@ -45,9 +51,17 @@ internal fun KeyboardShortcutsWindow(onCloseRequest: () -> Unit, activationReque
 @Composable
 private fun KeyboardShortcutsContent(sections: List<ShortcutSection>) {
     val scrollState = rememberScrollState()
+    // The list holds no focusable element, so the column takes focus to scroll with the keyboard.
+    val scrollKeys = rememberReaderScrollKeys(scrollState, enabled = true)
+    val focusRequester = remember { FocusRequester() }
+    LaunchedEffect(Unit) { focusRequester.requestFocus() }
     Box(Modifier.fillMaxSize().padding(DesktopDesignTokens.spacePanel)) {
         Column(
-            modifier = Modifier.fillMaxSize().verticalScroll(scrollState)
+            modifier = Modifier.fillMaxSize()
+                .focusRequester(focusRequester)
+                .focusable()
+                .onKeyEvent(scrollKeys)
+                .verticalScroll(scrollState)
                 .padding(end = DesktopDesignTokens.spaceSection),
             verticalArrangement = Arrangement.spacedBy(DesktopDesignTokens.spacePanel),
         ) {

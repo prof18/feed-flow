@@ -150,12 +150,6 @@ public struct ReaderView<BottomAccessory: View, TextSettingsModifier: ViewModifi
                         applyStateUpdate(script, to: webContent)
                     }
                 }
-                .sheet(isPresented: $showFontSizeMenu) {
-                    fontSizeSheet
-                        .modifier(textSettingsModifier)
-                        .presentationDetents([.medium, .large], selection: $textSettingsDetent)
-                        .presentationBackground(Color(.secondarySystemBackground))
-                }
         }
         .coordinateSpace(.named(Self.readerSpace))
         .toolbar {
@@ -418,6 +412,9 @@ public struct ReaderView<BottomAccessory: View, TextSettingsModifier: ViewModifi
                 Label(actions.strings.moreOptions, systemImage: "ellipsis.circle")
                     .accessibilityIdentifier(ReaderAccessibilityIdentifiers.moreMenuButton)
             }
+            .popover(isPresented: $showFontSizeMenu, arrowEdge: .top) {
+                textSettingsPopoverContent
+            }
         }
     }
 
@@ -507,6 +504,9 @@ public struct ReaderView<BottomAccessory: View, TextSettingsModifier: ViewModifi
                     .accessibilityLabel(actions.strings.moreOptions)
                     .accessibilityIdentifier(ReaderAccessibilityIdentifiers.moreMenuButton)
             }
+            .popover(isPresented: $showFontSizeMenu, arrowEdge: .top) {
+                textSettingsPopoverContent
+            }
         }
     }
 
@@ -552,6 +552,16 @@ public struct ReaderView<BottomAccessory: View, TextSettingsModifier: ViewModifi
             Image(systemName: "dot.radiowaves.up.forward")
                 .foregroundStyle(.primary)
         }
+    }
+
+    // A popover beside the More button in regular width, so the article stays visible; a sheet in compact width.
+    private var textSettingsPopoverContent: some View {
+        fontSizeSheet
+            .modifier(textSettingsModifier)
+            .frame(idealWidth: 380, idealHeight: 740)
+            .presentationCompactAdaptation(.sheet)
+            .presentationDetents([.medium, .large], selection: $textSettingsDetent)
+            .presentationBackground(Color(.secondarySystemBackground))
     }
 
     private var fontSizeSheet: some View {

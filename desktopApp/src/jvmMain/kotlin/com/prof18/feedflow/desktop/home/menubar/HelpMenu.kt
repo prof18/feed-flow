@@ -19,6 +19,13 @@ internal fun MenuBarScope.HelpMenu(
     val strings = LocalFeedFlowStrings.current
     Menu(strings.settingsHelpTitle, mnemonic = 'H') {
         Item(
+            text = strings.keyboardShortcutsTitle,
+            onClick = callbacks.onKeyboardShortcutsClick,
+        )
+
+        Separator()
+
+        Item(
             text = strings.aboutMenuFaq,
             onClick = { openDesktopUriSafely(Websites.faqUrl(java.util.Locale.getDefault().language)) },
         )
@@ -65,4 +72,5 @@ internal fun MenuBarScope.HelpMenu(
 internal data class HelpMenuCallbacks(
     val onBugReportClick: () -> Unit,
     val onAboutClick: () -> Unit,
+    val onKeyboardShortcutsClick: () -> Unit,
 )

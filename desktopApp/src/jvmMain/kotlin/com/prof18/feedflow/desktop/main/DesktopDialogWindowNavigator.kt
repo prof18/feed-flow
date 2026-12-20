@@ -15,6 +15,7 @@ internal enum class DesktopDialogWindowDestination {
     AddFeed,
     EditFeed,
     FeedSuggestions,
+    KeyboardShortcuts,
     Settings,
 }
 
@@ -27,6 +28,8 @@ internal class DesktopDialogWindowNavigator {
     var settingsActivationRequest by mutableIntStateOf(0)
         private set
     var feedSuggestionsActivationRequest by mutableIntStateOf(0)
+        private set
+    var keyboardShortcutsActivationRequest by mutableIntStateOf(0)
         private set
     var addFeedInitialUrl by mutableStateOf<String?>(null)
         private set
@@ -45,6 +48,11 @@ internal class DesktopDialogWindowNavigator {
     fun openFeedSuggestions() {
         feedSuggestionsActivationRequest++
         open(DesktopDialogWindowDestination.FeedSuggestions)
+    }
+
+    fun openKeyboardShortcuts() {
+        keyboardShortcutsActivationRequest++
+        open(DesktopDialogWindowDestination.KeyboardShortcuts)
     }
 
     fun openAddFeed(initialUrl: String?) {

@@ -204,6 +204,25 @@ class DesktopMenuBarStructureTest {
         }
     }
 
+    @Test
+    fun `Help starts with Keyboard shortcuts and opens it`() {
+        var opened = false
+        val callbacks = HelpMenuCallbacks(
+            onBugReportClick = {},
+            onAboutClick = {},
+            onKeyboardShortcutsClick = { opened = true },
+        )
+        val window = render { HelpMenu(DesktopOS.WINDOWS, callbacks) }
+
+        SwingUtilities.invokeAndWait {
+            val first = items(window.jMenuBar.getMenu(0)).first()
+            assertEquals(EnFeedFlowStrings.keyboardShortcutsTitle, first.text)
+            assertNull(first.accelerator)
+            first.doClick()
+        }
+        rule.waitUntil(timeoutMillis = 5_000L) { opened }
+    }
+
     private fun render(
         languageTag: String = "en",
         menus: @Composable MenuBarScope.(ComposeWindow) -> Unit,

@@ -64,6 +64,7 @@ import com.prof18.feedflow.desktop.requestMainWindowActivation
 import com.prof18.feedflow.desktop.settings.DesktopSettingsCategory
 import com.prof18.feedflow.desktop.settings.DesktopSettingsSection
 import com.prof18.feedflow.desktop.settings.SettingsWindow
+import com.prof18.feedflow.desktop.shortcuts.KeyboardShortcutsWindow
 import com.prof18.feedflow.desktop.startup.addFeedLinkInbox
 import com.prof18.feedflow.desktop.testing.MainWindowE2eIds
 import com.prof18.feedflow.desktop.toReaderMode
@@ -239,6 +240,24 @@ private fun MainWindowEffects(
     }
 }
 
+/** Secondary windows that need nothing from the main window but the navigator. */
+@Composable
+private fun StandaloneDialogWindows(navigator: DesktopDialogWindowNavigator) {
+    if (navigator.isOpen(DesktopDialogWindowDestination.FeedSuggestions)) {
+        FeedSuggestionsScreen(
+            activationRequest = navigator.feedSuggestionsActivationRequest,
+            onCloseRequest = { navigator.close(DesktopDialogWindowDestination.FeedSuggestions) },
+        )
+    }
+
+    if (navigator.isOpen(DesktopDialogWindowDestination.KeyboardShortcuts)) {
+        KeyboardShortcutsWindow(
+            activationRequest = navigator.keyboardShortcutsActivationRequest,
+            onCloseRequest = { navigator.close(DesktopDialogWindowDestination.KeyboardShortcuts) },
+        )
+    }
+}
+
 @Composable
 private fun FrameWindowScope.MainWindowContent(
     snackbarHostState: DesktopFeedbackState,
@@ -291,12 +310,7 @@ private fun FrameWindowScope.MainWindowContent(
             )
         }
 
-        if (isMainWindowShowing && dialogWindowNavigator.isOpen(DesktopDialogWindowDestination.FeedSuggestions)) {
-            FeedSuggestionsScreen(
-                activationRequest = dialogWindowNavigator.feedSuggestionsActivationRequest,
-                onCloseRequest = { dialogWindowNavigator.close(DesktopDialogWindowDestination.FeedSuggestions) },
-            )
-        }
+        if (isMainWindowShowing) StandaloneDialogWindows(dialogWindowNavigator)
 
         var feedSourceToEdit: FeedSource? by remember { mutableStateOf(null) }
 
@@ -469,6 +483,9 @@ private fun FrameWindowScope.MainWindowContent(
                     },
                     onAboutClick = {
                         dialogWindowNavigator.openSettings(DesktopSettingsCategory.ABOUT)
+                    },
+                    onKeyboardShortcutsClick = {
+                        dialogWindowNavigator.openKeyboardShortcuts()
                     },
                 ),
             )

@@ -51,6 +51,7 @@ fun FrameWindowScope.FeedFlowMenuBar(
             )
         },
         onAboutClick = actions.onAboutClick,
+        onKeyboardShortcutsClick = actions.onKeyboardShortcutsClick,
     )
 
     MenuBar {
@@ -98,6 +99,7 @@ data class MenuBarActions(
     val onEditFeedClick: (FeedSource) -> Unit = {},
     val onFeedSuggestionsClick: () -> Unit = {},
     val onAboutClick: () -> Unit = {},
+    val onKeyboardShortcutsClick: () -> Unit = {},
 )
 
 data class MenuBarState(

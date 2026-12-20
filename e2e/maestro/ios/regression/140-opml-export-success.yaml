@@ -27,6 +27,13 @@ appId: com.prof18.feedflow.dev
     visible: "Cancel"
     timeout: 10000
 - tapOn: "Cancel"
+# Inside a folder, the save dialog puts Cancel in a menu: tap it there too.
+- runFlow:
+    when:
+      notVisible:
+        id: import_export_export_feeds
+    commands:
+      - tapOn: "Cancel"
 - extendedWaitUntil:
     visible:
       id: import_export_export_feeds

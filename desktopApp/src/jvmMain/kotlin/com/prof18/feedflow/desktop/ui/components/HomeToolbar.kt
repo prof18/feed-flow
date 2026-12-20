@@ -30,8 +30,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.prof18.feedflow.core.model.FeedFilter
 import com.prof18.feedflow.core.utils.getDesktopOS
-import com.prof18.feedflow.core.utils.isMacOs
 import com.prof18.feedflow.desktop.home.toolbarHeight
+import com.prof18.feedflow.desktop.shortcuts.DesktopMenuShortcut
 import com.prof18.feedflow.desktop.ui.LocalFeedFlowStrings
 import org.jetbrains.jewel.foundation.theme.JewelTheme
 import org.jetbrains.jewel.ui.component.Icon
@@ -56,8 +56,9 @@ internal fun HomeToolbar(
 ) {
     val strings = LocalFeedFlowStrings.current
     val currentOnClick by rememberUpdatedState(onClick)
-    val isMacOS = getDesktopOS().isMacOs()
-    val refreshDescription = strings.refreshFeeds + if (isMacOS) " (⌘R)" else " (F5)"
+    val os = getDesktopOS()
+    val refreshDescription = strings.refreshFeeds +
+        DesktopMenuShortcut.Refresh.label(os)?.let { " ($it)" }.orEmpty()
     Row(
         modifier = modifier
             .fillMaxWidth()
@@ -75,7 +76,7 @@ internal fun HomeToolbar(
                 icon = Icons.AutoMirrored.Outlined.ViewSidebar,
                 description = if (isDrawerOpen) strings.menuHideSidebar else strings.menuShowSidebar,
                 onClick = onDrawerMenuClick,
-                shortcutHint = if (isMacOS) "⌃⌘S" else "Ctrl+B",
+                shortcutHint = DesktopMenuShortcut.ToggleSidebar.label(os),
             )
         }
 
@@ -118,7 +119,7 @@ internal fun HomeToolbar(
             icon = Icons.Outlined.Search,
             description = strings.searchButtonContentDescription,
             onClick = onSearchClick,
-            shortcutHint = if (isMacOS) "⌘F" else "Ctrl+F",
+            shortcutHint = DesktopMenuShortcut.Search.label(os),
         )
     }
 }

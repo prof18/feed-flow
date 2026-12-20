@@ -1,13 +1,11 @@
 package com.prof18.feedflow.desktop.home.menubar
 
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.input.key.Key
-import androidx.compose.ui.input.key.KeyShortcut
 import androidx.compose.ui.window.MenuBarScope
 import com.prof18.feedflow.core.model.FeedOrder
 import com.prof18.feedflow.core.utils.DesktopOS
-import com.prof18.feedflow.core.utils.isMacOs
 import com.prof18.feedflow.desktop.main.DesktopMenuCommands
+import com.prof18.feedflow.desktop.shortcuts.DesktopMenuShortcut
 import com.prof18.feedflow.desktop.ui.LocalFeedFlowStrings
 import com.prof18.feedflow.shared.presentation.model.MenuBarSettingsState
 
@@ -19,23 +17,18 @@ internal fun MenuBarScope.ViewMenu(
     commands: DesktopMenuCommands,
 ) {
     val strings = LocalFeedFlowStrings.current
-    val isMacOS = os.isMacOs()
     Menu(strings.menuView, mnemonic = 'V') {
         Item(
             text = strings.searchButtonContentDescription,
             onClick = { commands.search?.invoke() },
             enabled = commands.search != null,
-            shortcut = shortcut(isMacOS, Key.F),
+            shortcut = DesktopMenuShortcut.Search.keyShortcut(os),
         )
         Item(
             text = if (commands.isSidebarVisible) strings.menuHideSidebar else strings.menuShowSidebar,
             onClick = { commands.toggleSidebar?.invoke() },
             enabled = commands.toggleSidebar != null,
-            shortcut = if (isMacOS) {
-                KeyShortcut(Key.S, meta = true, ctrl = true)
-            } else {
-                KeyShortcut(Key.B, ctrl = true)
-            },
+            shortcut = DesktopMenuShortcut.ToggleSidebar.keyShortcut(os),
         )
         Separator()
         CheckboxItem(

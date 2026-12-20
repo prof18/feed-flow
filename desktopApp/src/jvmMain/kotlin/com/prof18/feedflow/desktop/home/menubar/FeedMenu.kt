@@ -1,13 +1,11 @@
 package com.prof18.feedflow.desktop.home.menubar
 
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.input.key.Key
-import androidx.compose.ui.input.key.KeyShortcut
 import androidx.compose.ui.window.MenuBarScope
 import com.prof18.feedflow.core.model.FeedFilter
 import com.prof18.feedflow.core.model.FeedSource
 import com.prof18.feedflow.core.utils.DesktopOS
-import com.prof18.feedflow.core.utils.isMacOs
+import com.prof18.feedflow.desktop.shortcuts.DesktopMenuShortcut
 import com.prof18.feedflow.desktop.ui.LocalFeedFlowStrings
 
 @Composable
@@ -17,16 +15,11 @@ internal fun MenuBarScope.FeedMenu(
     callbacks: FeedMenuCallbacks,
 ) {
     val strings = LocalFeedFlowStrings.current
-    val isMacOS = os.isMacOs()
     Menu(strings.settingsTitleFeed, mnemonic = 'E') {
         Item(
             text = strings.addFeed,
             onClick = callbacks.onAddFeed,
-            shortcut = if (isMacOS) {
-                KeyShortcut(Key.N, meta = true)
-            } else {
-                KeyShortcut(Key.N, ctrl = true)
-            },
+            shortcut = DesktopMenuShortcut.AddFeed.keyShortcut(os),
         )
         Item(
             text = strings.feedSuggestionsTitle,
@@ -37,7 +30,7 @@ internal fun MenuBarScope.FeedMenu(
             text = strings.markAllReadButton,
             onClick = callbacks.onMarkAllReadClick,
             enabled = state.commands.bulkActionsEnabled,
-            shortcut = shortcut(isMacOS, Key.A, shift = true),
+            shortcut = DesktopMenuShortcut.MarkAllRead.keyShortcut(os),
         )
 
         if (state.feedFilter is FeedFilter.Source) {
@@ -45,11 +38,7 @@ internal fun MenuBarScope.FeedMenu(
             Item(
                 text = strings.openFeedSettings,
                 onClick = { callbacks.onEditFeed(state.feedFilter.feedSource) },
-                shortcut = if (isMacOS) {
-                    KeyShortcut(Key.E, meta = true)
-                } else {
-                    KeyShortcut(Key.E, ctrl = true)
-                },
+                shortcut = DesktopMenuShortcut.FeedSettings.keyShortcut(os),
             )
         }
     }

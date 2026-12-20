@@ -75,11 +75,11 @@ import com.prof18.feedflow.core.model.ReaderModeDefaults
 import com.prof18.feedflow.core.model.ReaderModeState
 import com.prof18.feedflow.core.model.ShownContentSource
 import com.prof18.feedflow.core.utils.getDesktopOS
-import com.prof18.feedflow.core.utils.isMacOs
 import com.prof18.feedflow.desktop.di.DI
 import com.prof18.feedflow.desktop.home.toolbarHeight
 import com.prof18.feedflow.desktop.main.ArticleMenuCommands
 import com.prof18.feedflow.desktop.main.LocalDesktopMenuCommands
+import com.prof18.feedflow.desktop.shortcuts.DesktopMenuShortcut
 import com.prof18.feedflow.desktop.ui.DesktopFeedbackDuration
 import com.prof18.feedflow.desktop.ui.DesktopFeedbackState
 import com.prof18.feedflow.desktop.ui.DesktopFeedbackTone
@@ -528,7 +528,7 @@ internal fun ReaderModeToolbar(
                 ReaderToolbarAction(
                     Actions.Share,
                     strings.menuCopyLink,
-                    shortcutHint = readerShortcut("C", shift = true),
+                    shortcutHint = DesktopMenuShortcut.CopyLink.label(getDesktopOS()),
                 ) { onShareClick(url) }
             }
             if (showsArticle) {
@@ -544,7 +544,7 @@ internal fun ReaderModeToolbar(
                     ReaderToolbarAction(
                         General.Language,
                         strings.readerModeBrowserButtonContentDescription,
-                        shortcutHint = readerShortcut("O", shift = true),
+                        shortcutHint = DesktopMenuShortcut.OpenInBrowser.label(getDesktopOS()),
                     ) {
                         openInBrowser(url)
                     }
@@ -570,7 +570,8 @@ private fun ReaderBookmarkAction(isBookmarked: Boolean, onToggleBookmark: () -> 
     } else {
         strings.menuAddToBookmark
     }
-    Tooltip(tooltip = { Text("$description  ${readerShortcut("D")}") }) {
+    val shortcut = DesktopMenuShortcut.ToggleBookmark.label(getDesktopOS())
+    Tooltip(tooltip = { Text(listOfNotNull(description, shortcut).joinToString("  ")) }) {
         // The filled glyph already shows the state; a selected chip would read as a pressed button.
         IconButton(
             modifier = Modifier.size(readerToolbarActionSize).semantics { selected = isBookmarked },
@@ -648,17 +649,6 @@ private fun ReaderOverflowAction(
 
 private fun ArticleReadState.toggleAction(onUpdate: (FeedItemId, Boolean) -> Unit): () -> Unit =
     { onUpdate(FeedItemId(articleId), !isRead) }
-
-private fun readerShortcut(key: String, shift: Boolean = false): String {
-    val mac = getDesktopOS().isMacOs()
-    val modifier = if (mac) "⌘" else "Ctrl+"
-    val shiftLabel = when {
-        !shift -> ""
-        mac -> "⇧"
-        else -> "Shift+"
-    }
-    return if (mac) "$shiftLabel$modifier$key" else "$modifier$shiftLabel$key"
-}
 
 @Composable
 private fun ReaderTextSettingsAction(
@@ -749,7 +739,7 @@ private fun ReaderNavigationActions(
         ReaderToolbarAction(
             iconKey = if (isDetailFullscreen) Actions.Collapseall else Actions.Expandall,
             description = if (isDetailFullscreen) strings.desktopRestoreReaderLayout else strings.desktopExpandReader,
-            shortcutHint = readerShortcut(if (getDesktopOS().isMacOs()) "↩" else "Enter", shift = true),
+            shortcutHint = DesktopMenuShortcut.ExpandReader.label(getDesktopOS()),
             onClick = onToggleDetailFullscreen,
         )
     } else if (showBackButton) {

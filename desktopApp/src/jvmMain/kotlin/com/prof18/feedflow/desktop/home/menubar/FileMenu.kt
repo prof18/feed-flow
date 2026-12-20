@@ -1,13 +1,12 @@
 package com.prof18.feedflow.desktop.home.menubar
 
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.input.key.Key
-import androidx.compose.ui.input.key.KeyShortcut
 import androidx.compose.ui.window.MenuBarScope
 import androidx.compose.ui.window.MenuScope
 import com.prof18.feedflow.core.utils.DesktopOS
 import com.prof18.feedflow.core.utils.isLinux
 import com.prof18.feedflow.core.utils.isMacOs
+import com.prof18.feedflow.desktop.shortcuts.DesktopMenuShortcut
 import com.prof18.feedflow.desktop.ui.LocalFeedFlowStrings
 import com.prof18.feedflow.desktop.ui.components.closeActiveWindow
 
@@ -24,11 +23,7 @@ internal fun MenuBarScope.FileMenu(
             text = strings.refreshFeeds,
             onClick = { actions.onRefreshClick() },
             enabled = state.commands.refreshEnabled,
-            shortcut = if (isMacOS) {
-                KeyShortcut(Key.R, meta = true)
-            } else {
-                KeyShortcut(Key.F5)
-            },
+            shortcut = DesktopMenuShortcut.Refresh.keyShortcut(os),
         )
 
         Item(
@@ -59,7 +54,7 @@ internal fun MenuBarScope.FileMenu(
             Item(
                 text = strings.settingsTitle,
                 onClick = actions.onSettingsClick,
-                shortcut = KeyShortcut(Key.Comma, ctrl = true),
+                shortcut = DesktopMenuShortcut.Settings.keyShortcut(os),
             )
 
             Separator()
@@ -67,8 +62,7 @@ internal fun MenuBarScope.FileMenu(
             Item(
                 text = if (os.isLinux()) strings.menuQuit else strings.exitMenu,
                 onClick = actions.onExitClick,
-                // Windows closes with Alt+F4; Ctrl+Q is the Linux convention.
-                shortcut = if (os.isLinux()) KeyShortcut(Key.Q, ctrl = true) else null,
+                shortcut = DesktopMenuShortcut.Quit.keyShortcut(os),
             )
         }
 

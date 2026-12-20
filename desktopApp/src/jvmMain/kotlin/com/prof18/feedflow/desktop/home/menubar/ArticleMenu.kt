@@ -2,12 +2,10 @@ package com.prof18.feedflow.desktop.home.menubar
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.awt.ComposeWindow
-import androidx.compose.ui.input.key.Key
-import androidx.compose.ui.input.key.KeyShortcut
 import androidx.compose.ui.window.MenuBarScope
 import com.prof18.feedflow.core.utils.DesktopOS
-import com.prof18.feedflow.core.utils.isMacOs
 import com.prof18.feedflow.desktop.main.ArticleMenuCommands
+import com.prof18.feedflow.desktop.shortcuts.DesktopMenuShortcut
 import com.prof18.feedflow.desktop.ui.LocalFeedFlowStrings
 import java.awt.Desktop
 import java.awt.Frame
@@ -16,44 +14,43 @@ import java.awt.Frame
 @Composable
 internal fun MenuBarScope.ArticleMenu(os: DesktopOS, article: ArticleMenuCommands?) {
     val strings = LocalFeedFlowStrings.current
-    val isMacOS = os.isMacOs()
     Menu(strings.menuArticle, mnemonic = 'A') {
         Item(
             text = strings.previousArticle,
             onClick = { article?.takeIf { it.canNavigatePrevious }?.onPrevious?.invoke() },
             enabled = article?.canNavigatePrevious == true,
-            shortcut = shortcut(isMacOS, Key.LeftBracket),
+            shortcut = DesktopMenuShortcut.PreviousArticle.keyShortcut(os),
         )
         Item(
             text = strings.nextArticle,
             onClick = { article?.takeIf { it.canNavigateNext }?.onNext?.invoke() },
             enabled = article?.canNavigateNext == true,
-            shortcut = shortcut(isMacOS, Key.RightBracket),
+            shortcut = DesktopMenuShortcut.NextArticle.keyShortcut(os),
         )
         Separator()
         Item(
             text = if (article?.isBookmarked == true) strings.menuRemoveFromBookmark else strings.menuAddToBookmark,
             onClick = { article?.onToggleBookmark?.invoke() },
             enabled = article?.onToggleBookmark != null,
-            shortcut = shortcut(isMacOS, Key.D),
+            shortcut = DesktopMenuShortcut.ToggleBookmark.keyShortcut(os),
         )
         Item(
             text = if (article?.isRead == false) strings.menuMarkAsRead else strings.menuMarkAsUnread,
             onClick = { article?.onToggleRead?.invoke() },
             enabled = article?.onToggleRead != null,
-            shortcut = shortcut(isMacOS, Key.U, shift = true),
+            shortcut = DesktopMenuShortcut.ToggleRead.keyShortcut(os),
         )
         Item(
             text = strings.readerModeBrowserButtonContentDescription,
             onClick = { article?.onOpenInBrowser?.invoke() },
             enabled = article?.onOpenInBrowser != null,
-            shortcut = shortcut(isMacOS, Key.O, shift = true),
+            shortcut = DesktopMenuShortcut.OpenInBrowser.keyShortcut(os),
         )
         Item(
             text = strings.menuCopyLink,
             onClick = { article?.onCopyLink?.invoke() },
             enabled = article?.onCopyLink != null,
-            shortcut = shortcut(isMacOS, Key.C, shift = true),
+            shortcut = DesktopMenuShortcut.CopyLink.keyShortcut(os),
         )
         Separator()
         Item(
@@ -64,7 +61,7 @@ internal fun MenuBarScope.ArticleMenu(os: DesktopOS, article: ArticleMenuCommand
             },
             onClick = { article?.onToggleReaderFullscreen?.invoke() },
             enabled = article?.onToggleReaderFullscreen != null,
-            shortcut = shortcut(isMacOS, Key.Enter, shift = true),
+            shortcut = DesktopMenuShortcut.ExpandReader.keyShortcut(os),
         )
     }
 }
@@ -77,7 +74,8 @@ internal fun MenuBarScope.WindowMenu(window: ComposeWindow) {
         Item(
             text = strings.menuMinimize,
             onClick = { window.extendedState = window.extendedState or Frame.ICONIFIED },
-            shortcut = KeyShortcut(Key.M, meta = true),
+            // MenuBar shows the Window menu on macOS only.
+            shortcut = DesktopMenuShortcut.Minimize.keyShortcut(DesktopOS.MAC),
         )
         Item(
             text = strings.menuZoom,
@@ -98,6 +96,3 @@ internal fun MenuBarScope.WindowMenu(window: ComposeWindow) {
         )
     }
 }
-
-internal fun shortcut(isMacOS: Boolean, key: Key, shift: Boolean = false): KeyShortcut =
-    if (isMacOS) KeyShortcut(key, meta = true, shift = shift) else KeyShortcut(key, ctrl = true, shift = shift)

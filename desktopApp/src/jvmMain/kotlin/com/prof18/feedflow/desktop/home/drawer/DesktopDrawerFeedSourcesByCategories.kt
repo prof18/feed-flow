@@ -37,6 +37,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.isShiftPressed
@@ -273,11 +274,10 @@ internal fun DesktopDrawerFeedSourceByCategoryItem(
             val contentColor = drawerItemVisualStyle.selectedContentColor ?: JewelTheme.globalColors.text.normal
             val itemShape = drawerItemVisualStyle.itemShape
             val interactionSource = remember(category) { MutableInteractionSource() }
-            val isHovered by interactionSource.collectIsHoveredAsState()
-            val isFocused by interactionSource.collectIsFocusedAsState()
-            val categoryBackground = sidebarRowBackground(
+            val categoryBackground = categoryHeaderBackground(
+                interactionSource = interactionSource,
                 selected = isSelected,
-                highlighted = isHovered || isFocused,
+                menuOpen = showMenu,
                 selectedColor = drawerItemVisualStyle.selectedContainerColor,
             )
             val dropTargetModifier = Modifier.dropTargetModifier(
@@ -506,6 +506,23 @@ internal fun DesktopDrawerFeedSourceByCategoryItem(
             onDeleteAllFeedsInCategoryClick(drawerFeedSources.map { it.feedSource })
             showDeleteAllFeedsDialog = false
         },
+    )
+}
+
+/** Header fill; a header whose menu is open stays highlighted so the menu's target is visible. */
+@Composable
+private fun categoryHeaderBackground(
+    interactionSource: MutableInteractionSource,
+    selected: Boolean,
+    menuOpen: Boolean,
+    selectedColor: Color?,
+): Color {
+    val isHovered by interactionSource.collectIsHoveredAsState()
+    val isFocused by interactionSource.collectIsFocusedAsState()
+    return sidebarRowBackground(
+        selected = selected,
+        highlighted = isHovered || isFocused || menuOpen,
+        selectedColor = selectedColor,
     )
 }
 

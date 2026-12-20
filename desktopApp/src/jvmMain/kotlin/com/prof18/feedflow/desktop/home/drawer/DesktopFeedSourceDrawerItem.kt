@@ -107,7 +107,7 @@ internal fun DesktopFeedSourceDrawerItem(
     val finalBackground = feedSourceBackground(
         selected = selected,
         multiSelected = isMultiSelected,
-        highlighted = hovered || focused,
+        highlighted = hovered || focused || showFeedMenu,
         selectedColor = selectedColor,
         multiSelectedColor = sidebarMultiSelectedColor(),
         highlightColor = sidebarHighlightColor(),

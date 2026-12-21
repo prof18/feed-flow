@@ -134,10 +134,11 @@ extension HomeContent {
         .search
     }
 
-    private var shouldShowUnreadCount: Bool {
-        !isUnreadCountHidden &&
-            !(currentFeedFilter is FeedFilter.Read) &&
-            !(currentFeedFilter is FeedFilter.Bookmarks)
+    private var visibleUnreadCount: Int? {
+        if isUnreadCountHidden || currentFeedFilter is FeedFilter.Read || currentFeedFilter is FeedFilter.Bookmarks {
+            return nil
+        }
+        return unreadCount
     }
 
     func makeCompactPhoneHeaderText() -> some View {
@@ -145,8 +146,8 @@ extension HomeContent {
             compactPhoneHeaderTitle
                 .layoutPriority(1)
 
-            if shouldShowUnreadCount {
-                UnreadCountBadge(count: unreadCount)
+            if let visibleUnreadCount {
+                UnreadCountBadge(count: visibleUnreadCount)
                     .layoutPriority(2)
             }
         }
@@ -165,8 +166,8 @@ extension HomeContent {
 
     var compactPhoneHeaderAccessibilityLabel: String {
         let title = getCompactToolbarTitle(feedFilter: currentFeedFilter)
-        if shouldShowUnreadCount {
-            return "\(title), \(feedFlowStrings.unreadCountAccessibility(unreadCount.formatted()))"
+        if let visibleUnreadCount {
+            return "\(title), \(feedFlowStrings.unreadCountAccessibility(visibleUnreadCount.formatted()))"
         } else {
             return title
         }
@@ -181,8 +182,8 @@ extension HomeContent {
                     .lineLimit(1)
                     .truncationMode(.tail)
 
-                if shouldShowUnreadCount {
-                    Text("(\(unreadCount))")
+                if let visibleUnreadCount {
+                    Text("(\(visibleUnreadCount))")
                         .font(.title2)
                 }
             }
@@ -297,10 +298,10 @@ extension HomeContent {
         #endif
     }
 
-    func getNavBarTitleWithCount(feedFilter: FeedFilter, unreadCount: Int) -> String {
+    func getNavBarTitleWithCount(feedFilter: FeedFilter, unreadCount: Int?) -> String {
         let baseName = getNavBarName(feedFilter: feedFilter)
 
-        if !isUnreadCountHidden &&
+        if let unreadCount, !isUnreadCountHidden,
             !(feedFilter is FeedFilter.Read) &&
             !(feedFilter is FeedFilter.Bookmarks) {
             return "\(baseName) (\(unreadCount))"

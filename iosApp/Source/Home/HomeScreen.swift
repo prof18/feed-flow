@@ -25,7 +25,7 @@ struct HomeScreen: View {
 
     @State private var sheetToShow: HomeSheetToShow?
 
-    @State private var unreadCount = 0
+    @State private var unreadCount: Int?
 
     @State private var pendingNewArticlesCount = 0
 

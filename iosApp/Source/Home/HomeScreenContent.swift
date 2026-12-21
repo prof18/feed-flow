@@ -31,7 +31,8 @@ struct HomeContent: View {
     let loadingState: FeedUpdateStatus?
     let feedState: [FeedItem]
     let showLoading: Bool
-    let unreadCount: Int
+    /// Nil until the first count has loaded.
+    let unreadCount: Int?
     let isUnreadCountHidden: Bool
     @Binding var sheetToShow: HomeSheetToShow?
     let toggleListScroll: Bool

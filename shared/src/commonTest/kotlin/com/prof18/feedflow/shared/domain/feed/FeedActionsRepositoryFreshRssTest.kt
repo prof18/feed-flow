@@ -20,6 +20,7 @@ import kotlinx.coroutines.test.runTest
 import org.koin.core.module.Module
 import org.koin.test.inject
 import kotlin.test.Test
+import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
@@ -200,6 +201,35 @@ class FeedActionsRepositoryFreshRssTest : KoinTestBase() {
             assertNotNull(item, "Item ${feedItem.id} should exist")
             assertTrue(item.is_read, "All items should be marked as read: ${feedItem.id}")
         }
+    }
+
+    @Test
+    fun `marking Uncategorized as read leaves categorized articles unread`() = runTest(testDispatcher) {
+        setupFreshRssAccount()
+        val tech = FeedSourceCategory(id = "tech", title = "Tech")
+        val uncategorizedSource = createFeedSource("source-1", "Loose Feed")
+        val techSource = createFeedSource("source-2", "Tech Feed", tech)
+        databaseHelper.insertCategories(listOf(tech))
+        databaseHelper.insertFeedSourceWithCategory(uncategorizedSource)
+        databaseHelper.insertFeedSourceWithCategory(techSource)
+        databaseHelper.insertFeedItems(
+            listOf(
+                buildFeedItem("0006494daa10a1e3", "Loose article", 10000L, uncategorizedSource),
+                buildFeedItem("0006494daa10a1fc", "Tech article", 9000L, techSource),
+            ),
+            lastSyncTimestamp = 0,
+        )
+
+        feedActionsRepository.markAllFeedAsRead(FeedFilter.Uncategorized)
+        advanceUntilIdle()
+
+        val readStatus = databaseHelper.getFeedItems(
+            feedFilter = FeedFilter.Timeline,
+            pageSize = 10,
+            showReadItems = true,
+            sortOrder = FeedOrder.NEWEST_FIRST,
+        ).associate { it.url_hash to it.is_read }
+        assertEquals(mapOf("0006494daa10a1e3" to true, "0006494daa10a1fc" to false), readStatus)
     }
 
     @Test

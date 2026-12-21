@@ -54,6 +54,7 @@ struct SidebarDrawer: View {
     let onPinFeedClick: (FeedSource) -> Void
     let onMarkAllReadForFeedSource: (FeedSource) -> Void
     let onMarkAllReadForCategory: (FeedSourceCategory) -> Void
+    let onMarkAllReadForUncategorized: () -> Void
     let onToggleCategory: (String) -> Void
     let onDeleteAllFeedsInCategory: (String) -> Void
     let onDeleteCategory: (String) -> Void
@@ -239,6 +240,8 @@ struct SidebarDrawer: View {
             onMarkAllReadForFeedSource(source.feedSource)
         } else if let category = feedFilter as? FeedFilter.Category {
             onMarkAllReadForCategory(category.feedCategory)
+        } else if feedFilter is FeedFilter.Uncategorized {
+            onMarkAllReadForUncategorized()
         }
     }
 

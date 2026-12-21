@@ -33,3 +33,21 @@ appId: com.prof18.feedflow.dev
 - extendedWaitUntil:
     visible: "Nothing else to read here!"
     timeout: 10000
+
+# Uncategorized has the same action. Once everything in it is read, the menu
+# has nothing left to offer.
+- tapOn:
+    id: drawer_menu_button
+- scrollUntilVisible:
+    element:
+      id: drawer_category_uncategorized
+    direction: DOWN
+    timeout: 10000
+- longPressOn:
+    id: drawer_category_uncategorized
+- tapOn: "Mark all as read"
+- assertVisible: "Mark all articles in Uncategorized as read?"
+- tapOn: "Mark as read"
+- longPressOn:
+    id: drawer_category_uncategorized
+- assertNotVisible: "Mark all as read"

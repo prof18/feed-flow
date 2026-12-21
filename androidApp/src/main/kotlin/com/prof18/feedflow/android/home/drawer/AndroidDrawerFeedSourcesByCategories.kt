@@ -25,7 +25,6 @@ import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -56,93 +55,8 @@ import com.prof18.feedflow.core.model.DrawerItem
 import com.prof18.feedflow.core.model.FeedFilter
 import com.prof18.feedflow.core.model.FeedSource
 import com.prof18.feedflow.core.model.FeedSourceCategory
-import com.prof18.feedflow.core.model.NavDrawerState
 import com.prof18.feedflow.shared.presentation.model.markAllReadConfirmationTitle
 import kotlinx.collections.immutable.ImmutableList
-import kotlinx.collections.immutable.toImmutableList
-
-@Composable
-internal fun AndroidDrawerFeedSourcesByCategories(
-    navDrawerState: NavDrawerState,
-    currentFeedFilter: FeedFilter,
-    drawerItemVisualStyle: DrawerItemVisualStyle,
-    onFeedFilterSelected: (FeedFilter) -> Unit,
-    onFeedSourceClick: (FeedSource) -> Unit,
-    onEditFeedClick: (FeedSource) -> Unit,
-    onDeleteFeedSourceClick: (FeedSource) -> Unit,
-    onPinFeedClick: (FeedSource) -> Unit,
-    onOpenWebsite: (String) -> Unit,
-    onEditCategoryClick: (CategoryId, CategoryName) -> Unit,
-    validateCategoryName: (CategoryId?, CategoryName) -> CategoryNameValidationResult,
-    onChangeFeedCategoryClick: (FeedSource) -> Unit,
-    onDeleteCategoryClick: (CategoryId) -> Unit,
-    onMarkAllReadForFeedSourceClick: (FeedSource) -> Unit,
-    onMarkAllReadForCategoryClick: (FeedSourceCategory) -> Unit,
-    onDeleteAllFeedsInCategoryByIdClick: (CategoryId) -> Unit,
-) {
-    Column {
-        Column {
-            DrawerDivider()
-
-            Text(
-                modifier = Modifier
-                    .padding(start = Spacing.regular)
-                    .padding(bottom = Spacing.regular),
-                text = LocalFeedFlowStrings.current.drawerTitleFeedSources,
-                style = MaterialTheme.typography.labelLarge,
-            )
-
-            val feedSourcesWithoutCategory = remember(navDrawerState.feedSourcesWithoutCategory) {
-                navDrawerState.feedSourcesWithoutCategory
-                    .filterIsInstance<DrawerItem.DrawerFeedSource>().toImmutableList()
-            }
-            AndroidDrawerFeedSourcesList(
-                drawerFeedSources = feedSourcesWithoutCategory,
-                currentFeedFilter = currentFeedFilter,
-                drawerItemVisualStyle = drawerItemVisualStyle,
-                onFeedSourceClick = onFeedSourceClick,
-                onEditFeedClick = onEditFeedClick,
-                onDeleteFeedSourceClick = onDeleteFeedSourceClick,
-                onPinFeedClick = onPinFeedClick,
-                onChangeFeedCategoryClick = onChangeFeedCategoryClick,
-                onOpenWebsite = onOpenWebsite,
-                onMarkAllReadForFeedSourceClick = onMarkAllReadForFeedSourceClick,
-            )
-
-            for ((categoryWrapper, drawerFeedSources) in navDrawerState.feedSourcesByCategory) {
-                key(categoryWrapper.feedSourceCategory?.id ?: "no-category") {
-                    var isCategoryExpanded by rememberSaveable { mutableStateOf(false) }
-
-                    val drawerFeedSourceItems = remember(drawerFeedSources) {
-                        drawerFeedSources
-                            .filterIsInstance<DrawerItem.DrawerFeedSource>().toImmutableList()
-                    }
-                    AndroidDrawerFeedSourceByCategoryItem(
-                        feedSourceCategoryWrapper = categoryWrapper,
-                        drawerFeedSources = drawerFeedSourceItems,
-                        currentFeedFilter = currentFeedFilter,
-                        drawerItemVisualStyle = drawerItemVisualStyle,
-                        isCategoryExpanded = isCategoryExpanded,
-                        onCategoryExpand = { isCategoryExpanded = !isCategoryExpanded },
-                        onFeedFilterSelected = onFeedFilterSelected,
-                        onFeedSourceClick = onFeedSourceClick,
-                        onEditFeedClick = onEditFeedClick,
-                        onDeleteFeedSourceClick = onDeleteFeedSourceClick,
-                        onPinFeedClick = onPinFeedClick,
-                        onChangeFeedCategoryClick = onChangeFeedCategoryClick,
-                        onOpenWebsite = onOpenWebsite,
-                        onEditCategoryClick = onEditCategoryClick,
-                        validateCategoryName = validateCategoryName,
-                        onDeleteCategoryClick = onDeleteCategoryClick,
-                        onMarkAllReadForFeedSourceClick = onMarkAllReadForFeedSourceClick,
-                        onMarkAllReadForCategoryClick = onMarkAllReadForCategoryClick,
-                        onDeleteAllFeedsInCategoryByIdClick = onDeleteAllFeedsInCategoryByIdClick,
-                    )
-                }
-            }
-        }
-    }
-}
 
 @Composable
 internal fun AndroidDrawerFeedSourceByCategoryItem(
@@ -164,6 +78,7 @@ internal fun AndroidDrawerFeedSourceByCategoryItem(
     onDeleteCategoryClick: (CategoryId) -> Unit,
     onMarkAllReadForFeedSourceClick: (FeedSource) -> Unit,
     onMarkAllReadForCategoryClick: (FeedSourceCategory) -> Unit,
+    onMarkAllReadForUncategorizedClick: () -> Unit,
     onDeleteAllFeedsInCategoryByIdClick: (CategoryId) -> Unit,
     modifier: Modifier = Modifier,
     dragHandle: (@Composable () -> Unit)? = null,
@@ -222,7 +137,7 @@ internal fun AndroidDrawerFeedSourceByCategoryItem(
                     .semantics { role = Role.Tab }
                     .heightIn(min = drawerItemVisualStyle.itemMinHeight),
             ) {
-                val contentModifier = if (category != null) {
+                val contentModifier = if (category != null || unreadCount > 0) {
                     Modifier.singleAndLongClickModifier(
                         onClick = onClick,
                         onLongClick = { showMenu = true },
@@ -293,8 +208,8 @@ internal fun AndroidDrawerFeedSourceByCategoryItem(
             )
         }
 
+        val strings = LocalFeedFlowStrings.current
         if (category != null) {
-            val strings = LocalFeedFlowStrings.current
             DropdownMenu(
                 expanded = showMenu,
                 onDismissRequest = { showMenu = false },
@@ -349,16 +264,6 @@ internal fun AndroidDrawerFeedSourceByCategoryItem(
                 )
             }
 
-            if (showMarkAllReadDialog) {
-                ConfirmationDialog(
-                    title = strings.markAllReadConfirmationTitle(FeedFilter.Category(category)),
-                    message = strings.markAllReadConfirmationMessage,
-                    onConfirm = { onMarkAllReadForCategoryClick(category) },
-                    onDismiss = { showMarkAllReadDialog = false },
-                    confirmButtonText = strings.menuMarkAsRead,
-                )
-            }
-
             if (showDeleteDialog) {
                 DeleteCategoryDialog(
                     categoryName = category.title,
@@ -389,6 +294,71 @@ internal fun AndroidDrawerFeedSourceByCategoryItem(
                 validateCategoryName = validateCategoryName,
                 onEditCategory = onEditCategoryClick,
             )
+        } else {
+            UncategorizedDropdownMenu(
+                showMenu = showMenu,
+                onDismiss = { showMenu = false },
+                onMarkAllReadClick = {
+                    showMenu = false
+                    showMarkAllReadDialog = true
+                },
+            )
+        }
+
+        if (showMarkAllReadDialog) {
+            CategoryMarkAllReadDialog(
+                category = category,
+                onDismiss = { showMarkAllReadDialog = false },
+                onMarkAllReadForCategoryClick = onMarkAllReadForCategoryClick,
+                onMarkAllReadForUncategorizedClick = onMarkAllReadForUncategorizedClick,
+            )
         }
     }
+}
+
+@Composable
+private fun UncategorizedDropdownMenu(
+    showMenu: Boolean,
+    onDismiss: () -> Unit,
+    onMarkAllReadClick: () -> Unit,
+) {
+    DropdownMenu(
+        expanded = showMenu,
+        onDismissRequest = onDismiss,
+        shape = MaterialTheme.shapes.large,
+        properties = PopupProperties(
+            focusable = true,
+            dismissOnBackPress = true,
+            dismissOnClickOutside = true,
+        ),
+    ) {
+        DropdownMenuItem(
+            text = { Text(LocalFeedFlowStrings.current.markAllReadButton) },
+            onClick = onMarkAllReadClick,
+        )
+    }
+}
+
+@Composable
+private fun CategoryMarkAllReadDialog(
+    category: FeedSourceCategory?,
+    onDismiss: () -> Unit,
+    onMarkAllReadForCategoryClick: (FeedSourceCategory) -> Unit,
+    onMarkAllReadForUncategorizedClick: () -> Unit,
+) {
+    val strings = LocalFeedFlowStrings.current
+    val feedFilter = category?.let { FeedFilter.Category(it) } ?: FeedFilter.Uncategorized
+    ConfirmationDialog(
+        title = strings.markAllReadConfirmationTitle(feedFilter),
+        message = strings.markAllReadConfirmationMessage,
+        onConfirm = {
+            if (category != null) {
+                onMarkAllReadForCategoryClick(category)
+            } else {
+                onMarkAllReadForUncategorizedClick()
+            }
+        },
+        onDismiss = onDismiss,
+        confirmButtonText = strings.menuMarkAsRead,
+    )
 }

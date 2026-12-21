@@ -147,6 +147,15 @@ extension SidebarDrawer {
                         .padding(.vertical, -Spacing.regular)
                     }
                     .buttonStyle(.plain)
+                    .contextMenu {
+                        if unreadCount > 0 {
+                            Button {
+                                requestMarkAllRead(FeedFilter.Uncategorized())
+                            } label: {
+                                Label(feedFlowStrings.markAllReadButton, systemImage: "checkmark.circle")
+                            }
+                        }
+                    }
                     .accessibilityIdentifier(DrawerAccessibilityIdentifiers.category(nil))
                     .accessibilityAddTraits(selectedSidebarItem == .category(id: categoryId) ? .isSelected : [])
 

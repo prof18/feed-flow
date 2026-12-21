@@ -112,6 +112,9 @@ struct RegularView: View {
                 onMarkAllReadForCategory: { category in
                     homeViewModel.markAllReadForCategory(category: category)
                 },
+                onMarkAllReadForUncategorized: {
+                    homeViewModel.markAllRead(feedFilter: FeedFilter.Uncategorized())
+                },
                 onToggleCategory: { categoryId in
                     homeViewModel.toggleDrawerCategory(categoryId: categoryId)
                 },

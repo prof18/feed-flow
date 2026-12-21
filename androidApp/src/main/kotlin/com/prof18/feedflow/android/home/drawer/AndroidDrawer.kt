@@ -418,6 +418,7 @@ private fun AndroidDrawerCategorySectionContent(
             onDeleteCategoryClick = feedManagementActions.onDeleteCategoryClick,
             onMarkAllReadForFeedSourceClick = feedManagementActions.onMarkAllReadForFeedSourceClick,
             onMarkAllReadForCategoryClick = feedManagementActions.onMarkAllReadForCategoryClick,
+            onMarkAllReadForUncategorizedClick = feedManagementActions.onMarkAllReadForUncategorizedClick,
             onDeleteAllFeedsInCategoryByIdClick = feedManagementActions.onDeleteAllFeedsInCategoryByIdClick,
             dragHandle = categoryDragHandle,
             showFeedSources = false,

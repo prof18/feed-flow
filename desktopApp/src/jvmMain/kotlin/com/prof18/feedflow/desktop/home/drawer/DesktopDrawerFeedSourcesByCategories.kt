@@ -219,6 +219,7 @@ internal fun DesktopDrawerFeedSourceByCategoryItem(
     onDeleteAllFeedsInCategoryClick: (List<FeedSource>) -> Unit,
     onMarkAllReadForFeedSourceClick: (FeedSource) -> Unit,
     onMarkAllReadForCategoryClick: (FeedSourceCategory) -> Unit,
+    onMarkAllReadForUncategorizedClick: () -> Unit,
     onMoveFeedSourcesToCategory: (List<FeedSource>, FeedSourceCategory?) -> Unit,
     dragState: DesktopDrawerDragState,
     modifier: Modifier = Modifier,
@@ -237,7 +238,7 @@ internal fun DesktopDrawerFeedSourceByCategoryItem(
     var showDeleteAllFeedsDialog by remember { mutableStateOf(false) }
 
     val category = feedSourceCategoryWrapper.feedSourceCategory
-    var markAllReadFilter by remember(category?.id) { mutableStateOf<FeedFilter?>(null) }
+    var showMarkAllReadDialog by remember(category?.id) { mutableStateOf(false) }
     val unreadCount = remember(drawerFeedSources) {
         drawerFeedSources.sumOf { it.unreadCount }
     }
@@ -415,6 +416,15 @@ internal fun DesktopDrawerFeedSourceByCategoryItem(
         )
     }
 
+    val markAllReadEntry = DesktopPopupMenuEntry.Action(
+        text = strings.markAllReadButton,
+        onClick = {
+            showMenu = false
+            menuPositionInWindow = null
+            showMarkAllReadDialog = true
+        },
+    )
+
     if (category != null) {
         val menuEntries = buildList {
             add(
@@ -429,16 +439,7 @@ internal fun DesktopDrawerFeedSourceByCategoryItem(
             )
 
             if (unreadCount > 0) {
-                add(
-                    DesktopPopupMenuEntry.Action(
-                        text = strings.markAllReadButton,
-                        onClick = {
-                            showMenu = false
-                            menuPositionInWindow = null
-                            markAllReadFilter = FeedFilter.Category(category)
-                        },
-                    ),
-                )
+                add(markAllReadEntry)
             }
 
             add(DesktopPopupMenuEntry.Divider)
@@ -465,12 +466,6 @@ internal fun DesktopDrawerFeedSourceByCategoryItem(
             },
         )
 
-        MarkAllReadDialog(
-            feedFilter = markAllReadFilter,
-            onDismiss = { markAllReadFilter = null },
-            onConfirm = { onMarkAllReadForCategoryClick(category) },
-        )
-
         DrawerDeleteCategoryDialog(
             showDialog = showDeleteDialog,
             categoryId = CategoryId(category.id),
@@ -491,9 +486,13 @@ internal fun DesktopDrawerFeedSourceByCategoryItem(
             onEditCategory = onEditCategoryClick,
         )
     } else {
-        val menuEntries = remember(deleteAllFeedsEntry) {
-            persistentListOf(deleteAllFeedsEntry)
-        }
+        val menuEntries = buildList {
+            if (unreadCount > 0) {
+                add(markAllReadEntry)
+                add(DesktopPopupMenuEntry.Divider)
+            }
+            add(deleteAllFeedsEntry)
+        }.toImmutableList()
 
         DesktopPopupMenu(
             showMenu = showMenu,
@@ -506,6 +505,14 @@ internal fun DesktopDrawerFeedSourceByCategoryItem(
         )
     }
 
+    CategoryMarkAllReadDialog(
+        showDialog = showMarkAllReadDialog,
+        category = category,
+        onDismiss = { showMarkAllReadDialog = false },
+        onMarkAllReadForCategoryClick = onMarkAllReadForCategoryClick,
+        onMarkAllReadForUncategorizedClick = onMarkAllReadForUncategorizedClick,
+    )
+
     DrawerDeleteAllFeedsDialog(
         showDialog = showDeleteAllFeedsDialog,
         categoryName = category?.title ?: LocalFeedFlowStrings.current.noCategory,
@@ -513,6 +520,28 @@ internal fun DesktopDrawerFeedSourceByCategoryItem(
         onDeleteAllFeeds = {
             onDeleteAllFeedsInCategoryClick(drawerFeedSources.map { it.feedSource })
             showDeleteAllFeedsDialog = false
+        },
+    )
+}
+
+@Composable
+private fun CategoryMarkAllReadDialog(
+    showDialog: Boolean,
+    category: FeedSourceCategory?,
+    onDismiss: () -> Unit,
+    onMarkAllReadForCategoryClick: (FeedSourceCategory) -> Unit,
+    onMarkAllReadForUncategorizedClick: () -> Unit,
+) {
+    val feedFilter = category?.let { FeedFilter.Category(it) } ?: FeedFilter.Uncategorized
+    MarkAllReadDialog(
+        feedFilter = feedFilter.takeIf { showDialog },
+        onDismiss = onDismiss,
+        onConfirm = {
+            if (category != null) {
+                onMarkAllReadForCategoryClick(category)
+            } else {
+                onMarkAllReadForUncategorizedClick()
+            }
         },
     )
 }

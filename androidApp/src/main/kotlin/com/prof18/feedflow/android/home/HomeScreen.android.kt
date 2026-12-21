@@ -270,6 +270,7 @@ internal fun HomeScreen(
             onMarkAllReadForCategoryClick = { category ->
                 homeViewModel.markAllReadForCategory(category)
             },
+            onMarkAllReadForUncategorizedClick = { homeViewModel.markAllRead(FeedFilter.Uncategorized) },
             onToggleCategory = homeViewModel::toggleDrawerCategory,
         )
     }

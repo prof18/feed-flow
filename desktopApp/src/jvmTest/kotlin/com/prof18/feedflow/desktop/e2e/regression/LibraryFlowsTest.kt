@@ -439,6 +439,13 @@ class LibraryFlowsTest {
         flow.confirmDialog()
         flow.clickSidebar(TECHNOLOGY)
         flow.awaitText(flow.strings.emptyFeedMessage)
+
+        flow.openSidebarMenu(UNCATEGORIZED)
+        flow.awaitText(ARTICLE_WITHOUT_IMAGE)
+        flow.clickMenuItem(flow.strings.markAllReadButton)
+        flow.awaitWindow("Mark all articles in Uncategorized as read?")
+        flow.confirmDialog()
+        flow.awaitText(flow.strings.emptyFeedMessage)
     }
 
     // category menu Delete all feeds: desktop home/drawer/DesktopDrawerFeedSourcesByCategories.kt
@@ -712,6 +719,7 @@ class LibraryFlowsTest {
         const val ESCAPE = java.awt.event.KeyEvent.VK_ESCAPE
         const val MAIN_SURFACE_TAG = "desktop_main_window_surface"
         const val TECHNOLOGY = "Technology"
+        const val UNCATEGORIZED = "Uncategorized"
         const val NEWS = "News"
         const val ANDROID_CENTRAL = "Android Central RSS Feed"
         const val ANDROID_POLICE = "Android Police"
@@ -728,6 +736,7 @@ class LibraryFlowsTest {
         const val CREATED_CATEGORY = "E2E Created Category"
         const val RENAMED_CATEGORY = "E2E Renamed Category"
         const val URLLESS_ARTICLE = "E2E Feed Content Article Without Link"
+        const val ARTICLE_WITHOUT_IMAGE = "E2E Article Without Image: DeepSeek pricing"
         val LIBRARY_TABS = setOf("Timeline", "Read", "Bookmarks")
     }
 }

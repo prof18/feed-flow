@@ -58,6 +58,7 @@ data class FeedManagementActions(
     val onDeleteAllFeedsInCategoryByIdClick: (CategoryId) -> Unit = { _ -> },
     val onMarkAllReadForFeedSourceClick: (FeedSource) -> Unit = { _ -> },
     val onMarkAllReadForCategoryClick: (FeedSourceCategory) -> Unit = { _ -> },
+    val onMarkAllReadForUncategorizedClick: () -> Unit = {},
     val onFeedSuggestionsClick: () -> Unit = {},
     val onImportFeedsClick: () -> Unit = {},
 )

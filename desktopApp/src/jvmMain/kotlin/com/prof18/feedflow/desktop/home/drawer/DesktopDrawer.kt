@@ -406,6 +406,7 @@ fun DesktopDrawer(
                         onDeleteAllFeedsInCategoryClick = feedManagementActions.onDeleteAllFeedsInCategoryClick,
                         onMarkAllReadForFeedSourceClick = feedManagementActions.onMarkAllReadForFeedSourceClick,
                         onMarkAllReadForCategoryClick = feedManagementActions.onMarkAllReadForCategoryClick,
+                        onMarkAllReadForUncategorizedClick = feedManagementActions.onMarkAllReadForUncategorizedClick,
                         onMoveFeedSourcesToCategory = onMoveFeedSourcesToCategory,
                         dragState = dragState,
                         showFeedSources = false,

@@ -1,8 +1,11 @@
 package com.prof18.feedflow.shared.domain.feed
 
 import com.prof18.feedflow.core.model.ArticleOpenMode
+import com.prof18.feedflow.core.model.FeedFilter
 import com.prof18.feedflow.core.model.FeedItemId
+import com.prof18.feedflow.core.model.FeedOrder
 import com.prof18.feedflow.core.model.FeedSource
+import com.prof18.feedflow.core.model.FeedSourceCategory
 import com.prof18.feedflow.core.model.SyncedFeedItem
 import com.prof18.feedflow.database.CloudArticleFlag
 import com.prof18.feedflow.database.DatabaseHelper
@@ -14,6 +17,7 @@ import com.prof18.feedflow.shared.test.KoinTestBase
 import com.prof18.feedflow.shared.test.TestDispatcherProvider.testDispatcher
 import com.prof18.feedflow.shared.test.buildFeedItem
 import com.prof18.feedflow.shared.test.insertFeedSourceWithCategory
+import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 import org.koin.test.inject
 import kotlin.test.Test
@@ -67,6 +71,40 @@ class FeedActionsRepositoryDropboxTest : KoinTestBase() {
         assertTrue(settingsRepository.getIsSyncUploadRequired())
     }
 
+    @Test
+    fun `marking Uncategorized as read leaves categorized articles unread`() = runTest(testDispatcher) {
+        enableDropboxSync()
+        val tech = FeedSourceCategory(id = "tech", title = "Tech")
+        val uncategorizedSource = createFeedSource()
+        val techSource = createFeedSource(id = "source-2", category = tech)
+        databaseHelper.insertCategories(listOf(tech))
+        databaseHelper.insertFeedSourceWithCategory(uncategorizedSource)
+        databaseHelper.insertFeedSourceWithCategory(techSource)
+        databaseHelper.insertFeedItems(
+            listOf(
+                buildFeedItem("item-1", "Loose article", 10000L, uncategorizedSource),
+                buildFeedItem("item-2", "Tech article", 9000L, techSource),
+            ),
+            lastSyncTimestamp = 0,
+        )
+
+        feedActionsRepository.markAllFeedAsRead(FeedFilter.Uncategorized)
+        advanceUntilIdle()
+
+        val readStatus = databaseHelper.getFeedItems(
+            feedFilter = FeedFilter.Timeline,
+            pageSize = 10,
+            showReadItems = true,
+            sortOrder = FeedOrder.NEWEST_FIRST,
+        ).associate { it.url_hash to it.is_read }
+        assertEquals(mapOf("item-1" to true, "item-2" to false), readStatus)
+
+        val session = requireNotNull(pendingCloudChanges.sessionForEdit())
+        val pending = databaseHelper.getCloudPendingArticleFlags(session).single()
+        assertEquals(CloudArticleFlag.READ, pending.field)
+        assertTrue(pending.value)
+    }
+
     private suspend fun assertPendingFalseField(field: CloudArticleFlag) {
         val session = requireNotNull(pendingCloudChanges.sessionForEdit())
         val pending = databaseHelper.getCloudPendingArticleFlags(session).single()
@@ -86,14 +124,17 @@ class FeedActionsRepositoryDropboxTest : KoinTestBase() {
         return FeedItemId(feedItem.id)
     }
 
-    private fun createFeedSource(): FeedSource = FeedSource(
-        id = "source-1",
-        url = "https://example.com/source-1/feed.xml",
+    private fun createFeedSource(
+        id: String = "source-1",
+        category: FeedSourceCategory? = null,
+    ): FeedSource = FeedSource(
+        id = id,
+        url = "https://example.com/$id/feed.xml",
         title = "Test Feed",
-        category = null,
+        category = category,
         lastSyncTimestamp = null,
         logoUrl = null,
-        websiteUrl = "https://example.com/source-1",
+        websiteUrl = "https://example.com/$id",
         fetchFailed = false,
         articleOpenMode = ArticleOpenMode.DEFAULT,
         isHiddenFromTimeline = false,

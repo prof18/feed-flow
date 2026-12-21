@@ -225,6 +225,35 @@ class FeedActionsRepositoryFeedbinTest : KoinTestBase() {
     }
 
     @Test
+    fun `marking Uncategorized as read leaves categorized articles unread`() = runTest(testDispatcher) {
+        setupFeedbinAccount()
+        val tech = FeedSourceCategory(id = "tech", title = "Tech")
+        val uncategorizedSource = createFeedSource("source-1", "Loose Feed")
+        val techSource = createFeedSource("source-2", "Tech Feed", tech)
+        databaseHelper.insertCategories(listOf(tech))
+        databaseHelper.insertFeedSourceWithCategory(uncategorizedSource)
+        databaseHelper.insertFeedSourceWithCategory(techSource)
+        databaseHelper.insertFeedItems(
+            listOf(
+                buildFeedItem("5031084432", "Loose article", 10000L, uncategorizedSource),
+                buildFeedItem("5050623384", "Tech article", 9000L, techSource),
+            ),
+            lastSyncTimestamp = 0,
+        )
+
+        feedActionsRepository.markAllFeedAsRead(FeedFilter.Uncategorized)
+        advanceUntilIdle()
+
+        val readStatus = databaseHelper.getFeedItems(
+            feedFilter = FeedFilter.Timeline,
+            pageSize = 10,
+            showReadItems = true,
+            sortOrder = FeedOrder.NEWEST_FIRST,
+        ).associate { it.url_hash to it.is_read }
+        assertEquals(mapOf("5031084432" to true, "5050623384" to false), readStatus)
+    }
+
+    @Test
     fun `updateBookmarkStatus should star item when isBookmarked is true`() = runTest(testDispatcher) {
         setupFeedbinAccount()
         val feedSource = createFeedSource("source-1", "Test Feed")

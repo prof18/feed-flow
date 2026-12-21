@@ -353,6 +353,7 @@ internal fun HomeScreen(
             onMarkAllReadForCategoryClick = { category ->
                 homeViewModel.markAllReadForCategory(category)
             },
+            onMarkAllReadForUncategorizedClick = { homeViewModel.markAllRead(FeedFilter.Uncategorized) },
             onFeedSuggestionsClick = onFeedSuggestionsClick,
             onImportFeedsClick = onImportFeedsClick,
         )

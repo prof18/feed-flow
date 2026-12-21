@@ -237,6 +237,34 @@ class FeedActionsRepositoryLocalAccountTest : KoinTestBase() {
     }
 
     @Test
+    fun `marking Uncategorized as read leaves categorized articles unread`() = runTest(testDispatcher) {
+        val tech = FeedSourceCategory(id = "tech", title = "Tech")
+        val uncategorizedSource = createFeedSource("source-1", "Loose Feed")
+        val techSource = createFeedSource("source-2", "Tech Feed", tech)
+        databaseHelper.insertCategories(listOf(tech))
+        databaseHelper.insertFeedSourceWithCategory(uncategorizedSource)
+        databaseHelper.insertFeedSourceWithCategory(techSource)
+        databaseHelper.insertFeedItems(
+            listOf(
+                buildFeedItem("item1", "Loose article", 10000L, uncategorizedSource),
+                buildFeedItem("item2", "Tech article", 9000L, techSource),
+            ),
+            lastSyncTimestamp = 0,
+        )
+
+        feedActionsRepository.markAllFeedAsRead(FeedFilter.Uncategorized)
+        advanceUntilIdle()
+
+        val readStatus = databaseHelper.getFeedItems(
+            feedFilter = FeedFilter.Timeline,
+            pageSize = 10,
+            showReadItems = true,
+            sortOrder = FeedOrder.NEWEST_FIRST,
+        ).associate { it.url_hash to it.is_read }
+        assertEquals(mapOf("item1" to true, "item2" to false), readStatus)
+    }
+
+    @Test
     fun `markAllAboveAsRead with NEWEST_FIRST should mark newer items as read`() = runTest(testDispatcher) {
         val feedSource = createFeedSource("source-1", "Test Feed")
         databaseHelper.insertFeedSourceWithCategory(feedSource)

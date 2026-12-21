@@ -15,4 +15,17 @@ extension View {
             }
         }
     }
+
+    /// Marks a sheet as the screen of `action`, wherever it was opened from.
+    func showsMenuScreen(_ action: MenuAction?, in appState: AppState) -> some View {
+        onAppear {
+            appState.shownMenuScreen = action
+        }
+        .onDisappear {
+            // The sheet that replaces this one appears first.
+            if appState.shownMenuScreen == action {
+                appState.shownMenuScreen = nil
+            }
+        }
+    }
 }

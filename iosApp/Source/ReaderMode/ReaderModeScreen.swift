@@ -54,6 +54,8 @@ struct ReaderModeScreen: View {
     /// through its storage, so it stays current there.
     @State private var isDarkMode = false
     @State private var verification: ReaderVerificationState?
+    @State private var readState: ArticleReadState?
+    @State private var menuOwnerId = UUID()
 
     let viewModel: ReaderModeViewModel
     let onInAppBrowserClick: ((URL) -> Void)?
@@ -134,15 +136,7 @@ struct ReaderModeScreen: View {
                     previewTitle: feedFlowStrings.readerModePreviewTitle,
                     previewBody: feedFlowStrings.readerModePreviewBody
                 ),
-                onBookmarkToggle: { newBookmarkState in
-                    if let id = feedItemId {
-                        isBookmarked = newBookmarkState
-                        viewModel.updateBookmarkStatus(
-                            feedItemId: FeedItemId(id: id),
-                            bookmarked: isBookmarked
-                        )
-                    }
-                },
+                onBookmarkToggle: setBookmarked,
                 onArchive: {
                     if let url = articleUrl {
                         let archiveUrlString = getArchiveISUrl(articleUrl: url.absoluteString)
@@ -262,6 +256,7 @@ struct ReaderModeScreen: View {
         )
         .modifier(ReaderArticleReportHost(viewModel: viewModel, state: $reportState))
         .modifier(ReaderVerificationMessage(state: verification))
+        .modifier(ArticleMenuModifier(state: articleMenuState, perform: perform))
         .onChange(of: appState.addFeedLinkRevision) {
             imageViewerUrl = nil
         }
@@ -376,6 +371,11 @@ struct ReaderModeScreen: View {
             }
         }
         .task {
+            for await state in viewModel.articleReadState {
+                self.readState = state
+            }
+        }
+        .task {
             for await canNavigate in viewModel.canNavigateToPreviousState {
                 self.canNavigatePrevious = canNavigate.boolValue
             }
@@ -384,6 +384,57 @@ struct ReaderModeScreen: View {
             for await canNavigate in viewModel.canNavigateToNextState {
                 self.canNavigateNext = canNavigate.boolValue
             }
+        }
+    }
+}
+
+private extension ReaderModeScreen {
+    var articleMenuState: ArticleMenuState {
+        let articleId = readerStatus == .fetching ? nil : feedItemId
+        return ArticleMenuState(
+            ownerId: menuOwnerId,
+            articleId: articleId,
+            isBookmarked: isBookmarked,
+            isRead: articleId != nil && readState?.articleId == articleId ? readState?.isRead : nil,
+            canGoPrevious: canNavigatePrevious,
+            canGoNext: canNavigateNext,
+            url: hasArticleUrl ? readerStatus.getUrl() : nil
+        )
+    }
+
+    func perform(_ action: MenuAction) {
+        let article = articleMenuState
+        switch action {
+        case .previousArticle:
+            viewModel.navigateToPreviousArticle()
+        case .nextArticle:
+            viewModel.navigateToNextArticle()
+        case .toggleBookmark:
+            setBookmarked(!isBookmarked)
+        case .toggleRead:
+            if let articleId = article.articleId, let isRead = article.isRead {
+                viewModel.updateReadStatus(feedItemId: FeedItemId(id: articleId), isRead: !isRead)
+            }
+        case .openInBrowser:
+            if let url = article.url {
+                openInBrowser(url: url)
+            }
+        case .copyLink:
+            if let url = article.url {
+                UIPasteboard.general.url = url
+                appState.snackbarQueue.append(
+                    SnackbarData(title: feedFlowStrings.linkCopiedSuccess, subtitle: nil, showBanner: true)
+                )
+            }
+        default:
+            break
+        }
+    }
+
+    func setBookmarked(_ bookmarked: Bool) {
+        if let id = feedItemId {
+            isBookmarked = bookmarked
+            viewModel.updateBookmarkStatus(feedItemId: FeedItemId(id: id), bookmarked: bookmarked)
         }
     }
 }

@@ -154,6 +154,7 @@ struct HomeContent: View {
         }
         .sheet(item: $sheetToShow) { item in
             sheetContent(item)
+                .showsMenuScreen(item.menuAction, in: appState)
                 .snackbarPresentationSurface()
         }
         .sheet(isPresented: $showViewOptionsSheet) {

@@ -225,6 +225,7 @@ struct RegularView: View {
                 .environment(appState)
                 .environment(browserSelector)
                 .toggleStyle(BlueToggleStyle())
+                .showsMenuScreen(.addFeed, in: appState)
                 .snackbarPresentationSurface()
         }
         .modifier(AddFeedLinkPresenter(addFeedSheet: $addFeedSheet, closeOtherSheets: closeSheetsForAddFeedLink))
@@ -235,6 +236,7 @@ struct RegularView: View {
                 .environment(appState)
                 .environment(browserSelector)
                 .preferredColorScheme(appState.colorScheme)
+                .showsMenuScreen(.settings, in: appState)
                 .snackbarPresentationSurface()
         }
         .sheet(isPresented: $showImportExportSheet) {
@@ -245,6 +247,7 @@ struct RegularView: View {
                 )
             }
                 .environment(appState)
+                .showsMenuScreen(.importExport, in: appState)
                 .snackbarPresentationSurface()
         }
         .sheet(item: $feedSourceToEdit) { item in
@@ -254,6 +257,7 @@ struct RegularView: View {
                 .environment(appState)
                 .environment(browserSelector)
                 .toggleStyle(BlueToggleStyle())
+                .showsMenuScreen(.feedSettings, in: appState)
                 .snackbarPresentationSurface()
         }
         .modifier(bulkActionDialogs)
@@ -396,17 +400,16 @@ private extension RegularView {
         )
     }
 
-    /// The sheet that `action` asks for stays open: showing it again would lose what was typed in it.
-    func closeSheets(except action: MenuAction) {
-        if action != .settings { showSidebarSettingsSheet = false }
-        if action != .importExport { showImportExportSheet = false }
-        if action != .addFeed { addFeedSheet = nil }
-        if action != .feedSettings { feedSourceToEdit = nil }
+    func closeSheets() {
+        showSidebarSettingsSheet = false
+        showImportExportSheet = false
+        addFeedSheet = nil
+        feedSourceToEdit = nil
     }
 
     func perform(_ action: MenuAction) {
         if action.opensScreen {
-            closeSheets(except: action)
+            closeSheets()
         }
 
         switch action {
@@ -418,15 +421,19 @@ private extension RegularView {
         case .deleteOldArticles:
             showDeleteOldArticlesDialog = !(currentFeedFilter is FeedFilter.Bookmarks)
         case .addFeed:
-            if addFeedSheet == nil { addFeedSheet = AddFeedSheetRequest(initialUrl: nil) }
+            addFeedSheet = AddFeedSheetRequest(initialUrl: nil)
         case .feedSettings:
-            if feedSourceToEdit == nil, let feedSource = appState.selectedFeedSource {
-                feedSourceToEdit = EditFeedSheetItem(feedSource: feedSource)
-            }
+            feedSourceToEdit = appState.selectedFeedSource.map(EditFeedSheetItem.init)
         case .settings:
             showSidebarSettingsSheet = true
+        case .search:
+            // One Search screen, whatever was open: Back always returns to the list.
+            appState.regularNavigationPath = NavigationPath([CommonViewRoute.search])
+            preferredCompactColumn = .detail
         case .importExport:
             showImportExportSheet = true
+        case .previousArticle, .nextArticle, .toggleBookmark, .toggleRead, .openInBrowser, .copyLink:
+            break // The reader handles them.
         }
     }
 }

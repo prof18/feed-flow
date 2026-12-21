@@ -98,6 +98,7 @@ struct SearchScreenContent: View {
                 .environment(appState)
                 .environment(browserSelector)
                 .toggleStyle(BlueToggleStyle())
+                .showsMenuScreen(.feedSettings, in: appState)
                 .snackbarPresentationSurface()
         }
     }

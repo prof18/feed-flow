@@ -20,4 +20,15 @@ enum HomeSheetToShow: Identifiable, Hashable {
     var id: Int {
         hashValue
     }
+
+    /// The menu command that shows the same screen.
+    var menuAction: MenuAction? {
+        switch self {
+        case .settings: .settings
+        case .addFeed: .addFeed
+        case .importExport: .importExport
+        case .editFeed: .feedSettings
+        case .noFeedSource, .feedSuggestions: nil
+        }
+    }
 }

@@ -36,13 +36,17 @@ class AppState {
     var pendingBrowserURL: URL?
     var pendingExternalURL: URL?
     private(set) var menuRequest: MenuRequest?
+    var shownMenuScreen: MenuAction?
     var selectedFeedSource: FeedSource?
+    var articleMenu: ArticleMenuState?
 
     #if DEBUG
         var e2eSeedMessage: String?
     #endif
 
     func perform(_ action: MenuAction) {
+        // Showing an open form again would lose what was typed in it.
+        guard action != shownMenuScreen else { return }
         menuRequest = MenuRequest(action: action)
     }
 

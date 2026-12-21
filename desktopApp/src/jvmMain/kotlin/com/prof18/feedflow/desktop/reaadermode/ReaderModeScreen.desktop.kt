@@ -2,6 +2,7 @@
 
 package com.prof18.feedflow.desktop.reaadermode
 
+import androidx.compose.foundation.TooltipPlacement
 import androidx.compose.foundation.background
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
@@ -62,6 +63,7 @@ import androidx.compose.ui.platform.UriHandler
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.PopupProperties
 import coil3.ImageLoader
@@ -108,9 +110,18 @@ import org.jetbrains.jewel.ui.icons.AllIconsKeys.Actions
 import org.jetbrains.jewel.ui.icons.AllIconsKeys.FileTypes
 import org.jetbrains.jewel.ui.icons.AllIconsKeys.General
 import org.jetbrains.jewel.ui.icons.AllIconsKeys.Toolwindows
+import org.jetbrains.jewel.ui.theme.tooltipStyle
 import org.koin.compose.viewmodel.koinViewModel
 
 private val readerToolbarActionSize = 32.dp
+
+// Jewel's default placement follows the pointer. In the window's bottom end corner it flips the tooltip under the
+// pointer, where it takes the clicks meant for the button.
+private val aboveButtonTooltipPlacement = TooltipPlacement.ComponentRect(
+    anchor = Alignment.TopEnd,
+    alignment = Alignment.TopStart,
+    offset = DpOffset(x = 0.dp, y = (-8).dp),
+)
 
 @Composable
 internal fun ReaderModeScreen(
@@ -318,29 +329,49 @@ internal fun ReaderModeScreen(
         )
 
         if (showArticleNavigation) {
-            val strings = LocalFeedFlowStrings.current
-
-            Box(
+            ReaderArticleNavigation(
+                canNavigatePrevious = canNavigatePrevious,
+                canNavigateNext = canNavigateNext,
+                onPrevious = { readerModeViewModel.navigateToPreviousArticle() },
+                onNext = { readerModeViewModel.navigateToNextArticle() },
                 modifier = Modifier
                     .align(Alignment.BottomEnd)
                     .padding(end = DesktopDesignTokens.spaceSection, bottom = DesktopDesignTokens.spaceSection),
-            ) {
-                Row(
-                    modifier = Modifier
-                        .floatingSurface()
-                        .padding(4.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(DesktopDesignTokens.spaceMedium),
-                ) {
-                    ReaderToolbarAction(Actions.Back, strings.previousArticle, canNavigatePrevious) {
-                        readerModeViewModel.navigateToPreviousArticle()
-                    }
-                    ReaderToolbarAction(Actions.Forward, strings.nextArticle, canNavigateNext) {
-                        readerModeViewModel.navigateToNextArticle()
-                    }
-                }
-            }
+            )
         }
+    }
+}
+
+@Composable
+internal fun ReaderArticleNavigation(
+    canNavigatePrevious: Boolean,
+    canNavigateNext: Boolean,
+    onPrevious: () -> Unit,
+    onNext: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val strings = LocalFeedFlowStrings.current
+    Row(
+        modifier = modifier
+            .floatingSurface()
+            .padding(4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(DesktopDesignTokens.spaceMedium),
+    ) {
+        ReaderToolbarAction(
+            iconKey = Actions.Back,
+            description = strings.previousArticle,
+            enabled = canNavigatePrevious,
+            tooltipPlacement = aboveButtonTooltipPlacement,
+            onClick = onPrevious,
+        )
+        ReaderToolbarAction(
+            iconKey = Actions.Forward,
+            description = strings.nextArticle,
+            enabled = canNavigateNext,
+            tooltipPlacement = aboveButtonTooltipPlacement,
+            onClick = onNext,
+        )
     }
 }
 
@@ -736,9 +767,13 @@ private fun ReaderToolbarAction(
     description: String,
     enabled: Boolean = true,
     shortcutHint: String? = null,
+    tooltipPlacement: TooltipPlacement = JewelTheme.tooltipStyle.metrics.placement,
     onClick: () -> Unit,
 ) {
-    Tooltip(tooltip = { Text(shortcutHint?.let { "$description  $it" } ?: description) }) {
+    Tooltip(
+        tooltip = { Text(shortcutHint?.let { "$description  $it" } ?: description) },
+        tooltipPlacement = tooltipPlacement,
+    ) {
         IconButton(onClick = onClick, enabled = enabled, modifier = Modifier.size(readerToolbarActionSize)) {
             val vector = when (iconKey) {
                 Actions.Back -> Icons.AutoMirrored.Outlined.ArrowBack

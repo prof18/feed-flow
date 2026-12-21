@@ -15,7 +15,8 @@ import kotlinx.collections.immutable.ImmutableList
 data class HomeDisplayState(
     val feedItems: ImmutableList<FeedItem>,
     val navDrawerState: NavDrawerState,
-    val unReadCount: Long,
+    /** Null until the first count has loaded. */
+    val unReadCount: Long?,
     val isUnreadCountHidden: Boolean,
     val feedUpdateStatus: FeedUpdateStatus,
     val feedFontSizes: FeedFontSizes,

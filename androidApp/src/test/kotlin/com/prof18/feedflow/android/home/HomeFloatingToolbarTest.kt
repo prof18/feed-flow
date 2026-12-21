@@ -4,8 +4,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertContentDescriptionEquals
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
 import com.prof18.feedflow.android.home.drawer.DrawerE2eIds
 import com.prof18.feedflow.android.ui.theme.FeedFlowTheme
 import com.prof18.feedflow.android.ui.utils.ProvideFeedFlowStrings
@@ -35,14 +37,34 @@ class HomeFloatingToolbarTest {
 
     private var isDrawerOpen by mutableStateOf(true)
     private var isDrawerDocked by mutableStateOf(true)
+    private var unReadCount by mutableStateOf<Long?>(null)
 
     @Test
     fun `the sidebar button follows the docked sidebar and opens the modal drawer`() {
+        setToolbar()
+
+        assertLabel("Hide sidebar")
+        isDrawerOpen = false
+        assertLabel("Show sidebar")
+        isDrawerDocked = false
+        assertLabel("Open navigation menu")
+    }
+
+    @Test
+    fun `the unread count stays out of the title until it has loaded`() {
+        setToolbar()
+
+        compose.onNodeWithText("0").assertDoesNotExist()
+        unReadCount = 0
+        compose.onNodeWithText("0").assertIsDisplayed()
+    }
+
+    private fun setToolbar() {
         compose.setContent {
             FeedFlowTheme {
                 ProvideFeedFlowStrings(rememberFeedFlowStrings()) {
                     HomeFloatingToolbar(
-                        displayState = displayState,
+                        displayState = displayState.copy(unReadCount = unReadCount),
                         showDrawerMenu = true,
                         isDrawerOpen = isDrawerOpen,
                         isDrawerDocked = isDrawerDocked,
@@ -60,12 +82,6 @@ class HomeFloatingToolbarTest {
                 }
             }
         }
-
-        assertLabel("Hide sidebar")
-        isDrawerOpen = false
-        assertLabel("Show sidebar")
-        isDrawerDocked = false
-        assertLabel("Open navigation menu")
     }
 
     private fun assertLabel(label: String) {

@@ -11,20 +11,11 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.imePadding
-import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.navigationBarsPadding
-import androidx.compose.foundation.layout.union
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
@@ -36,7 +27,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -229,40 +219,27 @@ class MainActivity : BaseThemeActivity() {
             modifier = Modifier.fillMaxSize(),
             color = MaterialTheme.colorScheme.background,
         ) {
-            Column(modifier = Modifier.fillMaxSize()) {
-                Box(
-                    modifier = Modifier.weight(1f).then(
-                        if (showNowPlaying) {
-                            Modifier.consumeWindowInsets(WindowInsets.navigationBars.union(WindowInsets.ime))
-                        } else {
-                            Modifier
-                        },
-                    ),
-                ) {
-                    FeedFlowNavigation(backStack, readerModeViewModel, onOpenAudioEpisode)
-                }
-                if (showNowPlaying) {
-                    NowPlayingIndicator(
-                        state = audioState,
-                        onOpenEpisode = onOpenAudioEpisode,
-                        onToggle = audioPlayer::togglePlayback,
-                        onClose = audioPlayer::close,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .background(MaterialTheme.colorScheme.surfaceContainerHigh)
-                            .navigationBarsPadding()
-                            .imePadding(),
-                    )
-                }
-            }
-
-            Column(
-                modifier = Modifier
-                    .fillMaxSize(),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.Bottom,
+            MainContentLayout(
+                snackbarHostState = snackbarHostState,
+                nowPlaying = if (showNowPlaying) {
+                    {
+                        NowPlayingIndicator(
+                            state = audioState,
+                            onOpenEpisode = onOpenAudioEpisode,
+                            onToggle = audioPlayer::togglePlayback,
+                            onClose = audioPlayer::close,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .background(MaterialTheme.colorScheme.surfaceContainerHigh)
+                                .navigationBarsPadding()
+                                .imePadding(),
+                        )
+                    }
+                } else {
+                    null
+                },
             ) {
-                SnackbarHost(snackbarHostState)
+                FeedFlowNavigation(backStack, readerModeViewModel, onOpenAudioEpisode)
             }
         }
         FeedVerificationScreen()

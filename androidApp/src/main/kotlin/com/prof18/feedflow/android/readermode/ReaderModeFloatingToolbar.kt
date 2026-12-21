@@ -55,7 +55,6 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -324,9 +323,7 @@ fun ReaderModeFloatingToolbar(
                     },
                 ) {
                     IconButton(
-                        modifier = Modifier
-                            .focusProperties { canFocus = expanded }
-                            .testTag(ReaderModeE2eIds.PREVIOUS_BUTTON),
+                        modifier = Modifier.testTag(ReaderModeE2eIds.PREVIOUS_BUTTON),
                         enabled = canNavigatePrevious,
                         onClick = onNavigateToPrevious,
                     ) {
@@ -349,9 +346,7 @@ fun ReaderModeFloatingToolbar(
                     },
                 ) {
                     IconButton(
-                        modifier = Modifier
-                            .focusProperties { canFocus = expanded }
-                            .testTag(ReaderModeE2eIds.NEXT_BUTTON),
+                        modifier = Modifier.testTag(ReaderModeE2eIds.NEXT_BUTTON),
                         enabled = canNavigateNext,
                         onClick = onNavigateToNext,
                     ) {

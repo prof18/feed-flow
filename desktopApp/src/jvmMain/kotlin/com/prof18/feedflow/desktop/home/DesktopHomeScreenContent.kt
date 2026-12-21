@@ -136,7 +136,7 @@ internal fun DesktopHomeScreenContent(
     Column(modifier = modifier.background(JewelTheme.globalColors.panelBackground)) {
         DesktopHomeToolbar(
             currentFeedFilter = displayState.currentFeedFilter,
-            unReadCount = displayState.unReadCount,
+            unReadCount = displayState.unReadCount ?: 0,
             isUnreadCountHidden = displayState.isUnreadCountHidden,
             showDrawerMenu = showDrawerMenu,
             isDrawerOpen = isDrawerOpen,

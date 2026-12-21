@@ -140,8 +140,9 @@ fun HomeFloatingToolbar(
                     )
 
                     if (showCount) {
+                        // Empty until loaded: the line keeps its height, so the title doesn't jump.
                         Text(
-                            text = displayState.unReadCount.toString(),
+                            text = displayState.unReadCount?.toString().orEmpty(),
                             style = MaterialTheme.typography.labelMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             maxLines = 1,

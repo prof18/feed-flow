@@ -21,6 +21,10 @@ appId: com.prof18.feedflow.debug
     id: settings_sync
 - tapOn:
     id: settings_accounts
+- assertVisible: "Backup services"
+- assertVisible: "Reader services"
+- assertVisible:
+    id: accounts_single_provider_explanation
 - assertVisible:
     id: accounts_provider_fresh_rss
     enabled: true
@@ -38,6 +42,8 @@ appId: com.prof18.feedflow.debug
 - assertVisible: "FreshRSS"
 - assertVisible:
     id: account_connected_message
+- assertVisible: "Signed in as e2e-user"
+- assertVisible: "Server: e2e.feedflow.local"
 - assertVisible:
     id: account_last_sync_label
 - tapOn:
@@ -60,8 +66,10 @@ appId: com.prof18.feedflow.debug
     id: account_disconnect_confirm_button
 - assertVisible:
     id: account_connect_button
-    enabled: false
+    enabled: true
 - back
+- assertNotVisible:
+    id: accounts_single_provider_explanation
 - assertVisible:
     id: accounts_provider_miniflux
     enabled: true

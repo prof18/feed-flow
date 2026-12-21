@@ -22,8 +22,6 @@ appId: com.prof18.feedflow.dev
     id: settings_sync
 - tapOn:
     id: settings_accounts
-- tapOn:
-    id: accounts_add_account
 - assertVisible:
     id: accounts_provider_fresh_rss
 - assertVisible:
@@ -73,8 +71,6 @@ appId: com.prof18.feedflow.dev
     id: settings_sync
 - tapOn:
     id: settings_accounts
-- tapOn:
-    id: accounts_add_account
 - tapOn:
     id: accounts_provider_fresh_rss
 - assertVisible: "This account uses the feeds stored on its server."

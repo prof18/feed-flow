@@ -25,7 +25,7 @@ appId: com.prof18.feedflow.dev
 - assertVisible:
     id: accounts_provider_dropbox
 - assertVisible:
-    id: accounts_add_account
+    id: accounts_provider_fresh_rss
     enabled: false
 - tapOn:
     id: accounts_provider_dropbox
@@ -61,7 +61,7 @@ appId: com.prof18.feedflow.dev
 - assertVisible:
     id: accounts_provider_icloud
 - assertVisible:
-    id: accounts_add_account
+    id: accounts_provider_fresh_rss
     enabled: false
 - tapOn:
     id: accounts_provider_icloud

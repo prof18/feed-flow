@@ -26,6 +26,8 @@ appId: com.prof18.feedflow.debug
     id: accounts_provider_dropbox
 - assertNotVisible:
     id: accounts_provider_google_drive
+- assertNotVisible: "Backup services"
+- assertVisible: "Reader services"
 - assertVisible:
     id: accounts_provider_miniflux
     enabled: true

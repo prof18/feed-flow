@@ -69,4 +69,4 @@ appId: com.prof18.feedflow.dev
     timeout: 10000
 - tapOn: "Accounts"
 - assertVisible:
-    id: accounts_add_account
+    id: accounts_provider_fresh_rss

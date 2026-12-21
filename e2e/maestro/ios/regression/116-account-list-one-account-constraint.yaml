@@ -24,14 +24,22 @@ appId: com.prof18.feedflow.dev
     id: settings_accounts
 - assertVisible:
     id: accounts_provider_fresh_rss
+- assertVisible: "(?i)Backup services"
+- assertVisible: "(?i)Reader services"
 - assertVisible:
-    id: accounts_add_account
+    id: accounts_provider_miniflux
     enabled: false
+- assertVisible:
+    id: accounts_provider_dropbox
+    enabled: false
+- assertVisible: "FeedFlow supports one sync account at a time.*"
 - tapOn:
     id: accounts_provider_fresh_rss
 - assertVisible: "FreshRSS"
 - assertVisible:
     id: account_connected_message
+- assertVisible: "Signed in as e2e-user"
+- assertVisible: "Server: e2e.feedflow.local"
 - assertVisible:
     id: account_last_sync_label
 - tapOn:
@@ -54,21 +62,22 @@ appId: com.prof18.feedflow.dev
     id: account_disconnect_confirm_button
 - assertVisible:
     id: account_connect_button
-    enabled: false
+    enabled: true
 - tapOn:
     point: 9%,12%
 - extendedWaitUntil:
     visible:
-      id: accounts_add_account
+      id: accounts_provider_miniflux
+      enabled: true
     timeout: 5000
+- assertVisible: "Connect an account to keep feeds.*"
+- assertNotVisible: "FeedFlow supports one sync account at a time.*"
 - assertVisible:
-    id: accounts_add_account
+    id: accounts_provider_dropbox
     enabled: true
-- tapOn:
-    id: accounts_add_account
-- assertVisible:
-    id: accounts_provider_miniflux
 - assertVisible:
     id: accounts_provider_bazqux
+    enabled: true
 - assertVisible:
     id: accounts_provider_feedbin
+    enabled: true

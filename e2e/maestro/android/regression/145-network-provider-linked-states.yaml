@@ -38,6 +38,7 @@ appId: com.prof18.feedflow.debug
     id: accounts_provider_miniflux
 - assertVisible: "Miniflux"
 - assertVisible: "Your Miniflux account is successfully connected"
+- assertVisible: "Signed in as e2e-user"
 - assertVisible: "Last sync:.*"
 - assertVisible: "Disconnect"
 - launchApp
@@ -78,6 +79,7 @@ appId: com.prof18.feedflow.debug
     id: accounts_provider_bazqux
 - assertVisible: "BazQux"
 - assertVisible: "Your BazQux account is successfully connected"
+- assertVisible: "Signed in as e2e-user"
 - assertVisible: "Last sync:.*"
 - assertVisible: "Disconnect"
 - launchApp
@@ -118,5 +120,6 @@ appId: com.prof18.feedflow.debug
     id: accounts_provider_feedbin
 - assertVisible: "Feedbin"
 - assertVisible: "Your Feedbin account is successfully connected"
+- assertVisible: "Signed in as e2e-user"
 - assertVisible: "Last sync:.*"
 - assertVisible: "Disconnect"

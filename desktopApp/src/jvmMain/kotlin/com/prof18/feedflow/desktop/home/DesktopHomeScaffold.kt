@@ -149,8 +149,9 @@ internal fun DesktopHomeWorkspace(
                         feedManagementActions.onFeedFilterSelected(filter)
                         scope.launch {
                             listState.scrollToItemConditionally(0, reduceMotionEnabled = reduceMotion)
-                            drawerState.close()
                         }
+                        // On its own: a feed switch interrupts the scroll above.
+                        scope.launch { drawerState.close() }
                     },
                 )
             }

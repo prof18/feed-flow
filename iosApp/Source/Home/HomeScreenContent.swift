@@ -30,8 +30,10 @@ struct HomeContent: View {
 
     let loadingState: FeedUpdateStatus?
     let feedState: [FeedItem]
+    let isSwitchingFeed: Bool
+    let switchId: Int32
     let showLoading: Bool
-    /// Nil until the first count has loaded.
+    /// Nil until the count of the selected feed has loaded.
     let unreadCount: Int?
     let isUnreadCountHidden: Bool
     @Binding var sheetToShow: HomeSheetToShow?
@@ -51,6 +53,7 @@ struct HomeContent: View {
 
     @State private var windowWidth: CGFloat = .infinity
     @State private var keepsLoadingHeaderSpace = false
+    @State private var switchLoadingPhase: DelayedLoadingPhase = .ready
     @State private var showMarkAllReadDialog = false
     @State private var showClearOldArticlesDialog = false
     @State private var showViewOptionsSheet = false
@@ -114,6 +117,10 @@ struct HomeContent: View {
     var body: some View {
         ScrollViewReader { proxy in
             feedListView(proxy: proxy)
+        }
+        .delayedLoadingPhase(isLoading: isSwitchingFeed, phase: $switchLoadingPhase)
+        .onChange(of: switchId) {
+            indexHolder.clear()
         }
         // Removing the loading header while scrolled away would shift the whole list,
         // so keep its space until the user is back at the top.
@@ -215,6 +222,9 @@ private extension HomeContent {
         FeedListView(
             loadingState: loadingState,
             feedState: feedState,
+            isSwitchingFeed: isSwitchingFeed,
+            switchId: switchId,
+            showsSwitchSpinner: switchLoadingPhase == .spinner,
             showLoading: showLoading,
             keepsLoadingHeaderSpace: keepsLoadingHeaderSpace,
             currentFeedFilter: currentFeedFilter,

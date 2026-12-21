@@ -17,9 +17,11 @@ import com.prof18.feedflow.shared.data.SettingsRepository
 import com.prof18.feedflow.shared.domain.mappers.toFeedItem
 import com.prof18.feedflow.shared.presentation.model.DatabaseError
 import com.prof18.feedflow.shared.presentation.model.ErrorState
+import com.prof18.feedflow.shared.presentation.model.FeedListState
+import com.prof18.feedflow.shared.presentation.model.UnreadCount
 import com.prof18.feedflow.shared.utils.executeWithRetry
+import com.prof18.feedflow.shared.utils.mapState
 import kotlinx.collections.immutable.ImmutableList
-import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
@@ -28,9 +30,13 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.distinctUntilChangedBy
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.getAndUpdate
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import com.prof18.feedflow.core.model.DatabaseError as DatabaseErrorCode
 
 internal class FeedStateRepository(
@@ -49,8 +55,10 @@ internal class FeedStateRepository(
     )
     val updateState = updateMutableState.asStateFlow()
 
-    private val mutableFeedState: MutableStateFlow<ImmutableList<FeedItem>> = MutableStateFlow(persistentListOf())
-    val feedState = mutableFeedState.asStateFlow()
+    private val feedListMutableState = MutableStateFlow(FeedListState())
+    val feedListState: StateFlow<FeedListState> = feedListMutableState.asStateFlow()
+    val feedState: StateFlow<ImmutableList<FeedItem>> = feedListState.mapState { it.items }
+    val currentFeedFilter: StateFlow<FeedFilter> = feedListState.mapState { it.feedFilter }
 
     private val mutableFeedListVersion: MutableStateFlow<Long> = MutableStateFlow(0L)
     val feedListVersion = mutableFeedListVersion.asStateFlow()
@@ -65,27 +73,30 @@ internal class FeedStateRepository(
     // and without this baseline every existing article past the loaded pages would count as new.
     private val newestPageIdsAtReload = MutableStateFlow<Set<String>>(emptySet())
 
-    private val currentFeedFilterMutableState: MutableStateFlow<FeedFilter> = MutableStateFlow(FeedFilter.Timeline)
-    val currentFeedFilter: StateFlow<FeedFilter> = currentFeedFilterMutableState.asStateFlow()
-
+    // Fetchers publish from background threads while feeds are selected on the main one. Holding this makes
+    // "is this result still for the selected feed" and the write that follows one step. Never query under it.
+    private val publishMutex = Mutex()
     private var lastFetchedPubDate: Long? = null
     private var lastFetchedUrlHash: String? = null
     private var hasMorePages: Boolean = true
     private var isLoadingMore: Boolean = false
+    private var latestSelection: Int = 0
 
     suspend fun getFeeds() {
         reloadFeeds()
     }
 
     suspend fun reloadFeeds(keepListIfAwayFromTop: Boolean = false): Boolean {
-        pendingNewArticlesMutableState.update { 0 }
+        val listAtStart = publishMutex.withLock {
+            pendingNewArticlesMutableState.update { 0 }
+            feedListState.value
+        }
         return try {
             val feedOrder = feedAppearanceSettingsRepository.getFeedOrder()
-            val feedFilter = currentFeedFilterMutableState.value
 
             val feeds = executeWithRetry {
                 databaseHelper.getFeedItems(
-                    feedFilter = feedFilter,
+                    feedFilter = listAtStart.feedFilter,
                     pageSize = FEED_DB_PAGE_SIZE,
                     showReadItems = settingsRepository.getShowReadArticlesTimeline(),
                     sortOrder = feedOrder,
@@ -99,32 +110,41 @@ internal class FeedStateRepository(
             val newestPageIds = if (feedOrder == FeedOrder.NEWEST_FIRST) {
                 feeds.mapTo(hashSetOf()) { it.url_hash }
             } else {
-                getNewestPage(feedFilter).mapTo(hashSetOf()) { it.url_hash }
+                getNewestPage(listAtStart.feedFilter).mapTo(hashSetOf()) { it.url_hash }
             }
-            hasDeferredFeedUpdate.update { false }
-            newestPageIdsAtReload.update { newestPageIds }
-            updateCursor(feeds)
-            val settings = feedAppearanceSettingsRepository.getFeedItemMappingSettings()
+            val items = feeds.toFeedItems()
 
-            if (feeds.isNotEmpty()) {
-                updateMutableState.update { FinishedFeedUpdateStatus }
-            }
-            updateFeedState {
-                feeds.map {
-                    it.toFeedItem(
-                        dateFormatter = dateFormatter,
-                        settings = settings,
-                    )
-                }.toImmutableList()
+            publishMutex.withLock {
+                if (!listAtStart.isStillSelected()) return true
+                hasDeferredFeedUpdate.update { false }
+                pendingNewArticlesMutableState.update { 0 }
+                newestPageIdsAtReload.update { newestPageIds }
+                updateCursor(feeds)
+                if (feeds.isNotEmpty()) {
+                    updateMutableState.update { FinishedFeedUpdateStatus }
+                }
+                feedListMutableState.update { it.copy(items = items, isSwitchingFeed = false) }
+                mutableFeedListVersion.update { it + 1 }
             }
             true
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (e: Throwable) {
             logger.d(e) { "Something wrong while getting data from Database" }
+            publishMutex.withLock {
+                if (!listAtStart.isStillSelected()) return true
+                feedListMutableState.update { it.copy(isSwitchingFeed = false) }
+            }
             errorMutableState.emit(DatabaseError(DatabaseErrorCode.FeedRetrievalFailed))
             false
         }
+    }
+
+    private fun FeedListState.isStillSelected(): Boolean = switchId == feedListState.value.switchId
+
+    private fun List<SelectFeeds>.toFeedItems(): ImmutableList<FeedItem> {
+        val settings = feedAppearanceSettingsRepository.getFeedItemMappingSettings()
+        return map { it.toFeedItem(dateFormatter = dateFormatter, settings = settings) }.toImmutableList()
     }
 
     // Ends the launch loading state when no fetch runs on launch; a fetch that already moved it on is left alone.
@@ -163,16 +183,23 @@ internal class FeedStateRepository(
 
     suspend fun refreshPendingNewArticlesCount() {
         try {
-            val feedFilter = currentFeedFilterMutableState.value
-            val feedListVersion = mutableFeedListVersion.value
-            val visibleIds = feedState.value.map { it.id }.toHashSet()
-            val knownIds = newestPageIdsAtReload.value
-            val feeds = getNewestPage(feedFilter)
-            if (currentFeedFilterMutableState.value != feedFilter || mutableFeedListVersion.value != feedListVersion) {
-                return
+            val list: FeedListState
+            val listVersion: Long
+            val knownIds: Set<String>
+            publishMutex.withLock {
+                list = feedListState.value
+                // Every article would count as new against a list that is still empty.
+                if (list.isSwitchingFeed) return
+                listVersion = mutableFeedListVersion.value
+                knownIds = newestPageIdsAtReload.value
             }
-            pendingNewArticlesMutableState.update {
-                feeds.count { it.url_hash !in visibleIds && it.url_hash !in knownIds }
+            val visibleIds = list.items.map { it.id }.toHashSet()
+            val feeds = getNewestPage(list.feedFilter)
+            publishMutex.withLock {
+                if (!list.isStillSelected() || mutableFeedListVersion.value != listVersion) return
+                pendingNewArticlesMutableState.update {
+                    feeds.count { it.url_hash !in visibleIds && it.url_hash !in knownIds }
+                }
             }
         } catch (_: Throwable) {
             // The pill is best-effort and must not turn a successful refresh into an error.
@@ -189,38 +216,45 @@ internal class FeedStateRepository(
     }
 
     suspend fun loadMoreFeeds() {
-        if (!hasMorePages || isLoadingMore) {
-            return
+        val listAtStart: FeedListState
+        val cursorPubDate: Long?
+        val cursorUrlHash: String?
+        publishMutex.withLock {
+            if (!hasMorePages || isLoadingMore) return
+            isLoadingMore = true
+            listAtStart = feedListState.value
+            cursorPubDate = lastFetchedPubDate
+            cursorUrlHash = lastFetchedUrlHash
         }
-        isLoadingMore = true
         try {
             val feedOrder = feedAppearanceSettingsRepository.getFeedOrder()
             val feeds = executeWithRetry {
                 databaseHelper.getFeedItems(
-                    feedFilter = currentFeedFilterMutableState.value,
+                    feedFilter = listAtStart.feedFilter,
                     pageSize = FEED_DB_PAGE_SIZE,
                     showReadItems = settingsRepository.getShowReadArticlesTimeline(),
                     sortOrder = feedOrder,
-                    lastPubDate = lastFetchedPubDate,
-                    lastUrlHash = lastFetchedUrlHash,
+                    lastPubDate = cursorPubDate,
+                    lastUrlHash = cursorUrlHash,
                 )
             }
-            updateCursor(feeds)
-            val settings = feedAppearanceSettingsRepository.getFeedItemMappingSettings()
-            updateFeedState(incrementListVersion = false) { currentItems ->
-                val newList = feeds.map {
-                    it.toFeedItem(
-                        dateFormatter = dateFormatter,
-                        settings = settings,
-                    )
-                }.toImmutableList()
-                (currentItems + newList).toImmutableList()
+            val newItems = feeds.toFeedItems()
+            publishMutex.withLock {
+                if (!listAtStart.isStillSelected()) return
+                updateCursor(feeds)
+                updateFeedState(incrementListVersion = false) { currentItems ->
+                    (currentItems + newItems).toImmutableList()
+                }
             }
         } catch (e: Throwable) {
             logger.d(e) { "Something wrong while getting data from Database" }
-            errorMutableState.emit(DatabaseError(DatabaseErrorCode.PaginationFailed))
+            if (listAtStart.isStillSelected()) {
+                errorMutableState.emit(DatabaseError(DatabaseErrorCode.PaginationFailed))
+            }
         } finally {
-            isLoadingMore = false
+            if (listAtStart.isStillSelected()) {
+                isLoadingMore = false
+            }
         }
     }
 
@@ -234,48 +268,65 @@ internal class FeedStateRepository(
         lastFetchedUrlHash = lastRow?.url_hash
     }
 
-    suspend fun updateFeedFilter(feedFilter: FeedFilter) {
-        currentFeedFilterMutableState.update {
-            feedFilter
-        }
-        getFeeds()
+    suspend fun updateFeedFilter(feedFilter: FeedFilter, beforeLoad: suspend () -> Unit = {}) {
+        select(beforeLoad) { feedFilter }
     }
 
-    suspend fun updateFeedSourceFilter(feedSourceId: String) {
-        val feedSource = databaseHelper.getFeedSource(feedSourceId)
-        if (feedSource == null) {
+    suspend fun updateFeedSourceFilter(feedSourceId: String, beforeLoad: suspend () -> Unit = {}) {
+        select(beforeLoad) { databaseHelper.getFeedSource(feedSourceId)?.let { FeedFilter.Source(it) } }
+    }
+
+    suspend fun updateCategoryFilter(categoryId: String, beforeLoad: suspend () -> Unit = {}) {
+        select(beforeLoad) { databaseHelper.getFeedSourceCategory(categoryId)?.let { FeedFilter.Category(it) } }
+    }
+
+    // Looking up the filter and [beforeLoad] can take long enough for another feed to be selected meanwhile.
+    // The last selection wins, but [beforeLoad] always runs: it can hold the only copy of data to save.
+    private suspend fun select(beforeLoad: suspend () -> Unit, lookUpFilter: suspend () -> FeedFilter?) {
+        latestSelection++
+        val selection = latestSelection
+        val newFilter = lookUpFilter()
+        if (newFilter != null && selection == latestSelection) {
+            switchTo(newFilter)
+        }
+        beforeLoad()
+        if (selection == latestSelection) {
             getFeeds()
-            return
         }
-        val newFeedFilter = FeedFilter.Source(
-            feedSource = feedSource,
-        )
-        currentFeedFilterMutableState.update {
-            newFeedFilter
-        }
-        getFeeds()
     }
 
-    suspend fun updateCategoryFilter(categoryId: String) {
-        val category = databaseHelper.getFeedSourceCategory(categoryId)
-        if (category == null) {
-            getFeeds()
-            return
+    private suspend fun switchTo(newFilter: FeedFilter) = publishMutex.withLock {
+        if (currentFeedFilter.value.selectsSameFeedsAs(newFilter)) {
+            feedListMutableState.update { it.copy(feedFilter = newFilter) }
+            return@withLock
         }
-        val newFeedFilter = FeedFilter.Category(
-            feedCategory = category,
-        )
-        currentFeedFilterMutableState.update {
-            newFeedFilter
+        // The cleared list has no next page until the first one is loaded.
+        lastFetchedPubDate = null
+        lastFetchedUrlHash = null
+        hasMorePages = false
+        isLoadingMore = false
+        // The new list opens at the top; the old position must not hold back a sync.
+        isFeedListAwayFromTop.value = false
+        newestPageIdsAtReload.update { emptySet() }
+        pendingNewArticlesMutableState.update { 0 }
+        feedListMutableState.update {
+            FeedListState(switchId = it.switchId + 1, feedFilter = newFilter, isSwitchingFeed = true)
         }
-        getFeeds()
+        mutableFeedListVersion.update { it + 1 }
     }
 
-    fun getUnreadFeedCountFlow(): Flow<Long> =
-        currentFeedFilter.flatMapLatest { feedFilter ->
+    // Not equality: a filter carries a copy of its feed or category, which changes on every sync or rename.
+    private fun FeedFilter.selectsSameFeedsAs(other: FeedFilter): Boolean = when (this) {
+        is FeedFilter.Source -> other is FeedFilter.Source && feedSource.id == other.feedSource.id
+        is FeedFilter.Category -> other is FeedFilter.Category && feedCategory.id == other.feedCategory.id
+        FeedFilter.Timeline, FeedFilter.Read, FeedFilter.Bookmarks, FeedFilter.Uncategorized -> this == other
+    }
+
+    fun getUnreadFeedCountFlow(): Flow<UnreadCount> =
+        feedListState.distinctUntilChangedBy { it.switchId }.flatMapLatest { state ->
             databaseHelper.getUnreadFeedCountFlow(
-                feedFilter = feedFilter,
-            )
+                feedFilter = state.feedFilter,
+            ).map { UnreadCount(switchId = state.switchId, count = it) }
         }
 
     fun getUnreadTimelineCountFlow(): Flow<Long> =
@@ -284,14 +335,12 @@ internal class FeedStateRepository(
         )
 
     fun updateCurrentFilterName(newName: String) {
-        val currentFilter = currentFeedFilter.value
-        if (currentFilter is FeedFilter.Source) {
-            currentFeedFilterMutableState.update {
-                FeedFilter.Source(
-                    feedSource = currentFilter.feedSource.copy(
-                        title = newName,
-                    ),
-                )
+        feedListMutableState.update { state ->
+            val currentFilter = state.feedFilter
+            if (currentFilter is FeedFilter.Source) {
+                state.copy(feedFilter = FeedFilter.Source(currentFilter.feedSource.copy(title = newName)))
+            } else {
+                state
             }
         }
     }
@@ -447,7 +496,7 @@ internal class FeedStateRepository(
     }
 
     suspend fun getNextArticle(currentArticleId: String): FeedItem? {
-        val currentList = mutableFeedState.value
+        val currentList = feedState.value
         val currentIndex = currentList.indexOfFirst { it.id == currentArticleId }
         if (currentIndex == -1) return null
 
@@ -463,14 +512,14 @@ internal class FeedStateRepository(
     }
 
     fun getPreviousArticle(currentArticleId: String): FeedItem? {
-        val currentList = mutableFeedState.value
+        val currentList = feedState.value
         val currentIndex = currentList.indexOfFirst { it.id == currentArticleId }
         if (currentIndex == -1 || currentIndex == 0) return null
         return currentList.getOrNull(currentIndex - 1)
     }
 
     fun getArticlePosition(currentArticleId: String): ArticlePosition? {
-        val currentList = mutableFeedState.value
+        val currentList = feedState.value
         val currentIndex = currentList.indexOfFirst { it.id == currentArticleId }
         if (currentIndex == -1) return null
         return ArticlePosition(
@@ -483,9 +532,7 @@ internal class FeedStateRepository(
         incrementListVersion: Boolean = true,
         transform: (ImmutableList<FeedItem>) -> ImmutableList<FeedItem>,
     ) {
-        mutableFeedState.update { currentItems ->
-            transform(currentItems)
-        }
+        feedListMutableState.update { it.copy(items = transform(it.items)) }
         if (incrementListVersion) {
             mutableFeedListVersion.update { it + 1 }
         }

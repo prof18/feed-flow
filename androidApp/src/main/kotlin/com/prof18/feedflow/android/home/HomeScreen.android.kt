@@ -69,12 +69,12 @@ internal fun HomeScreen(
     }
 
     val loadingState by homeViewModel.loadingState.collectAsStateWithLifecycle()
-    val feedState by homeViewModel.feedState.collectAsStateWithLifecycle()
+    val feedListState by homeViewModel.feedListState.collectAsStateWithLifecycle()
+    val currentFeedFilter = feedListState.feedFilter
     val navDrawerState by homeViewModel.navDrawerState.collectAsStateWithLifecycle()
     val expandedCategoryIds by homeViewModel.expandedDrawerCategoryIds.collectAsStateWithLifecycle()
-    val currentFeedFilter by homeViewModel.currentFeedFilter.collectAsStateWithLifecycle()
     val nextFeedPreviewState: NextFeedPreviewState by homeViewModel.nextFeedPreviewState.collectAsStateWithLifecycle()
-    val unReadCount by homeViewModel.unreadCountFlow.collectAsStateWithLifecycle(initialValue = null)
+    val unreadCount by homeViewModel.unreadCountFlow.collectAsStateWithLifecycle(initialValue = null)
     val isUnreadCountHidden by homeViewModel.isUnreadCountHidden.collectAsStateWithLifecycle()
     val feedFontSizes by homeViewModel.feedFontSizeState.collectAsStateWithLifecycle()
     val swipeActions by homeViewModel.swipeActions.collectAsStateWithLifecycle()
@@ -153,13 +153,12 @@ internal fun HomeScreen(
     }
 
     val homeDisplayState = remember(
-        feedState,
+        feedListState,
         navDrawerState,
-        unReadCount,
+        unreadCount,
         isUnreadCountHidden,
         loadingState,
         feedFontSizes,
-        currentFeedFilter,
         swipeActions,
         feedLayout,
         isGridLayoutEnabled,
@@ -169,9 +168,9 @@ internal fun HomeScreen(
         pendingNewArticlesCount,
     ) {
         HomeDisplayState(
-            feedItems = feedState,
+            feedItems = feedListState.items,
             navDrawerState = navDrawerState,
-            unReadCount = unReadCount,
+            unReadCount = unreadCount?.countFor(feedListState),
             isUnreadCountHidden = isUnreadCountHidden,
             feedUpdateStatus = loadingState,
             feedFontSizes = feedFontSizes,
@@ -183,6 +182,8 @@ internal fun HomeScreen(
             nextFeedDisplayState = nextFeedPreviewState.asDisplayState(),
             feedItemDisplaySettings = feedItemDisplaySettings,
             pendingNewArticlesCount = pendingNewArticlesCount,
+            isSwitchingFeed = feedListState.isSwitchingFeed,
+            switchId = feedListState.switchId,
         )
     }
 

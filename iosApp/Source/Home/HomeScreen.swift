@@ -19,21 +19,27 @@ struct HomeScreen: View {
 
     @State private var loadingState: FeedUpdateStatus?
 
+    // Converted once per update instead of on every render.
     @State private var feedState: [FeedItem] = []
+
+    @State private var feedListState = FeedListState(
+        switchId: 0,
+        feedFilter: FeedFilter.Timeline(),
+        items: [],
+        isSwitchingFeed: false
+    )
 
     @State private var showLoading = true
 
     @State private var sheetToShow: HomeSheetToShow?
 
-    @State private var unreadCount: Int?
+    @State private var unreadCount: UnreadCount?
 
     @State private var pendingNewArticlesCount = 0
 
     @State private var articleReveal: ArticleRevealRequest?
 
     @State private var isUnreadCountHidden = false
-
-    @State private var currentFeedFilter: FeedFilter = .Timeline()
 
     @State private var showFeedSyncButton = false
 
@@ -74,12 +80,14 @@ struct HomeScreen: View {
         HomeContent(
             loadingState: loadingState,
             feedState: feedState,
+            isSwitchingFeed: feedListState.isSwitchingFeed,
+            switchId: feedListState.switchId,
             showLoading: showLoading,
-            unreadCount: unreadCount,
+            unreadCount: unreadCount?.countFor(feedListState: feedListState).map { Int(truncating: $0) },
             isUnreadCountHidden: isUnreadCountHidden,
             sheetToShow: $sheetToShow,
             toggleListScroll: toggleListScroll,
-            currentFeedFilter: currentFeedFilter,
+            currentFeedFilter: feedListState.feedFilter,
             showSettings: showSettings,
             showFeedSyncButton: showFeedSyncButton,
             columnVisibility: columnVisibility,
@@ -212,13 +220,14 @@ struct HomeScreen: View {
             }
         }
         .task {
-            for await state in homeViewModel.feedState {
-                self.feedState = state
+            for await state in homeViewModel.feedListState {
+                self.feedListState = state
+                self.feedState = state.items
             }
         }
         .task {
             for await state in homeViewModel.unreadCountFlow {
-                self.unreadCount = Int(truncating: state)
+                self.unreadCount = state
             }
         }
         .task {
@@ -229,11 +238,6 @@ struct HomeScreen: View {
         .task {
             for await state in homeViewModel.isUnreadCountHidden {
                 self.isUnreadCountHidden = state as? Bool ?? false
-            }
-        }
-        .task {
-            for await state in homeViewModel.currentFeedFilter {
-                self.currentFeedFilter = state
             }
         }
         .task {

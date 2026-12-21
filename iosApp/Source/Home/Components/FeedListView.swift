@@ -25,6 +25,9 @@ struct FeedListView: View {
 
     var loadingState: FeedUpdateStatus?
     var feedState: [FeedItem]
+    let isSwitchingFeed: Bool
+    let switchId: Int32
+    let showsSwitchSpinner: Bool
     var showLoading: Bool
     var keepsLoadingHeaderSpace = false
     let currentFeedFilter: FeedFilter
@@ -76,6 +79,11 @@ struct FeedListView: View {
                 onAddFeedClick: onAddFeedClick,
                 onOtherWaysToStartClick: onOtherWaysToStartClick
             )
+        } else if showsSwitchSpinner {
+            ProgressView()
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+        } else if isSwitchingFeed {
+            Color.clear
         } else if loadingState?.isLoading() == false && feedState.isEmpty {
             EmptyFeedView(
                 currentFeedFilter: currentFeedFilter,
@@ -145,6 +153,8 @@ struct FeedListView: View {
                             )
                         }
                     }
+                    // Another feed is another list, so it opens at the top.
+                    .id(switchId)
                     .transaction { transaction in
                         transaction.animation = nil
                     }

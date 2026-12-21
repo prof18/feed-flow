@@ -40,9 +40,11 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
@@ -54,6 +56,8 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import com.prof18.feedflow.android.ui.components.ConfirmationDialog
+import com.prof18.feedflow.android.ui.components.LoadingSpinner
+import com.prof18.feedflow.android.ui.components.rememberLoadingPhase
 import com.prof18.feedflow.android.ui.home.FeedListActions
 import com.prof18.feedflow.android.ui.home.FeedManagementActions
 import com.prof18.feedflow.android.ui.home.ShareBehavior
@@ -72,6 +76,7 @@ import com.prof18.feedflow.core.model.FeedItemId
 import com.prof18.feedflow.core.model.FeedLayout
 import com.prof18.feedflow.core.model.FeedOrder
 import com.prof18.feedflow.core.model.NoFeedSourcesStatus
+import com.prof18.feedflow.shared.presentation.LoadingPhase
 import com.prof18.feedflow.shared.presentation.model.HomeDisplayState
 import com.prof18.feedflow.shared.presentation.model.HomeViewMenuState
 import com.prof18.feedflow.shared.presentation.model.markAllReadConfirmationTitle
@@ -111,11 +116,11 @@ fun AndroidHomeScreenContent(
     val scope = rememberCoroutineScope()
     val reduceMotionEnabled = LocalReduceMotion.current
     val hasFeedItems = displayState.feedItems.isNotEmpty()
-    val isShowingEmptyFeed = displayState.feedUpdateStatus !is NoFeedSourcesStatus &&
-        !displayState.feedUpdateStatus.isLoading() &&
-        !hasFeedItems
+    val isShowingEmptyFeed = displayState.isShowingEmptyFeed()
     var scrollToTopWhenItemsReturn by remember { mutableStateOf(isShowingEmptyFeed) }
     AcknowledgeRevealOnEmptyFeed(revealArticleId, isShowingEmptyFeed, onArticleRevealed)
+    val switchLoadingPhase = rememberLoadingPhase(isLoading = displayState.isSwitchingFeed)
+    ScrollToTopOnFeedSwitch(displayState.switchId, listState, gridState)
     var isGridArrangement by remember { mutableStateOf(false) }
     val markAllReadWithConfirmation = rememberMarkAllReadWithConfirmation(
         feedFilter = displayState.currentFeedFilter,
@@ -215,7 +220,12 @@ fun AndroidHomeScreenContent(
                     onOtherWaysToStartClick = onOtherWaysToStartClick,
                 )
 
-                !displayState.feedUpdateStatus.isLoading() && displayState.feedItems.isEmpty() -> EmptyFeedView(
+                switchLoadingPhase == LoadingPhase.Spinner -> LoadingSpinner(modifier = Modifier.fillMaxSize())
+
+                // The phase follows the flag one frame later, so the flag decides that nothing is shown yet.
+                displayState.isSwitchingFeed -> Unit
+
+                isShowingEmptyFeed -> EmptyFeedView(
                     modifier = Modifier.padding(top = topInset),
                     currentFeedFilter = displayState.currentFeedFilter,
                     onReloadClick = onRefresh,
@@ -388,6 +398,30 @@ fun AndroidHomeScreenContent(
                 onFeedOrderChange = onFeedOrderChange,
                 onShowReadArticlesTimelineChange = onShowReadArticlesTimelineChange,
             )
+        }
+    }
+}
+
+private fun HomeDisplayState.isShowingEmptyFeed(): Boolean =
+    feedUpdateStatus !is NoFeedSourcesStatus &&
+        !feedUpdateStatus.isLoading() &&
+        !isSwitchingFeed &&
+        feedItems.isEmpty()
+
+// Another feed opens at its first article. The switch the position belongs to is saved with it, so coming back
+// from the reader keeps the position, and a feed opened from a link while Home was hidden does not.
+@Composable
+private fun ScrollToTopOnFeedSwitch(
+    switchId: Int,
+    listState: LazyListState,
+    gridState: LazyStaggeredGridState,
+) {
+    var scrolledSwitchId by rememberSaveable { mutableIntStateOf(switchId) }
+    SideEffect(switchId) {
+        if (scrolledSwitchId != switchId) {
+            scrolledSwitchId = switchId
+            listState.requestScrollToItem(0)
+            gridState.requestScrollToItem(0)
         }
     }
 }

@@ -5,9 +5,11 @@ import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.State
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -138,6 +140,48 @@ class DesktopNoFeedsStateTest {
 
         rule.onNodeWithText(EnFeedFlowStrings.noFeedsYetTitle).assertDoesNotExist()
         rule.onNode(hasProgressBarRangeInfo(ProgressBarRangeInfo.Indeterminate)).assertExists()
+    }
+
+    @Test
+    fun `a selected feed shows neither the empty state nor an early spinner while it loads`() {
+        var state by mutableStateOf(displayState(FinishedFeedUpdateStatus, isSwitchingFeed = true))
+        rule.mainClock.autoAdvance = false
+        rule.setContent {
+            CompositionLocalProvider(LocalFeedFlowStrings provides EnFeedFlowStrings) {
+                FeedFlowTheme(darkTheme = false, useOledTheme = false) {
+                    Box(Modifier.requiredSize(width = 500.dp, height = 400.dp)) {
+                        DesktopHomeScreenContent(
+                            displayState = state,
+                            feedListActions = feedListActions(),
+                            feedManagementActions = feedManagementActions(onAddFeed = {}),
+                            shareBehavior = shareBehavior(),
+                            listState = remember { LazyListState() },
+                            snackbarHostState = remember { DesktopFeedbackState() },
+                            onSearchClick = {},
+                            pendingNewArticlesCount = 0,
+                            onShowNewArticlesClicked = {},
+                            onImportFeedsClick = {},
+                            onAccountsClick = {},
+                        )
+                    }
+                }
+            }
+        }
+        val emptyMessage = rule.onNodeWithText(EnFeedFlowStrings.emptyFeedMessage)
+        val spinner = rule.onNode(hasProgressBarRangeInfo(ProgressBarRangeInfo.Indeterminate))
+
+        rule.mainClock.advanceTimeBy(200)
+        emptyMessage.assertDoesNotExist()
+        spinner.assertDoesNotExist()
+
+        rule.mainClock.advanceTimeBy(200)
+        emptyMessage.assertDoesNotExist()
+        spinner.assertIsDisplayed()
+
+        state = displayState(FinishedFeedUpdateStatus)
+        rule.mainClock.advanceTimeBy(1_000)
+        emptyMessage.assertIsDisplayed()
+        spinner.assertDoesNotExist()
     }
 
     @Test
@@ -370,6 +414,7 @@ class DesktopNoFeedsStateTest {
         filter: FeedFilter = FeedFilter.Timeline,
         nextFeedDisplayState: NextFeedDisplayState = NextFeedDisplayState.NextFeedDisplayDisabledState,
         navDrawerState: NavDrawerState = NavDrawerState(),
+        isSwitchingFeed: Boolean = false,
     ) = HomeDisplayState(
         feedItems = persistentListOf(),
         navDrawerState = navDrawerState,
@@ -383,6 +428,7 @@ class DesktopNoFeedsStateTest {
         feedLayout = FeedLayout.LIST,
         isGridLayoutEnabled = false,
         feedItemDisplaySettings = FeedItemDisplaySettings(),
+        isSwitchingFeed = isSwitchingFeed,
     )
 
     private fun feedListActions(

@@ -48,6 +48,10 @@ is dated:
   can legitimately hold a NULL date, so only the `NOT NULL` hash can mean "no cursor".
 - Invalidate the cursor only *after* a query succeeds: a failed refresh leaves the list
   on screen, so a nulled cursor re-appends page one as duplicates.
+- Selecting another feed is the exception: it clears the list and the cursor together,
+  before the query, so there is nothing on screen for a stale cursor to continue.
+- A page belongs to the feed it was queried for. Results that arrive after another feed was
+  selected (`switchId` changed) are dropped, list and cursor alike.
 - End of list is "last page shorter than page size", not `size % pageSize` —
   hide-read-items removes rows from the list, so its size proves nothing.
 - The predicate must mirror the `ORDER BY` exactly. Change one, change the other.

@@ -39,11 +39,13 @@ import com.prof18.feedflow.shared.domain.feeditem.ReaderContentCacheMigration
 import com.prof18.feedflow.shared.domain.feedsync.FeedSyncRepository
 import com.prof18.feedflow.shared.presentation.model.DatabaseError
 import com.prof18.feedflow.shared.presentation.model.DeleteFeedSourceError
+import com.prof18.feedflow.shared.presentation.model.FeedListState
 import com.prof18.feedflow.shared.presentation.model.HomeViewMenuState
 import com.prof18.feedflow.shared.presentation.model.NextFeedPreviewState
 import com.prof18.feedflow.shared.presentation.model.OfflineError
 import com.prof18.feedflow.shared.presentation.model.SyncError
 import com.prof18.feedflow.shared.presentation.model.UIErrorState
+import com.prof18.feedflow.shared.presentation.model.UnreadCount
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.persistentMapOf
@@ -59,9 +61,9 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
-import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
@@ -86,12 +88,13 @@ class HomeViewModel internal constructor(
     val loadingState: StateFlow<FeedUpdateStatus> = feedStateRepository.updateState
 
     // Feeds
+    val feedListState: StateFlow<FeedListState> = feedStateRepository.feedListState
     val feedState: StateFlow<ImmutableList<FeedItem>> = feedStateRepository.feedState
     val pendingNewArticlesState: StateFlow<Int> = feedStateRepository.pendingNewArticlesState
 
     @OptIn(ExperimentalCoroutinesApi::class)
-    val unreadCountFlow: Flow<Long> = feedAppearanceSettingsRepository.hideUnreadCount.flatMapLatest { hide ->
-        if (hide) flowOf(0L) else feedStateRepository.getUnreadFeedCountFlow()
+    val unreadCountFlow: Flow<UnreadCount> = feedAppearanceSettingsRepository.hideUnreadCount.flatMapLatest { hide ->
+        if (hide) emptyFlow() else feedStateRepository.getUnreadFeedCountFlow()
     }
 
     val isUnreadCountHidden: StateFlow<Boolean> = feedAppearanceSettingsRepository.hideUnreadCount
@@ -459,20 +462,20 @@ class HomeViewModel internal constructor(
     }
 
     fun updateFeedSourceFilter(feedSourceId: String) {
-        launchAfterFlushingScrollReadState {
-            feedStateRepository.updateFeedSourceFilter(feedSourceId)
+        launchFeedSelection { saveScrollReadIds ->
+            feedStateRepository.updateFeedSourceFilter(feedSourceId, beforeLoad = saveScrollReadIds)
         }
     }
 
     fun updateCategoryFilter(categoryId: String) {
-        launchAfterFlushingScrollReadState {
-            feedStateRepository.updateCategoryFilter(categoryId)
+        launchFeedSelection { saveScrollReadIds ->
+            feedStateRepository.updateCategoryFilter(categoryId, beforeLoad = saveScrollReadIds)
         }
     }
 
     fun onFeedFilterSelected(selectedFeedFilter: FeedFilter) {
-        launchAfterFlushingScrollReadState {
-            feedStateRepository.updateFeedFilter(selectedFeedFilter)
+        launchFeedSelection { saveScrollReadIds ->
+            feedStateRepository.updateFeedFilter(selectedFeedFilter, beforeLoad = saveScrollReadIds)
         }
 
         updateNextFeedPreview(selectedFeedFilter)
@@ -754,6 +757,15 @@ class HomeViewModel internal constructor(
         viewModelScope.launch {
             persistScrollReadIds(idsToFlush)
             block()
+        }
+    }
+
+    // Saving can wait for the server, so the feed is switched first.
+    private fun launchFeedSelection(select: suspend (saveScrollReadIds: suspend () -> Unit) -> Unit) {
+        val idsToFlush = takePendingScrollReadIds()
+        scrollReadTracker.reset()
+        viewModelScope.launch {
+            select { persistScrollReadIds(idsToFlush) }
         }
     }
 

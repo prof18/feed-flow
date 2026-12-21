@@ -15,7 +15,7 @@ import kotlinx.collections.immutable.ImmutableList
 data class HomeDisplayState(
     val feedItems: ImmutableList<FeedItem>,
     val navDrawerState: NavDrawerState,
-    /** Null until the first count has loaded. */
+    /** Null until the count of the selected feed has loaded. */
     val unReadCount: Long?,
     val isUnreadCountHidden: Boolean,
     val feedUpdateStatus: FeedUpdateStatus,
@@ -28,6 +28,9 @@ data class HomeDisplayState(
     val isSyncUploadRequired: Boolean = false,
     val feedItemDisplaySettings: FeedItemDisplaySettings = FeedItemDisplaySettings(),
     val pendingNewArticlesCount: Int = 0,
+    /** Another feed was selected and its first page is not loaded yet: not the same as an empty feed. */
+    val isSwitchingFeed: Boolean = false,
+    val switchId: Int = 0,
 )
 
 @Stable

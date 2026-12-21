@@ -40,4 +40,18 @@ class DesktopHomeListStateStoreTest {
         assertSame(singlePaneState, store.getListState(isMultiPaneLayoutEnabled = false))
         assertSame(multiPaneState, store.getListState(isMultiPaneLayoutEnabled = true))
     }
+
+    @Test
+    fun `another feed starts at the top in both layouts while the same feed keeps its position`() {
+        val store = DesktopHomeListStateStore(createListState = { LazyListState(firstVisibleItemIndex = 12) })
+        val singlePaneState = store.getListState(isMultiPaneLayoutEnabled = false)
+        val multiPaneState = store.getListState(isMultiPaneLayoutEnabled = true)
+
+        store.scrollToTopOnFeedSwitch(switchId = 0)
+        assertEquals(12, singlePaneState.firstVisibleItemIndex)
+
+        store.scrollToTopOnFeedSwitch(switchId = 1)
+        assertEquals(0, singlePaneState.firstVisibleItemIndex)
+        assertEquals(0, multiPaneState.firstVisibleItemIndex)
+    }
 }

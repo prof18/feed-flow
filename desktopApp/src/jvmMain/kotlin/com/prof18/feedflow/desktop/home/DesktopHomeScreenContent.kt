@@ -60,10 +60,13 @@ import com.prof18.feedflow.desktop.ui.ShareBehavior
 import com.prof18.feedflow.desktop.ui.components.DesktopArticleList
 import com.prof18.feedflow.desktop.ui.components.DesktopHomeToolbar
 import com.prof18.feedflow.desktop.ui.components.FeedFlowVerticalScrollbar
+import com.prof18.feedflow.desktop.ui.components.LoadingSpinner
 import com.prof18.feedflow.desktop.ui.components.SnackbarHost
 import com.prof18.feedflow.desktop.ui.components.articleCardContainerColor
 import com.prof18.feedflow.desktop.ui.components.floatingSurface
+import com.prof18.feedflow.desktop.ui.components.rememberLoadingPhase
 import com.prof18.feedflow.desktop.ui.scrollToItemConditionally
+import com.prof18.feedflow.shared.presentation.LoadingPhase
 import com.prof18.feedflow.shared.presentation.model.HomeDisplayState
 import com.prof18.feedflow.shared.presentation.model.NextFeedDisplayState
 import kotlinx.coroutines.launch
@@ -239,6 +242,7 @@ private fun HomeFeedBody(
     val isEmptyCategory = remember(displayState.navDrawerState, displayState.currentFeedFilter) {
         isCategoryWithoutFeeds(displayState.navDrawerState, displayState.currentFeedFilter)
     }
+    val switchLoadingPhase = rememberLoadingPhase(isLoading = displayState.isSwitchingFeed)
     when {
         displayState.feedUpdateStatus is NoFeedSourcesStatus && !isEmptyCategory -> {
             SideEffect(focusArticleId) { if (focusArticleId != null) releaseFocus(focusManager, onArticleFocused) }
@@ -278,6 +282,12 @@ private fun HomeFeedBody(
                 FeedFlowVerticalScrollbar(scrollState)
             }
         }
+        switchLoadingPhase == LoadingPhase.Spinner && !isEmptyCategory -> LoadingSpinner(
+            modifier = Modifier.fillMaxSize()
+                .semantics { progressBarRangeInfo = ProgressBarRangeInfo.Indeterminate },
+        )
+        // The phase follows the flag one frame later, so the flag decides that nothing is shown yet.
+        displayState.isSwitchingFeed && !isEmptyCategory -> Unit
         isEmptyCategory || (!displayState.feedUpdateStatus.isLoading() && displayState.feedItems.isEmpty()) -> {
             // A settled empty timeline has no list to reveal into, so the request is cleared here.
             SideEffect(revealArticleId) { if (revealArticleId != null) onArticleRevealed() }

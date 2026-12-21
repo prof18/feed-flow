@@ -4,6 +4,7 @@ import androidx.compose.foundation.lazy.staggeredgrid.rememberLazyStaggeredGridS
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -52,6 +53,7 @@ import com.prof18.feedflow.shared.presentation.model.NextFeedPreviewState
 import com.prof18.feedflow.shared.presentation.model.NextFeedPreviewState.NextFeedPreviewDisabledState
 import com.prof18.feedflow.shared.presentation.model.NextFeedPreviewState.NextFeedPreviewEnabledState
 import com.prof18.feedflow.shared.presentation.model.UIErrorState
+import com.prof18.feedflow.shared.presentation.model.UnreadCount
 import kotlinx.coroutines.launch
 import org.koin.compose.viewmodel.koinViewModel
 import com.prof18.feedflow.core.model.DatabaseError as DatabaseErrorCode
@@ -79,10 +81,13 @@ internal fun HomeScreen(
     val gridState = rememberLazyStaggeredGridState()
 
     val loadingState by homeViewModel.loadingState.collectAsState()
-    val feedState by homeViewModel.feedState.collectAsState()
+    val feedListState by homeViewModel.feedListState.collectAsState()
+    val currentFeedFilter = feedListState.feedFilter
+    SideEffect(feedListState.switchId) {
+        if (listStateStore.scrollToTopOnFeedSwitch(feedListState.switchId)) gridState.requestScrollToItem(0)
+    }
     val navDrawerState by homeViewModel.navDrawerState.collectAsState()
-    val currentFeedFilter by homeViewModel.currentFeedFilter.collectAsState()
-    val unReadCount by homeViewModel.unreadCountFlow.collectAsState(initial = 0)
+    val unreadCount by homeViewModel.unreadCountFlow.collectAsState(initial = UnreadCount(switchId = 0, count = 0))
     val isUnreadCountHidden by homeViewModel.isUnreadCountHidden.collectAsState()
     val feedFontSizes by homeViewModel.feedFontSizeState.collectAsState()
     val swipeActions by homeViewModel.swipeActions.collectAsState()
@@ -138,13 +143,12 @@ internal fun HomeScreen(
     }
 
     val homeDisplayState = remember(
-        feedState,
+        feedListState,
         navDrawerState,
-        unReadCount,
+        unreadCount,
         isUnreadCountHidden,
         loadingState,
         feedFontSizes,
-        currentFeedFilter,
         swipeActions,
         feedLayout,
         isGridLayoutEnabled,
@@ -152,9 +156,9 @@ internal fun HomeScreen(
         feedItemDisplaySettings,
     ) {
         HomeDisplayState(
-            feedItems = feedState,
+            feedItems = feedListState.items,
             navDrawerState = navDrawerState,
-            unReadCount = unReadCount,
+            unReadCount = unreadCount.countFor(feedListState),
             isUnreadCountHidden = isUnreadCountHidden,
             feedUpdateStatus = loadingState,
             feedFontSizes = feedFontSizes,
@@ -164,6 +168,8 @@ internal fun HomeScreen(
             isGridLayoutEnabled = isGridLayoutEnabled,
             nextFeedDisplayState = nextFeedPreviewState.asDisplayState(),
             feedItemDisplaySettings = feedItemDisplaySettings,
+            isSwitchingFeed = feedListState.isSwitchingFeed,
+            switchId = feedListState.switchId,
         )
     }
 

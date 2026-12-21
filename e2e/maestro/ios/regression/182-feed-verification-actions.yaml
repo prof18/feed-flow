@@ -64,6 +64,17 @@ appId: com.prof18.feedflow.dev
 - assertVisible: "feed-verification.invalid"
 - assertNotVisible: "<?xml"
 - assertNotVisible: "<rss"
+# The fixture website never loads. Check again loads it once more and stays available.
+- extendedWaitUntil:
+    visible:
+      id: website_verification_check_again
+    timeout: 20000
+- tapOn:
+    id: website_verification_check_again
+- extendedWaitUntil:
+    visible:
+      id: website_verification_check_again
+    timeout: 20000
 - tapOn:
     id: website_verification_cancel
 - assertNotVisible:

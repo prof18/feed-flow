@@ -162,7 +162,11 @@ final class WebsiteBrowserSession: NSObject {
     func retry() {
         guard let request, !closed, captureTask == nil, !request.validating else { return }
         failure = nil
-        beginCapture(request)
+        if navigationState.ready {
+            beginCapture(request)
+        } else {
+            load(request)
+        }
     }
 
     /// Re-checks while the challenge is on screen, for checks that finish without a page navigation.
@@ -438,12 +442,11 @@ extension WebsiteBrowserSession: WKNavigationDelegate, WKUIDelegate {
             if navigationState.ready { resumeCaptureAfterNavigation() }
             return
         }
+        // The request is still open, so a page that did not load stays here and can be loaded again
         captureTask?.cancel()
-        if let request, let coordinator {
-            Task { try? await coordinator.failed(id: request.id, reason: .browserStopped) }
-        }
         failure = .browserStopped
         pageState = .failed
+        isBrowserVisible = false
     }
 
     func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {

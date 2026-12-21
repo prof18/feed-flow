@@ -72,7 +72,8 @@ widget) have no recovery binding, so they never record a challenge and never sho
    browser and captures the response. While the challenge is on screen the check repeats
    every few seconds, for checks that finish without another navigation. A response that is
    still a challenge, a redirect or too large is rejected. A failed check offers **Check
-   again** on both platforms, unless the response was already being saved.
+   again** on both platforms, unless the response was already being saved or the 2 minutes
+   are over. On iOS it loads the page again when the page itself did not load.
 5. The result is committed only while its ticket is still valid. Cancelling or failing
    keeps existing subscriptions, preferences and offline content unchanged.
 

@@ -639,4 +639,6 @@
     <string name="feed_verification_checking_body">FeedFlow автоматично продовжить роботу, коли вміст буде доступний.</string>
     <string name="feed_verification_check_again">Перевірити ще раз</string>
     <string name="feed_verification_retry_body">Не вдалося отримати вміст. Спробуйте перевірити ще раз або закрийте цей екран і повторіть спробу.</string>
+    <string name="no_feeds_yet_title">Поки немає стрічок</string>
+    <string name="sync_with_account_button">Синхронізувати з обліковкою</string>
 </resources>

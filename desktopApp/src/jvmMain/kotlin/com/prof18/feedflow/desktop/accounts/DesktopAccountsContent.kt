@@ -59,6 +59,8 @@ internal fun DesktopAccountsContent(
     drafts: AccountDrafts = rememberAccountDrafts(),
     onBack: (() -> Unit)? = null,
     backLabel: String = "",
+    requestedAccount: SyncAccounts? = null,
+    onRequestedAccountOpened: () -> Unit = {},
     detailContent: @Composable (SyncAccounts, () -> Unit, Boolean, CredentialsState) -> Unit,
 ) {
     val strings = LocalFeedFlowStrings.current
@@ -73,6 +75,13 @@ internal fun DesktopAccountsContent(
     val back = { selectedName = null }
     SideEffect(selectedName, currentAccount, supportedAccounts) {
         if (selectedName != null && selected == null) selectedName = null
+    }
+    // After the cleanup above, which would clear the new selection with the outdated `selected`.
+    SideEffect(requestedAccount) {
+        requestedAccount?.let {
+            open(it)
+            onRequestedAccountOpened()
+        }
     }
 
     Box(modifier.fillMaxSize()) {

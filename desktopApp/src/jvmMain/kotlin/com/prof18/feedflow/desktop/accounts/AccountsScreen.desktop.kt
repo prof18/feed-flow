@@ -24,6 +24,8 @@ internal fun AccountsScreen(
     drafts: AccountDrafts = rememberAccountDrafts(),
     onBack: (() -> Unit)? = null,
     backLabel: String = "",
+    requestedAccount: SyncAccounts? = null,
+    onRequestedAccountOpened: () -> Unit = {},
 ) {
     val viewModel = koinViewModel<AccountsViewModel>()
     val currentAccount by viewModel.accountsState.collectAsState()
@@ -35,6 +37,8 @@ internal fun AccountsScreen(
         drafts = drafts,
         onBack = onBack,
         backLabel = backLabel,
+        requestedAccount = requestedAccount,
+        onRequestedAccountOpened = onRequestedAccountOpened,
     ) { account, _, _, credentials ->
         DesktopAccountDetail(account, credentials)
     }

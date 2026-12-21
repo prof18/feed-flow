@@ -23,6 +23,7 @@ import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -38,6 +39,7 @@ import com.prof18.feedflow.core.model.ArticleOpenMode
 import com.prof18.feedflow.core.model.FeedFilter
 import com.prof18.feedflow.core.model.FeedItemUrlInfo
 import com.prof18.feedflow.core.model.FeedSource
+import com.prof18.feedflow.core.model.SyncAccounts
 import com.prof18.feedflow.core.model.SyncResult
 import com.prof18.feedflow.core.utils.DesktopDatabaseErrorState
 import com.prof18.feedflow.core.utils.FeedSyncMessageQueue
@@ -70,6 +72,7 @@ import com.prof18.feedflow.desktop.startup.addFeedLinkInbox
 import com.prof18.feedflow.desktop.testing.MainWindowE2eIds
 import com.prof18.feedflow.desktop.toReaderMode
 import com.prof18.feedflow.desktop.ui.DesktopFeedbackDuration
+import com.prof18.feedflow.desktop.ui.DesktopFeedbackResult
 import com.prof18.feedflow.desktop.ui.DesktopFeedbackState
 import com.prof18.feedflow.desktop.ui.DesktopFeedbackTone
 import com.prof18.feedflow.desktop.ui.LocalFeedFlowStrings
@@ -104,10 +107,12 @@ internal fun FrameWindowScope.MainWindow(
     isMainWindowShowing: Boolean,
 ) {
     val snackbarHostState = remember { DesktopFeedbackState() }
+    val dialogWindowNavigator = rememberDesktopDialogWindowNavigator()
 
     MainWindowEffects(
         composeWindow = window,
         snackbarHostState = snackbarHostState,
+        onOpenAccount = dialogWindowNavigator::openAccount,
     )
 
     if (showBackupLoader) {
@@ -119,6 +124,7 @@ internal fun FrameWindowScope.MainWindow(
     } else {
         MainWindowContent(
             snackbarHostState = snackbarHostState,
+            dialogWindowNavigator = dialogWindowNavigator,
             appConfig = appConfig,
             isMainWindowShowing = isMainWindowShowing,
         )
@@ -166,11 +172,13 @@ internal fun BackupInProgressScreen(
 private fun MainWindowEffects(
     composeWindow: ComposeWindow,
     snackbarHostState: DesktopFeedbackState,
+    onOpenAccount: (SyncAccounts) -> Unit,
 ) {
     val scope = rememberCoroutineScope()
     val flowStrings = LocalFeedFlowStrings.current
     val feedSyncRepo = DI.koin.get<FeedSyncRepository>()
     val messageQueue = DI.koin.get<FeedSyncMessageQueue>()
+    val latestOnOpenAccount by rememberUpdatedState(onOpenAccount)
 
     val listener = remember(feedSyncRepo) {
         object : WindowFocusListener {
@@ -208,17 +216,20 @@ private fun MainWindowEffects(
     }
 
     LaunchedEffect(messageQueue) {
+        // The queue has no buffer: a message waiting for its button must not hold up the next ones.
+        fun showLostAccess(message: String, account: SyncAccounts) = launch {
+            val result = snackbarHostState.showFeedback(
+                message = message,
+                actionLabel = flowStrings.accountsManageButton,
+                duration = DesktopFeedbackDuration.Long,
+            )
+            if (result == DesktopFeedbackResult.ActionPerformed) latestOnOpenAccount(account)
+        }
         messageQueue.userMessages.collect { message ->
             if (message is SyncResult.GoogleDriveNeedReAuth) {
-                snackbarHostState.showFeedback(
-                    message = flowStrings.googleDriveAuthRetry,
-                    duration = DesktopFeedbackDuration.Long,
-                )
+                showLostAccess(flowStrings.googleDriveAuthRetry, SyncAccounts.GOOGLE_DRIVE)
             } else if (message is SyncResult.DropboxNeedReAuth) {
-                snackbarHostState.showFeedback(
-                    message = flowStrings.dropboxAuthRetry,
-                    duration = DesktopFeedbackDuration.Long,
-                )
+                showLostAccess(flowStrings.dropboxAuthRetry, SyncAccounts.DROPBOX)
             } else if (message is SyncResult.Error) {
                 snackbarHostState.showFeedback(
                     message = flowStrings.errorAccountSync(message.errorCode.code),
@@ -262,6 +273,7 @@ private fun StandaloneDialogWindows(navigator: DesktopDialogWindowNavigator) {
 @Composable
 private fun FrameWindowScope.MainWindowContent(
     snackbarHostState: DesktopFeedbackState,
+    dialogWindowNavigator: DesktopDialogWindowNavigator,
     appConfig: DesktopConfig,
     isMainWindowShowing: Boolean,
 ) {
@@ -280,7 +292,6 @@ private fun FrameWindowScope.MainWindowContent(
 
         val currentFeedFilter by homeViewModel.currentFeedFilter.collectAsState()
         var pendingMarkAllReadFilter by remember(currentFeedFilter) { mutableStateOf<FeedFilter?>(null) }
-        val dialogWindowNavigator = rememberDesktopDialogWindowNavigator()
 
         MarkAllReadDialog(
             feedFilter = pendingMarkAllReadFilter,

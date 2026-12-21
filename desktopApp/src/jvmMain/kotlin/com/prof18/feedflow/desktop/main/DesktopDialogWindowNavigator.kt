@@ -8,6 +8,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
+import com.prof18.feedflow.core.model.SyncAccounts
 import com.prof18.feedflow.desktop.settings.DesktopSettingsCategory
 import com.prof18.feedflow.desktop.settings.DesktopSettingsSection
 
@@ -36,6 +37,8 @@ internal class DesktopDialogWindowNavigator {
     var addFeedRequestRevision by mutableIntStateOf(0)
         private set
     var isFeedImportRequested by mutableStateOf(false)
+        private set
+    var requestedAccount by mutableStateOf<SyncAccounts?>(null)
         private set
 
     fun openSettings(category: DesktopSettingsCategory? = null, section: DesktopSettingsSection? = null) {
@@ -68,6 +71,15 @@ internal class DesktopDialogWindowNavigator {
 
     fun consumeFeedImportRequest() {
         isFeedImportRequested = false
+    }
+
+    fun openAccount(account: SyncAccounts) {
+        requestedAccount = account
+        openSettings(DesktopSettingsCategory.SYNC, DesktopSettingsSection.ACCOUNTS)
+    }
+
+    fun consumeRequestedAccount() {
+        requestedAccount = null
     }
 
     fun selectSettingsCategory(category: DesktopSettingsCategory) {

@@ -28,6 +28,7 @@ import com.prof18.feedflow.desktop.ui.LocalFeedFlowStrings
 import com.prof18.feedflow.desktop.ui.components.FeedFlowTheme
 import com.prof18.feedflow.i18n.EnFeedFlowStrings
 import kotlinx.collections.immutable.persistentListOf
+import org.jetbrains.jewel.ui.component.Text
 import org.junit.Rule
 import org.junit.Test
 import kotlin.test.assertEquals
@@ -138,6 +139,34 @@ class DesktopAccountNavigationTest {
             assertEquals(1, starts)
             assertEquals(0, confirmations)
         }
+    }
+
+    @Test
+    fun `a requested account opens its page, also while another account page is open`() {
+        val requested = mutableStateOf<SyncAccounts?>(SyncAccounts.GOOGLE_DRIVE)
+        compose.setContent {
+            CompositionLocalProvider(LocalFeedFlowStrings provides EnFeedFlowStrings) {
+                FeedFlowTheme(darkTheme = false, useOledTheme = false) {
+                    Box(Modifier.requiredSize(width = 900.dp, height = 600.dp)) {
+                        DesktopAccountsContent(
+                            currentAccount = SyncAccounts.LOCAL,
+                            supportedAccounts = persistentListOf(SyncAccounts.DROPBOX, SyncAccounts.GOOGLE_DRIVE),
+                            requestedAccount = requested.value,
+                            onRequestedAccountOpened = { requested.value = null },
+                        ) { account, _, _, _ ->
+                            Text("page of ${account.name}")
+                        }
+                    }
+                }
+            }
+        }
+        compose.onNodeWithText("page of GOOGLE_DRIVE").assertExists()
+
+        compose.runOnIdle { requested.value = SyncAccounts.DROPBOX }
+        compose.onNodeWithText("page of DROPBOX").assertExists()
+
+        compose.onNodeWithText(EnFeedFlowStrings.desktopAccountsBackToServices).performClick()
+        compose.onNodeWithTag(AccountE2eIds.providerRow(SyncAccounts.DROPBOX)).assertExists()
     }
 
     @Test

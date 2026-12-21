@@ -18,6 +18,7 @@ import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogWindowScope
 import com.prof18.feedflow.core.model.FeedLayout
+import com.prof18.feedflow.core.model.SyncAccounts
 import com.prof18.feedflow.core.utils.getDesktopOS
 import com.prof18.feedflow.core.utils.isMacOs
 import com.prof18.feedflow.desktop.DesktopConfig
@@ -164,6 +165,8 @@ internal fun SettingsWindow(
                         section = navigator.settingsSection,
                         onSectionSelected = navigator::selectSettingsSection,
                         accountDrafts = accountDrafts,
+                        requestedAccount = navigator.requestedAccount,
+                        onRequestedAccountOpened = navigator::consumeRequestedAccount,
                         currentAccountTitle = currentAccount.desktopTitle(strings),
                         isRefreshFeedsOnLaunchEnabled = settingsState.isRefreshFeedsOnLaunchEnabled,
                         syncPeriod = settingsState.syncPeriod,
@@ -276,6 +279,8 @@ private fun SyncCategory(
     section: DesktopSettingsSection?,
     onSectionSelected: (DesktopSettingsSection?) -> Unit,
     accountDrafts: AccountDrafts,
+    requestedAccount: SyncAccounts?,
+    onRequestedAccountOpened: () -> Unit,
     currentAccountTitle: String,
     isRefreshFeedsOnLaunchEnabled: Boolean,
     syncPeriod: SyncPeriod,
@@ -288,6 +293,8 @@ private fun SyncCategory(
             drafts = accountDrafts,
             onBack = { onSectionSelected(null) },
             backLabel = strings.settingsSyncAndRefresh,
+            requestedAccount = requestedAccount,
+            onRequestedAccountOpened = onRequestedAccountOpened,
         )
     } else {
         SyncPane(

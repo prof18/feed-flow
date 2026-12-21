@@ -1,5 +1,6 @@
 package com.prof18.feedflow.android
 
+import android.app.Activity
 import android.content.Intent
 import android.os.Bundle
 import android.os.SystemClock
@@ -16,7 +17,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -39,8 +42,10 @@ import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.ui.NavDisplay
 import com.prof18.feedflow.android.accounts.AccountsScreen
 import com.prof18.feedflow.android.accounts.bazqux.BazquxSyncScreen
+import com.prof18.feedflow.android.accounts.dropbox.DropboxSyncActivity
 import com.prof18.feedflow.android.accounts.feedbin.FeedbinSyncScreen
 import com.prof18.feedflow.android.accounts.freshrss.FreshRssSyncScreen
+import com.prof18.feedflow.android.accounts.googledrive.GoogleDriveSyncActivity
 import com.prof18.feedflow.android.accounts.miniflux.MinifluxSyncScreen
 import com.prof18.feedflow.android.addfeed.AddFeedScreen
 import com.prof18.feedflow.android.addfeed.openAddFeedLink
@@ -198,15 +203,22 @@ class MainActivity : BaseThemeActivity() {
         }
 
         LaunchedEffect(Unit) {
+            // The queue has no buffer: a message waiting for its button must not hold up the next ones.
+            fun showLostAccess(message: String, accountActivity: Class<out Activity>) = launch {
+                val result = snackbarHostState.showSnackbar(
+                    message = message,
+                    actionLabel = flowStrings.accountsManageButton,
+                    duration = SnackbarDuration.Long,
+                )
+                if (result == SnackbarResult.ActionPerformed) {
+                    startActivity(Intent(this@MainActivity, accountActivity))
+                }
+            }
             messageQueue.userMessages.collect { message ->
                 if (message is SyncResult.GoogleDriveNeedReAuth) {
-                    snackbarHostState.showSnackbar(
-                        message = flowStrings.googleDriveAuthRetry,
-                    )
+                    showLostAccess(flowStrings.googleDriveAuthRetry, GoogleDriveSyncActivity::class.java)
                 } else if (message is SyncResult.DropboxNeedReAuth) {
-                    snackbarHostState.showSnackbar(
-                        message = flowStrings.dropboxAuthRetry,
-                    )
+                    showLostAccess(flowStrings.dropboxAuthRetry, DropboxSyncActivity::class.java)
                 } else if (message is SyncResult.Error) {
                     snackbarHostState.showSnackbar(
                         message = flowStrings.errorAccountSync(message.errorCode.code),

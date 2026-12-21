@@ -41,6 +41,8 @@ struct RegularView: View {
     @State private var showSidebarSettingsSheet = false
     @State private var addFeedSheet: AddFeedSheetRequest?
     @State private var showImportExportSheet = false
+    @State private var showMarkAllReadDialog = false
+    @State private var showDeleteOldArticlesDialog = false
 
     @State private var indexHolder: HomeListIndexHolder
     let homeViewModel: HomeViewModel
@@ -48,6 +50,8 @@ struct RegularView: View {
     let onOpenAudioEpisode: (AudioEpisode) -> Void
 
     @State private var feedSourceToEdit: EditFeedSheetItem?
+    // Starts at the Timeline, then follows whichever filter is shown.
+    @State private var currentFeedFilter = FeedFilter.Timeline() as FeedFilter
     @State private var columnVisibility: NavigationSplitViewVisibility
     @State private var preferredCompactColumn: NavigationSplitViewColumn = .detail
 
@@ -252,6 +256,12 @@ struct RegularView: View {
                 .toggleStyle(BlueToggleStyle())
                 .snackbarPresentationSurface()
         }
+        .modifier(bulkActionDialogs)
+        .onChange(of: appState.menuRequest) { _, request in
+            if let request {
+                perform(request.action)
+            }
+        }
         .onChange(of: appState.pendingBrowserURL) { _, newURL in
             if let url = newURL {
                 appState.pendingBrowserURL = nil
@@ -270,6 +280,12 @@ struct RegularView: View {
         .onChange(of: appState.regularNavigationPath.count) { _, newCount in
             if newCount > 0 {
                 preferredCompactColumn = .detail
+            }
+        }
+        .task {
+            for await filter in homeViewModel.currentFeedFilter {
+                currentFeedFilter = filter
+                appState.selectedFeedSource = (filter as? FeedFilter.Source)?.feedSource
             }
         }
         .task {
@@ -362,5 +378,55 @@ private extension RegularView {
         showSidebarSettingsSheet = false
         showImportExportSheet = false
         feedSourceToEdit = nil
+    }
+}
+
+private extension RegularView {
+    var bulkActionDialogs: BulkActionDialogs {
+        BulkActionDialogs(
+            feedFilter: currentFeedFilter,
+            showMarkAllRead: $showMarkAllReadDialog,
+            showDeleteOldArticles: $showDeleteOldArticlesDialog,
+            onMarkAllRead: { [homeViewModel] feedFilter in
+                homeViewModel.markAllRead(feedFilter: feedFilter)
+            },
+            onDeleteOldArticles: { [homeViewModel] feedFilter in
+                homeViewModel.deleteOldFeedItems(feedFilter: feedFilter)
+            }
+        )
+    }
+
+    /// The sheet that `action` asks for stays open: showing it again would lose what was typed in it.
+    func closeSheets(except action: MenuAction) {
+        if action != .settings { showSidebarSettingsSheet = false }
+        if action != .importExport { showImportExportSheet = false }
+        if action != .addFeed { addFeedSheet = nil }
+        if action != .feedSettings { feedSourceToEdit = nil }
+    }
+
+    func perform(_ action: MenuAction) {
+        if action.opensScreen {
+            closeSheets(except: action)
+        }
+
+        switch action {
+        case .refresh:
+            homeViewModel.refreshCurrentFilter()
+        case .markAllRead:
+            // Read articles have nothing left to mark, and bookmarks are never deleted as old.
+            showMarkAllReadDialog = !(currentFeedFilter is FeedFilter.Read)
+        case .deleteOldArticles:
+            showDeleteOldArticlesDialog = !(currentFeedFilter is FeedFilter.Bookmarks)
+        case .addFeed:
+            if addFeedSheet == nil { addFeedSheet = AddFeedSheetRequest(initialUrl: nil) }
+        case .feedSettings:
+            if feedSourceToEdit == nil, let feedSource = appState.selectedFeedSource {
+                feedSourceToEdit = EditFeedSheetItem(feedSource: feedSource)
+            }
+        case .settings:
+            showSidebarSettingsSheet = true
+        case .importExport:
+            showImportExportSheet = true
+        }
     }
 }

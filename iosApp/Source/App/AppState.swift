@@ -35,10 +35,16 @@ class AppState {
     var addFeedLinkRevision = 0
     var pendingBrowserURL: URL?
     var pendingExternalURL: URL?
+    private(set) var menuRequest: MenuRequest?
+    var selectedFeedSource: FeedSource?
 
     #if DEBUG
         var e2eSeedMessage: String?
     #endif
+
+    func perform(_ action: MenuAction) {
+        menuRequest = MenuRequest(action: action)
+    }
 
     func navigate(route: any Hashable) {
         regularNavigationPath.append(route)

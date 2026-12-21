@@ -88,6 +88,9 @@ struct SearchScreenContent: View {
                 onMarkAllBelowAsRead(pendingMarkAllFeedItemId)
             }
         )
+        .onScreenMenuRequest(of: appState) {
+            feedSourceToEdit = nil
+        }
         .sheet(item: $feedSourceToEdit) { item in
             NavigationStack {
                 EditFeedScreen(feedSource: item.feedSource)

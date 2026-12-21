@@ -134,37 +134,21 @@ struct HomeContent: View {
                 keepsLoadingHeaderSpace = false
             }
         }
-        .alert(
-            BulkActionConfirmationsKt.markAllReadConfirmationTitle(feedFlowStrings, feedFilter: currentFeedFilter),
-            isPresented: $showMarkAllReadDialog
-        ) {
-            Button(feedFlowStrings.cancelButton, role: .cancel) {}
-            Button(feedFlowStrings.menuMarkAsRead) {
-                onMarkAllReadClick(currentFeedFilter)
-            }
-            .accessibilityIdentifier(HomeAlertAccessibilityIdentifiers.markAllReadConfirmButton)
-        } message: {
-            Text(feedFlowStrings.markAllReadConfirmationMessage)
-        }
-        .alert(
-            BulkActionConfirmationsKt.clearOldArticlesConfirmationTitle(feedFlowStrings, feedFilter: currentFeedFilter),
-            isPresented: $showClearOldArticlesDialog
-        ) {
-            Button(feedFlowStrings.cancelButton, role: .cancel) {}
-            Button(feedFlowStrings.deleteFeed, role: .destructive) {
-                onDeleteOldFeedClick(currentFeedFilter)
-            }
-        } message: {
-            Text(feedFlowStrings.clearOldArticlesConfirmationMessage)
-        }
-        .onChange(of: currentFeedFilter) {
-            showMarkAllReadDialog = false
-            showClearOldArticlesDialog = false
-        }
+        .modifier(BulkActionDialogs(
+            feedFilter: currentFeedFilter,
+            showMarkAllRead: $showMarkAllReadDialog,
+            showDeleteOldArticles: $showClearOldArticlesDialog,
+            onMarkAllRead: onMarkAllReadClick,
+            onDeleteOldArticles: onDeleteOldFeedClick
+        ))
         .onChange(of: appState.redrawAfterFeedSourceEdit) {
             onRefresh()
         }
         .onChange(of: appState.addFeedLinkRevision) {
+            sheetToShow = nil
+            showViewOptionsSheet = false
+        }
+        .onScreenMenuRequest(of: appState) {
             sheetToShow = nil
             showViewOptionsSheet = false
         }
@@ -180,38 +164,11 @@ struct HomeContent: View {
             )
             .snackbarPresentationSurface()
         }
-        .onReceive(NotificationCenter.default.publisher(for: .feedFlowRefreshFeeds)) { _ in
-            onRefresh()
-        }
-        .onReceive(NotificationCenter.default.publisher(for: .feedFlowMarkAllRead)) { _ in
-            if !(currentFeedFilter is FeedFilter.Read) {
-                showMarkAllReadDialog = true
-            }
-        }
         .onReceive(NotificationCenter.default.publisher(
             for: .didReceiveNotificationDeepLink,
             object: appState.widgetLinks.dismissalSender
         )) { _ in
             sheetToShow = nil
-        }
-        .onReceive(NotificationCenter.default.publisher(for: .feedFlowClearOldArticles)) { _ in
-            if !(currentFeedFilter is FeedFilter.Bookmarks) {
-                showClearOldArticlesDialog = true
-            }
-        }
-        .onReceive(NotificationCenter.default.publisher(for: .feedFlowAddFeed)) { _ in
-            sheetToShow = .addFeed
-        }
-        .onReceive(NotificationCenter.default.publisher(for: .feedFlowEditCurrentFeed)) { _ in
-            if let source = (currentFeedFilter as? FeedFilter.Source)?.feedSource {
-                sheetToShow = .editFeed(source)
-            }
-        }
-        .onReceive(NotificationCenter.default.publisher(for: .feedFlowImportExport)) { _ in
-            sheetToShow = .importExport
-        }
-        .onReceive(NotificationCenter.default.publisher(for: .feedFlowOpenSettings)) { _ in
-            sheetToShow = .settings
         }
     }
 }

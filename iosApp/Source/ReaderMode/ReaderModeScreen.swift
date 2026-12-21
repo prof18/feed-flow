@@ -265,6 +265,9 @@ struct ReaderModeScreen: View {
         .onChange(of: appState.addFeedLinkRevision) {
             imageViewerUrl = nil
         }
+        .onScreenMenuRequest(of: appState) {
+            imageViewerUrl = nil
+        }
         .fullScreenCover(
             isPresented: Binding(
                 get: { imageViewerUrl != nil },

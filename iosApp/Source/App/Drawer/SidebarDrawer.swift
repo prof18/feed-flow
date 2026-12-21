@@ -205,9 +205,10 @@ struct SidebarDrawer: View {
                     .snackbarPresentationSurface()
             }
             .onChange(of: appState.addFeedLinkRevision) {
-                showFeedSuggestionsSheet = false
-                showChangeCategorySheet = false
-                categoryToEdit = nil
+                closeSheets()
+            }
+            .onScreenMenuRequest(of: appState) {
+                closeSheets()
             }
             .sheet(isPresented: $showChangeCategorySheet) {
                 EditCategorySheetForChangeCategory(
@@ -247,6 +248,12 @@ struct SidebarDrawer: View {
     func requestFeedDeletion(_ feedSource: FeedSource) {
         feedToDelete = feedSource
         showDeleteFeedDialog = true
+    }
+
+    func closeSheets() {
+        showFeedSuggestionsSheet = false
+        showChangeCategorySheet = false
+        categoryToEdit = nil
     }
 
     func isCategoryExpanded(_ categoryId: String) -> Bool {

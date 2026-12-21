@@ -16,6 +16,7 @@ struct FeedFlowScene<Content: View>: View {
     var body: some View {
         content(appState)
             .environment(appState)
+            .focusedSceneValue(appState)
             .preferredColorScheme(appState.colorScheme)
     }
 }

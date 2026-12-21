@@ -221,7 +221,7 @@ struct FeedFlowApp: App {
             }
         }
         .commands {
-            appMenu
+            FeedFlowCommands()
         }
     }
 

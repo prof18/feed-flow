@@ -48,7 +48,7 @@ appId: com.prof18.feedflow.dev
 
 # Close the Read menu, then check the scoped delete title in the News category.
 - tapOn:
-    point: "50%,6%"
+    point: "50%,60%"
 - tapOn:
     id: drawer_menu_button
 - scrollUntilVisible:
@@ -74,7 +74,7 @@ appId: com.prof18.feedflow.dev
 - assertVisible: "Refresh feeds"
 - assertNotVisible: "Delete week-old articles"
 - tapOn:
-    point: "50%,6%"
+    point: "50%,60%"
 - assertVisible:
     text: "E2E Bookmarked Unread Article.*"
 - assertNotVisible: "Mark all as read"

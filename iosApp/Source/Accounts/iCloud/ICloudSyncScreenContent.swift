@@ -72,7 +72,7 @@ struct ICloudSyncScreenContent: View {
                         onBackupClick()
                     },
                     label: {
-                        Label(feedFlowStrings.backupButton, systemImage: "square.and.arrow.up")
+                        Label(feedFlowStrings.backupButton, systemImage: "icloud.and.arrow.up")
                     }
                 )
                 .disabled(state.syncState is AccountSyncUIState.Loading)

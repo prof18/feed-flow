@@ -2,6 +2,9 @@ import FeedFlowKit
 import SwiftUI
 
 struct ArticleReportDisclosure: ViewModifier {
+    @Environment(AppState.self)
+    private var appState
+
     let state: ArticleReportUiState?
     let onSend: () -> Void
     let onCancel: () -> Void
@@ -24,22 +27,18 @@ struct ArticleReportDisclosure: ViewModifier {
             } message: {
                 Text(feedFlowStrings.articleReportDisclosure)
             }
-            .alert(message, isPresented: Binding(
-                get: { state?.message != nil && state?.message != .sending && state?.showDisclosure == false },
-                set: {
-                    if !$0 {
-                        onDismiss()
-                    }
-                }
-            )) {
-                Button(feedFlowStrings.actionDone, role: .cancel, action: onDismiss)
+            .onChange(of: state?.message) { _, message in
+                guard let message, let title = resultTitle(for: message) else { return }
+                appState.snackbarQueue.append(
+                    SnackbarData(title: title, subtitle: nil, showBanner: true)
+                )
+                onDismiss()
             }
     }
 
-    private var message: String {
-        guard let message = state?.message else { return "" }
+    private func resultTitle(for message: ArticleReportMessage) -> String? {
         switch message {
-        case .sending: return feedFlowStrings.articleReportSending
+        case .sending: return nil
         case .sent: return feedFlowStrings.articleReportSent
         case .failed: return feedFlowStrings.articleReportFailed
         }

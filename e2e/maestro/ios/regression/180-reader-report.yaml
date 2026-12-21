@@ -27,7 +27,12 @@ appId: com.prof18.feedflow.dev
 - tapOn:
     id: reader-report-send
 - assertVisible: "Report sent. Thanks!"
-- tapOn: "Done"
+- assertVisible:
+    id: app_snackbar
+- extendedWaitUntil:
+    notVisible:
+      id: app_snackbar
+    timeout: 10000
 - tapOn:
     id: reader_more_menu_button
 - tapOn:
@@ -54,7 +59,12 @@ appId: com.prof18.feedflow.dev
     id: reader-report-send
 - assertVisible: "Couldn’t send the report. Please try again."
 - assertNotVisible: "Report saved[\\s\\S]*"
-- tapOn: "Done"
+- assertVisible:
+    id: app_snackbar
+- extendedWaitUntil:
+    notVisible:
+      id: app_snackbar
+    timeout: 10000
 - tapOn:
     id: reader_more_menu_button
 - tapOn:

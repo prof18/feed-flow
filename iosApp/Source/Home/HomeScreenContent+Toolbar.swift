@@ -242,7 +242,7 @@ extension HomeContent {
             Button {
                 self.onFeedSyncClick()
             } label: {
-                Label(feedFlowStrings.triggerFeedSync, systemImage: "square.and.arrow.up")
+                Label(feedFlowStrings.triggerFeedSync, systemImage: "icloud.and.arrow.up")
             }
         }
 

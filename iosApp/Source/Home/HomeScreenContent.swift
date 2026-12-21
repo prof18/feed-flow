@@ -57,6 +57,7 @@ struct HomeContent: View {
     @State private var showMarkAllReadDialog = false
     @State private var showClearOldArticlesDialog = false
     @State private var showViewOptionsSheet = false
+    @State private var selectedArticleId: String?
 
     let onRefresh: () -> Void
     let onMarkAllReadClick: (FeedFilter) -> Void
@@ -193,6 +194,7 @@ private extension HomeContent {
             isGridLayoutEnabled: isGridLayoutEnabled,
             feedItemDisplaySettings: feedItemDisplaySettings,
             nextFeedPreviewState: nextFeedPreviewState,
+            selectedArticleId: $selectedArticleId,
             onReloadClick: onRefresh,
             onAddFeedClick: {
                 self.sheetToShow = .addFeed
@@ -283,6 +285,9 @@ private extension HomeContent {
                     }
                 }
                 onArticleRevealed(request)
+            }
+            .onChange(of: currentFeedFilter) {
+                selectedArticleId = nil
             }
             .onChange(of: showSettings) {
                 sheetToShow = .settings

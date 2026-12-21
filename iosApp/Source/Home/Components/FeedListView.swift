@@ -42,6 +42,8 @@ struct FeedListView: View {
         descriptionLineLimit: .three
     )
     let nextFeedPreviewState: NextFeedPreviewState
+    /// The article highlighted with the arrow keys. Only the single-column list has one.
+    @Binding var selectedArticleId: String?
 
     let onReloadClick: () -> Void
     let onAddFeedClick: () -> Void
@@ -124,7 +126,7 @@ struct FeedListView: View {
                                 visibleItemsChanged(items: items, viewportHeight: listProxy.size.height)
                             }
                         } else {
-                            List {
+                            List(selection: $selectedArticleId) {
                                 ForEach(feedItems, id: \.element.id) { index, feedItem in
                                     feedItemRow(
                                         index: index,
@@ -136,10 +138,18 @@ struct FeedListView: View {
                                     .listRowSeparator(itemFeedLayout == .list ? .automatic : .hidden)
                                     .listRowInsets(EdgeInsets())
                                     .listRowBackground(Color.clear)
+                                    .selectedArticleHighlight(
+                                        feedItem.id == selectedArticleId,
+                                        feedLayout: itemFeedLayout
+                                    )
+                                    // A row opened by touch ends the keyboard selection.
+                                    .simultaneousGesture(TapGesture().onEnded { selectedArticleId = nil })
                                 }
 
                                 footerButtons
                             }
+                            .onChange(of: selectedArticleId, startAtFirstVisibleArticle)
+                            .onKeyPress(.return, action: openSelectedArticle)
                             .coordinateSpace(.named(coordinateSpaceName))
                             .listStyle(PlainListStyle())
                             .scrollContentBackground(.hidden)
@@ -186,6 +196,27 @@ struct FeedListView: View {
                 onMarkAllBelowAsRead: onMarkAllBelowAsRead
             ))
         }
+    }
+
+    /// iPadOS can start the arrow keys in the middle of the screen.
+    private func startAtFirstVisibleArticle(previousId: String?, newId: String?) {
+        if previousId == nil, newId != nil {
+            selectedArticleId = feedState.first { indexHolder.isVisible(id: $0.id) }?.id ?? newId
+        }
+    }
+
+    private func openSelectedArticle() -> KeyPress.Result {
+        guard let feedItem = feedState.first(where: { $0.id == selectedArticleId }) else {
+            return .ignored
+        }
+        FeedItemOpener(
+            openURL: openURL,
+            browserSelector: browserSelector,
+            appState: appState,
+            onItemClick: onItemClick,
+            onReaderModeClick: onReaderModeClick
+        ).open(feedItem)
+        return .handled
     }
 
     private var normalizedLayout: FeedLayout {

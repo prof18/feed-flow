@@ -31,49 +31,7 @@ struct FeedItemRowView: View {
   var body: some View {
     Button(
       action: {
-        let urlInfo = FeedItemUrlInfo(
-          id: feedItem.id,
-          url: feedItem.url,
-          title: feedItem.title,
-          openOnlyOnBrowser: false,
-          isBookmarked: feedItem.isBookmarked,
-          articleOpenMode: feedItem.feedSource.articleOpenMode,
-          commentsUrl: feedItem.commentsUrl,
-          imageUrl: feedItem.imageUrl,
-          feedSourceTitle: feedItem.feedSource.title,
-          feedSourceBaseUrl: feedItem.feedSource.websiteUrlFallback()
-        )
-
-        // URL-less items can only be shown in the reader from their feed content.
-        if feedItem.url.isEmpty {
-          onReaderModeClick(urlInfo)
-          return
-        }
-
-        guard let url = URL(string: feedItem.url) else {
-          onItemClick(urlInfo)
-          return
-        }
-
-        switch browserSelector.resolvedOpenMode(for: urlInfo) {
-        case .fullArticle, .feedContent:
-          openReaderMode(urlInfo)
-        case .internalBrowser:
-          onItemClick(urlInfo)
-          if browserSelector.isValidForInAppBrowser(url) {
-            self.appState.openInAppBrowser(url: url)
-          } else {
-            openURL(browserSelector.getUrlForArticleBrowser(stringUrl: feedItem.url))
-          }
-        default:
-          onItemClick(urlInfo)
-          if browserSelector.opensArticleInApp(for: .preferredBrowser),
-             browserSelector.isValidForInAppBrowser(url) {
-            self.appState.openInAppBrowser(url: url)
-          } else {
-            openURL(browserSelector.getUrlForArticleBrowser(stringUrl: feedItem.url))
-          }
-        }
+        opener.open(feedItem)
       },
       label: {
         FeedItemView(
@@ -105,15 +63,13 @@ struct FeedItemRowView: View {
     )
   }
 
-  private func openReaderMode(_ urlInfo: FeedItemUrlInfo) {
-    if urlInfo.url.isEmpty || browserSelector.isReaderModeEligible(link: urlInfo.url) {
-      onReaderModeClick(urlInfo)
-    } else if let url = URL(string: urlInfo.url),
-              browserSelector.opensArticleInApp(for: .preferredBrowser),
-              browserSelector.isValidForInAppBrowser(url) {
-      appState.openInAppBrowser(url: url)
-    } else {
-      openURL(browserSelector.getUrlForArticleBrowser(stringUrl: urlInfo.url))
-    }
+  private var opener: FeedItemOpener {
+    FeedItemOpener(
+      openURL: openURL,
+      browserSelector: browserSelector,
+      appState: appState,
+      onItemClick: onItemClick,
+      onReaderModeClick: onReaderModeClick
+    )
   }
 }

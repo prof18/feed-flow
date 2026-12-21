@@ -81,7 +81,7 @@
     <string name="link_copied_success">リンクが正常にコピーされました！</string>
     <string name="settings_title_feed">フィード</string>
     <string name="settings_accounts">アカウント</string>
-    <string name="accounts_description">アカウントを接続すると、フィード購読、カテゴリ、既読、ブックマークした記事をデバイス間で同期できます。\n\nこの機能は現在ベータ版で、問題が発生する可能性があります(読んだ記事が完全には同期されないなど)。今後より多くのサービスがサポートされる予定です。\n\n同時にサポートされるアカウントは1つのみです。</string>
+    <string name="accounts_description">アカウントを接続すると、フィード購読、カテゴリ、既読、ブックマークした記事をデバイス間で同期できます。</string>
     <string name="settings_help_title">ヘルプ</string>
     <string name="settings_crash_reporting">匿名のクラッシュレポートを送信</string>
     <string name="account_connect_button">接続</string>
@@ -99,7 +99,7 @@
     <string name="account_refresh_progress">更新中</string>
     <string name="feed_sync_in_progress">同期しています。完了後、アプリは自動的に終了します。</string>
     <string name="no_dropbox_sync_yet">データはまたDropboxと同期されていません。バックアップボタンを押して同期を開始できます。</string>
-    <string name="error_account_sync">アカウントに同期中に問題が発生しました - error code: %s :(</string>
+    <string name="error_account_sync">アカウントに同期中に問題が発生しました - error code: %s</string>
     <string name="icloud_sync_description">iCloudアカウントを接続すると、フィード購読、カテゴリ、既読、ブックマークした記事をiOS、iPadOS、macOSで同期できます。データはアプリ固有のフォルダに保存されます; FeedFlowはあなたのファイルにはアクセスできません</string>
     <string name="add_account_button">アカウントを追加</string>
     <string name="icloud_sync_success">iCloudアカウントは正常に接続されました。</string>

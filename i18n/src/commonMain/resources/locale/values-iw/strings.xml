@@ -71,7 +71,7 @@
     <string name="last_download">הורדה אחרונה: %s</string>
     <string name="account_refresh_progress">הרענון מתבצע</string>
     <string name="feed_sync_in_progress">מתבצע סנכרון. האפליקציה תיסגר אוטומטית כשתסיים.</string>
-    <string name="error_account_sync">מצטערים, משהו השתבש במהלך סנכרון הנתונים בחשבון שלך - error code: %s :(</string>
+    <string name="error_account_sync">מצטערים, משהו השתבש במהלך סנכרון הנתונים בחשבון שלך - error code: %s</string>
     <string name="settings_hide_duplicated_title_from_desc">הסתר את הכותרת מתיאור המאמר</string>
     <string name="reader_mode_font_size">גודל גופן</string>
     <string name="open_another_feed">פתח עדכון אחר</string>
@@ -97,7 +97,7 @@
     <string name="add_account_button">הוסף חשבון</string>
     <string name="settings_font_scale_feed_source_example">שם הפיד</string>
     <string name="link_copied_success">הקישור הועתק בהצלחה!</string>
-    <string name="accounts_description">חבר חשבון כדי לסנכרן מינויים לעדכון, קטגוריות, מאמרים קריאה וסימניות בין המכשירים שלך.\n\nהפונקציונליות היא בגרסת ביטא, עשויות להתרחש תקלות (לדוגמה, ייתכן שקריאת מאמרים לא יסונכרנו באופן מלא). שירותים נוספים ייתמכו בעתיד.\n\nרק חשבון אחד בו-זמנית נתמך.</string>
+    <string name="accounts_description">חבר חשבון כדי לסנכרן מינויים לעדכון, קטגוריות, מאמרים קריאה וסימניות בין המכשירים שלך.</string>
     <string name="account_disconnect_button">נתק</string>
     <string name="dropbox_sync_common_description">חבר את חשבון Dropbox שלך כדי לסנכרן מינויים, קטגוריות, קריאה וסימניות של מאמרים בין אנדרואיד, iOS, iPadOS ומכשירי שולחן העבודה שלך. הנתונים יישמרו בתיקייה ספציפית לאפליקציה; ל-FeedFlow לא תהיה גישה לאף אחד מהקבצים שלך</string>
     <string name="dropbox_sync_mobile_description">על ידי לחיצה על כפתור החיבור תופנה מחדש באפליקציית Dropbox או באתר האינטרנט. לאחר חיבור החשבון, תוכל לחזור אל FeedFlow</string>

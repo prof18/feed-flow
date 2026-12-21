@@ -27,12 +27,12 @@ internal fun desktopAccountPresentations(
             account = account,
             title = account.desktopTitle(strings),
             description = if (account.isBackupProvider()) {
-                strings.desktopAccountsBackupDescription
+                strings.accountsBackupDescription
             } else {
-                strings.desktopAccountsReaderDescription
+                strings.accountsReaderDescription
             },
             status = when {
-                isCurrent -> strings.desktopAccountsConnectedStatus
+                isCurrent -> strings.accountsConnectedStatus
                 enabled -> strings.desktopAccountsAvailableStatus
                 else -> strings.desktopAccountsUnavailableStatus
             },

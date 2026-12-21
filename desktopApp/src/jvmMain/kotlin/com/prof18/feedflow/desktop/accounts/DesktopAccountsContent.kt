@@ -111,14 +111,14 @@ private fun AccountsOverview(
     val isLocal = currentAccount == SyncAccounts.LOCAL
     SettingsPage(title = strings.settingsAccounts, modifier = modifier, scrollState = scrollState) {
         SettingsSection(
-            footer = if (isLocal) null else strings.desktopAccountsSingleProviderExplanation,
+            footer = if (isLocal) null else strings.accountsSingleProviderExplanation,
         ) {
             SettingsRow(
                 title = currentAccount.desktopTitle(strings),
                 leading = { AccountIcon(currentAccount, size = CURRENT_ICON_SIZE) },
                 trailing = {
                     Text(
-                        if (isLocal) strings.desktopAccountsLocalStatus else strings.desktopAccountsConnectedStatus,
+                        if (isLocal) strings.desktopAccountsLocalStatus else strings.accountsConnectedStatus,
                         modifier = Modifier.testTag(ACCOUNT_CURRENT_STATUS_TAG),
                         color = JewelTheme.globalColors.text.info,
                     )
@@ -126,7 +126,7 @@ private fun AccountsOverview(
             )
             if (providers.any { it.account == currentAccount }) {
                 SettingsActionRow(
-                    title = strings.desktopAccountsManageButton,
+                    title = strings.accountsManageButton,
                     onClick = { onOpen(currentAccount) },
                     showChevron = true,
                     modifier = Modifier.testTag(ACCOUNT_MANAGE_TAG),
@@ -136,8 +136,8 @@ private fun AccountsOverview(
 
         Column(Modifier.testTag(ACCOUNT_PROVIDERS_TAG), verticalArrangement = Arrangement.spacedBy(24.dp)) {
             val (backup, reader) = providers.partition { it.account.isBackupProvider() }
-            ProviderSection(strings.desktopAccountsReaderServicesTitle, reader.toImmutableList(), onOpen)
-            ProviderSection(strings.desktopAccountsBackupServicesTitle, backup.toImmutableList(), onOpen)
+            ProviderSection(strings.accountsReaderServicesTitle, reader.toImmutableList(), onOpen)
+            ProviderSection(strings.accountsBackupServicesTitle, backup.toImmutableList(), onOpen)
         }
     }
 }

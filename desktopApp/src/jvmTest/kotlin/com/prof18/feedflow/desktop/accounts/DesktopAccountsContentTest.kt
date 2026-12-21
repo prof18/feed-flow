@@ -89,8 +89,8 @@ class DesktopAccountsContentTest {
         compose.setContent { TestContent(currentAccount = SyncAccounts.FRESH_RSS) }
 
         compose.onNodeWithTag(ACCOUNT_CURRENT_STATUS_TAG)
-            .assertTextEquals(EnFeedFlowStrings.desktopAccountsConnectedStatus)
-        compose.onNodeWithText(EnFeedFlowStrings.desktopAccountsSingleProviderExplanation).assertExists()
+            .assertTextEquals(EnFeedFlowStrings.accountsConnectedStatus)
+        compose.onNodeWithText(EnFeedFlowStrings.accountsSingleProviderExplanation).assertExists()
         compose.onNodeWithTag(AccountE2eIds.providerRow(SyncAccounts.MINIFLUX)).assertIsNotEnabled()
         compose.onNodeWithTag(ACCOUNT_MANAGE_TAG).performClick()
         compose.onNodeWithTag(DETAIL_TAG).assertTextEquals(SyncAccounts.FRESH_RSS.name)

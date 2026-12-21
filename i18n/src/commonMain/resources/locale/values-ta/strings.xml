@@ -82,7 +82,7 @@
     <string name="rename_feed_source_name_button">மறுபெயரிடுங்கள்</string>
     <string name="search_placeholder">தேடுங்கள்…</string>
     <string name="link_copied_success">இணைப்பு வெற்றிகரமாக நகலெடுக்கப்பட்டது!</string>
-    <string name="accounts_description">உங்கள் சாதனங்களுக்கு இடையில் தீவன சந்தாக்கள், வகைகள், படிப்பு மற்றும் புக்மார்க்கு செய்யப்பட்ட கட்டுரைகளை ஒத்திசைக்க ஒரு கணக்கை இணைக்கவும்.\n\n செயல்பாடு பீட்டாவில் உள்ளது, சிக்கல்கள் ஏற்படலாம் (எடுத்துக்காட்டாக, வாசிப்பு கட்டுரைகள் முழுமையாக ஒத்திசைக்கப்படாமல் போகலாம்). எதிர்காலத்தில் கூடுதல் சேவைகள் ஆதரிக்கப்படும்.\n\n ஒரே நேரத்தில் ஒரே ஒரு கணக்கு மட்டுமே ஆதரிக்கப்படுகிறது.</string>
+    <string name="accounts_description">உங்கள் சாதனங்களுக்கு இடையில் தீவன சந்தாக்கள், வகைகள், படிப்பு மற்றும் புக்மார்க்கு செய்யப்பட்ட கட்டுரைகளை ஒத்திசைக்க ஒரு கணக்கை இணைக்கவும்.</string>
     <string name="account_connect_button">இணை</string>
     <string name="account_disconnect_button">துண்டிக்கவும்</string>
     <string name="backup_button">காப்புப்பிரதி</string>
@@ -98,7 +98,7 @@
     <string name="account_refresh_progress">முன்னேற்றத்தில் புதுப்பிக்கவும்</string>
     <string name="feed_sync_in_progress">முன்னேற்றத்தில் ஒத்திசைக்கவும். பயன்பாடு முடிந்ததும் தானாகவே மூடப்படும்.</string>
     <string name="no_dropbox_sync_yet">டிராப்பாக்சுடன் தரவு இன்னும் ஒத்திசைக்கப்படவில்லை. ஒத்திசைவைத் தூண்டுவதற்கு காப்பு பொத்தானைக் சொடுக்கு செய்க</string>
-    <string name="error_account_sync">மன்னிக்கவும், உங்கள் கணக்கில் தரவை ஒத்திசைக்கும்போது ஏதோ தவறு ஏற்பட்டது - error code: %s :(</string>
+    <string name="error_account_sync">மன்னிக்கவும், உங்கள் கணக்கில் தரவை ஒத்திசைக்கும்போது ஏதோ தவறு ஏற்பட்டது - error code: %s</string>
     <string name="reader_mode_font_size">எழுத்துரு அளவு</string>
     <string name="edit_feed_source_name_button">தொகு</string>
     <string name="edit_feed">ஊட்டத்தைத் திருத்து</string>

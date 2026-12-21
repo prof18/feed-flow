@@ -156,7 +156,7 @@
     <string name="enable_notifications_for_feed">Paziņot par jauniem rakstiem</string>
     <string name="icloud_connection_error">Diemžēl neizdevās izveidot savienojumu ar iCloud. Lūdzu, pārliecinieties, ka esiet autorizējušies, iCloud Drive ir iespējots un ir brīva pietiekoša krātuves vieta. Kļūdas kods: %s.</string>
     <string name="settings_notifications_enable_all_title">Paziņot par jauniem rakstiem visās ziņu plūsmās</string>
-    <string name="accounts_description">Pievienojiet kontu, lai sinhronizētu ziņu plūsmas abonementus, kategorijas, lasītos un saglabātos rakstus starp ierīcēm.\n\nŠī funkcija ir beta stadijā, var rasties problēmas (piemēram, lasītie raksti var nebūt pilnībā sinhronizēti). Nākotnē ir plānots atbalstīt citus pakalpojumu sniedzējus.\n\nVienlaikus var izmantot tikai vienu kontu.</string>
+    <string name="accounts_description">Pievienojiet kontu, lai sinhronizētu ziņu plūsmas abonementus, kategorijas, lasītos un saglabātos rakstus starp ierīcēm.</string>
     <string name="settings_swipe_action_toggle_bookmark">Pievienot/aizvākt no saglabātiem rakstiem</string>
     <string name="bookmarked_articles_empty_screen_message">Pagaidām šeit nav nekā, laiks kaut ko pievienot saglabātiem rakstiem!</string>
     <string name="about_menu_faq">BUJ (Biežāk uzdotie jautājumi)</string>
@@ -292,7 +292,7 @@
     <string name="article_bookmarked_content_description">Jau saglabātajos rakstos</string>
     <string name="article_unread_bookmarked_state">Nelasīts, saglabātajos rakstos</string>
     <string name="widget_content_bookmarks_description">Jūsu saglabāto rakstu kolekcija</string>
-    <string name="desktop_accounts_backup_description">Dublē ziņu plūsmas, rakstu lasīšanas statusus un saglabāto rakstu kolekciju.</string>
+    <string name="accounts_backup_description">Dublē ziņu plūsmas, rakstu lasīšanas statusus un saglabāto rakstu kolekciju.</string>
     <string name="remove_bookmark_dialog_message">Vai tiešām vēlaties noņemt šo rakstu no saglabātajiem rakstiem?</string>
     <string name="account_disconnect_server_message">Ziņu plūsmas, raksti, saglabātie raksti un rakstu lasīšanas statuss tiks noņemti no šīs ierīces. Jūsu konts serverī netiks mainīts, un, atkārtoti izveidojot savienojumu, dati tiks lejupielādēti no jauna. Ziņu plūsmas, kas tika aizstātas savienojuma laikā, netiks atjaunotas.</string>
 </resources>

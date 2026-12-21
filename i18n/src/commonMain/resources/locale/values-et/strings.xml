@@ -54,7 +54,7 @@
     <string name="dropbox_sync_error">Dropboxiga ühenduse loomisel tekkis viga. Palun proovi uuesti</string>
     <string name="dropbox_sync_success">Ühenduse loomine sinu Dropboxi kontoga õnnestus</string>
     <string name="last_download">Viimane allalaadimine: %s</string>
-    <string name="error_account_sync">Vabandust, midagi läks sinu kasutajakonto andmete sünkroonimisel valesti - veakood oli: %s :(</string>
+    <string name="error_account_sync">Vabandust, midagi läks sinu kasutajakonto andmete sünkroonimisel valesti - veakood oli: %s</string>
     <string name="add_account_button">Lisa kasutajakonto</string>
     <string name="icloud_sync_success">Ühenduse loomine sinu iCloudi kontoga õnnestus</string>
     <string name="settings_hide_duplicated_title_from_desc">Peida pealkiri artikli kirjeldusest</string>
@@ -83,7 +83,7 @@
     <string name="menu_mark_as_unread">Märgi mitteloetuks</string>
     <string name="rename_feed_source_name_button">Muuda nime</string>
     <string name="link_copied_success">Lingi kopeerimine õnnestus!</string>
-    <string name="accounts_description">Lisa kasutajakonto ning sünkrooni uudisvoogusid, kategooriaid, lugemise olekuid ja järjehoidjatesse salvestatud artikleid oma nutiseadmete vahel. \n \nTegemist on veel beetafunktsionaalsusega ning üht-teist võib ikka juhtuda (näiteks loetud artiklite teave ei pruugi olla korralikult sünkroonis). Täiendavate teenuste tugi lisandub tulevikus. \n \nSamaaegselt saad pruukida vaid ühte kasutajakontot.</string>
+    <string name="accounts_description">Lisa kasutajakonto ning sünkrooni uudisvoogusid, kategooriaid, lugemise olekuid ja järjehoidjatesse salvestatud artikleid oma nutiseadmete vahel.</string>
     <string name="settings_help_title">Abiteave</string>
     <string name="account_disconnect_button">Katkesta ühendus</string>
     <string name="account_connect_button">Ühenda</string>
@@ -450,7 +450,7 @@
     <string name="desktop_search_clear_button">Tühjenda otsing</string>
     <string name="desktop_search_loading">Otsin märksõna %s…</string>
     <string name="desktop_search_error">Sinu artiklite otsimine ei õnnestunud. palun proovi uuesti.</string>
-    <string name="desktop_accounts_connected_status">Ühendatud</string>
+    <string name="accounts_connected_status">Ühendatud</string>
     <string name="desktop_accounts_available_status">Saadaval</string>
     <string name="desktop_accounts_unavailable_status">Teise konto ühendamisel pole saadaval</string>
     <string name="desktop_accounts_dropbox_title">Dropbox</string>
@@ -488,13 +488,13 @@
     <string name="desktop_accounts_local_title">Selles seadmes</string>
     <string name="desktop_accounts_local_status">Ühtegi sünkroonimiskontot pole ühendatud</string>
     <string name="desktop_accounts_services_title">Teenused</string>
-    <string name="desktop_accounts_reader_services_title">Lugemisteenused</string>
-    <string name="desktop_accounts_backup_services_title">Vatundusteenused</string>
-    <string name="desktop_accounts_manage_button">Halda kasutajakontot</string>
+    <string name="accounts_reader_services_title">Lugemisteenused</string>
+    <string name="accounts_backup_services_title">Vatundusteenused</string>
+    <string name="accounts_manage_button">Halda kasutajakontot</string>
     <string name="desktop_accounts_back_to_services">Tagasi teenuste juurde</string>
     <string name="desktop_accounts_choose_service">Ühenduse üksikasjade vaatamiseks vali soovitud teenus.</string>
-    <string name="desktop_accounts_backup_description">Varundab tellimused, loetud artiklid ja järjehoidjad.</string>
-    <string name="desktop_accounts_reader_description">Sünkroonib tellimuste ja artiklite olekud sinu lugejakontoga.</string>
+    <string name="accounts_backup_description">Varundab tellimused, loetud artiklid ja järjehoidjad.</string>
+    <string name="accounts_reader_description">Sünkroonib tellimuste ja artiklite olekud sinu lugejakontoga.</string>
     <string name="feed_verification_open_website">Ava veebisait</string>
     <string name="database_open_data_folder">Ava andmekaust</string>
     <string name="database_quit">Välju</string>

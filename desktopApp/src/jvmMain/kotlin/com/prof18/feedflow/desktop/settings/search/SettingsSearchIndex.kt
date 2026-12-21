@@ -54,9 +54,9 @@ internal fun settingsSearchIndex(
     )
     supportedAccounts.filter { it != SyncAccounts.LOCAL }.distinct().forEach { account ->
         val section = if (account.isBackupProvider()) {
-            strings.desktopAccountsBackupServicesTitle
+            strings.accountsBackupServicesTitle
         } else {
-            strings.desktopAccountsReaderServicesTitle
+            strings.accountsReaderServicesTitle
         }
         add(
             SettingsSearchEntry(

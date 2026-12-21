@@ -165,17 +165,6 @@ struct AccountsScreenContent: View {
             .snackbarPresentationSurface()
         }
         .navigationBarTitleDisplayMode(.inline)
-        .toolbar {
-            ToolbarItem(placement: .principal) {
-                HStack {
-                    Text(feedFlowStrings.settingsAccounts)
-                        .font(.headline)
-
-                    Text("BETA")
-                        .font(.footnote)
-                        .foregroundColor(.gray)
-                }
-            }
-        }
+        .navigationTitle(feedFlowStrings.settingsAccounts)
     }
 }

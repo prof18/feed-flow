@@ -81,7 +81,7 @@
     <string name="link_copied_success">Bağlantı başarıyla kopyalandı!</string>
     <string name="settings_title_feed">Akış</string>
     <string name="settings_accounts">Hesaplar</string>
-    <string name="accounts_description">Cihazlarınız arasında akış aboneliklerini, kategorileri, okunmuş ve yer imlerine eklenmiş makaleleri eşitlemek için bir hesap bağlayın.\n\nBu işlevsellik Beta aşamasındadır, sorunlar ortaya çıkabilir (örneğin, okunan makaleler tam olarak eşitlenmeyebilir). Gelecekte daha fazla servis desteklenecektir.\n\nAynı anda sadece bir hesap desteklenmektedir.</string>
+    <string name="accounts_description">Cihazlarınız arasında akış aboneliklerini, kategorileri, okunmuş ve yer imlerine eklenmiş makaleleri eşitlemek için bir hesap bağlayın.</string>
     <string name="settings_help_title">Yardım</string>
     <string name="settings_crash_reporting">Anonim çökme raporları gönder</string>
     <string name="account_connect_button">Bağlan</string>
@@ -99,7 +99,7 @@
     <string name="account_refresh_progress">Yenileme sürüyor</string>
     <string name="feed_sync_in_progress">Eşitleme sürüyor. Tamamlandığında uygulama otomatik olarak kapanacaktır.</string>
     <string name="no_dropbox_sync_yet">Veriler henüz Dropbox ile eşitlenmedi. Bir eşitleme başlatmak için yedekle düğmesine tıklayın</string>
-    <string name="error_account_sync">Üzgünüz, hesabınızdaki veriler eşitlenirken bir sorun oluştu - error code: %s :(</string>
+    <string name="error_account_sync">Üzgünüz, hesabınızdaki veriler eşitlenirken bir sorun oluştu - error code: %s</string>
     <string name="icloud_sync_description">iOS, iPadOS ve macOS cihazlarınız arasında akış aboneliklerini, kategorileri, okunmuş ve yer imlerine eklenmiş makaleleri eşitlemek için iCloud hesabınızı bağlayın. Veriler uygulamaya özel bir klasöre kaydedilecektir; FeedFlow\'un dosyalarınızın hiçbirine erişimi olmayacaktır</string>
     <string name="add_account_button">Hesap ekle</string>
     <string name="icloud_sync_success">iCloud hesabınız başarıyla bağlandı</string>
@@ -209,7 +209,7 @@
     <string name="articles_export_done_message">Makaleler dışa aktarıldı</string>
     <string name="articles_export_filter_title">Dışa aktarılan makaleler</string>
     <string name="hide_youtube_shorts">Shorts\'ları gizle</string>
-    <string name="desktop_accounts_backup_description">Abonelikleri, okunmuş makaleleri ve yer imlerini yedekler.</string>
+    <string name="accounts_backup_description">Abonelikleri, okunmuş makaleleri ve yer imlerini yedekler.</string>
     <string name="reader_mode_fallback_title">Makale ayrıştırılamadı</string>
     <string name="scroll_to_top_button_content_description">En başa kaydır</string>
     <string name="mark_all_above_as_read_confirmation_message">Bu makalenin üzerindeki tüm makaleler okundu olarak işaretlenecektir.</string>
@@ -321,7 +321,7 @@
     <string name="article_open_mode_full_article_short">Okuyucu (web sitesi)</string>
     <string name="expand_category_button_content_description">\"%s\" kategorisini genişlet</string>
     <string name="settings_clear_downloaded_articles_dialog_title">İndirilen makaleler temizlensin mi?</string>
-    <string name="desktop_accounts_backup_services_title">Yedekleme hizmetleri</string>
+    <string name="accounts_backup_services_title">Yedekleme hizmetleri</string>
     <string name="desktop_accounts_local_title">Bu cihazda</string>
     <string name="settings_background_sync_restrictions_title">Arka planda eşitleme koşulları</string>
     <string name="article_open_mode_feed_short">Okuyucu (akış)</string>
@@ -378,8 +378,8 @@
     <string name="article_open_mode_section_browser">Tarayıcı</string>
     <string name="widget_background_color_preview">Önizleme</string>
     <string name="blocked_words_empty_state">Henüz engellenen kelime yok</string>
-    <string name="desktop_accounts_reader_services_title">Okuyucu hizmetleri</string>
-    <string name="desktop_accounts_reader_description">Abonelikleri ve makale durumunu okuyucu hesabınızla eşitler.</string>
+    <string name="accounts_reader_services_title">Okuyucu hizmetleri</string>
+    <string name="accounts_reader_description">Abonelikleri ve makale durumunu okuyucu hesabınızla eşitler.</string>
     <string name="settings_notification_mode">Bildirim gruplandırma</string>
     <string name="widget_preview_note">Duvar kâğıdı, tema ve başlatıcı arka planı nihai sonucu etkileyebileceğinden, önizleme renkleri ana ekranınızda farklı görünebilir.</string>
     <string name="widget_content_bookmarks_description">Kaydedilen makaleleriniz</string>
@@ -421,7 +421,7 @@
     <string name="desktop_delete_selected_feeds_message">Seçilen %d akış ve makaleleri silinsin mi? Bu işlem geri alınamaz.</string>
     <string name="widget_show_header_title">Başlık metnini göster</string>
     <string name="widget_content_feed_source">Akış kaynağı</string>
-    <string name="desktop_accounts_single_provider_explanation">FeedFlow aynı anda yalnızca bir eşitleme hesabını destekler. Farklı bir hizmet bağlamak için mevcut hesabınızın bağlantısını kesin.</string>
+    <string name="accounts_single_provider_explanation">FeedFlow aynı anda yalnızca bir eşitleme hesabını destekler. Farklı bir hizmet bağlamak için mevcut hesabınızın bağlantısını kesin.</string>
     <string name="notification_category_body">\"%s\" kategorisinde yeni makaleleriniz var</string>
     <string name="settings_notifications_open_settings_button">Ayarları Aç</string>
     <string name="date_format_iso">Yıl-Ay-Gün</string>
@@ -451,7 +451,7 @@
     <string name="google_drive_desktop_sync_description">Google Drive hesabınızı bağlamak için aşağıdaki düğmeye tıklayın. Kimlik doğrulaması için bir tarayıcı penceresi açılacaktır. Giriş işlemini tamamladıktan sonra bu uygulamaya dönebilirsiniz.</string>
     <string name="date_format_day_month_dot">Gün.Ay</string>
     <string name="mark_all_below_as_read_confirmation_title">Aşağıdakilerin tümü okundu olarak işaretlensin mi?</string>
-    <string name="desktop_accounts_manage_button">Hesabı yönet</string>
+    <string name="accounts_manage_button">Hesabı yönet</string>
     <string name="reader_mode_tts_preparing">Makale sesi hazırlanıyor…</string>
     <string name="about_menu_faq">SSS</string>
     <string name="article_open_mode">Makaleleri şurada aç:</string>
@@ -474,7 +474,7 @@
     <string name="desktop_accounts_icloud_title">iCloud</string>
     <string name="reader_mode_fallback_open_browser_button">Tarayıcıda aç</string>
     <string name="desktop_collapse_all_feeds">Tümünü daralt</string>
-    <string name="desktop_accounts_connected_status">Bağlandı</string>
+    <string name="accounts_connected_status">Bağlandı</string>
     <string name="settings_force_english">İngilizceye zorla</string>
     <string name="desktop_account_hide_password">Parolayı gizle</string>
     <string name="feedbin_username_hint">Feedbin e-posta adresiniz</string>

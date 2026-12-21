@@ -123,7 +123,7 @@
     <string name="link_copied_success">Link copiado com sucesso!</string>
     <string name="settings_title_feed">Feed</string>
     <string name="settings_accounts">Contas</string>
-    <string name="accounts_description">Conecte contas para sincronizar inscrições de feeds, categorias, artigos lidos e favoritados entre seus dispositivos.\n\nEssa funcionalidade está em Beta, problemas podem ocorrer (por exemplo, artigos lidos podem não ser completamente sincronizados). Mais serviços terão suporte no futuro.\n\nApenas uma conta por vez é suportada.</string>
+    <string name="accounts_description">Conecte contas para sincronizar inscrições de feeds, categorias, artigos lidos e favoritados entre seus dispositivos.</string>
     <string name="settings_help_title">Ajuda</string>
     <string name="settings_desktop_multi_pane_layout">Utilizar layout com múltiplos painéis no início</string>
     <string name="mark_all_above_as_read_confirmation_title">Marcar todos acima como lidos?</string>
@@ -141,7 +141,7 @@
     <string name="account_refresh_progress">Atualização em progresso</string>
     <string name="feed_sync_in_progress">Sincronia em andamento. O aplicativo fechará automaticamente quando estiver concluída.</string>
     <string name="no_dropbox_sync_yet">Dados ainda não sincronizados com Dropbox. Clique no botão backup para acionar a sincronização</string>
-    <string name="error_account_sync">Desculpe, algo de errado aconteceu ao sincronizar os dados na sua conta - código de erro: %s :(</string>
+    <string name="error_account_sync">Desculpe, algo de errado aconteceu ao sincronizar os dados na sua conta - código de erro: %s</string>
     <string name="settings_hide_images">Esconder imagem do artigo</string>
     <string name="settings_hide_unread_count">Esconder contador de não lidos</string>
     <string name="settings_description_max_lines">Descrição</string>
@@ -401,7 +401,7 @@
     <string name="desktop_search_result_context">Resultados para %s</string>
     <string name="desktop_accounts_local_title">Neste dispositivo</string>
     <string name="desktop_accounts_local_status">Nenhuma conta de sincronização conectada</string>
-    <string name="desktop_accounts_connected_status">Conectado</string>
+    <string name="accounts_connected_status">Conectado</string>
     <string name="desktop_accounts_available_status">Disponível</string>
     <string name="desktop_accounts_unavailable_status">Indisponível quando outra conta está conectada</string>
 </resources>

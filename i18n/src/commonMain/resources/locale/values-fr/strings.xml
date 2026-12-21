@@ -663,7 +663,7 @@
     <string name="help_menu_about_app">À propos de FeedFlow</string>
     <string name="search_empty_title">Rechercher des titres ou descriptions</string>
     <string name="search_empty_subtitle">Les résultats se mettent à jour avec la saisie</string>
-    <string name="search_filter_unread">Non-lu</string>
+    <string name="search_filter_unread">Non lu</string>
     <string name="desktop_quit_now">Quitter</string>
     <string name="menu_close">Fermer</string>
     <string name="menu_show_sidebar">Afficher la barre latérale</string>

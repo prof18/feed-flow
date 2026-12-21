@@ -24,25 +24,25 @@ struct NoFeedsBottomSheet: View {
                 Button {
                     onFeedSuggestionsClick()
                 } label: {
-                    Label(feedFlowStrings.feedSuggestionsLink, systemImage: "lightbulb")
+                    optionLabel(feedFlowStrings.feedSuggestionsLink, systemImage: "lightbulb")
                 }
 
                 Button {
                     onImportExportClick()
                 } label: {
-                    Label(feedFlowStrings.importFromOpmlButton, systemImage: "square.and.arrow.down")
+                    optionLabel(feedFlowStrings.importFromOpmlButton, systemImage: "square.and.arrow.down")
                 }
 
                 Button {
                     dismiss()
                     appState.navigate(route: CommonViewRoute.accounts)
                 } label: {
-                    Label(feedFlowStrings.syncWithAccountButton, systemImage: "arrow.triangle.2.circlepath")
+                    optionLabel(feedFlowStrings.syncWithAccountButton, systemImage: "arrow.triangle.2.circlepath")
                 }
             }
             .listStyle(.insetGrouped)
             .scrollContentBackground(.hidden)
-            .background(isiOS26OrLater() ? Color.clear : Color.secondaryBackgroundColor)
+            .background(Color.secondaryBackgroundColor)
             .navigationTitle(feedFlowStrings.otherWaysToStartButton)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -55,7 +55,16 @@ struct NoFeedsBottomSheet: View {
                 }
             }
         }
-        .background(Color.secondaryBackgroundColor)
-        .presentationDetents([.medium, .large])
+        .presentationDetents([.medium])
+        .presentationBackground(Color.secondaryBackgroundColor)
+    }
+
+    private func optionLabel(_ title: String, systemImage: String) -> some View {
+        Label {
+            Text(title)
+                .foregroundStyle(Color.primary)
+        } icon: {
+            Image(systemName: systemImage)
+        }
     }
 }

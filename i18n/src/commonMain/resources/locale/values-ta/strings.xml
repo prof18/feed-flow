@@ -12,7 +12,6 @@
     <string name="settings_title_feed">தீவனம்</string>
     <string name="settings_help_title">உதவி</string>
     <string name="icloud_sync_description">உங்கள் ஐஇமு மற்றும் ஐபாடோச் சாதனங்களுக்கு இடையில் தீவன சந்தாக்கள், வகைகள், படித்த மற்றும் புக்மார்க்கு செய்யப்பட்ட கட்டுரைகளை ஒத்திசைக்க உங்கள் iCloud கணக்கை இணைக்கவும். பயன்பாடு சார்ந்த கோப்புறையில் தரவு சேமிக்கப்படும்; உங்கள் எந்த கோப்புகளுக்கும் ஃபீட்ஃப்ளோவுக்கு எந்த அணுகலும் இருக்காது</string>
-    <string name="add_account_button">கணக்கைச் சேர்க்கவும்</string>
     <string name="icloud_sync_success">உங்கள் iCloud கணக்கு வெற்றிகரமாக இணைக்கப்பட்டுள்ளது</string>
     <string name="no_icloud_sync_yet">தரவு இன்னும் iCloud உடன் ஒத்திசைக்கப்படவில்லை. ஒத்திசைவைத் தூண்டுவதற்கு காப்பு பொத்தானைக் சொடுக்கு செய்க</string>
     <string name="settings_hide_duplicated_title_from_desc">கட்டுரை விளக்கத்திலிருந்து தலைப்பை மறைக்கவும்</string>

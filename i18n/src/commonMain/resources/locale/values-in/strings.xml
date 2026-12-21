@@ -90,7 +90,6 @@
     <string name="feed_sync_in_progress">Sinkronisasi sedang berlangsung. Aplikasi akan otomatis ditutup setelah selesai.</string>
     <string name="no_dropbox_sync_yet">Belum dicadangkan ke Dropbox. Pilih Cadangkan sekarang untuk memulai.</string>
     <string name="error_account_sync">Maaf, terjadi kesalahan saat menyinkronkan data di akun Anda - error code: %s</string>
-    <string name="add_account_button">Tambah akun</string>
     <string name="icloud_sync_success">Akun iCloud Anda berhasil terhubung</string>
     <string name="no_icloud_sync_yet">Belum dicadangkan ke iCloud. Pilih Cadangkan sekarang untuk memulai.</string>
     <string name="settings_hide_duplicated_title_from_desc">Sembunyikan judul dari deskripsi artikel</string>

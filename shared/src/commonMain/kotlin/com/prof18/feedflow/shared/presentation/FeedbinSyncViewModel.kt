@@ -46,6 +46,7 @@ class FeedbinSyncViewModel internal constructor(
             uiMutableState.update {
                 AccountConnectionUiState.Linked(
                     syncState = getSyncState(),
+                    signedInAccount = accountsRepository.getSignedInAccount(),
                 )
             }
         } else {
@@ -70,7 +71,10 @@ class FeedbinSyncViewModel internal constructor(
                 onSuccess = {
                     accountsRepository.setFeedbinAccount()
                     uiMutableState.update {
-                        AccountConnectionUiState.Linked(syncState = AccountSyncUIState.Loading)
+                        AccountConnectionUiState.Linked(
+                            syncState = AccountSyncUIState.Loading,
+                            signedInAccount = accountsRepository.getSignedInAccount(),
+                        )
                     }
                     loginLoadingMutableState.update { false }
                     feedbinRepository.syncUnreadAndStarredAfterLogin()
@@ -80,6 +84,7 @@ class FeedbinSyncViewModel internal constructor(
                                 uiMutableState.update {
                                     AccountConnectionUiState.Linked(
                                         syncState = getSyncState(),
+                                        signedInAccount = accountsRepository.getSignedInAccount(),
                                     )
                                 }
                             },
@@ -88,6 +93,7 @@ class FeedbinSyncViewModel internal constructor(
                                 uiMutableState.update {
                                     AccountConnectionUiState.Linked(
                                         syncState = getSyncState(),
+                                        signedInAccount = accountsRepository.getSignedInAccount(),
                                     )
                                 }
                                 feedbinHistorySyncScheduler.startInitialSync()

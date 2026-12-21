@@ -258,7 +258,6 @@
     <string name="google_drive_connect_button">Connect Google Drive</string>
     <string name="google_drive_desktop_sync_description">Click the button below to connect your Google Drive account. A browser window will open for authentication. Once you\'ve completed the sign-in, you can return to this app.</string>
     <string name="icloud_sync_description">Connect your iCloud account to sync feeds, categories, read and bookmarked articles between your iOS, iPadOS and macOS devices. The data will be saved in an app-specific folder; FeedFlow won\'t have any access to any of your files</string>
-    <string name="add_account_button">Add account</string>
     <string name="icloud_sync_success">Your iCloud account is successfully connected</string>
     <string name="no_icloud_sync_yet">Not backed up to iCloud yet. Select Back up now to start.</string>
     <string name="settings_hide_duplicated_title_from_desc">Hide title from article description</string>
@@ -689,7 +688,7 @@
     <string name="reader_mode_opened_externally_message">This link is a file, like a PDF, that FeedFlow can\'t show, so it was opened in your browser.</string>
     <string name="reader_mode_open_again_in_browser">Open in browser</string>
     <string name="dropbox_auth_code_expired">The authentication code is not valid anymore. Please try again.</string>
-    <string name="google_drive_auth_retry">Google Drive needs you to sign in again to keep syncing. Connect your account again from Accounts.</string>
+    <string name="google_drive_auth_retry">Google Drive needs you to sign in again to keep syncing. In Accounts, disconnect it if it\'s still connected, then connect it again.</string>
     <string name="dropbox_auth_retry">Dropbox no longer accepts FeedFlow\'s access. To keep syncing, disconnect Dropbox in Accounts and connect it again.</string>
     <string name="notification_category_body">You have new articles in "%s"</string>
     <string name="notification_grouped_body">You have new articles ready to be read!</string>

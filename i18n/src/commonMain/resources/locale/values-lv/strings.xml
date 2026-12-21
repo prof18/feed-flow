@@ -46,7 +46,6 @@
     <string name="dropbox_auth_code_hint">Autorizācijas kods</string>
     <string name="last_upload">Pēdējoreiz augšupielādēts: %s</string>
     <string name="last_download">Pēdējoreiz lejupielādēts: %s</string>
-    <string name="add_account_button">Pievienot kontu</string>
     <string name="settings_hide_duplicated_title_from_desc">Slēpt virsrakstu raksta aprakstā</string>
     <string name="settings_hide_images">Slēpt raksta attēlu</string>
     <string name="reader_mode_font_size">Fonta izmērs</string>

@@ -2,8 +2,6 @@ package com.prof18.feedflow.android.accounts.dropbox
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Link
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
@@ -15,13 +13,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.testTag
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.prof18.feedflow.android.BuildConfig
 import com.prof18.feedflow.android.base.BaseThemeActivity
-import com.prof18.feedflow.android.ui.accounts.AccountE2eIds
+import com.prof18.feedflow.android.ui.accounts.AccountConnectButton
 import com.prof18.feedflow.android.ui.accounts.dropbox.DropboxSyncContent
-import com.prof18.feedflow.android.ui.settings.SettingItem
 import com.prof18.feedflow.android.ui.style.Spacing
 import com.prof18.feedflow.android.ui.utils.LocalFeedFlowStrings
 import com.prof18.feedflow.core.model.DropboxSynMessages
@@ -89,12 +85,8 @@ class DropboxSyncActivity : BaseThemeActivity() {
                         modifier = Modifier.padding(horizontal = Spacing.regular),
                     )
 
-                    SettingItem(
-                        modifier = Modifier
-                            .padding(top = Spacing.regular)
-                            .testTag(AccountE2eIds.CONNECT_BUTTON),
-                        title = LocalFeedFlowStrings.current.accountConnectButton,
-                        icon = Icons.Default.Link,
+                    AccountConnectButton(
+                        modifier = Modifier.padding(all = Spacing.regular),
                         onClick = {
                             isAuthOngoing = true
                             val apiKey = BuildConfig.DROPBOX_APP_KEY

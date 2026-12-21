@@ -10,3 +10,6 @@ enum class SyncAccounts {
     BAZQUX,
     FEEDBIN,
 }
+
+fun SyncAccounts.isBackupProvider(): Boolean =
+    this == SyncAccounts.DROPBOX || this == SyncAccounts.GOOGLE_DRIVE || this == SyncAccounts.ICLOUD

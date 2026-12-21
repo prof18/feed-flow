@@ -79,7 +79,6 @@
     <string name="no_feed_modal_title">Neuen Feed hinzufügen</string>
     <string name="account_connect_button">Verbindung herstellen</string>
     <string name="account_disconnect_button">Trennen</string>
-    <string name="add_account_button">Konto hinzufügen</string>
     <string name="icloud_sync_success">Dein iCloud-Konto ist erfolgreich verknüpft</string>
     <string name="settings_hide_duplicated_title_from_desc">Titel aus der Artikelbeschreibung ausblenden</string>
     <string name="loading_feed_message">Feeds werden geladen %s</string>

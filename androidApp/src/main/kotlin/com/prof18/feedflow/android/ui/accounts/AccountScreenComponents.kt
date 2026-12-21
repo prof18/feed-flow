@@ -24,6 +24,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.prof18.feedflow.android.ui.accounts.icons.Bazqux
 import com.prof18.feedflow.android.ui.accounts.icons.Cloud
@@ -35,6 +37,7 @@ import com.prof18.feedflow.android.ui.accounts.icons.Miniflux
 import com.prof18.feedflow.android.ui.style.Spacing
 import com.prof18.feedflow.android.ui.utils.LocalFeedFlowStrings
 import com.prof18.feedflow.core.model.SyncAccounts
+import com.prof18.feedflow.core.model.isBackupProvider
 import kotlinx.collections.immutable.ImmutableList
 
 @Composable
@@ -52,67 +55,122 @@ fun AccountsContent(
     contentPadding: PaddingValues = PaddingValues(),
     selectedAccount: SyncAccounts? = null,
 ) {
+    val strings = LocalFeedFlowStrings.current
+    val (backupAccounts, readerAccounts) = remember(accounts) {
+        accounts.filter { it != SyncAccounts.LOCAL }.partition { it.isBackupProvider() }
+    }
+    val sections = listOf(
+        AccountSection(strings.accountsBackupServicesTitle, strings.accountsBackupDescription, backupAccounts),
+        AccountSection(strings.accountsReaderServicesTitle, strings.accountsReaderDescription, readerAccounts),
+    ).filter { it.accounts.isNotEmpty() }
+
+    LazyColumn(
+        modifier = modifier,
+        contentPadding = contentPadding,
+    ) {
+        item {
+            AccountsIntro(isAccountConnected = syncAccount != SyncAccounts.LOCAL)
+        }
+
+        sections.forEach { section ->
+            item(key = section.title) {
+                AccountSectionHeader(section)
+            }
+            items(section.accounts, key = { it.name }) { account ->
+                AccountRow(
+                    account = account,
+                    isConnected = syncAccount == account,
+                    isEnabled = syncAccount == SyncAccounts.LOCAL || syncAccount == account,
+                    isSelected = account == selectedAccount,
+                    onClick = when (account) {
+                        SyncAccounts.DROPBOX -> onDropboxCLick
+                        SyncAccounts.GOOGLE_DRIVE -> onGoogleDriveClick
+                        SyncAccounts.ICLOUD -> onICloudClick
+                        SyncAccounts.LOCAL -> ({ })
+                        SyncAccounts.FRESH_RSS -> onFreshRssClick
+                        SyncAccounts.MINIFLUX -> onMinifluxClick
+                        SyncAccounts.BAZQUX -> onBazquxClick
+                        SyncAccounts.FEEDBIN -> onFeedbinClick
+                    },
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun AccountsIntro(isAccountConnected: Boolean) {
+    val strings = LocalFeedFlowStrings.current
     Column(
-        modifier = modifier
-            .padding(top = contentPadding.calculateTopPadding()),
+        modifier = Modifier.padding(horizontal = Spacing.regular),
+        verticalArrangement = Arrangement.spacedBy(Spacing.small),
     ) {
         Text(
-            modifier = Modifier
-                .padding(horizontal = Spacing.regular),
-            text = LocalFeedFlowStrings.current.accountsDescription,
+            text = strings.accountsDescription,
             style = MaterialTheme.typography.bodyMedium,
         )
+        if (isAccountConnected) {
+            Text(
+                modifier = Modifier.testTag(AccountE2eIds.SINGLE_PROVIDER_EXPLANATION),
+                text = strings.accountsSingleProviderExplanation,
+                style = MaterialTheme.typography.bodyMedium,
+            )
+        }
+    }
+}
 
-        val filteredAccounts = remember(accounts) { accounts.filter { it != SyncAccounts.LOCAL } }
+@Composable
+private fun AccountSectionHeader(section: AccountSection) {
+    Column(
+        modifier = Modifier
+            .padding(horizontal = Spacing.regular)
+            .padding(top = Spacing.medium, bottom = Spacing.small),
+    ) {
+        Text(
+            modifier = Modifier.semantics { heading() },
+            text = section.title,
+            style = MaterialTheme.typography.titleMedium,
+        )
+        Text(
+            text = section.description,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+}
 
-        LazyColumn(
-            modifier = Modifier
-                .padding(top = Spacing.medium),
-        ) {
-            items(filteredAccounts, key = { it.name }) { account ->
-                val isEnabled = syncAccount == SyncAccounts.LOCAL || syncAccount == account
-                val onClick: () -> Unit = when (account) {
-                    SyncAccounts.DROPBOX -> onDropboxCLick
-                    SyncAccounts.GOOGLE_DRIVE -> onGoogleDriveClick
-                    SyncAccounts.ICLOUD -> onICloudClick
-                    SyncAccounts.LOCAL -> ({ })
-                    SyncAccounts.FRESH_RSS -> onFreshRssClick
-                    SyncAccounts.MINIFLUX -> onMinifluxClick
-                    SyncAccounts.BAZQUX -> onBazquxClick
-                    SyncAccounts.FEEDBIN -> onFeedbinClick
-                }
-                Row(
-                    modifier = Modifier
-                        .testTag(AccountE2eIds.providerRow(account))
-                        .padding(horizontal = Spacing.regular)
-                        .clip(RoundedCornerShape(size = 8.dp))
-                        .background(
-                            color = if (account == selectedAccount) {
-                                MaterialTheme.colorScheme.surfaceVariant
-                            } else {
-                                Color.Transparent
-                            },
-                        )
-                        .clickable(enabled = isEnabled, onClick = onClick)
-                        .alpha(alpha = if (isEnabled) 1f else 0.5f),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    AccountsItem(
-                        modifier = Modifier.weight(1f),
-                        title = account.getTitle(),
-                        icon = account.getIcon(),
-                    )
+@Composable
+private fun AccountRow(
+    account: SyncAccounts,
+    isConnected: Boolean,
+    isEnabled: Boolean,
+    isSelected: Boolean,
+    onClick: () -> Unit,
+) {
+    Row(
+        modifier = Modifier
+            .testTag(AccountE2eIds.providerRow(account))
+            .padding(horizontal = Spacing.regular)
+            .clip(RoundedCornerShape(size = 8.dp))
+            .background(
+                color = if (isSelected) MaterialTheme.colorScheme.surfaceVariant else Color.Transparent,
+            )
+            .clickable(enabled = isEnabled, onClick = onClick)
+            .alpha(alpha = if (isEnabled) 1f else 0.5f),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        AccountsItem(
+            modifier = Modifier.weight(1f),
+            title = account.getTitle(),
+            icon = account.getIcon(),
+        )
 
-                    if (syncAccount == account) {
-                        Icon(
-                            modifier = Modifier
-                                .padding(horizontal = Spacing.regular),
-                            imageVector = Icons.Filled.Check,
-                            contentDescription = null,
-                        )
-                    }
-                }
-            }
+        if (isConnected) {
+            Icon(
+                modifier = Modifier.padding(horizontal = Spacing.regular),
+                imageVector = Icons.Filled.Check,
+                contentDescription = LocalFeedFlowStrings.current.accountsConnectedStatus,
+            )
         }
     }
 }
@@ -166,3 +224,9 @@ private fun AccountsItem(
         )
     }
 }
+
+private data class AccountSection(
+    val title: String,
+    val description: String,
+    val accounts: List<SyncAccounts>,
+)

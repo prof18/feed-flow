@@ -55,7 +55,6 @@
     <string name="dropbox_sync_success">Ühenduse loomine sinu Dropboxi kontoga õnnestus</string>
     <string name="last_download">Viimane allalaadimine: %s</string>
     <string name="error_account_sync">Vabandust, midagi läks sinu kasutajakonto andmete sünkroonimisel valesti - veakood oli: %s</string>
-    <string name="add_account_button">Lisa kasutajakonto</string>
     <string name="icloud_sync_success">Ühenduse loomine sinu iCloudi kontoga õnnestus</string>
     <string name="settings_hide_duplicated_title_from_desc">Peida pealkiri artikli kirjeldusest</string>
     <string name="feed_added_message">%s uudisvoog on lisatud</string>

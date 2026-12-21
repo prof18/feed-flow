@@ -32,6 +32,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.prof18.feedflow.core.model.SyncAccounts
+import com.prof18.feedflow.core.model.isBackupProvider
 import com.prof18.feedflow.desktop.settings.BACK_DEPTH_DETAIL
 import com.prof18.feedflow.desktop.settings.SettingsActionRow
 import com.prof18.feedflow.desktop.settings.SettingsBackLink

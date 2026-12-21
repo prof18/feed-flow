@@ -3,6 +3,7 @@ package com.prof18.feedflow.shared.presentation
 import app.cash.turbine.test
 import com.prof18.feedflow.core.model.AccountConnectionUiState
 import com.prof18.feedflow.core.model.AccountSyncUIState
+import com.prof18.feedflow.core.model.SignedInAccount
 import com.prof18.feedflow.core.model.SyncAccounts
 import com.prof18.feedflow.database.DatabaseHelper
 import com.prof18.feedflow.feedsync.networkcore.NetworkSettings
@@ -62,6 +63,7 @@ class FreshRssSyncViewModelTest : KoinTestBase() {
             val state = awaitItem()
             assertIs<AccountConnectionUiState.Linked>(state)
             assertEquals(AccountSyncUIState.None, state.syncState)
+            assertEquals(SignedInAccount("testuser", serverHost = "freshrss.example.com"), state.signedInAccount)
         }
     }
 
@@ -159,6 +161,7 @@ class FreshRssSyncViewModelTest : KoinTestBase() {
                 state = awaitItem()
             } while (state !is AccountConnectionUiState.Linked)
             assertIs<AccountConnectionUiState.Linked>(state)
+            assertEquals("testuser", state.signedInAccount?.username)
 
             val accountType = networkSettings.getSyncAccountType()
             assertEquals(SyncAccounts.FRESH_RSS, accountType)

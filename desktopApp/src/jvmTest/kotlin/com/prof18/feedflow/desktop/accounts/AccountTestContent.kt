@@ -5,6 +5,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.text.input.TextFieldValue
 import com.prof18.feedflow.core.model.AccountConnectionUiState
 import com.prof18.feedflow.core.model.AccountSyncUIState
+import com.prof18.feedflow.core.model.SignedInAccount
 import com.prof18.feedflow.core.model.SyncAccounts
 import com.prof18.feedflow.desktop.accounts.bazqux.BazquxAccountContent
 import com.prof18.feedflow.desktop.accounts.dropbox.DropboxAccountContent
@@ -140,6 +141,7 @@ internal class FakeDesktopAccount(val account: SyncAccounts) {
         loginLoading.value = false
         uiState.value = AccountConnectionUiState.Linked(
             AccountSyncUIState.Synced(lastUploadDate = SYNC_DATE, lastDownloadDate = SYNC_DATE),
+            signedInAccount = SignedInAccount(USERNAME, SERVER_HOST).takeIf { isServer },
         )
     }
 
@@ -154,6 +156,7 @@ internal class FakeDesktopAccount(val account: SyncAccounts) {
 
     companion object {
         const val ENDPOINT = "https://sync.example.test"
+        const val SERVER_HOST = "rss.example.com:8443"
         const val USERNAME = "synthetic-reader"
         const val PASSWORD = "synthetic-password"
         const val CODE = "synthetic-code"

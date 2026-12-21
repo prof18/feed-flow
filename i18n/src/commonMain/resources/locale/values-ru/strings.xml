@@ -61,7 +61,6 @@
     <string name="feed_sync_in_progress">Идет синхронизация. Приложение автоматически закроется по завершении.</string>
     <string name="no_dropbox_sync_yet">Резервное копирование в Dropbox ещё не выполнялось. Нажмите «Создать резервную копию», чтобы начать.</string>
     <string name="error_account_sync">Извините, что-то пошло не так при синхронизации данных в вашем аккаунте - error code: %s</string>
-    <string name="add_account_button">Добавить аккаунт</string>
     <string name="icloud_sync_success">Ваш аккаунт iCloud успешно подключен</string>
     <string name="settings_hide_duplicated_title_from_desc">Скрыть заголовок из описания статьи</string>
     <string name="reader_mode_font_size">Размер шрифта</string>

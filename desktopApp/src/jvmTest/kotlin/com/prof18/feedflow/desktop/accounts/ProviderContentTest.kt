@@ -76,6 +76,10 @@ class ProviderContentTest(private val account: SyncAccounts) {
             fake.link()
         }
         compose.onNodeWithTag(AccountE2eIds.CONNECTED_MESSAGE).assertExists()
+        if (fake.isServer) {
+            compose.onNodeWithText("Signed in as ${FakeDesktopAccount.USERNAME}").assertExists()
+            compose.onNodeWithText("Server: ${FakeDesktopAccount.SERVER_HOST}").assertExists()
+        }
         // The failed attempt's error must not resurface as a sync error once the retry links.
         compose.onNodeWithTag(AccountE2eIds.SYNC_ERROR_MESSAGE).assertDoesNotExist()
         assertEquals(

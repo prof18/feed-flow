@@ -27,7 +27,6 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.error
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
 import com.prof18.feedflow.desktop.ui.LocalFeedFlowStrings
@@ -122,7 +121,6 @@ private fun DropboxCodeEntry(
                     contentDescription = strings.dropboxAuthCodeHint
                     codeError?.let { error(it) }
                 },
-            visualTransformation = PasswordVisualTransformation(),
             outline = if (codeError != null) Outline.Error else Outline.None,
         )
         codeError?.let { Text(it) }

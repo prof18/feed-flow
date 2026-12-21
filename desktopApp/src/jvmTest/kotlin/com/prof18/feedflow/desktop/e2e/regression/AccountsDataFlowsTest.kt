@@ -156,6 +156,8 @@ class AccountsDataFlowsTest {
         }
         flow.click(flow.provider(SyncAccounts.FRESH_RSS))
         flow.awaitTagIn(SETTINGS, AccountE2eIds.CONNECTED_MESSAGE)
+        flow.awaitTextIn(SETTINGS, flow.strings.accountSignedInAs(SEEDED_USERNAME))
+        flow.awaitTextIn(SETTINGS, flow.strings.accountServerHost(SEEDED_SERVER))
         flow.awaitTagIn(SETTINGS, AccountE2eIds.LAST_SYNC_LABEL)
 
         flow.click(flow.awaitTagIn(SETTINGS, AccountE2eIds.DISCONNECT_BUTTON))
@@ -278,6 +280,7 @@ class AccountsDataFlowsTest {
             }
             flow.click(flow.provider(account))
             flow.awaitTagIn(SETTINGS, AccountE2eIds.CONNECTED_MESSAGE)
+            flow.awaitTextIn(SETTINGS, flow.strings.accountSignedInAs(SEEDED_USERNAME))
             flow.awaitTagIn(SETTINGS, AccountE2eIds.LAST_SYNC_LABEL)
             flow.awaitTagIn(SETTINGS, AccountE2eIds.DISCONNECT_BUTTON)
             flow.closeWindow(SETTINGS)
@@ -395,6 +398,8 @@ class AccountsDataFlowsTest {
 
     private companion object {
         val SETTINGS = com.prof18.feedflow.i18n.EnFeedFlowStrings.settingsTitle
+        const val SEEDED_USERNAME = "e2e-user"
+        const val SEEDED_SERVER = "e2e.feedflow.local"
         const val UNREACHABLE_SERVER = "http://localhost:1"
         const val MAIN_SURFACE_TAG = "desktop_main_window_surface"
         const val BACKUP_BUTTON_TAG = "account_backup_button"

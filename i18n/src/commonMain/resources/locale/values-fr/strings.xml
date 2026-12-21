@@ -104,7 +104,6 @@
     <string name="icloud_sync_success">Votre compte iCloud est connecté avec succès</string>
     <string name="open_another_feed">Ouvrir un autre flux</string>
     <string name="account_refresh_progress">Actualisation en cours</string>
-    <string name="add_account_button">Ajouter le compte</string>
     <string name="settings_hide_duplicated_title_from_desc">Masquer le titre de la description de l’article</string>
     <string name="no_icloud_sync_yet">Pas encore sauvegardé dans iCloud. Sélectionnez « Sauvegarder maintenant » pour démarrer.</string>
     <string name="settings_hide_images">Masquer l\'image de l\'article</string>

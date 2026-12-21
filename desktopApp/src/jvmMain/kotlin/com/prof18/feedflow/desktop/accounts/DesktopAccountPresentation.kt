@@ -2,6 +2,7 @@ package com.prof18.feedflow.desktop.accounts
 
 import androidx.compose.ui.graphics.vector.ImageVector
 import com.prof18.feedflow.core.model.SyncAccounts
+import com.prof18.feedflow.core.model.isBackupProvider
 import com.prof18.feedflow.desktop.accounts.icons.Bazqux
 import com.prof18.feedflow.desktop.accounts.icons.Cloud
 import com.prof18.feedflow.desktop.accounts.icons.Dropbox
@@ -62,9 +63,6 @@ internal fun SyncAccounts.desktopIcon(): ImageVector? = when (this) {
     SyncAccounts.FEEDBIN -> Feedbin
     SyncAccounts.LOCAL -> null
 }
-
-internal fun SyncAccounts.isBackupProvider(): Boolean =
-    this == SyncAccounts.DROPBOX || this == SyncAccounts.GOOGLE_DRIVE || this == SyncAccounts.ICLOUD
 
 // Single-color glyphs follow the theme text color. BazQux keeps its light blue, which reads on both themes;
 // FreshRSS's dark blue gets lost on dark backgrounds, so it switches to the text color there.

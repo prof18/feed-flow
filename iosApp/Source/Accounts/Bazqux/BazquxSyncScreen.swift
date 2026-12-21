@@ -19,10 +19,7 @@ struct BazquxSyncScreen: View {
     @State private var uiState: AccountConnectionUiState = .Loading()
     @State private var isLoginLoading = false
     @State private var hasLocalSubscriptions = false
-    @State private var didHandleLinkedAccount = false
     @State private var loginError: ServerAccountError.Login?
-
-    let onAccountLinked: (() -> Void)?
 
     var body: some View {
         BazquxSyncContent(
@@ -46,17 +43,6 @@ struct BazquxSyncScreen: View {
         .task {
             for await state in vmStoreOwner.instance.uiState {
                 self.uiState = state
-                if uiState is AccountConnectionUiState.Linked,
-                   !didHandleLinkedAccount,
-                   let onAccountLinked {
-                    didHandleLinkedAccount = true
-                    do {
-                        try await Task.sleep(for: .seconds(1))
-                    } catch {
-                        return
-                    }
-                    onAccountLinked()
-                }
             }
         }
         .task {

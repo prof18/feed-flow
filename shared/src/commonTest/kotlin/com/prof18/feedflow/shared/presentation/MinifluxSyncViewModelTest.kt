@@ -3,6 +3,7 @@ package com.prof18.feedflow.shared.presentation
 import app.cash.turbine.test
 import com.prof18.feedflow.core.model.AccountConnectionUiState
 import com.prof18.feedflow.core.model.AccountSyncUIState
+import com.prof18.feedflow.core.model.SignedInAccount
 import com.prof18.feedflow.core.model.SyncAccounts
 import com.prof18.feedflow.feedsync.networkcore.NetworkSettings
 import com.prof18.feedflow.feedsync.test.di.getFeedSyncTestModules
@@ -62,6 +63,20 @@ class MinifluxSyncViewModelTest : KoinTestBase() {
             val state = awaitItem()
             assertIs<AccountConnectionUiState.Linked>(state)
             assertEquals(AccountSyncUIState.None, state.syncState)
+            assertEquals(SignedInAccount("testuser", serverHost = "miniflux.example.com"), state.signedInAccount)
+        }
+    }
+
+    @Test
+    fun `the linked server keeps its port and leaves out its path`() = runTest(testDispatcher) {
+        networkSettings.setSyncAccountType(SyncAccounts.MINIFLUX)
+        networkSettings.setSyncPwd("test-auth-token")
+        networkSettings.setSyncUrl("https://rss.example.com:8443/reader")
+        networkSettings.setSyncUsername("testuser")
+
+        viewModel.uiState.test(timeout = uiTimeout) {
+            val state = assertIs<AccountConnectionUiState.Linked>(awaitItem())
+            assertEquals("rss.example.com:8443", state.signedInAccount?.serverHost)
         }
     }
 
@@ -159,6 +174,7 @@ class MinifluxSyncViewModelTest : KoinTestBase() {
                 state = awaitItem()
             } while (state !is AccountConnectionUiState.Linked)
             assertIs<AccountConnectionUiState.Linked>(state)
+            assertEquals("testuser", state.signedInAccount?.username)
 
             val accountType = networkSettings.getSyncAccountType()
             assertEquals(SyncAccounts.MINIFLUX, accountType)

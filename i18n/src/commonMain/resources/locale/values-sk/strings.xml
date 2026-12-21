@@ -94,7 +94,6 @@
     <string name="feed_sync_in_progress">Prebieha synchronizácia. Po dokončení sa aplikácia automaticky zatvorí.</string>
     <string name="no_dropbox_sync_yet">Údaje ešte nie sú synchronizované s Dropboxom. Kliknutím na tlačidlo Zálohovať spustíš synchronizáciu</string>
     <string name="error_account_sync">Ľutujeme, pri synchronizácii údajov v tvojom účte sa vyskytla chyba - error code: %s</string>
-    <string name="add_account_button">Pridať účet</string>
     <string name="icloud_sync_success">Tvoj iCloud účet je úspešne pripojený</string>
     <string name="settings_hide_duplicated_title_from_desc">Skryť názov z popisu článku</string>
     <string name="no_icloud_sync_yet">Údaje ešte nie sú synchronizované s iCloud. Klikni na tlačidlo zálohovania pre spustenie synchronizácie</string>

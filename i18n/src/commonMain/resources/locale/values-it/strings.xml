@@ -95,7 +95,6 @@
     <string name="no_dropbox_sync_yet">Backup su Dropbox non ancora eseguito. Seleziona Esegui backup per iniziare.</string>
     <string name="feed_sync_in_progress">Aggiornamento in corso. L\'app si chiuderà automaticamente una volta concluso.</string>
     <string name="error_account_sync">Spiacenti, si è verificato un errore durante la sincronizzazione dei dati nel tuo account - codice errore: %s</string>
-    <string name="add_account_button">Aggiungi account</string>
     <string name="settings_hide_duplicated_title_from_desc">Nascondi titolo dalla descrizione dell\'articolo</string>
     <string name="reader_mode_font_size">Dimensione testo</string>
     <string name="add_feed_generic_error">Si è verificato un errore durante l\'aggiunta del feed. Si prega di riprovare</string>

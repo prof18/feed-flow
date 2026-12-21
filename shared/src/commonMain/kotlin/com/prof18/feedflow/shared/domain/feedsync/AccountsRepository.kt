@@ -1,5 +1,6 @@
 package com.prof18.feedflow.shared.domain.feedsync
 
+import com.prof18.feedflow.core.model.SignedInAccount
 import com.prof18.feedflow.core.model.SyncAccounts
 import com.prof18.feedflow.core.utils.AppConfig
 import com.prof18.feedflow.core.utils.DispatcherProvider
@@ -12,6 +13,8 @@ import com.prof18.feedflow.feedsync.icloud.ICloudSettings
 import com.prof18.feedflow.feedsync.networkcore.NetworkSettings
 import com.prof18.feedflow.shared.data.SettingsRepository
 import com.prof18.feedflow.shared.domain.model.CurrentOS
+import io.ktor.http.Url
+import io.ktor.http.hostWithPortIfSpecified
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -236,6 +239,17 @@ internal class AccountsRepository(
             return SyncAccounts.FEEDBIN
         }
         return SyncAccounts.LOCAL
+    }
+
+    // BazQux and Feedbin have a fixed server the user never typed, so only the self-hosted services show one.
+    fun getSignedInAccount(): SignedInAccount? {
+        val username = networkSettings.getSyncUsername().ifEmpty { return null }
+        val serverHost = when (networkSettings.getSyncAccountType()) {
+            SyncAccounts.FRESH_RSS, SyncAccounts.MINIFLUX ->
+                Url(networkSettings.getSyncUrl()).hostWithPortIfSpecified
+            else -> null
+        }
+        return SignedInAccount(username, serverHost)
     }
 
     fun isSyncEnabled(): Boolean {

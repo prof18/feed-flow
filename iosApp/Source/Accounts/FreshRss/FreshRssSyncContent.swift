@@ -105,6 +105,10 @@ struct FreshRssSyncContent: View {
                     .multilineTextAlignment(.leading)
                     .accessibilityIdentifier(AccountAccessibilityIdentifiers.connectedMessage)
 
+                if let account = state.signedInAccount {
+                    SignedInAccountView(account: account)
+                }
+
                 if let syncedState = state.syncState as? AccountSyncUIState.Synced {
                     VStack(alignment: .leading) {
                         if let lastDownloadDate = syncedState.lastDownloadDate {

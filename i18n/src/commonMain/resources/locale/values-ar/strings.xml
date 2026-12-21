@@ -100,7 +100,6 @@
     <string name="no_dropbox_sync_yet">لم تتم مزامنة البيانات مع Dropbox بعد. انقر على زر نسخ احتياطي لبدء المزامنة.</string>
     <string name="error_account_sync">عذرًا، حدث خطأ أثناء مزامنة البيانات في حسابك - رمز الخطأ: %s</string>
     <string name="icloud_sync_description">اربط حسابك في iCloud لمزامنة اشتراكات الخلاصات، والتصنيفات، والمقالات المقروءة والمفضلة بين أجهزتك العاملة بنظام iOS و iPadOS و macOS. سيتم حفظ البيانات في مجلد خاص بالتطبيق؛ ولن يتمكن FeedFlow من الوصول إلى أي من ملفاتك الأخرى.</string>
-    <string name="add_account_button">إضافة حساب</string>
     <string name="icloud_sync_success">تم ربط حسابك في iCloud بنجاح</string>
     <string name="no_icloud_sync_yet">لم تتم مزامنة البيانات مع iCloud بعد. انقر على زر \"نسخ احتياطي\" لبدء المزامنة.</string>
 </resources>

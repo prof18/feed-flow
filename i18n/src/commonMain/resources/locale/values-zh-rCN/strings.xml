@@ -95,7 +95,6 @@
     <string name="bookmarked_articles_empty_screen_message">尚无文章，快去添加书签吧！</string>
     <string name="link_copied_success">链接复制成功！</string>
     <string name="reader_mode_font_size">字体大小</string>
-    <string name="add_account_button">添加账号</string>
     <string name="icloud_sync_success">您的 iCloud 账号已成功连接</string>
     <string name="no_icloud_sync_yet">尚未备份到 iCloud。选择“立即备份”即可开始。</string>
     <string name="settings_hide_duplicated_title_from_desc">隐藏文章描述中的标题</string>

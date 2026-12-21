@@ -176,6 +176,13 @@ private fun LinkedAccountDetails(
                     )
                 },
             )
+            uiState.signedInAccount?.let { account ->
+                SettingsRow(
+                    title = strings.accountSignedInAs(account.username),
+                    modifier = Modifier.testTag(AccountE2eIds.SIGNED_IN_LABEL),
+                )
+                account.serverHost?.let { host -> SettingsRow(title = strings.accountServerHost(host)) }
+            }
             SyncStatus(uiState.syncState, noSyncMessage, lastUploadMessage, lastDownloadMessage)
             if (errorMessage != null && idle) {
                 SettingsRow(

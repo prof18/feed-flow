@@ -94,7 +94,6 @@
     <string name="menu_remove_from_bookmark">הסר מהסימניות</string>
     <string name="bookmarked_articles_empty_screen_message">אין פה כלום, הגיע הזמן לסמן משהו!</string>
     <string name="about_menu_contribute_translations">עזרה בתרגומים</string>
-    <string name="add_account_button">הוסף חשבון</string>
     <string name="settings_font_scale_feed_source_example">שם הפיד</string>
     <string name="link_copied_success">הקישור הועתק בהצלחה!</string>
     <string name="accounts_description">חבר חשבון כדי לסנכרן מינויים לעדכון, קטגוריות, מאמרים קריאה וסימניות בין המכשירים שלך.</string>

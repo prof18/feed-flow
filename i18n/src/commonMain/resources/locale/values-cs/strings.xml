@@ -82,7 +82,6 @@
     <string name="last_upload">Naposledy nahrané: %s</string>
     <string name="account_refresh_progress">Probíhající aktualizace</string>
     <string name="error_account_sync">Omlouváme se, něco pokazilo při synchronizaci dat ve vašem účtu - error code: %s</string>
-    <string name="add_account_button">Přidat účet</string>
     <string name="icloud_sync_success">Váš účet iCloud je úspěšně připojen</string>
     <string name="no_icloud_sync_yet">Údaje nejsou synchronizovány s iCloud. Klepnutím na tlačítko zálohovat nyní spustíte synchronizaci.</string>
     <string name="settings_hide_duplicated_title_from_desc">Skrýt název z popisu článku</string>

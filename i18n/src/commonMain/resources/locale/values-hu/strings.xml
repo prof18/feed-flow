@@ -92,7 +92,6 @@
     <string name="no_dropbox_sync_yet">Az adatok még nincsenek szinkronizálva a Dropboxszal. Kattintson/koppintson a biztonsági mentés gombra a szinkronizálás elindításához</string>
     <string name="error_account_sync">Hiba történt az adatok szinkronizálásakor - hibakód: %s</string>
     <string name="dropbox_sync_success">A Dropbox-fiók sikeresen össze lett kapcsolva az alkalmazással</string>
-    <string name="add_account_button">Fiók hozzáadása</string>
     <string name="no_icloud_sync_yet">Az adatok még nincsenek szinkronizálva az iClouddal. Kattintson/koppintson a biztonsági mentés gombra a szinkronizálás elindításához</string>
     <string name="settings_hide_duplicated_title_from_desc">Cím elrejtése a cikkek leírásában</string>
     <string name="edit_feed_source_name_button">Szerkesztés</string>

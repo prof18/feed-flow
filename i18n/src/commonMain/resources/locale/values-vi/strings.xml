@@ -93,7 +93,6 @@
     <string name="import_export_description">FeedFlow hỗ trợ việc nhập và xuất nguồn tin bằng file OPML, để tương thích tốt với các trình đọc nguồn tin khác.</string>
     <string name="about_menu_contribute_translations">Biên dịch</string>
     <string name="search_placeholder">Tìm kiếm…</string>
-    <string name="add_account_button">Thêm tài khoản</string>
     <string name="in_app_browser">Mở luôn trong app</string>
     <string name="menu_add_to_bookmark">Lưu bài viết</string>
     <string name="menu_remove_from_bookmark">Bỏ lưu bài viết</string>

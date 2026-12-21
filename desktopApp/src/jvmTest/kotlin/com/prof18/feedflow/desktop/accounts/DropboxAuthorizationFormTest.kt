@@ -8,6 +8,7 @@ import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertContentDescriptionEquals
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -44,11 +45,12 @@ class DropboxAuthorizationFormTest {
     }
 
     @Test
-    fun `Enter confirms a synthetic authorization code once`() {
+    fun `a pasted authorization code stays readable and Enter confirms it once`() {
         var requests = 0
         setForm(onConfirm = { requests++ })
         val code = compose.onNodeWithTag("dropbox-auth-code")
         code.performTextInput("synthetic-authorization-code")
+        code.assertTextEquals("synthetic-authorization-code")
         code.requestFocus()
         code.performKeyInput {
             pressKey(Key.Enter)

@@ -27,6 +27,7 @@ import com.prof18.feedflow.android.ui.accounts.AccountE2eIds
 import com.prof18.feedflow.android.ui.accounts.DisconnectAccountItem
 import com.prof18.feedflow.android.ui.accounts.DisconnectAccountKind
 import com.prof18.feedflow.android.ui.accounts.ServerLoginForm
+import com.prof18.feedflow.android.ui.accounts.SignedInAccountLines
 import com.prof18.feedflow.android.ui.style.Spacing
 import com.prof18.feedflow.android.ui.utils.LocalFeedFlowStrings
 import com.prof18.feedflow.core.model.AccountConnectionUiState
@@ -136,6 +137,8 @@ private fun ConnectedView(
                 .testTag(AccountE2eIds.CONNECTED_MESSAGE)
                 .padding(horizontal = Spacing.regular),
         )
+
+        uiState.signedInAccount?.let { SignedInAccountLines(it) }
 
         when (val syncState = uiState.syncState) {
             AccountSyncUIState.Loading -> {

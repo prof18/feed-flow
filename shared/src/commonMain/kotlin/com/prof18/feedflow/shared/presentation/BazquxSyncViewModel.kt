@@ -44,6 +44,7 @@ class BazquxSyncViewModel internal constructor(
             uiMutableState.update {
                 AccountConnectionUiState.Linked(
                     syncState = getSyncState(),
+                    signedInAccount = accountsRepository.getSignedInAccount(),
                 )
             }
         } else {
@@ -69,7 +70,10 @@ class BazquxSyncViewModel internal constructor(
                 onSuccess = {
                     accountsRepository.setBazquxAccount()
                     uiMutableState.update {
-                        AccountConnectionUiState.Linked(syncState = AccountSyncUIState.Loading)
+                        AccountConnectionUiState.Linked(
+                            syncState = AccountSyncUIState.Loading,
+                            signedInAccount = accountsRepository.getSignedInAccount(),
+                        )
                     }
                     loginLoadingMutableState.update { false }
                     gReaderRepository.sync()
@@ -79,6 +83,7 @@ class BazquxSyncViewModel internal constructor(
                                 uiMutableState.update {
                                     AccountConnectionUiState.Linked(
                                         syncState = getSyncState(),
+                                        signedInAccount = accountsRepository.getSignedInAccount(),
                                     )
                                 }
                             },
@@ -88,6 +93,7 @@ class BazquxSyncViewModel internal constructor(
                                 uiMutableState.update {
                                     AccountConnectionUiState.Linked(
                                         syncState = getSyncState(),
+                                        signedInAccount = accountsRepository.getSignedInAccount(),
                                     )
                                 }
                             },

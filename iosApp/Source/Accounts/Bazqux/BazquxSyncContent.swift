@@ -104,6 +104,10 @@ struct BazquxSyncContent: View {
                     .font(.body)
                     .multilineTextAlignment(.leading)
 
+                if let account = state.signedInAccount {
+                    SignedInAccountView(account: account)
+                }
+
                 if let syncedState = state.syncState as? AccountSyncUIState.Synced {
                     VStack(alignment: .leading) {
                         if let lastDownloadDate = syncedState.lastDownloadDate {

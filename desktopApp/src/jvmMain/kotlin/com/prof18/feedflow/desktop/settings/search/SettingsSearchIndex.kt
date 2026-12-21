@@ -1,8 +1,8 @@
 package com.prof18.feedflow.desktop.settings.search
 
 import com.prof18.feedflow.core.model.SyncAccounts
+import com.prof18.feedflow.core.model.isBackupProvider
 import com.prof18.feedflow.desktop.accounts.desktopTitle
-import com.prof18.feedflow.desktop.accounts.isBackupProvider
 import com.prof18.feedflow.desktop.settings.DesktopSettingsCategory
 import com.prof18.feedflow.desktop.settings.DesktopSettingsSection
 import com.prof18.feedflow.i18n.FeedFlowStrings

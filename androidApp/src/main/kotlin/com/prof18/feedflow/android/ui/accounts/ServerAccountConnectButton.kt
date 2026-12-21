@@ -3,14 +3,10 @@ package com.prof18.feedflow.android.ui.accounts
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Button
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.testTag
 import com.prof18.feedflow.android.ui.style.Spacing
 import com.prof18.feedflow.android.ui.utils.LocalFeedFlowStrings
 
@@ -35,18 +31,9 @@ fun ServerAccountConnectButton(
             )
         }
 
-        Button(
+        AccountConnectButton(
             onClick = onConnectClick,
-            modifier = Modifier
-                .testTag(AccountE2eIds.CONNECT_BUTTON)
-                .fillMaxWidth(),
-            enabled = !isLoginLoading,
-        ) {
-            if (isLoginLoading) {
-                CircularProgressIndicator(color = LocalContentColor.current)
-            } else {
-                Text(strings.accountConnectButton)
-            }
-        }
+            isLoading = isLoginLoading,
+        )
     }
 }

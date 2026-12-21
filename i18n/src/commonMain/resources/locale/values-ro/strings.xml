@@ -176,7 +176,6 @@
     <string name="google_drive_connect_button">Conectare la Google Drive</string>
     <string name="google_drive_desktop_sync_description">Apasă pe butonul de mai jos pentru a te conecta la contul Google Drive. O fereastră a browserului se va deschide pentru autentificare. După ce finalizezi procesul de autentificare, te poți întoarce la această aplicație.</string>
     <string name="icloud_sync_description">Conectează-ți contul de iCloud pentru a sincroniza fluxurile, categoriile, articolele citite și salvate la marcaje între dispozitivele tale iOS, iPadOS și macOS. Datele vor fi salvate într-un dosar specific aplicației; FeedFlow nu va avea acces la niciunul dintre fișierele tale</string>
-    <string name="add_account_button">Adaugă cont</string>
     <string name="icloud_sync_success">Contul tău iCloud a fost conectat cu succes</string>
     <string name="no_icloud_sync_yet">Nu există încă o copie de rezervă în iCloud. Selectează „Creează o copie de rezervă acum” pentru a începe.</string>
     <string name="settings_hide_duplicated_title_from_desc">Ascunde titlul din descrierea articolului</string>

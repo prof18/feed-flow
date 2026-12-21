@@ -4,6 +4,7 @@ import app.cash.turbine.TurbineTestContext
 import app.cash.turbine.test
 import com.prof18.feedflow.core.model.AccountConnectionUiState
 import com.prof18.feedflow.core.model.AccountSyncUIState
+import com.prof18.feedflow.core.model.SignedInAccount
 import com.prof18.feedflow.core.model.SyncAccounts
 import com.prof18.feedflow.feedsync.networkcore.NetworkSettings
 import com.prof18.feedflow.feedsync.test.di.getFeedSyncTestModules
@@ -63,6 +64,7 @@ class BazquxSyncViewModelTest : KoinTestBase() {
             val state = awaitItemMatching { it is AccountConnectionUiState.Linked }
             assertIs<AccountConnectionUiState.Linked>(state)
             assertEquals(AccountSyncUIState.None, state.syncState)
+            assertEquals(SignedInAccount("testuser", serverHost = null), state.signedInAccount)
         }
     }
 
@@ -151,6 +153,7 @@ class BazquxSyncViewModelTest : KoinTestBase() {
 
             val state = awaitLinkedStateAfterSync()
             assertIs<AccountConnectionUiState.Linked>(state)
+            assertEquals("testuser", state.signedInAccount?.username)
 
             val accountType = networkSettings.getSyncAccountType()
             assertEquals(SyncAccounts.BAZQUX, accountType)

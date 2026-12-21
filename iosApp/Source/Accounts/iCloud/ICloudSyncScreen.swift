@@ -16,9 +16,6 @@ struct ICloudSyncScreen: View {
     @StateObject private var vmStoreOwner = VMStoreOwner<ICloudSyncViewModel>(Deps.shared.getICloudSyncViewModel())
 
     @State private var uiState: AccountConnectionUiState = .Loading()
-    @State private var didHandleLinkedAccount = false
-
-    let onAccountLinked: (() -> Void)?
 
     var body: some View {
         ICloudSyncScreenContent(
@@ -36,17 +33,6 @@ struct ICloudSyncScreen: View {
         .task {
             for await state in vmStoreOwner.instance.iCloudConnectionUiState {
                 self.uiState = state
-                if uiState is AccountConnectionUiState.Linked,
-                   !didHandleLinkedAccount,
-                   let onAccountLinked {
-                    didHandleLinkedAccount = true
-                    do {
-                        try await Task.sleep(for: .seconds(1))
-                    } catch {
-                        return
-                    }
-                    onAccountLinked()
-                }
             }
         }
         .task {

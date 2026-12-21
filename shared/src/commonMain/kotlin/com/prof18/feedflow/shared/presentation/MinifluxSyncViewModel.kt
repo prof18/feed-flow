@@ -44,6 +44,7 @@ class MinifluxSyncViewModel internal constructor(
             uiMutableState.update {
                 AccountConnectionUiState.Linked(
                     syncState = getSyncState(),
+                    signedInAccount = accountsRepository.getSignedInAccount(),
                 )
             }
         } else {
@@ -75,6 +76,7 @@ class MinifluxSyncViewModel internal constructor(
                                 uiMutableState.update {
                                     AccountConnectionUiState.Linked(
                                         syncState = getSyncState(),
+                                        signedInAccount = accountsRepository.getSignedInAccount(),
                                     )
                                 }
                                 loginLoadingMutableState.update { false }
@@ -85,6 +87,7 @@ class MinifluxSyncViewModel internal constructor(
                                 uiMutableState.update {
                                     AccountConnectionUiState.Linked(
                                         syncState = getSyncState(),
+                                        signedInAccount = accountsRepository.getSignedInAccount(),
                                     )
                                 }
                                 loginLoadingMutableState.update { false }

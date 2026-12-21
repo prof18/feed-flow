@@ -101,7 +101,6 @@
     <string name="no_dropbox_sync_yet">Dane nie są jeszcze zsynchronizowane z Dropbox. Kliknij przycisk kopii zapasowej, aby uruchomić synchronizację</string>
     <string name="error_account_sync">Przepraszam, coś poszło nie tak podczas synchronizowania danych na Twoim koncie - error code: %s</string>
     <string name="icloud_sync_description">Połącz swoje konto iCloud, aby synchronizować subskrypcje kanałów, kategorie, przeczytane i dodane do zakładek artykuły między urządzeniami z systemem iOS, iPadOS i macOS. Dane zostaną zapisane w folderze aplikacji; FeedFlow nie będzie miał dostępu do żadnych Twoich plików</string>
-    <string name="add_account_button">Dodaj konto</string>
     <string name="icloud_sync_success">Twoje konto iCloud zostało pomyślnie połączone</string>
     <string name="no_icloud_sync_yet">Dane nie zostały jeszcze zsynchronizowane z iCloud. Kliknij przycisk kopii zapasowej, aby uruchomić synchronizację</string>
     <string name="settings_hide_duplicated_title_from_desc">Ukryj tytuł w opisie artykułu</string>

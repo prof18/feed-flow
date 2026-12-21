@@ -93,7 +93,6 @@
     <string name="dropbox_sync_desktop_description">Когато натиснете бутона „Свързване“, ще бъдете пренасочени към уебсайта на Dropbox. След като свържете профила си, копирайте кода за удостоверяване и го въведете тук.</string>
     <string name="no_dropbox_sync_yet">Все още не е архивирано в Dropbox. Изберете „Архивиране сега“, за да започнете.</string>
     <string name="dropbox_sync_common_description">Свържете профила си в Dropbox, за да синхронизирате емисиите, категориите, прочетените статии и статиите в отметките между устройствата си с Android, iOS, iPadOS и настолните си компютри. Данните ще се съхраняват в папка, предназначена за приложението. FeedFlow няма да има достъп до останалите ви файлове.</string>
-    <string name="add_account_button">Добавяне на профил</string>
     <string name="icloud_sync_success">Вашият iCloud профил е свързан успешно</string>
     <string name="no_icloud_sync_yet">Все още не е архивирано в iCloud. Изберете „Архивиране сега“, за да започнете.</string>
     <string name="dropbox_sync_error">Възникна грешка при свързване с Dropbox. Моля, опитайте отново</string>

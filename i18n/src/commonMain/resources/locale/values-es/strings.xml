@@ -94,7 +94,6 @@
     <string name="no_dropbox_sync_yet">Los datos aún no se han sincronizado con Dropbox. Haz clic en el botón de copia de seguridad para activar una sincronización</string>
     <string name="feed_sync_in_progress">Sincronización en curso. La aplicación se cerrará automáticamente cuando haya terminado.</string>
     <string name="error_account_sync">Lo sentimos, algo ha ido mal al sincronizar los datos de tu cuenta - error code: %s</string>
-    <string name="add_account_button">Añadir una cuenta</string>
     <string name="icloud_sync_success">Tu cuenta de iCloud se ha conectado correctamente</string>
     <string name="no_icloud_sync_yet">Los datos aún no están sincronizados con iCloud. Haz clic en el botón de copia de seguridad para activar la sincronización</string>
     <string name="settings_hide_duplicated_title_from_desc">Ocultar el título de la descripción del artículo</string>

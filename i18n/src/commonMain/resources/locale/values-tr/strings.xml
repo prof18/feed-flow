@@ -101,7 +101,6 @@
     <string name="no_dropbox_sync_yet">Veriler henüz Dropbox ile eşitlenmedi. Bir eşitleme başlatmak için yedekle düğmesine tıklayın</string>
     <string name="error_account_sync">Üzgünüz, hesabınızdaki veriler eşitlenirken bir sorun oluştu - error code: %s</string>
     <string name="icloud_sync_description">iOS, iPadOS ve macOS cihazlarınız arasında akış aboneliklerini, kategorileri, okunmuş ve yer imlerine eklenmiş makaleleri eşitlemek için iCloud hesabınızı bağlayın. Veriler uygulamaya özel bir klasöre kaydedilecektir; FeedFlow\'un dosyalarınızın hiçbirine erişimi olmayacaktır</string>
-    <string name="add_account_button">Hesap ekle</string>
     <string name="icloud_sync_success">iCloud hesabınız başarıyla bağlandı</string>
     <string name="no_icloud_sync_yet">Veriler henüz iCloud ile eşitlenmedi. Bir eşitleme başlatmak için yedekle düğmesine tıklayın</string>
     <string name="settings_hide_duplicated_title_from_desc">Başlığı makale açıklamasından gizle</string>

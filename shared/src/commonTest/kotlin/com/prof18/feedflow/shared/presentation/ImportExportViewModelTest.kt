@@ -4,8 +4,10 @@ import com.prof18.feedflow.core.model.ArticleExportFilter
 import com.prof18.feedflow.core.model.FeedImportExportState
 import com.prof18.feedflow.core.model.FeedSource
 import com.prof18.feedflow.core.model.FeedSourceCategory
+import com.prof18.feedflow.core.model.FinishedFeedUpdateStatus
 import com.prof18.feedflow.core.model.ImportExportContentType
 import com.prof18.feedflow.core.model.ImportExportOperation
+import com.prof18.feedflow.core.model.NoFeedSourcesStatus
 import com.prof18.feedflow.core.model.ParsedFeedSource
 import com.prof18.feedflow.database.DatabaseHelper
 import com.prof18.feedflow.shared.domain.feed.FeedStateRepository
@@ -84,6 +86,27 @@ class ImportExportViewModelTest : KoinTestBase() {
         val success = viewModel.importExportState.value as FeedImportExportState.ImportSuccess
         assertEquals(listOf(invalidFeed), success.feedSourceWithError.toList())
         assertEquals(listOf(SAMPLE_FEED_SOURCE.url), databaseHelper.getFeedSources().map { it.url })
+    }
+
+    @Test
+    fun `importing feeds clears the no feeds status before any refresh`() = runTest {
+        feedStateRepository.emitUpdateStatus(NoFeedSourcesStatus)
+        fakeOpmlFeedHandler.feedSources = listOf(SAMPLE_FEED_SOURCE)
+
+        viewModel.importFeed(createOpmlInput(OPML_CONTENT))
+        advanceUntilIdle()
+
+        assertEquals(FinishedFeedUpdateStatus, feedStateRepository.updateState.value)
+    }
+
+    @Test
+    fun `importing a file without feeds keeps the no feeds status`() = runTest {
+        feedStateRepository.emitUpdateStatus(NoFeedSourcesStatus)
+
+        viewModel.importFeed(createOpmlInput(OPML_CONTENT))
+        advanceUntilIdle()
+
+        assertEquals(NoFeedSourcesStatus, feedStateRepository.updateState.value)
     }
 
     @Test

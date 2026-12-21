@@ -8,6 +8,7 @@ import com.prof18.feedflow.core.model.FeedItemId
 import com.prof18.feedflow.core.model.FeedOrder
 import com.prof18.feedflow.core.model.FeedUpdateStatus
 import com.prof18.feedflow.core.model.FinishedFeedUpdateStatus
+import com.prof18.feedflow.core.model.NoFeedSourcesStatus
 import com.prof18.feedflow.core.model.StartedFeedUpdateStatus
 import com.prof18.feedflow.database.DatabaseHelper
 import com.prof18.feedflow.db.SelectFeeds
@@ -129,6 +130,13 @@ internal class FeedStateRepository(
     // Ends the launch loading state when no fetch runs on launch; a fetch that already moved it on is left alone.
     fun finishLaunchLoading() {
         updateMutableState.compareAndSet(StartedFeedUpdateStatus, FinishedFeedUpdateStatus)
+    }
+
+    // For feeds saved without a fetch, like an OPML import: Home would keep saying there are none until a refresh.
+    suspend fun clearNoFeedSourcesStatus() {
+        if (databaseHelper.getFeedSources().isNotEmpty()) {
+            updateMutableState.compareAndSet(NoFeedSourcesStatus, FinishedFeedUpdateStatus)
+        }
     }
 
     // Returns true when a fetch was held back while the list was scrolled and the list is now back at the top.

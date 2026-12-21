@@ -41,6 +41,7 @@ class ImportExportViewModel internal constructor(
             }
             try {
                 val notAdded = feedImportExportRepository.addFeedsFromFile(opmlInput)
+                feedStateRepository.clearNoFeedSourcesStatus()
                 importerMutableState.update {
                     FeedImportExportState.ImportSuccess(
                         feedSourceWithError = notAdded.toImmutableList(),

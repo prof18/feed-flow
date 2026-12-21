@@ -49,7 +49,7 @@ extension SidebarDrawer {
                     // The Uncategorized group (nil title) sorts first, matching the shared ordering
                     guard let lhsTitle = lhs.feedSourceCategory?.title else { return true }
                     guard let rhsTitle = rhs.feedSourceCategory?.title else { return false }
-                    return lhsTitle < rhsTitle
+                    return lhsTitle.lowercased() < rhsTitle.lowercased()
                 }
                 return lhsPosition < rhsPosition
             }

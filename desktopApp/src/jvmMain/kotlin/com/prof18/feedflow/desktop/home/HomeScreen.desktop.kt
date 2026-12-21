@@ -153,6 +153,7 @@ internal fun HomeScreen(
         feedLayout,
         isGridLayoutEnabled,
         nextFeedPreviewState,
+        strings,
         feedItemDisplaySettings,
     ) {
         HomeDisplayState(
@@ -166,7 +167,7 @@ internal fun HomeScreen(
             swipeActions = swipeActions,
             feedLayout = feedLayout,
             isGridLayoutEnabled = isGridLayoutEnabled,
-            nextFeedDisplayState = nextFeedPreviewState.asDisplayState(),
+            nextFeedDisplayState = nextFeedPreviewState.asDisplayState(strings.noCategory),
             feedItemDisplaySettings = feedItemDisplaySettings,
             isSwitchingFeed = feedListState.isSwitchingFeed,
             switchId = feedListState.switchId,
@@ -474,9 +475,9 @@ private fun handleOpenUrlForDesktop(
     }
 }
 
-private fun NextFeedPreviewState.asDisplayState(): NextFeedDisplayState = when (this) {
+private fun NextFeedPreviewState.asDisplayState(noCategory: String): NextFeedDisplayState = when (this) {
     is NextFeedPreviewDisabledState -> NextFeedDisplayState.NextFeedDisplayDisabledState
-    is NextFeedPreviewEnabledState -> NextFeedDisplayState.NextFeedDisplayEnabledState(this.title)
+    is NextFeedPreviewEnabledState -> NextFeedDisplayState.NextFeedDisplayEnabledState(this.title ?: noCategory)
 }
 
 private suspend fun showHomeError(

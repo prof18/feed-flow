@@ -85,9 +85,6 @@ internal class FeedSourcesRepository(
     fun getFeedSources(): Flow<List<FeedSource>> =
         databaseHelper.getFeedSourcesFlow()
 
-    fun getFeedSourcesWithUnreadCount(): Flow<List<FeedSourceWithUnreadCount>> =
-        databaseHelper.getFeedSourcesWithUnreadCountFlow()
-
     suspend fun deleteFeed(feedSource: FeedSource, backUp: Boolean = true) {
         when (accountsRepository.getCurrentSyncAccount()) {
             SyncAccounts.FRESH_RSS, SyncAccounts.MINIFLUX, SyncAccounts.BAZQUX -> {
@@ -141,12 +138,7 @@ internal class FeedSourcesRepository(
             settingsRepository.uncategorizedPositionFlow,
         ) { feedSources, uncategorizedPosition ->
             val sourcesByCategory = feedSources.groupBy { it.feedSource.category }
-            val sortedKeys = sourcesByCategory.keys.sortedWith(
-                compareBy(
-                    { it?.position ?: uncategorizedPosition },
-                    { it?.title },
-                ),
-            )
+            val sortedKeys = sourcesByCategory.keys.sortedWith(sidebarCategoryOrder(uncategorizedPosition))
             sortedKeys.associateWith {
                 sourcesByCategory[it]
                     ?.sortedWith(
@@ -891,3 +883,10 @@ internal class FeedSourcesRepository(
         val usedUrl: String,
     )
 }
+
+/** The order of the category groups in the sidebar, where null is Uncategorized. */
+internal fun sidebarCategoryOrder(uncategorizedPosition: Int): Comparator<FeedSourceCategory?> =
+    compareBy(
+        { it?.position ?: uncategorizedPosition },
+        { it?.title?.lowercase() },
+    )

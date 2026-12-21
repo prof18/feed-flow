@@ -164,6 +164,7 @@ internal fun HomeScreen(
         isGridLayoutEnabled,
         isSyncUploadRequired,
         nextFeedPreviewState,
+        strings,
         feedItemDisplaySettings,
         pendingNewArticlesCount,
     ) {
@@ -179,7 +180,7 @@ internal fun HomeScreen(
             feedLayout = feedLayout,
             isGridLayoutEnabled = isGridLayoutEnabled,
             isSyncUploadRequired = isSyncUploadRequired,
-            nextFeedDisplayState = nextFeedPreviewState.asDisplayState(),
+            nextFeedDisplayState = nextFeedPreviewState.asDisplayState(strings.noCategory),
             feedItemDisplaySettings = feedItemDisplaySettings,
             pendingNewArticlesCount = pendingNewArticlesCount,
             isSwitchingFeed = feedListState.isSwitchingFeed,
@@ -384,7 +385,7 @@ private fun openUrl(
     }
 }
 
-fun NextFeedPreviewState.asDisplayState(): NextFeedDisplayState = when (this) {
+fun NextFeedPreviewState.asDisplayState(noCategory: String): NextFeedDisplayState = when (this) {
     is NextFeedPreviewDisabledState -> NextFeedDisplayState.NextFeedDisplayDisabledState
-    is NextFeedPreviewEnabledState -> NextFeedDisplayState.NextFeedDisplayEnabledState(this.title)
+    is NextFeedPreviewEnabledState -> NextFeedDisplayState.NextFeedDisplayEnabledState(this.title ?: noCategory)
 }

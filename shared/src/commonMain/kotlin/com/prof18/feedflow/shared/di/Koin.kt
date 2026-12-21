@@ -808,6 +808,8 @@ private fun getCoreModule(appConfig: AppConfig) = module {
     single {
         GetNextFeedFilterOrNullUseCase(
             feedSourcesRepository = get(),
+            feedCategoryRepository = get(),
+            settingsRepository = get(),
         )
     }
 }

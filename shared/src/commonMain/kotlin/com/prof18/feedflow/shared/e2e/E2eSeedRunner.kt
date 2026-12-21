@@ -146,6 +146,7 @@ class E2eSeedRunner internal constructor(
         settingsRepository.clearArticleBrowserId()
         settingsRepository.setMarkFeedAsReadWhenScrolling(true)
         settingsRepository.setShowReadArticlesTimeline(false)
+        settingsRepository.setUncategorizedPosition(0)
         settingsRepository.setHideReadItems(false)
         settingsRepository.setArticleOpenMode(ArticleOpenMode.FULL_ARTICLE)
         settingsRepository.setSaveItemContentOnOpen(false)

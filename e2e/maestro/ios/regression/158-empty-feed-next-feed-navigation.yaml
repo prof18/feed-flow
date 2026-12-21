@@ -42,3 +42,31 @@ appId: com.prof18.feedflow.dev
     timeout: 10000
 - assertNotVisible:
     id: article_row_e2e_article_pinned
+
+# Uncategorized is the first group in the sidebar. Once it is read, the next
+# feed is the first unread category below it: News, because Empty Category
+# has nothing to read.
+- tapOn:
+    id: drawer_menu_button
+- scrollUntilVisible:
+    element:
+      id: drawer_category_uncategorized
+    direction: DOWN
+    timeout: 10000
+- tapOn:
+    id: drawer_category_uncategorized
+- extendedWaitUntil:
+    visible:
+      id: article_row_e2e_article_reader_fallback
+    timeout: 10000
+- tapOn: "Mark all as read"
+- assertVisible: "Mark all articles in Uncategorized as read?"
+- tapOn: "Mark as read"
+- assertVisible: "Nothing else to read here!"
+- tapOn: "News"
+- extendedWaitUntil:
+    visible:
+      id: article_row_e2e_article_image
+    timeout: 10000
+- assertNotVisible:
+    id: article_row_e2e_article_reader_fallback

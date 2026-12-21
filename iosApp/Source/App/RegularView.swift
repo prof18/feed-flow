@@ -336,6 +336,9 @@ struct RegularView: View {
             return .bookmarks
         } else if let category = filter as? FeedFilter.Category {
             return .category(id: category.feedCategory.id)
+        } else if filter is FeedFilter.Uncategorized {
+            // The id the sidebar gives to the Uncategorized row.
+            return .category(id: "uncategorized")
         } else if let source = filter as? FeedFilter.Source {
             return .feedSource(id: source.feedSource.id)
         }

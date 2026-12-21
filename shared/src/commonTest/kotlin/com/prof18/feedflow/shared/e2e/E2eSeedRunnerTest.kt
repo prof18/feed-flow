@@ -130,6 +130,15 @@ class E2eSeedRunnerTest : KoinTestBase() {
     }
 
     @Test
+    fun `seeding puts Uncategorized back at the top of the sidebar after a reorder`() = runTest {
+        settingsRepository.setUncategorizedPosition(3)
+
+        seedRunner.resetAndSeed(E2eSeedProfile.CONTENT_RICH)
+
+        assertEquals(0, settingsRepository.uncategorizedPositionFlow.value)
+    }
+
+    @Test
     fun `seeding clears the stored article browser`() = runTest {
         settingsRepository.selectArticleBrowser("org.mozilla.firefox")
 

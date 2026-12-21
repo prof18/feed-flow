@@ -1,57 +1,73 @@
 package com.prof18.feedflow.shared.presentation
 
+import com.prof18.feedflow.core.model.CategoryWithUnreadCount
 import com.prof18.feedflow.core.model.FeedFilter
+import com.prof18.feedflow.core.model.FeedSourceCategory
+import com.prof18.feedflow.core.model.FeedSourceWithUnreadCount
+import com.prof18.feedflow.shared.data.SettingsRepository
 import com.prof18.feedflow.shared.domain.feed.FeedSourcesRepository
-import kotlinx.coroutines.flow.first
+import com.prof18.feedflow.shared.domain.feed.sidebarCategoryOrder
+import com.prof18.feedflow.shared.domain.feedcategories.FeedCategoryRepository
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
 
 class GetNextFeedFilterOrNullUseCase internal constructor(
     private val feedSourcesRepository: FeedSourcesRepository,
+    private val feedCategoryRepository: FeedCategoryRepository,
+    private val settingsRepository: SettingsRepository,
 ) {
 
-    suspend operator fun invoke(
-        currentFeedFilter: FeedFilter,
-    ): FeedFilter? {
-        when (currentFeedFilter) {
-            is FeedFilter.Category -> {
-                val unreadCategoryList = feedSourcesRepository
-                    .observeFeedSourcesByCategoryWithUnreadCount()
-                    .first()
-                    .mapValues { source -> source.value.sumOf { it.unreadCount } }
-                    .filter { it.value > 0 }
-                    .keys
-                    .filterNotNull()
-
-                val currentCategoryIndex = unreadCategoryList
-                    .indexOfFirst { it.id == currentFeedFilter.feedCategory.id }
-
-                return FeedFilter.Category(
-                    feedCategory = unreadCategoryList
-                        .drop(currentCategoryIndex + 1)
-                        .firstOrNull()
-                        ?: return null,
-                )
+    // Timeline, Read and Bookmarks have no next feed, so they don't watch the unread counts.
+    @OptIn(ExperimentalCoroutinesApi::class)
+    operator fun invoke(currentFeedFilter: Flow<FeedFilter>): Flow<FeedFilter?> =
+        currentFeedFilter.flatMapLatest { filter ->
+            when (filter) {
+                FeedFilter.Timeline, FeedFilter.Read, FeedFilter.Bookmarks -> flowOf(null)
+                is FeedFilter.Category, FeedFilter.Uncategorized, is FeedFilter.Source -> nextAfter(filter)
             }
-            is FeedFilter.Source -> {
-                val feedSources = feedSourcesRepository.getFeedSourcesWithUnreadCount().first()
-                    .filter {
-                        it.feedSource.category?.id == currentFeedFilter.feedSource.category?.id
-                    }
+        }
 
-                val currentSourceIndex = feedSources.indexOfFirst {
-                    it.feedSource.id == currentFeedFilter.feedSource.id
-                }
-
-                if (currentSourceIndex == -1) return null
-
-                val nextUnreadSource = feedSources
-                    .drop(currentSourceIndex + 1)
-                    .firstOrNull { it.unreadCount > 0 }
-
-                return FeedFilter.Source(
-                    feedSource = nextUnreadSource?.feedSource ?: return null,
-                )
-            }
-            else -> return null
+    private fun nextAfter(filter: FeedFilter): Flow<FeedFilter?> = combine(
+        feedSourcesRepository.observeFeedSourcesByCategoryWithUnreadCount(),
+        feedCategoryRepository.observeCategoriesWithUnreadCount(),
+        settingsRepository.uncategorizedPositionFlow,
+    ) { sourcesByCategory, categories, uncategorizedPosition ->
+        val sidebar = sidebarEntries(sourcesByCategory, categories, uncategorizedPosition)
+        when (filter) {
+            is FeedFilter.Category -> nextCategory(filter.feedCategory.id, sidebar)
+            is FeedFilter.Source -> nextSource(filter.feedSource.id, sourcesByCategory)
+            else -> nextCategory(currentId = null, sidebar)
         }
     }
+
+    // The category is null for Uncategorized, which the sidebar shows only when it has feeds.
+    private fun sidebarEntries(
+        sourcesByCategory: Map<FeedSourceCategory?, List<FeedSourceWithUnreadCount>>,
+        categories: List<CategoryWithUnreadCount>,
+        uncategorizedPosition: Int,
+    ): List<Pair<FeedSourceCategory?, Long>> {
+        val uncategorized = sourcesByCategory[null]?.let { feeds -> null to feeds.sumOf { it.unreadCount } }
+        return (categories.map { it.category to it.unreadCount } + listOfNotNull(uncategorized))
+            .sortedWith(compareBy(sidebarCategoryOrder(uncategorizedPosition)) { it.first })
+    }
+
+    private fun nextCategory(currentId: String?, sidebar: List<Pair<FeedSourceCategory?, Long>>): FeedFilter? {
+        val currentIndex = sidebar.indexOfFirst { (category, _) -> category?.id == currentId }
+        if (currentIndex == -1) return null
+        val (category, _) = sidebar.drop(currentIndex + 1).firstOrNull { (_, unread) -> unread > 0 } ?: return null
+        return category?.let(FeedFilter::Category) ?: FeedFilter.Uncategorized
+    }
+
+    private fun nextSource(
+        currentId: String,
+        sourcesByCategory: Map<FeedSourceCategory?, List<FeedSourceWithUnreadCount>>,
+    ): FeedFilter? = sourcesByCategory.values
+        .firstOrNull { feeds -> feeds.any { it.feedSource.id == currentId } }
+        ?.dropWhile { it.feedSource.id != currentId }
+        ?.drop(1)
+        ?.firstOrNull { it.unreadCount > 0 }
+        ?.let { FeedFilter.Source(it.feedSource) }
 }

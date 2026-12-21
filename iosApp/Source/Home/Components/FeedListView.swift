@@ -340,7 +340,7 @@ struct FeedListView: View {
         if let enabledState = nextFeedPreviewState
             as? NextFeedPreviewState.NextFeedPreviewEnabledState {
             NextFeedButton(
-                title: enabledState.title,
+                title: enabledState.title ?? feedFlowStrings.noCategory,
                 onNavigateNext: onNavigateToNextFeed
             )
         }

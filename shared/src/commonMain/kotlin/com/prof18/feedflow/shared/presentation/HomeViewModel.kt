@@ -64,6 +64,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
@@ -80,7 +81,7 @@ class HomeViewModel internal constructor(
     private val feedCategoryRepository: FeedCategoryRepository,
     private val feedStateRepository: FeedStateRepository,
     private val feedFetcherRepository: FeedFetcherRepository,
-    private val getNextFeedFilterOrNullUseCase: GetNextFeedFilterOrNullUseCase,
+    getNextFeedFilterOrNullUseCase: GetNextFeedFilterOrNullUseCase,
     private val readerContentCacheMigration: ReaderContentCacheMigration,
 ) : ViewModel() {
 
@@ -113,10 +114,10 @@ class HomeViewModel internal constructor(
     private val refreshTriggerMutableState = MutableStateFlow(0)
     val refreshTriggerState: StateFlow<Int> = refreshTriggerMutableState.asStateFlow()
 
-    private val nextFeedPreviewMutableState: MutableStateFlow<NextFeedPreviewState> = MutableStateFlow(
-        NextFeedPreviewState.NextFeedPreviewDisabledState,
-    )
-    val nextFeedPreviewState: StateFlow<NextFeedPreviewState> = nextFeedPreviewMutableState.asStateFlow()
+    val nextFeedPreviewState: StateFlow<NextFeedPreviewState> =
+        getNextFeedFilterOrNullUseCase(feedStateRepository.currentFeedFilter)
+            .map { it.toNextFeedPreviewState() }
+            .stateIn(viewModelScope, SharingStarted.Eagerly, NextFeedPreviewState.NextFeedPreviewDisabledState)
 
     private val scrollReadTracker = ScrollReadTracker()
     private val pendingScrollReadIds = mutableSetOf<FeedItemId>()
@@ -477,28 +478,6 @@ class HomeViewModel internal constructor(
         launchFeedSelection { saveScrollReadIds ->
             feedStateRepository.updateFeedFilter(selectedFeedFilter, beforeLoad = saveScrollReadIds)
         }
-
-        updateNextFeedPreview(selectedFeedFilter)
-    }
-
-    fun updateNextFeedPreview(currentFeedFilter: FeedFilter) {
-        viewModelScope.launch {
-            nextFeedPreviewMutableState.update {
-                val nextFeed = getNextFeedFilterOrNullUseCase(currentFeedFilter)
-
-                when (nextFeed) {
-                    is FeedFilter.Category -> NextFeedPreviewState.NextFeedPreviewEnabledState(
-                        feedFilter = nextFeed,
-                        title = nextFeed.feedCategory.title,
-                    )
-                    is FeedFilter.Source -> NextFeedPreviewState.NextFeedPreviewEnabledState(
-                        feedFilter = nextFeed,
-                        title = nextFeed.feedSource.title,
-                    )
-                    else -> NextFeedPreviewState.NextFeedPreviewDisabledState
-                }
-            }
-        }
     }
 
     fun updateReadStatus(feedItemId: FeedItemId, read: Boolean) {
@@ -806,4 +785,12 @@ class HomeViewModel internal constructor(
     private companion object {
         val SCROLL_READ_DEBOUNCE = 2.seconds
     }
+}
+
+private fun FeedFilter?.toNextFeedPreviewState(): NextFeedPreviewState = when (this) {
+    is FeedFilter.Category -> NextFeedPreviewState.NextFeedPreviewEnabledState(feedCategory.title, feedFilter = this)
+    is FeedFilter.Source -> NextFeedPreviewState.NextFeedPreviewEnabledState(feedSource.title, feedFilter = this)
+    FeedFilter.Uncategorized -> NextFeedPreviewState.NextFeedPreviewEnabledState(title = null, feedFilter = this)
+    FeedFilter.Timeline, FeedFilter.Read, FeedFilter.Bookmarks, null ->
+        NextFeedPreviewState.NextFeedPreviewDisabledState
 }

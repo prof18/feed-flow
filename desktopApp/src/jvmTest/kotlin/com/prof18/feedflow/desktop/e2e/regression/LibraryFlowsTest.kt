@@ -604,6 +604,17 @@ class LibraryFlowsTest {
         flow.click(next)
         flow.await("feed '$nextFeed' selected") { flow.sidebarRow(nextFeed).takeIf { it.isSelected } }
         flow.assertAbsent(PINNED_ARTICLE)
+
+        flow.clickSidebar(UNCATEGORIZED)
+        flow.awaitText(READER_FALLBACK_ARTICLE)
+        flow.click(flow.scrollToText(flow.strings.markAllReadButton))
+        flow.awaitWindow("Mark all articles in Uncategorized as read?")
+        flow.confirmDialog()
+        flow.awaitText(flow.strings.emptyFeedMessage)
+        val (nextCategoryButton, nextCategory) = flow.nextFeedButton()
+        assertEquals("News", nextCategory)
+        flow.click(nextCategoryButton)
+        flow.await("category 'News' selected") { flow.sidebarRow("News").takeIf { it.isSelected } }
     }
 
     private fun com.prof18.feedflow.desktop.e2e.harness.Flow.saveButton(window: String) =
@@ -720,6 +731,7 @@ class LibraryFlowsTest {
         const val MAIN_SURFACE_TAG = "desktop_main_window_surface"
         const val TECHNOLOGY = "Technology"
         const val UNCATEGORIZED = "Uncategorized"
+        const val READER_FALLBACK_ARTICLE = "E2E Reader Mode Fallback Article: The Witcher 3"
         const val NEWS = "News"
         const val ANDROID_CENTRAL = "Android Central RSS Feed"
         const val ANDROID_POLICE = "Android Police"

@@ -2,16 +2,19 @@ package com.prof18.feedflow.shared.presentation
 
 import app.cash.turbine.test
 import com.prof18.feedflow.core.model.FeedFilter
+import com.prof18.feedflow.core.model.FeedItemId
 import com.prof18.feedflow.core.model.FeedOrder
 import com.prof18.feedflow.core.model.FeedSource
 import com.prof18.feedflow.core.model.VisibleFeedItem
 import com.prof18.feedflow.database.DatabaseHelper
 import com.prof18.feedflow.shared.data.SettingsRepository
+import com.prof18.feedflow.shared.presentation.model.NextFeedPreviewState
 import com.prof18.feedflow.shared.test.HoldableDispatcher
 import com.prof18.feedflow.shared.test.KoinTestBase
 import com.prof18.feedflow.shared.test.TestDispatcherProvider.testDispatcher
 import com.prof18.feedflow.shared.test.buildFeedItemsForSource
 import com.prof18.feedflow.shared.test.generators.FeedSourceGenerator
+import com.prof18.feedflow.shared.test.insertFeedSourceWithCategory
 import com.prof18.feedflow.shared.test.testLogger
 import com.prof18.feedflow.shared.test.toParsedFeedSource
 import kotlinx.coroutines.test.TestScope
@@ -82,6 +85,33 @@ class HomeViewModelFeedSelectionTest : KoinTestBase() {
             assertEquals(1, awaitItem().countFor(viewModel.feedListState.value))
         }
     }
+
+    @Test
+    fun `the next feed follows what is read and what arrives while a category stays selected`() =
+        runTest(testDispatcher) {
+            val news = FeedSourceGenerator.feedSourceWithCategory(id = "news", categoryId = "a", categoryName = "A")
+            val tech = FeedSourceGenerator.feedSourceWithCategory(id = "tech", categoryId = "b", categoryName = "B")
+            databaseHelper.insertFeedSourceWithCategory(news)
+            databaseHelper.insertFeedSourceWithCategory(tech)
+            val articles = buildFeedItemsForSource(tech, count = 2, startTimestamp = 2000)
+            databaseHelper.insertFeedItems(articles.take(1), lastSyncTimestamp = 0)
+            val viewModel = get<HomeViewModel>()
+
+            viewModel.onFeedFilterSelected(FeedFilter.Category(requireNotNull(news.category)))
+            advanceUntilIdle()
+            assertEquals("B", viewModel.nextFeedTitle())
+
+            databaseHelper.markAsRead(listOf(FeedItemId(articles.first().id)))
+            advanceUntilIdle()
+            assertNull(viewModel.nextFeedTitle())
+
+            databaseHelper.insertFeedItems(articles.drop(1), lastSyncTimestamp = 0)
+            advanceUntilIdle()
+            assertEquals("B", viewModel.nextFeedTitle())
+        }
+
+    private fun HomeViewModel.nextFeedTitle(): String? =
+        (nextFeedPreviewState.value as? NextFeedPreviewState.NextFeedPreviewEnabledState)?.title
 
     private suspend fun TestScope.assertLastSelectionWins(selectFirst: (HomeViewModel, FeedSource) -> Unit) {
         settingsRepository.setMarkFeedAsReadWhenScrolling(true)

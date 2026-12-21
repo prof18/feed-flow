@@ -51,8 +51,6 @@
     <string name="add_feed_category_title">Kategorie zdroje</string>
     <string name="add_feed_categories_title">Kategorie zdrojů</string>
     <string name="action_save">Ulož</string>
-    <string name="no_feed_modal_title">Přidat zdroj</string>
-    <string name="no_feed_modal_message">Odběr můžete přidat ručně, můžete importovat odběry z jiné čtečky RSS nebo můžete připojit účet a synchronizovat data z jiného zařízení (tato funkce je ve fázi beta).</string>
     <string name="drawer_title_read">Přečteno</string>
     <string name="settings_toggle_show_read_articles">Zobrazit přečtené články v seznamech</string>
     <string name="menu_add_to_bookmark">Přidat do záložek</string>

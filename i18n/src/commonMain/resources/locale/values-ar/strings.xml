@@ -55,8 +55,6 @@
     <string name="add_feed_categories_title">التصنيفات</string>
     <string name="action_save">حفظ</string>
     <string name="import_export_description">يدعم FeedFlow استيراد وتصدير اشتراكاتك باستخدام ملف OPML</string>
-    <string name="no_feed_modal_title">إضافة خلاصة جديدة</string>
-    <string name="no_feed_modal_message">يمكنك إضافة خلاصة يدويًا، أو استيراد اشتراكاتك من قارئ RSS آخر، أو ربط حساب لمزامنة البيانات من جهاز آخر (هذه الميزة في مرحلة تجريبية).</string>
     <string name="drawer_title_read">قراءة</string>
     <string name="settings_toggle_show_read_articles">إظهار المقالات المقروءة في الجدول الزمني</string>
     <string name="menu_add_to_bookmark">إضافة إلى المفضلة</string>

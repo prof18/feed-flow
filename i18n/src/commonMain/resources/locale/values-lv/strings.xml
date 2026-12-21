@@ -179,8 +179,6 @@
     <string name="error_feed_add">Kaut kas nogāja greizi, kad pievienoja ziņu plūsmu</string>
     <string name="edit_category">Rediģēt kategorijas nosaukumu</string>
     <string name="missing_title_and_link">Radās kļūda, izgūstot ziņu plūsmas nosaukumu</string>
-    <string name="no_feed_modal_title">Pievienot jaunu ziņu plūsmu</string>
-    <string name="no_feed_modal_message">Jūs variet pievienot ziņu plūsmu manuāli, variet ievietot ziņu plūsmas abonementus no cita RSS lasītāja vai arī variet pievienot kontu, kas ļauj sinhronizēt datus no citas ierīces (šī funkcija joprojām ir beta izstrādes stadijā).</string>
     <string name="read_articles_empty_screen_message">Šeit nav nekā. Ir pienācis laiks sākt lasīt!</string>
     <string name="settings_save_reader_mode_content">Atverot rakstu, saglabāt tā saturu situācijām, kad nav piekļuves internetam</string>
     <string name="settings_prefetch_article_content">Iepriekš saglabāt raksta saturu situācijām, kad nav piekļuves internetam</string>

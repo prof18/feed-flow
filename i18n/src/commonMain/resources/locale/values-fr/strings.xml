@@ -52,7 +52,6 @@
     <string name="clear_old_articles_button">Supprimer les articles de plus d\'une semaine</string>
     <string name="import_export_description">FeedFlow supporte l\'importation et l\'exportation de vos abonnements depuis / vers un fichier OPML, pour une meilleure interopérabilité avec les autres lecteurs de flux RSS.</string>
     <string name="account_disconnect_button">Déconnecter</string>
-    <string name="no_feed_modal_message">Vous pouvez ajouter un nouveau flux manuellement, vous pouvez importer vos abonnements depuis un agrégateur RSS, ou vous pouvez connecter un compte pour synchroniser les données depuis un autre appareil (cette fonctionnalité est en bêta).</string>
     <string name="empty_screen_back_to_timeline">Retour au fil principal</string>
     <string name="search_no_data">Aucune correspondance pour %s.</string>
     <string name="search_placeholder">Recherche…</string>
@@ -64,7 +63,6 @@
     <string name="dropbox_sync_mobile_description">En cliquant sur le bouton « connecter » vous serez redirigé vers l\'application ou le site Dropbox. Après vous être connecté à votre compte, vous pourrez revenir à FeedFlow</string>
     <string name="action_save">Sauvegarder</string>
     <string name="settings_app_title">Général</string>
-    <string name="no_feed_modal_title">Ajouter un nouveau flux</string>
     <string name="dropbox_sync_common_description">Connectez votre compte Dropbox pour synchroniser les flux, catégories, états de lecture et favoris entre vos appareils Android, IOS, iPadOS, et PC. Les données seront sauvegardées dans un dossier spécifique au sein de l\'application ; FeedFlow n\'aura aucun accès à vos fichiers</string>
     <string name="menu_remove_from_bookmark">Supprimer des favoris</string>
     <string name="drawer_title_bookmarks">Favoris</string>

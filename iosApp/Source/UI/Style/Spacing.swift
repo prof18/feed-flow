@@ -16,4 +16,7 @@ enum Spacing {
     static var small: CGFloat = 8.0
     static var regular: CGFloat = 16.0
     static var medium: CGFloat = 24.0
+
+    /// The widest iPhone in portrait, so only wider windows cap the content.
+    static var emptyStateMaxWidth: CGFloat = 440.0
 }

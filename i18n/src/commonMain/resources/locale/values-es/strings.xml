@@ -39,7 +39,6 @@
     <string name="about_app_version">Versión de la aplicación: %s</string>
     <string name="add_feed_category_title">Categoría</string>
     <string name="add_feed_categories_title">Categorías</string>
-    <string name="no_feed_modal_title">Añadir un nuevo feed</string>
     <string name="drawer_title_read">Leído</string>
     <string name="settings_toggle_show_read_articles">Mostrar los artículos leídos en listas</string>
     <string name="menu_remove_from_bookmark">Quitar de marcadores</string>
@@ -67,7 +66,6 @@
     <string name="import_export_description">FeedFlow admite la importación y exportación de tus suscripciones con un archivo OPML, para una mejor interoperabilidad con los otros lectores de feeds.</string>
     <string name="no_category_selected_header">Sin categoría</string>
     <string name="action_save">Guardar</string>
-    <string name="no_feed_modal_message">Puedes añadir manualmente un feed, puedes importar tus suscripciones desde otro lector RSS o puedes conectar una cuenta para sincronizar los datos desde otro dispositivo (esta funcionalidad está en fase beta).</string>
     <string name="menu_add_to_bookmark">Añadir a marcadores</string>
     <string name="drawer_title_bookmarks">Marcadores</string>
     <string name="menu_mark_as_unread">Marcar como no leído</string>

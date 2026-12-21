@@ -11,11 +11,12 @@ import SwiftUI
 
 struct NoFeedsSourceView: View {
     let onAddFeedClick: () -> Void
+    let onOtherWaysToStartClick: () -> Void
 
     var body: some View {
         VStack {
-            Text(feedFlowStrings.noFeedsFoundMessage)
-                .font(.body)
+            Text(feedFlowStrings.noFeedsYetTitle)
+                .font(.headline)
 
             Button(
                 action: {
@@ -26,9 +27,13 @@ struct NoFeedsSourceView: View {
                         .frame(maxWidth: .infinity)
                 }
             )
-            .buttonStyle(.bordered)
+            .buttonStyle(.borderedProminent)
             .padding(.top, Spacing.regular)
             .padding(.horizontal, Spacing.medium)
+
+            Button(feedFlowStrings.otherWaysToStartButton, action: onOtherWaysToStartClick)
+                .padding(.top, Spacing.regular)
         }
+        .frame(maxWidth: Spacing.emptyStateMaxWidth)
     }
 }

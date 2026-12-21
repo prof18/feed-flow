@@ -310,7 +310,7 @@ internal fun HomeScreen(
         onBackupClick = homeViewModel::enqueueBackup,
         onFeedSuggestionsClick = onFeedSuggestionsClick,
         onImportExportClick = onImportExportClick,
-        onEmptyStateClick = {
+        onOtherWaysToStartClick = {
             showNoFeedsBottomSheet = true
         },
         onNavigateToNextFeed = onNavigateToNextFeed,
@@ -350,10 +350,6 @@ internal fun HomeScreen(
             sheetState = sheetState,
             onDismissRequest = {
                 showNoFeedsBottomSheet = false
-            },
-            onAddFeedClick = {
-                showNoFeedsBottomSheet = false
-                onAddFeedClick()
             },
             onImportExportClick = {
                 showNoFeedsBottomSheet = false

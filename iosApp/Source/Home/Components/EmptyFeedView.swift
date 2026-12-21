@@ -69,6 +69,7 @@ struct EmptyFeedView: View {
                 .padding(.horizontal, Spacing.medium)
             }
         }
+        .frame(maxWidth: Spacing.emptyStateMaxWidth)
     }
 }
 

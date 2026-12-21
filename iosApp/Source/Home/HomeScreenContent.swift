@@ -227,6 +227,9 @@ private extension HomeContent {
             nextFeedPreviewState: nextFeedPreviewState,
             onReloadClick: onRefresh,
             onAddFeedClick: {
+                self.sheetToShow = .addFeed
+            },
+            onOtherWaysToStartClick: {
                 self.sheetToShow = .noFeedSource
             },
             requestNewPage: requestNewPage,
@@ -353,14 +356,11 @@ private extension HomeContent {
 
         case .noFeedSource:
             NoFeedsBottomSheet(
-                onAddFeedClick: {
-                    self.sheetToShow = .addFeed
+                onFeedSuggestionsClick: {
+                    self.sheetToShow = .feedSuggestions
                 },
                 onImportExportClick: {
                     self.sheetToShow = .importExport
-                },
-                onFeedSuggestionsClick: {
-                    self.sheetToShow = .feedSuggestions
                 }
             )
             .environment(appState)

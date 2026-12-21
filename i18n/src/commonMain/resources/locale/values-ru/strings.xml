@@ -37,7 +37,6 @@
     <string name="about_app_version">Версия приложения: %s</string>
     <string name="add_feed_categories_title">Категории</string>
     <string name="action_save">Сохранить</string>
-    <string name="no_feed_modal_title">Добавить новую ленту</string>
     <string name="menu_add_to_bookmark">Добавить в закладки</string>
     <string name="menu_remove_from_bookmark">Убрать из закладок</string>
     <string name="menu_mark_as_read">Отметить как прочитанное</string>
@@ -96,7 +95,6 @@
     <string name="account_disconnect_button">Отключить</string>
     <string name="dropbox_sync_common_description">Подключите учётную запись Dropbox для синхронизации лент, категорий, прочитанных и сохранённых в закладки статей между устройствами Android, iOS, iPadOS и компьютерами. Данные будут сохраняться в отдельной папке приложения; у FeedFlow не будет доступа к другим вашим файлам</string>
     <string name="dropbox_sync_desktop_description">Нажав кнопку «Подключить», вы будете перенаправлены на сайт Dropbox. После подключения аккаунта скопируйте код авторизации и введите его здесь в приложении</string>
-    <string name="no_feed_modal_message">Вы можете добавить ленту вручную, импортировать свои подписки из другой RSS-читалки или подключить аккаунт для синхронизации данных с другого устройства (эта функция находится в бета-версии).</string>
     <string name="no_icloud_sync_yet">Резервное копирование в iCloud ещё не выполнялось. Нажмите «Создать резервную копию», чтобы начать.</string>
     <string name="settings_font_scale_subtitle_example">Это подзаголовок статьи</string>
     <string name="feed_edited_message">Лента %s обновлена</string>

@@ -38,7 +38,6 @@
     <string name="settings_app_title">Загальне</string>
     <string name="add_feed_category_title">Категорія</string>
     <string name="action_save">Зберегти</string>
-    <string name="no_feed_modal_title">Додати нову стрічку</string>
     <string name="add_feed">Додати стрічку</string>
     <string name="feed_added_message">Стрічку %s додано</string>
     <string name="refresh_feeds">Оновити стрічки</string>
@@ -105,7 +104,6 @@
     <string name="accounts_description">Підключіть обліковий запис, щоб синхронізувати стрічки, категорії, прочитані статті та статті в закладках між своїми пристроями.</string>
     <string name="dropbox_sync_desktop_description">Натисніть «Підключити», щоб перейти на вебсайт Dropbox. Після підключення облікового запису скопіюйте код авторизації та введіть його в цьому застосунку</string>
     <string name="read_articles_empty_screen_message">Тут нічого немає, час починати читати!</string>
-    <string name="no_feed_modal_message">Ви можете додати стрічку вручну, імпортувати підписки з іншого RSS-читача або підключити обліковий запис для синхронізації даних з іншого пристрою (ця функція перебуває на етапі бета-тестування).</string>
     <string name="settings_toggle_show_read_articles">Показувати прочитані статті у списках</string>
     <string name="menu_mark_as_read">Позначити прочитаним</string>
     <string name="in_app_browser">Вбудований браузер</string>

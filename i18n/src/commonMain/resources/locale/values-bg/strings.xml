@@ -28,7 +28,6 @@
     <string name="add_feed_category_title">Категория</string>
     <string name="add_feed_categories_title">Категории</string>
     <string name="action_save">Запазване</string>
-    <string name="no_feed_modal_title">Добавяне на нова емисия</string>
     <string name="drawer_title_read">Прочетено</string>
     <string name="drawer_title_bookmarks">Запазени статии</string>
     <string name="menu_mark_as_unread">Маркиране като непрочетено</string>
@@ -81,7 +80,6 @@
     <string name="settings_app_title">Общи настройки</string>
     <string name="menu_add_to_bookmark">Добавяне към отметките</string>
     <string name="import_export_description">FeedFlow поддържа внасяне и изнасяне на абонаментите ви чрез OPML файл, за да можете лесно да ги използвате и в други четци на емисии.</string>
-    <string name="no_feed_modal_message">Можете да добавите емисия ръчно, да внесете абонаментите си от друг четец на RSS емисии или да свържете профил, за да синхронизирате данните си с друго устройство. Последната възможност е в бета версия.</string>
     <string name="settings_toggle_show_read_articles">Показване на прочетените статии в списъците</string>
     <string name="menu_remove_from_bookmark">Премахване от отметките</string>
     <string name="menu_mark_as_read">Маркиране като прочетено</string>

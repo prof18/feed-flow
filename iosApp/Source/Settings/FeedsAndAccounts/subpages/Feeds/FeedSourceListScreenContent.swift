@@ -100,7 +100,8 @@ struct FeedSourceListScreenContent: View {
 
             Spacer()
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .frame(maxWidth: Spacing.emptyStateMaxWidth, maxHeight: .infinity)
+        .frame(maxWidth: .infinity)
     }
 
     private var feedSourcesList: some View {

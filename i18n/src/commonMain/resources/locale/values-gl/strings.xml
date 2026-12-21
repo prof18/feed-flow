@@ -90,9 +90,7 @@
     <string name="menu_open_comments">Abrir comentarios</string>
     <string name="rename_feed_source_name_button">Cambiar nome</string>
     <string name="action_save">Gardar</string>
-    <string name="no_feed_modal_title">Engadir nova canle</string>
     <string name="settings_toggle_show_read_articles">Mostrar nas listas os artigos lidos</string>
-    <string name="no_feed_modal_message">Podes engadir manualmente unha canle, tamén podes importar as túas subscricións desde outro lector RSS, ou tamén podes sincronizar a conta con outro dispositivo (ferramenta en fase beta).</string>
     <string name="read_articles_empty_screen_message">Nada por aquí, hora de comezar a ler!</string>
     <string name="account_connect_button">Conectar</string>
     <string name="backup_button">Copia de apoio</string>

@@ -55,8 +55,6 @@
     <string name="add_feed_categories_title">Kategoritë</string>
     <string name="action_save">Ruaj</string>
     <string name="import_export_description">FeedFlow mbështet importin dhe eksportin e prurjeve të tua me një skedar OPML, për një ndërveprim më të mirë me lexuesit e tjerë të prurjeve</string>
-    <string name="no_feed_modal_title">Shto prurje të re</string>
-    <string name="no_feed_modal_message">Mund të shtosh manualisht një prurje, të importosh prurjet nga një lexues tjetër RSS, ose të lidhësh një llogari për të sinkronizuar të dhënat nga një pajisje tjetër (ky funksionalitet është në beta).</string>
     <string name="drawer_title_read">Lexo</string>
     <string name="settings_toggle_show_read_articles">Shfaq artikujt e lexuar në kohështrirje</string>
     <string name="menu_add_to_bookmark">Shto për rikthim më vonë</string>

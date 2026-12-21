@@ -54,8 +54,6 @@
     <string name="add_feed_category_title">Categoria</string>
     <string name="add_feed_categories_title">Categorias</string>
     <string name="action_save">Salvar</string>
-    <string name="no_feed_modal_title">Adicionar um novo feed</string>
-    <string name="no_feed_modal_message">Você pode adicionar manualmente um feed, importar suas assinaturas de outro leitor RSS, or conectar uma conta para sincronizar dados de um outro dispositivo (esta funcionalidade está em beta).</string>
     <string name="settings_toggle_show_read_articles">Mostrar artigos lidos em listas</string>
     <string name="menu_add_to_bookmark">Adicionar aos favoritos</string>
     <string name="menu_remove_from_bookmark">Remover dos favoritos</string>

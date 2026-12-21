@@ -76,13 +76,11 @@
     <string name="dropbox_confirm_button">Bestätigen</string>
     <string name="dropbox_sync_success">Dein Dropbox-Konto ist erfolgreich verknüpft</string>
     <string name="toggle_mark_read_when_scrolling">Beim Scrollen als gelesen markieren</string>
-    <string name="no_feed_modal_title">Neuen Feed hinzufügen</string>
     <string name="account_connect_button">Verbindung herstellen</string>
     <string name="account_disconnect_button">Trennen</string>
     <string name="icloud_sync_success">Dein iCloud-Konto ist erfolgreich verknüpft</string>
     <string name="settings_hide_duplicated_title_from_desc">Titel aus der Artikelbeschreibung ausblenden</string>
     <string name="loading_feed_message">Feeds werden geladen %s</string>
-    <string name="no_feed_modal_message">Du kannst manuell Feeds hinzufügen, deine Abonnements aus einem anderen RSS-Reader importieren, oder ein Konto verknüpfen, um die Daten von einem anderen Gerät zu synchronisieren (diese Funktionalität ist noch in der Betaphase).</string>
     <string name="accounts_description">Verknüpfe ein Konto, um Feeds, Kategorien und gelesene und gespeicherte Artikel zwischen deinen Geräten zu synchronisieren.</string>
     <string name="dropbox_sync_common_description">Verknüpfe dein Dropbox-Konto, um deine Feeds, Kategorien, gelesene und gespeicherte Artikel zwischen deinen Android-, iOS-, iPadOS- und Desktop-Geräten zu synchronisieren. Die Daten werden in einem App-spezifischen Ordner gespeichert; FeedFlow hat keinen Zugriff auf deine Dateien</string>
     <string name="dropbox_sync_mobile_description">Beim Drücken von \"Verknüpfen\" wirst du auf die Dropbox-App oder -Website weitergeleitet. Nachdem du dein Konto verknüpft hast, kannst du wieder zu FeedFlow zurückkehren</string>

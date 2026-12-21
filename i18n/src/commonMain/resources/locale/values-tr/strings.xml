@@ -56,8 +56,6 @@
     <string name="add_feed_categories_title">Kategoriler</string>
     <string name="action_save">Kaydet</string>
     <string name="import_export_description">FeedFlow, diğer akış okuyucularıyla daha iyi birlikte çalışabilirlik için aboneliklerinizi bir OPML dosyasıyla içe ve dışa aktarmayı destekler.</string>
-    <string name="no_feed_modal_title">Yeni bir akış ekle</string>
-    <string name="no_feed_modal_message">Manuel olarak bir akış ekleyebilir, aboneliklerinizi başka bir RSS okuyucudan içe aktarabilir veya verileri başka bir cihazdan eşitlemek için bir hesap bağlayabilirsiniz (bu işlevsellik beta aşamasındadır).</string>
     <string name="drawer_title_read">Okunanlar</string>
     <string name="settings_toggle_show_read_articles">Okunmuş makaleleri listelerde göster</string>
     <string name="menu_add_to_bookmark">Yer imlerine ekle</string>

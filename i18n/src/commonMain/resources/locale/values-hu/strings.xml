@@ -65,8 +65,6 @@
     <string name="read_articles_empty_screen_message">Itt nincs semmi, ideje elkezdeni olvasni!</string>
     <string name="bookmarked_articles_empty_screen_message">Itt nincs semmi, könyvjelzőzzön valamit!</string>
     <string name="drawer_title_categories">Kategóriák</string>
-    <string name="no_feed_modal_title">Új hírforrás hozzáadása</string>
-    <string name="no_feed_modal_message">Hozzáadhat kézzel egy hírforrást, importálhatja a feliratkozásait egy másik RSS-olvasóból, vagy összekapcsolhat egy fiókot az adatok szinkronizálásához egy másik eszközről (ez a funkció béta verzióban van).</string>
     <string name="about_menu_contribute_translations">Segítsen lefordítani az alkalmazást a saját nyelvére</string>
     <string name="drawer_title_read">Olvasott</string>
     <string name="settings_toggle_show_read_articles">Olvasott cikkek megjelenítése</string>

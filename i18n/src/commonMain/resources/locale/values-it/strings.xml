@@ -55,9 +55,7 @@
     <string name="add_feed_categories_title">Categorie</string>
     <string name="action_save">Salva</string>
     <string name="import_export_description">FeedFlow supporta l\'importazione e l\'esportazione delle tue iscrizioni con un file OPML, per una migliore interoperabilità con gli altri lettori di feed.</string>
-    <string name="no_feed_modal_title">Aggiungi un nuovo feed</string>
     <string name="import_export_opml_title">Importa ed esporta</string>
-    <string name="no_feed_modal_message">Puoi aggiungere manualmente un feed, importare le tue iscrizioni da un altro lettore RSS oppure collegare un account per sincronizzare i dati da un altro dispositivo (questa funzionalità è in beta).</string>
     <string name="empty_screen_back_to_timeline">Torna alla timeline</string>
     <string name="bookmarked_articles_empty_screen_message">Non c\'è nulla qui, tempo di aggiungere qualcosa ai preferiti!</string>
     <string name="read_articles_empty_screen_message">Non c\'è nulla qui, tempo di cominciare a leggere!</string>

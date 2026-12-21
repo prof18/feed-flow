@@ -42,6 +42,7 @@ struct FeedListView: View {
 
     let onReloadClick: () -> Void
     let onAddFeedClick: () -> Void
+    let onOtherWaysToStartClick: () -> Void
     let requestNewPage: () -> Void
     let onItemClick: (FeedItemUrlInfo) -> Void
     let onReaderModeClick: (FeedItemUrlInfo) -> Void
@@ -71,7 +72,10 @@ struct FeedListView: View {
 
     var body: some View {
         if loadingState is NoFeedSourcesStatus {
-            NoFeedsSourceView(onAddFeedClick: onAddFeedClick)
+            NoFeedsSourceView(
+                onAddFeedClick: onAddFeedClick,
+                onOtherWaysToStartClick: onOtherWaysToStartClick
+            )
         } else if loadingState?.isLoading() == false && feedState.isEmpty {
             EmptyFeedView(
                 currentFeedFilter: currentFeedFilter,

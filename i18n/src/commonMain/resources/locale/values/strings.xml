@@ -16,6 +16,7 @@
     <string name="refresh_feeds">Refresh feeds</string>
     <string name="no_feeds_found_message">No feeds found. Please add a new feed!</string>
     <string name="no_feeds_yet_title">No feeds yet</string>
+    <string name="other_ways_to_start_button">Other ways to start</string>
     <string name="sync_with_account_button">Sync with an account</string>
     <string name="feed_suggestions_link">Feed suggestions</string>
     <string name="import_from_opml_button">Import from OPML</string>
@@ -111,8 +112,6 @@
     <string name="articles_export_filter_read">Read articles</string>
     <string name="articles_export_filter_unread">Unread articles</string>
     <string name="articles_export_filter_bookmarked">Bookmarked articles</string>
-    <string name="no_feed_modal_title">Add a new feed</string>
-    <string name="no_feed_modal_message">You can manually add a feed, you can import your subscriptions from another RSS reader, or you can connect an account to sync the data from another device (this functionality is in beta).</string>
     <string name="drawer_title_read">Read</string>
     <string name="settings_toggle_show_read_articles">Show read articles in lists</string>
     <string name="settings_desktop_multi_pane_layout">Use multi-pane home layout</string>

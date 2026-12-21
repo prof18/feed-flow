@@ -36,5 +36,5 @@ appId: com.prof18.feedflow.debug
 - back
 - tapOn: "Refresh feeds"
 - extendedWaitUntil:
-    visible: "No feeds found. Please add a new feed!"
+    visible: "No feeds yet"
     timeout: 10000

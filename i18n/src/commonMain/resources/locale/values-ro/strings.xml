@@ -87,8 +87,6 @@
     <string name="articles_export_filter_read">Articolele citite</string>
     <string name="articles_export_filter_unread">Articolele necitite</string>
     <string name="articles_export_filter_bookmarked">Articolele marcate</string>
-    <string name="no_feed_modal_title">Adaugă un flux nou</string>
-    <string name="no_feed_modal_message">Poți adăuga manual un flux, poți importa abonamentele dintr-un alt cititor RSS sau poți conecta un cont pentru a sincroniza datele de pe un alt dispozitiv (această funcționalitate se află în faza beta).</string>
     <string name="drawer_title_read">Citite</string>
     <string name="settings_toggle_show_read_articles">Afișează articolele citite în liste</string>
     <string name="settings_desktop_multi_pane_layout">Utilizează un aspect al paginii de start cu mai multe panouri</string>

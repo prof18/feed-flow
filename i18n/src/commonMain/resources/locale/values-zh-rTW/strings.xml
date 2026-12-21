@@ -55,8 +55,6 @@
     <string name="add_feed_categories_title">分類</string>
     <string name="action_save">儲存</string>
     <string name="import_export_description">FeedFlow 支援透過 OPML 檔案匯入或匯出訂閱的消息來源，以提升與其他閱讀器的互通性。</string>
-    <string name="no_feed_modal_title">加入消息來源</string>
-    <string name="no_feed_modal_message">您可以手動添加新的訂閱源，可以從其他RSS閱讀器匯入訂閱內容，也可以連接帳號從其他裝置同步資料（此功能處於測試階段）。</string>
     <string name="drawer_title_read">已讀</string>
     <string name="settings_toggle_show_read_articles">顯示已讀文章</string>
     <string name="menu_add_to_bookmark">加入收藏</string>

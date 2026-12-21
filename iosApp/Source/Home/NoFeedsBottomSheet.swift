@@ -15,51 +15,35 @@ struct NoFeedsBottomSheet: View {
     @Environment(AppState.self)
     private var appState
 
-    let onAddFeedClick: () -> Void
-    let onImportExportClick: () -> Void
-
     let onFeedSuggestionsClick: () -> Void
+    let onImportExportClick: () -> Void
 
     var body: some View {
         NavigationStack {
             List {
-                Section {
-                    Text(feedFlowStrings.noFeedModalMessage)
-                        .font(.body)
-                        .multilineTextAlignment(.leading)
+                Button {
+                    onFeedSuggestionsClick()
+                } label: {
+                    Label(feedFlowStrings.feedSuggestionsLink, systemImage: "lightbulb")
                 }
 
-                Section {
-                    Button {
-                        onAddFeedClick()
-                    } label: {
-                        Label(feedFlowStrings.addFeed, systemImage: "plus.app")
-                    }
+                Button {
+                    onImportExportClick()
+                } label: {
+                    Label(feedFlowStrings.importFromOpmlButton, systemImage: "square.and.arrow.down")
+                }
 
-                    Button {
-                        onImportExportClick()
-                    } label: {
-                        Label(feedFlowStrings.importExportLabel, systemImage: "arrow.up.arrow.down")
-                    }
-
-                    Button {
-                        dismiss()
-                        appState.navigate(route: CommonViewRoute.accounts)
-                    } label: {
-                        Label(feedFlowStrings.settingsAccounts, systemImage: "arrow.triangle.2.circlepath")
-                    }
-
-                    Button {
-                        onFeedSuggestionsClick()
-                    } label: {
-                        Label(feedFlowStrings.feedSuggestionsTitle, systemImage: "lightbulb")
-                    }
+                Button {
+                    dismiss()
+                    appState.navigate(route: CommonViewRoute.accounts)
+                } label: {
+                    Label(feedFlowStrings.syncWithAccountButton, systemImage: "arrow.triangle.2.circlepath")
                 }
             }
             .listStyle(.insetGrouped)
             .scrollContentBackground(.hidden)
             .background(isiOS26OrLater() ? Color.clear : Color.secondaryBackgroundColor)
-            .navigationTitle(feedFlowStrings.noFeedModalTitle)
+            .navigationTitle(feedFlowStrings.otherWaysToStartButton)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .navigationBarTrailing) {
@@ -72,5 +56,6 @@ struct NoFeedsBottomSheet: View {
             }
         }
         .background(Color.secondaryBackgroundColor)
+        .presentationDetents([.medium, .large])
     }
 }

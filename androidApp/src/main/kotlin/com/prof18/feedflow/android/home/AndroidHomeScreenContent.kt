@@ -103,7 +103,7 @@ fun AndroidHomeScreenContent(
     onDrawerMenuClick: () -> Unit = {},
     onRefresh: () -> Unit = {},
     onBackupClick: () -> Unit = {},
-    onEmptyStateClick: (() -> Unit)? = null,
+    onOtherWaysToStartClick: () -> Unit = {},
     onNavigateToNextFeed: () -> Unit = { },
     revealArticleId: String? = null,
     onArticleRevealed: () -> Unit = {},
@@ -211,7 +211,8 @@ fun AndroidHomeScreenContent(
             when {
                 displayState.feedUpdateStatus is NoFeedSourcesStatus -> NoFeedsSourceView(
                     modifier = Modifier.padding(top = topInset),
-                    onAddFeedClick = onEmptyStateClick ?: feedManagementActions.onAddFeedClick,
+                    onAddFeedClick = feedManagementActions.onAddFeedClick,
+                    onOtherWaysToStartClick = onOtherWaysToStartClick,
                 )
 
                 !displayState.feedUpdateStatus.isLoading() && displayState.feedItems.isEmpty() -> EmptyFeedView(

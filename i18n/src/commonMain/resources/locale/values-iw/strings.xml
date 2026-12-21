@@ -55,7 +55,6 @@
     <string name="add_feed_category_title">קטגוריה</string>
     <string name="add_feed_categories_title">קטגוריות</string>
     <string name="action_save">שמור</string>
-    <string name="no_feed_modal_title">הוסף פיד חדש</string>
     <string name="drawer_title_read">קרא</string>
     <string name="settings_toggle_show_read_articles">הצג מאמרים שנקראו על ציר הזמן</string>
     <string name="empty_screen_back_to_timeline">חזרה לציר הזמן</string>
@@ -90,7 +89,6 @@
     <string name="drawer_title_feed_sources">מקורות עידכונים</string>
     <string name="action_done">סיים</string>
     <string name="import_export_description">FeedFlow תומך בייבוא וייצוא של המנויים שלך עם קובץ OPML, ליכולת פעולה הדדית טובה יותר עם קוראי העדכונים האחרים</string>
-    <string name="no_feed_modal_message">נראה שאתה עדיין לא רשום לעדכונים כלשהם. אתה יכול להוסיף פיד באופן ידני, אתה יכול לייבא את המנויים שלך מקורא RSS אחר, או שאתה יכול לחבר חשבון כדי לסנכרן את הנתונים ממכשיר אחר (פונקציונליות זו נמצאת בבטא).</string>
     <string name="menu_remove_from_bookmark">הסר מהסימניות</string>
     <string name="bookmarked_articles_empty_screen_message">אין פה כלום, הגיע הזמן לסמן משהו!</string>
     <string name="about_menu_contribute_translations">עזרה בתרגומים</string>

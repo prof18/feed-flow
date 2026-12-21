@@ -15,58 +15,52 @@ appId: com.prof18.feedflow.dev
 - assertVisible: "Nothing else to read here!"
 - tapOn: "Refresh feeds"
 - extendedWaitUntil:
-    visible: "No feeds found. Please add a new feed!"
+    visible: "No feeds yet"
     timeout: 10000
 
-# Open the no-feeds bottom sheet from the empty-state CTA
+# Add feed goes straight to the add screen, without a sheet in between.
 - tapOn: "Add feed"
-- assertVisible: "Add a new feed"
-- assertVisible: "Add feed"
-- assertVisible: "Import and export"
-- assertVisible: "Accounts"
-- assertVisible: "Feed Suggestions"
-
-# Add feed destination (sheet button). The destination is a fullscreen modal
-# whose only dismiss control is the toolbar Close (xmark) button.
-- tapOn: "Add feed"
-- assertVisible:
-    id: add_feed_url_input
+- extendedWaitUntil:
+    visible:
+      id: add_feed_url_input
+    timeout: 10000
 - tapOn: "Close"
 - extendedWaitUntil:
-    visible: "No feeds found. Please add a new feed!"
+    visible: "No feeds yet"
     timeout: 10000
 
-# Import and export destination
-- tapOn: "Add feed"
+# The other destinations sit behind one link.
+- tapOn: "Other ways to start"
 - extendedWaitUntil:
-    visible: "Add a new feed"
+    visible: "Import from OPML"
     timeout: 10000
-- tapOn: "Import and export"
-- assertVisible: "Subscriptions (OPML)"
-- assertVisible: "Articles (CSV)"
-- tapOn: "Close"
-- extendedWaitUntil:
-    visible: "No feeds found. Please add a new feed!"
-    timeout: 10000
-
-# Feed Suggestions destination
-- tapOn: "Add feed"
-- extendedWaitUntil:
-    visible: "Add a new feed"
-    timeout: 10000
-- tapOn: "Feed Suggestions"
+- assertVisible: "Feed suggestions"
+- assertVisible: "Sync with an account"
+- tapOn: "Feed suggestions"
 - assertVisible:
     id: feed_suggestions_screen
 - tapOn: "Close"
 - extendedWaitUntil:
-    visible: "No feeds found. Please add a new feed!"
+    visible: "No feeds yet"
     timeout: 10000
 
-# Accounts destination — uses appState.navigate, not a sheet. Just assert.
-- tapOn: "Add feed"
+- tapOn: "Other ways to start"
 - extendedWaitUntil:
-    visible: "Add a new feed"
+    visible: "Import from OPML"
     timeout: 10000
-- tapOn: "Accounts"
+- tapOn: "Import from OPML"
+- assertVisible: "Subscriptions (OPML)"
+- assertVisible: "Articles (CSV)"
+- tapOn: "Close"
+- extendedWaitUntil:
+    visible: "No feeds yet"
+    timeout: 10000
+
+# Accounts uses appState.navigate, not a sheet. Just assert.
+- tapOn: "Other ways to start"
+- extendedWaitUntil:
+    visible: "Import from OPML"
+    timeout: 10000
+- tapOn: "Sync with an account"
 - assertVisible:
     id: accounts_provider_fresh_rss

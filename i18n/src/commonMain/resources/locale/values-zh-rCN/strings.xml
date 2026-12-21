@@ -69,11 +69,9 @@
     <string name="new_category_hint">新类别名称</string>
     <string name="no_category">未分类</string>
     <string name="import_export_description">FeedFlow 支持通过 OPML 文件导入和导出订阅内容，以增强与其他 RSS 阅读器的互操作性。</string>
-    <string name="no_feed_modal_title">添加新订阅源</string>
     <string name="settings_toggle_show_read_articles">在列表中显示已读文章</string>
     <string name="rename_feed_source_name_button">重命名</string>
     <string name="drawer_title_read">已读</string>
-    <string name="no_feed_modal_message">您可以手动添加订阅源，可以从其他 RSS 阅读器导入订阅内容，也可以连接账号从其他设备同步数据（此功能处于测试阶段）。</string>
     <string name="menu_add_to_bookmark">添加到书签</string>
     <string name="menu_remove_from_bookmark">从书签中移除</string>
     <string name="drawer_title_bookmarks">书签</string>

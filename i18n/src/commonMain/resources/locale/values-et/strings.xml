@@ -39,7 +39,6 @@
     <string name="settings_app_title">Üldseadistused</string>
     <string name="about_app_version">Rakenduse versioon: %s</string>
     <string name="action_save">Salvesta</string>
-    <string name="no_feed_modal_title">Lisa uus uudisvoog</string>
     <string name="menu_remove_from_bookmark">Eemalda järjehoidjate seast</string>
     <string name="drawer_title_bookmarks">Järjehoidjad</string>
     <string name="menu_mark_as_read">Märgi loetuks</string>
@@ -73,7 +72,6 @@
     <string name="drawer_title_feed_sources">Uudisvood</string>
     <string name="add_feed_categories_title">Kategooriad</string>
     <string name="import_export_description">Selleks, et andmeid saaks mugavamalt tõsta erinevate uudisvoogude lugejate vahel, toetab ka FeedFlow sinu tellimuste importimist OPML-failidest ning ka eksportimist sinna.</string>
-    <string name="no_feed_modal_message">Sa võid uudisvoo lisada käsitsi, importida oma tellimused mõnest teisest RSS-uudisvoogude lugejast või sünkroonimaks andmed mõnest muust nutiseadmest saad lisada oma kasutajakonto (viimane on hetkel beetafunktsionaalsuses).</string>
     <string name="drawer_title_read">Loe</string>
     <string name="settings_toggle_show_read_articles">Näita loendites loetud artikleid</string>
     <string name="menu_add_to_bookmark">Lisa järjehoidjaks</string>

@@ -13,9 +13,7 @@
     <string name="open_source_nav_bar">Giấy phép mã nguồn mở</string>
     <string name="no_category">Chưa phân loại</string>
     <string name="new_category_hint">Tên danh mục mới</string>
-    <string name="no_feed_modal_title">Thêm nguồn tin</string>
     <string name="add_feed_categories_title">Danh mục</string>
-    <string name="no_feed_modal_message">Bạn có thể thêm thủ công, nhập từ trình đọc RSS khác hoặc kết nối tài khoản để đồng bộ hóa dữ liệu từ thiết bị khác (tính năng thử nghiệm).</string>
     <string name="account_refresh_progress">Đang làm mới</string>
     <string name="default_browser">Trình duyệt mặc định</string>
     <string name="generic_error_message">Rất tiếc, đã xảy ra lỗi :(</string>

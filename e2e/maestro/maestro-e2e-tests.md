@@ -150,6 +150,7 @@ Run for broader functional coverage. Flow files live in `e2e/maestro/{android,io
 | REG-194 | `194-feed-source-list-category-actions.yaml` | `content-rich` | Android, iOS | Settings → Feeds: category-header long-press → Rename category saves the new name; Delete category + confirmation removes the header and keeps its feeds as Uncategorized. Desktop runs the same actions from the sidebar category menu. | `LibraryFlowsTest` |
 | REG-195 | `195-scroll-to-top-after-rotation.yaml` | `large-content` | iPad | Opt in with `-e LARGE_SCREEN=true`. At the top of the list, portrait → landscape → portrait never shows Scroll to top; scrolling down shows it, and tapping it returns to the first article and hides it. | N/A ([desktop guide](../desktop/README.md#not-applicable-on-desktop)) |
 | REG-196 | `196-offline-refresh.yaml` | `content-rich` | Android | Airplane mode, pull to refresh: one offline message with Retry; Retry while still offline shows it again; the seeded failed feed keeps its warning and World News gains none. iOS is not covered because simulators follow the Mac's network. | N/A (Desktop always counts as online) |
+| REG-197 | `197-drawer-open-categories-persistence.yaml` | `content-rich` | Android, iOS | Drawer categories start closed; an opened Uncategorized stays open and Technology stays closed after a relaunch; closing Uncategorized survives a relaunch too. | N/A (Desktop already kept its open categories) |
 
 Run REG-172 (Android tablet or iPad) and REG-195 (iPad) explicitly on a large-screen device:
 

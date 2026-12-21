@@ -1,0 +1,75 @@
+appId: com.prof18.feedflow.debug
+---
+- launchApp
+- openLink: feedflow://e2e/reset-and-seed?profile=content-rich
+- extendedWaitUntil:
+    visible:
+      id: e2e_seed_complete
+    timeout: 15000
+- tapOn:
+    id: e2e_open_app
+- tapOn:
+    id: drawer_menu_button
+
+# Every category starts closed
+- scrollUntilVisible:
+    element:
+      id: drawer_category_expand_e2e_category_technology
+    direction: DOWN
+    timeout: 10000
+- assertNotVisible:
+    id: drawer_feed_source_e2e_feed_android_weekly
+- scrollUntilVisible:
+    element:
+      id: drawer_category_expand_uncategorized
+    direction: DOWN
+    timeout: 10000
+- assertNotVisible:
+    id: drawer_feed_source_e2e_feed_uncategorized
+
+# Open Uncategorized and leave Technology closed
+- tapOn:
+    id: drawer_category_expand_uncategorized
+- scrollUntilVisible:
+    element:
+      id: drawer_feed_source_e2e_feed_uncategorized
+    direction: DOWN
+    timeout: 10000
+
+# After a relaunch Uncategorized is still open and Technology still closed
+- launchApp
+- tapOn:
+    id: drawer_menu_button
+- scrollUntilVisible:
+    element:
+      id: drawer_category_expand_e2e_category_technology
+    direction: DOWN
+    timeout: 10000
+- assertNotVisible:
+    id: drawer_feed_source_e2e_feed_android_weekly
+- scrollUntilVisible:
+    element:
+      id: drawer_feed_source_e2e_feed_uncategorized
+    direction: DOWN
+    timeout: 10000
+
+# Close it again: the closed state survives a relaunch too
+- scrollUntilVisible:
+    element:
+      id: drawer_category_expand_uncategorized
+    direction: UP
+    timeout: 10000
+- tapOn:
+    id: drawer_category_expand_uncategorized
+- assertNotVisible:
+    id: drawer_feed_source_e2e_feed_uncategorized
+- launchApp
+- tapOn:
+    id: drawer_menu_button
+- scrollUntilVisible:
+    element:
+      id: drawer_category_expand_uncategorized
+    direction: DOWN
+    timeout: 10000
+- assertNotVisible:
+    id: drawer_feed_source_e2e_feed_uncategorized

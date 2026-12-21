@@ -27,7 +27,6 @@ struct SidebarDrawer: View {
         Deps.shared.getChangeFeedCategoryViewModel()
     )
 
-    @State private var expandedCategoryIds: Set<String> = []
     @State private var showDeleteCategoryDialog = false
     @State private var categoryToDelete: FeedSourceCategory?
     @State private var categoryToEdit: EditCategoryRequest?
@@ -41,6 +40,7 @@ struct SidebarDrawer: View {
     @State private var pendingMarkAllReadFilter: FeedFilter?
 
     let navDrawerState: NavDrawerState
+    let expandedCategoryIds: Set<String>
     // The sidebar column reports a compact size class even when the split view shows it next to the detail,
     // so the caller passes the split view's own layout.
     let isCompactPhone: Bool
@@ -54,6 +54,7 @@ struct SidebarDrawer: View {
     let onPinFeedClick: (FeedSource) -> Void
     let onMarkAllReadForFeedSource: (FeedSource) -> Void
     let onMarkAllReadForCategory: (FeedSourceCategory) -> Void
+    let onToggleCategory: (String) -> Void
     let onDeleteAllFeedsInCategory: (String) -> Void
     let onDeleteCategory: (String) -> Void
     let onUpdateCategoryName: (String, String) -> Void
@@ -266,10 +267,6 @@ struct SidebarDrawer: View {
     }
 
     func toggleCategoryExpansion(for categoryId: String) {
-        if expandedCategoryIds.contains(categoryId) {
-            expandedCategoryIds.remove(categoryId)
-        } else {
-            expandedCategoryIds.insert(categoryId)
-        }
+        onToggleCategory(categoryId)
     }
 }

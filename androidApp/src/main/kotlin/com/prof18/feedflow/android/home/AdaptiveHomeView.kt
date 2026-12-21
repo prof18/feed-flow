@@ -39,6 +39,7 @@ import com.prof18.feedflow.core.model.FeedOrder
 import com.prof18.feedflow.core.model.SwipeActionType.NONE
 import com.prof18.feedflow.shared.presentation.model.HomeDisplayState
 import com.prof18.feedflow.shared.presentation.model.HomeViewMenuState
+import kotlinx.collections.immutable.ImmutableSet
 import kotlinx.coroutines.launch
 import kotlin.math.abs
 
@@ -49,6 +50,7 @@ fun AdaptiveHomeView(
     onSettingsButtonClicked: () -> Unit,
     onSearchClick: () -> Unit,
     displayState: HomeDisplayState,
+    expandedCategoryIds: ImmutableSet<String>,
     feedListActions: FeedListActions,
     feedManagementActions: FeedManagementActions,
     shareBehavior: ShareBehavior,
@@ -123,6 +125,7 @@ fun AdaptiveHomeView(
         AndroidDrawer(
             modifier = modifier,
             displayState = displayState,
+            expandedCategoryIds = expandedCategoryIds,
             feedManagementActions = feedManagementActions,
             onFeedFilterSelected = onFeedFilterSelectedLambda,
             onSettingsClick = onSettingsButtonClicked,

@@ -44,6 +44,7 @@ import com.prof18.feedflow.shared.presentation.model.NextFeedPreviewState.NextFe
 import com.prof18.feedflow.shared.presentation.model.NextFeedPreviewState.NextFeedPreviewEnabledState
 import com.prof18.feedflow.shared.presentation.model.UIErrorState
 import com.prof18.feedflow.shared.presentation.model.syncErrorMessage
+import kotlinx.collections.immutable.toImmutableSet
 import org.koin.compose.koinInject
 
 @Composable
@@ -70,6 +71,7 @@ internal fun HomeScreen(
     val loadingState by homeViewModel.loadingState.collectAsStateWithLifecycle()
     val feedState by homeViewModel.feedState.collectAsStateWithLifecycle()
     val navDrawerState by homeViewModel.navDrawerState.collectAsStateWithLifecycle()
+    val expandedCategoryIds by homeViewModel.expandedDrawerCategoryIds.collectAsStateWithLifecycle()
     val currentFeedFilter by homeViewModel.currentFeedFilter.collectAsStateWithLifecycle()
     val nextFeedPreviewState: NextFeedPreviewState by homeViewModel.nextFeedPreviewState.collectAsStateWithLifecycle()
     val unReadCount by homeViewModel.unreadCountFlow.collectAsStateWithLifecycle(initialValue = 0)
@@ -268,6 +270,7 @@ internal fun HomeScreen(
             onMarkAllReadForCategoryClick = { category ->
                 homeViewModel.markAllReadForCategory(category)
             },
+            onToggleCategory = homeViewModel::toggleDrawerCategory,
         )
     }
 
@@ -293,6 +296,7 @@ internal fun HomeScreen(
         onSettingsButtonClicked = onSettingsButtonClicked,
         onSearchClick = onSearchClick,
         displayState = homeDisplayState,
+        expandedCategoryIds = remember(expandedCategoryIds) { expandedCategoryIds.toImmutableSet() },
         feedListActions = feedListActions,
         feedManagementActions = feedManagementActions,
         useDockedDrawer = useDockedDrawer,

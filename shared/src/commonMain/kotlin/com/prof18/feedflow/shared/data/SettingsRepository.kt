@@ -21,6 +21,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.serialization.json.Json
 import kotlin.uuid.Uuid
 
 class SettingsRepository(
@@ -101,6 +102,10 @@ class SettingsRepository(
 
     private val uncategorizedPositionMutableFlow = MutableStateFlow(getUncategorizedPosition())
     internal val uncategorizedPositionFlow: StateFlow<Int> = uncategorizedPositionMutableFlow.asStateFlow()
+
+    private val expandedDrawerCategoryIdsMutableFlow = MutableStateFlow(getExpandedDrawerCategoryIds())
+    internal val expandedDrawerCategoryIdsFlow: StateFlow<Set<String>> =
+        expandedDrawerCategoryIdsMutableFlow.asStateFlow()
 
     fun getFavouriteBrowserId(): String? =
         settings.getStringOrNull(SettingsFields.FAVOURITE_BROWSER_ID.name)
@@ -197,6 +202,16 @@ class SettingsRepository(
     internal fun setUncategorizedPosition(value: Int) {
         settings.set(SettingsFields.UNCATEGORIZED_CATEGORY_POSITION.name, value)
         uncategorizedPositionMutableFlow.update { value }
+    }
+
+    private fun getExpandedDrawerCategoryIds(): Set<String> =
+        settings.getStringOrNull(SettingsFields.EXPANDED_DRAWER_CATEGORY_IDS.name)
+            ?.let { Json.decodeFromString<Set<String>>(it) }
+            .orEmpty()
+
+    internal fun setExpandedDrawerCategoryIds(value: Set<String>) {
+        settings.set(SettingsFields.EXPANDED_DRAWER_CATEGORY_IDS.name, Json.encodeToString(value))
+        expandedDrawerCategoryIdsMutableFlow.update { value }
     }
 
     fun isSaveItemContentOnOpenEnabled(): Boolean {
@@ -450,6 +465,7 @@ class SettingsRepository(
 
 private enum class SettingsFields {
     LARGE_SCREEN_SIDEBAR_VISIBLE,
+    EXPANDED_DRAWER_CATEGORY_IDS,
     READER_CONTENT_CACHE_VERSION,
     FAVOURITE_BROWSER_ID,
     MARK_FEED_AS_READ_WHEN_SCROLLING,

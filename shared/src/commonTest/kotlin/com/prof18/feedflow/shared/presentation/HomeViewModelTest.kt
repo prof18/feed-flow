@@ -144,6 +144,20 @@ class HomeViewModelTest : KoinTestBase() {
     }
 
     @Test
+    fun `drawer categories start closed and the open ones survive a restart`() = runTest(testDispatcher) {
+        val viewModel = getViewModel()
+        assertEquals(emptySet(), viewModel.expandedDrawerCategoryIds.value)
+
+        viewModel.toggleDrawerCategory("uncategorized")
+        viewModel.toggleDrawerCategory("category-1")
+        assertEquals(setOf("uncategorized", "category-1"), viewModel.expandedDrawerCategoryIds.value)
+
+        viewModel.toggleDrawerCategory("category-1")
+        val settingsAfterRestart = SettingsRepository(settings = get())
+        assertEquals(setOf("uncategorized"), settingsAfterRestart.expandedDrawerCategoryIdsFlow.value)
+    }
+
+    @Test
     fun `offline error from a refresh before Home collects is delivered once collected`() = runTest(testDispatcher) {
         insertFeedSources(createFeedSource(id = "source-1", title = "Source 1"))
         (get<NetworkConnectivity>() as FakeNetworkConnectivity).online = false

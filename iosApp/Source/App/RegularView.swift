@@ -25,6 +25,7 @@ struct RegularView: View {
 
     @Binding var selectedSidebarItem: SidebarSelection?
 
+    @State private var expandedCategoryIds: Set<String> = []
     @State private var navDrawerState: NavDrawerState = .init(
         timeline: [],
         read: [],
@@ -75,6 +76,7 @@ struct RegularView: View {
             SidebarDrawer(
                 selectedSidebarItem: $selectedSidebarItem,
                 navDrawerState: navDrawerState,
+                expandedCategoryIds: expandedCategoryIds,
                 isCompactPhone: horizontalSizeClass == .compact,
                 onFeedFilterSelected: { feedFilter in
                     indexHolder.clear()
@@ -109,6 +111,9 @@ struct RegularView: View {
                 },
                 onMarkAllReadForCategory: { category in
                     homeViewModel.markAllReadForCategory(category: category)
+                },
+                onToggleCategory: { categoryId in
+                    homeViewModel.toggleDrawerCategory(categoryId: categoryId)
                 },
                 onDeleteAllFeedsInCategory: { categoryId in
                     homeViewModel.deleteAllFeedsInCategory(categoryId: CategoryId(value: categoryId))
@@ -264,6 +269,11 @@ struct RegularView: View {
         .task {
             for await state in homeViewModel.navDrawerState {
                 self.navDrawerState = state
+            }
+        }
+        .task {
+            for await categoryIds in homeViewModel.expandedDrawerCategoryIds {
+                self.expandedCategoryIds = categoryIds
             }
         }
         .onReceive(NotificationCenter.default.publisher(

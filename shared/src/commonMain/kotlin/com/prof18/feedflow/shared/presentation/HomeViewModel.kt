@@ -144,6 +144,7 @@ class HomeViewModel internal constructor(
         )
     }.stateIn(viewModelScope, SharingStarted.Eagerly, FeedItemDisplaySettings())
 
+    val expandedDrawerCategoryIds: StateFlow<Set<String>> = settingsRepository.expandedDrawerCategoryIdsFlow
     val feedFontSizeState: StateFlow<FeedFontSizes> = feedFontSizeRepository.feedFontSizeState
 
     val viewMenuState: StateFlow<HomeViewMenuState> = combine(
@@ -710,6 +711,13 @@ class HomeViewModel internal constructor(
     fun getLargeScreenSidebarVisible(): Boolean? = settingsRepository.getLargeScreenSidebarVisible()
 
     fun setLargeScreenSidebarVisible(value: Boolean) = settingsRepository.setLargeScreenSidebarVisible(value)
+
+    fun toggleDrawerCategory(categoryId: String) {
+        val expandedIds = expandedDrawerCategoryIds.value
+        settingsRepository.setExpandedDrawerCategoryIds(
+            if (categoryId in expandedIds) expandedIds - categoryId else expandedIds + categoryId,
+        )
+    }
 
     fun updateFeedOrder(order: com.prof18.feedflow.core.model.FeedOrder) {
         launchAfterFlushingScrollReadState {

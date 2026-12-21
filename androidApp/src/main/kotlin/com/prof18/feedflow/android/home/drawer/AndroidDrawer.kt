@@ -38,7 +38,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -59,7 +58,7 @@ import com.prof18.feedflow.core.model.FeedFilter
 import com.prof18.feedflow.core.model.FeedSource
 import com.prof18.feedflow.shared.presentation.model.HomeDisplayState
 import kotlinx.collections.immutable.ImmutableList
-import kotlinx.collections.immutable.persistentListOf
+import kotlinx.collections.immutable.ImmutableSet
 import kotlinx.collections.immutable.toImmutableList
 import sh.calvin.reorderable.ReorderableColumn
 
@@ -68,14 +67,11 @@ private val drawerActionsBottomPadding = 16.dp
 private val drawerActionsListTopPadding = 80.dp
 private val drawerActionsFadeHeight = 110.dp
 private const val UncategorizedCategoryKey = "uncategorized"
-private val expandedCategoryIdsSaver = listSaver<ImmutableList<String>, String>(
-    save = { it.toList() },
-    restore = { it.toImmutableList() },
-)
 
 @Composable
 fun AndroidDrawer(
     displayState: HomeDisplayState,
+    expandedCategoryIds: ImmutableSet<String>,
     feedManagementActions: FeedManagementActions,
     onFeedFilterSelected: (FeedFilter) -> Unit,
     onSettingsClick: () -> Unit,
@@ -116,9 +112,6 @@ fun AndroidDrawer(
             feedSourcesByCategory = displayState.navDrawerState.feedSourcesByCategory,
             feedSourcesWithoutCategory = displayState.navDrawerState.feedSourcesWithoutCategory,
         )
-    }
-    var expandedCategoryIds by rememberSaveable(stateSaver = expandedCategoryIdsSaver) {
-        mutableStateOf(persistentListOf())
     }
     var isPinnedEditMode by rememberSaveable { mutableStateOf(false) }
     var isFeedSourcesEditMode by rememberSaveable { mutableStateOf(false) }
@@ -235,7 +228,6 @@ fun AndroidDrawer(
                         feedManagementActions = feedManagementActions,
                         onFeedFilterSelected = onFeedFilterSelected,
                         onFeedSourceClick = onFeedSourceClick,
-                        onExpandedCategoryIdsChange = { expandedCategoryIds = it },
                         onCategoriesReordered = { updatedItems ->
                             feedManagementActions.onReorderCategories(
                                 updatedItems.map { it.categoryWrapper },
@@ -332,12 +324,11 @@ private fun AndroidDrawerPinnedFeedSources(
 private fun AndroidDrawerCategorySections(
     orderedCategorySections: ImmutableList<DrawerCategorySection>,
     isEditMode: Boolean,
-    expandedCategoryIds: ImmutableList<String>,
+    expandedCategoryIds: ImmutableSet<String>,
     currentFeedFilter: FeedFilter,
     feedManagementActions: FeedManagementActions,
     onFeedFilterSelected: (FeedFilter) -> Unit,
     onFeedSourceClick: (FeedSource) -> Unit,
-    onExpandedCategoryIdsChange: (ImmutableList<String>) -> Unit,
     onCategoriesReordered: (ImmutableList<DrawerCategorySection>) -> Unit,
     onFeedSourcesReordered: (String, ImmutableList<DrawerItem.DrawerFeedSource>) -> Unit,
 ) {
@@ -371,7 +362,6 @@ private fun AndroidDrawerCategorySections(
                         feedManagementActions = feedManagementActions,
                         onFeedFilterSelected = onFeedFilterSelected,
                         onFeedSourceClick = onFeedSourceClick,
-                        onExpandedCategoryIdsChange = onExpandedCategoryIdsChange,
                         onFeedSourcesReordered = onFeedSourcesReordered,
                     )
                 }
@@ -387,7 +377,6 @@ private fun AndroidDrawerCategorySections(
                     feedManagementActions = feedManagementActions,
                     onFeedFilterSelected = onFeedFilterSelected,
                     onFeedSourceClick = onFeedSourceClick,
-                    onExpandedCategoryIdsChange = onExpandedCategoryIdsChange,
                     onFeedSourcesReordered = onFeedSourcesReordered,
                 )
             }
@@ -400,12 +389,11 @@ private fun AndroidDrawerCategorySectionContent(
     categorySection: DrawerCategorySection,
     categoryDragHandle: (@Composable () -> Unit)?,
     isEditMode: Boolean,
-    expandedCategoryIds: ImmutableList<String>,
+    expandedCategoryIds: ImmutableSet<String>,
     currentFeedFilter: FeedFilter,
     feedManagementActions: FeedManagementActions,
     onFeedFilterSelected: (FeedFilter) -> Unit,
     onFeedSourceClick: (FeedSource) -> Unit,
-    onExpandedCategoryIdsChange: (ImmutableList<String>) -> Unit,
     onFeedSourcesReordered: (String, ImmutableList<DrawerItem.DrawerFeedSource>) -> Unit,
 ) {
     val categoryId = categorySection.categoryKey
@@ -417,15 +405,7 @@ private fun AndroidDrawerCategorySectionContent(
             currentFeedFilter = currentFeedFilter,
             drawerItemVisualStyle = DefaultDrawerItemVisualStyle,
             isCategoryExpanded = isCategoryExpanded,
-            onCategoryExpand = {
-                onExpandedCategoryIdsChange(
-                    if (isCategoryExpanded) {
-                        (expandedCategoryIds - categoryId).toImmutableList()
-                    } else {
-                        (expandedCategoryIds + categoryId).toImmutableList()
-                    },
-                )
-            },
+            onCategoryExpand = { feedManagementActions.onToggleCategory(categoryId) },
             onFeedFilterSelected = onFeedFilterSelected,
             onFeedSourceClick = onFeedSourceClick,
             onEditFeedClick = feedManagementActions.onEditFeedClick,

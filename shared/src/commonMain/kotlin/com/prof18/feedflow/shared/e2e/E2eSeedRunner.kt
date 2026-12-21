@@ -170,6 +170,7 @@ class E2eSeedRunner internal constructor(
         settingsRepository.setForceEnglishEnabled(false)
         settingsRepository.setRefreshFeedsOnLaunch(false)
         settingsRepository.setNotificationMode(NotificationMode.FEED_SOURCE)
+        settingsRepository.setExpandedDrawerCategoryIds(emptySet())
         // Seeded reader content is written in the current format; without this, a seed applied before the
         // home screen starts (desktop startup seed) is wiped by the cache migration that runs afterwards.
         settingsRepository.setReaderContentCacheVersion(ReaderContentCacheMigration.CURRENT_VERSION)

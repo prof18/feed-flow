@@ -121,6 +121,15 @@ class E2eSeedRunnerTest : KoinTestBase() {
     }
 
     @Test
+    fun `seeding closes the open drawer categories`() = runTest {
+        settingsRepository.setExpandedDrawerCategoryIds(setOf("uncategorized"))
+
+        seedRunner.resetAndSeed(E2eSeedProfile.CONTENT_RICH)
+
+        assertEquals(emptySet(), settingsRepository.expandedDrawerCategoryIdsFlow.value)
+    }
+
+    @Test
     fun `seeding clears the stored article browser`() = runTest {
         settingsRepository.selectArticleBrowser("org.mozilla.firefox")
 

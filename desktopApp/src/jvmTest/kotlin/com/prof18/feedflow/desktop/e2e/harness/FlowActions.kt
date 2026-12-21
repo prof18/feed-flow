@@ -10,6 +10,7 @@ private const val SCROLL_STEP = 30
 private const val MAX_SCROLLS = 60
 private const val MAX_WINDOW_SCROLLS = 8
 private const val CLICK_ATTEMPTS = 3
+private const val MAX_TABS = 20
 private const val RETRY_WAIT_MS = 3_000L
 private const val SEARCH_TAG = "search-query"
 
@@ -92,10 +93,28 @@ fun Flow.scrollFromRow(row: NodeSnapshotDto, amount: Int) {
 /** Opens a sidebar feed or category menu with Shift+F10 on the focused row (FACT context-menu). */
 fun Flow.openSidebarMenu(name: String) {
     clickSidebar(name)
+    openMenuOfFocusedRow("sidebar menu of '$name'")
+}
+
+/** Opens a search result's menu from the keyboard: Tab from the query field to its row, then Shift+F10. */
+fun Flow.openSearchResultMenu(id: String) {
+    val tag = articleRow(id)
+    awaitTag(tag)
+    repeat(MAX_TABS) {
+        if (nodes().any { it.testTag == tag && it.isFocused }) {
+            openMenuOfFocusedRow("menu of search result '$id'")
+            return
+        }
+        key(KeyEvent.VK_TAB)
+    }
+    error("Tab did not reach search result '$id'\n${treeHead()}")
+}
+
+private fun Flow.openMenuOfFocusedRow(what: String) {
     repeat(CLICK_ATTEMPTS) {
         key(KeyEvent.VK_F10, InputEvent.SHIFT_DOWN_MASK)
         val opened = runCatching {
-            await("sidebar menu of '$name'", RETRY_WAIT_MS) {
+            await(what, RETRY_WAIT_MS) {
                 nodes().firstOrNull { it.isOnScreen && it.isInMainPopup }
             }
         }.isSuccess

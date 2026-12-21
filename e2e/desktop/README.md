@@ -44,7 +44,7 @@ The app reads these properties only in debug builds. A passing test deletes its 
 ## Known limitations
 
 - Menu-bar keyboard shortcuts (for example Cmd+N for Add feed) do not reach the app: Spectre sends synthetic keys to the Compose window, and the native macOS menu bar does not see them. Keys handled inside a window, such as Escape, Enter, the arrow keys and the Cmd+W close shortcut, work. `Flow.closeWindow` sends Cmd+W, which goes to the focused window, so call it right after acting in the window it closes.
-- Spectre's attach API has no secondary click. Sidebar feed and category menus open with Shift+F10 on the focused row (`Flow.openSidebarMenu`). Article and search-result menus are not covered yet: clicking a row moves focus into the reader pane. Escape returns focus from the reader to the open article's row (DSK-010), but no flow opens an article menu from there yet.
+- Spectre's attach API has no secondary click. Sidebar feed and category menus open with Shift+F10 on the focused row (`Flow.openSidebarMenu`). Search-result menus open the same way after Tab moves focus from the query field to the row (`Flow.openSearchResultMenu`). Article list menus are not covered yet: clicking a row moves focus into the reader pane. Escape returns focus from the reader to the open article's row (DSK-010), but no flow opens an article menu from there yet.
 - DSK-010 runs in the two-pane layout only. Escape in the single-pane layout (reader as its own screen) and in reader fullscreen is checked by hand, because Spectre cannot resize the window.
 - Spectre has no hover, so no flow checks tooltips. `ReaderArticleNavigationTest` covers clicking the reader's previous and next buttons while their tooltip shows.
 - Window screenshots are refused on the attach path; evidence uses Spectre's `capture`, which returns a PNG of the window's content.
@@ -61,7 +61,7 @@ The app reads these properties only in debug builds. A passing test deletes its 
 - REG-155: "Open another feed" shows only while the sidebar is hidden, and shows the sidebar.
 - REG-157: desktop reorders by dragging sidebar rows directly; there are no reorder toggles.
 - REG-186: the URL-less article's context menu (no Share) is not covered, because article context menus cannot be opened.
-- REG-106, REG-109, REG-143, REG-152, REG-154, REG-168: the article and search-result context menu steps (bookmark, mark read, mark above/below, open comments, the action set) are not covered. REG-106 and REG-154 reach the same states through the reader toolbar.
+- REG-106, REG-109, REG-143, REG-152, REG-154, REG-168: the article and search-result context menu steps (bookmark, mark read, mark above/below, open comments, the action set) are not covered. REG-106 and REG-154 reach the same states through the reader toolbar. REG-152 covers only Copy link and its message.
 - REG-107: dragging a row with the mouse also clicks it, which opens the article and marks it read, so only the bookmark swipe direction is asserted.
 - REG-108: the grid layout renders as big image rows in the two-pane layout (grid needs the single-pane list).
 - REG-109: the feed order is changed in Settings → Feed list → Sort by Date; desktop has no home "Sort & filter" menu.

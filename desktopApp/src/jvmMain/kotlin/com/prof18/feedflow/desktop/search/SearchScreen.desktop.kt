@@ -175,7 +175,15 @@ internal fun SearchScreen(
             DesktopSnackbarHost(snackbarHostState)
         },
         onShareClick = { titleAndUrl ->
-            copyToClipboard(titleAndUrl.url)
+            if (copyToClipboard(titleAndUrl.url)) {
+                scope.launch {
+                    snackbarHostState.showFeedback(
+                        message = strings.linkCopiedSuccess,
+                        duration = DesktopFeedbackDuration.Short,
+                        tone = DesktopFeedbackTone.Success,
+                    )
+                }
+            }
         },
         onOpenFeedSettings = { feedSource ->
             navigateToEditFeed(feedSource)

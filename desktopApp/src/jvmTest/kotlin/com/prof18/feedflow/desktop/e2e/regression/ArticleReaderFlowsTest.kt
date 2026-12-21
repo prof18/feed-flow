@@ -11,6 +11,7 @@ import com.prof18.feedflow.desktop.e2e.harness.articleRow
 import com.prof18.feedflow.desktop.e2e.harness.awaitReaderTitle
 import com.prof18.feedflow.desktop.e2e.harness.choose
 import com.prof18.feedflow.desktop.e2e.harness.clickIn
+import com.prof18.feedflow.desktop.e2e.harness.clickMenuItem
 import com.prof18.feedflow.desktop.e2e.harness.clickReaderButton
 import com.prof18.feedflow.desktop.e2e.harness.clickSidebar
 import com.prof18.feedflow.desktop.e2e.harness.closeWindow
@@ -19,6 +20,7 @@ import com.prof18.feedflow.desktop.e2e.harness.isArticleShown
 import com.prof18.feedflow.desktop.e2e.harness.isOnScreen
 import com.prof18.feedflow.desktop.e2e.harness.openArticle
 import com.prof18.feedflow.desktop.e2e.harness.openSearch
+import com.prof18.feedflow.desktop.e2e.harness.openSearchResultMenu
 import com.prof18.feedflow.desktop.e2e.harness.openSettings
 import com.prof18.feedflow.desktop.e2e.harness.readerButton
 import com.prof18.feedflow.desktop.e2e.harness.scrollToTag
@@ -97,7 +99,7 @@ class ArticleReaderFlowsTest {
     /**
      * search: desktop ui/components/DesktopSearchScreenContent.kt:283
      *
-     * Not covered: the search result's context menu (DEFERRED under T10.8).
+     * Only Copy link is covered from the result's menu; the other entries are not.
      */
     @Test
     fun `REG-152 search result context menu`() {
@@ -107,6 +109,10 @@ class ArticleReaderFlowsTest {
         flow.search("Pixel")
         flow.awaitText(COMMENTS_TITLE)
         flow.awaitText(SEED_BOOKMARKED_UNREAD_TITLE)
+
+        flow.openSearchResultMenu(COMMENTS_ID)
+        flow.clickMenuItem(flow.strings.menuCopyLink)
+        flow.awaitText(flow.strings.linkCopiedSuccess)
     }
 
     /**

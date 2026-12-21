@@ -48,6 +48,26 @@ appId: com.prof18.feedflow.debug
 - assertVisible:
     id: audio_mini_play
 - tapOn:
+    id: audio_mini_close
+- assertNotVisible:
+    id: audio_now_playing
+- tapOn:
+    id: article_row_e2e_audio_episode
+- tapOn:
+    id: reader_play_audio
+- extendedWaitUntil:
+    visible:
+      id: audio_pause
+    timeout: 10000
+- tapOn:
+    id: audio_pause
+- assertVisible:
+    id: audio_position
+    text: "^0:[2-4][0-9]$"
+- pressKey: Back
+- assertVisible:
+    id: audio_now_playing
+- tapOn:
     id: home_search_button
 - assertVisible:
     id: audio_now_playing

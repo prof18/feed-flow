@@ -1,5 +1,8 @@
 package com.prof18.feedflow.android.audio
 
+import android.icu.text.MeasureFormat
+import android.icu.util.Measure
+import android.icu.util.MeasureUnit
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
@@ -14,6 +17,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Headphones
 import androidx.compose.material.icons.filled.Pause
@@ -41,12 +45,15 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import com.prof18.feedflow.android.ui.utils.LocalFeedFlowStrings
 import com.prof18.feedflow.android.ui.utils.exposeTestTagsAsResourceIds
+import java.util.Locale
 
 @Composable
 internal fun AudioPlayerDock(
@@ -117,8 +124,9 @@ internal fun AudioPlayerDock(
         key(episode.playbackId) {
             Crossfade(targetState = state.hasKnownDuration, label = "audio_progress") { hasKnownDuration ->
                 if (hasKnownDuration) {
+                    val position = seekPosition ?: state.positionMs.toFloat()
                     Slider(
-                        value = seekPosition ?: state.positionMs.toFloat(),
+                        value = position,
                         onValueChange = { seekPosition = it },
                         onValueChangeFinished = {
                             seekPosition?.let { onSeek(it.toLong()) }
@@ -127,7 +135,10 @@ internal fun AudioPlayerDock(
                         valueRange = 0f..state.durationMs.coerceAtLeast(1).toFloat(),
                         enabled = state.canSeek,
                         modifier = Modifier.padding(horizontal = 16.dp).testTag("audio_seek")
-                            .semantics { contentDescription = strings.audioSeek },
+                            .semantics {
+                                contentDescription = strings.audioSeek
+                                stateDescription = spokenAudioTime(position.toLong())
+                            },
                     )
                 } else {
                     SpeechPreparedBar(state.preparedFraction, isGenerating = state.isGeneratingSpeech)
@@ -318,13 +329,20 @@ private fun PlaybackSpeedSelector(speed: AudioPlaybackSpeed, onSpeedChange: (Aud
             modifier = Modifier.exposeTestTagsAsResourceIds(),
         ) {
             AudioPlaybackSpeed.entries.forEach { option ->
+                val isSelected = option == speed
                 DropdownMenuItem(
                     text = { Text(option.formattedLabel()) },
+                    trailingIcon = if (isSelected) {
+                        { Icon(Icons.Default.Check, contentDescription = null) }
+                    } else {
+                        null
+                    },
                     onClick = {
                         onSpeedChange(option)
                         expanded = false
                     },
-                    modifier = Modifier.testTag("audio_speed_${option.labelValue}"),
+                    modifier = Modifier.testTag("audio_speed_${option.labelValue}")
+                        .semantics { selected = isSelected },
                 )
             }
         }
@@ -332,13 +350,38 @@ private fun PlaybackSpeedSelector(speed: AudioPlaybackSpeed, onSpeedChange: (Aud
 }
 
 private fun audioTime(milliseconds: Long): String {
+    val (hours, minutes, seconds) = timeParts(milliseconds)
+    val paddedSeconds = seconds.toString().padStart(2, '0')
+    return if (hours > 0) {
+        "$hours:${minutes.toString().padStart(2, '0')}:$paddedSeconds"
+    } else {
+        "$minutes:$paddedSeconds"
+    }
+}
+
+/** TalkBack can read "1:15" as a time of day, so the units are spelled out. */
+private fun spokenAudioTime(milliseconds: Long): String {
+    val (hours, minutes, seconds) = timeParts(milliseconds)
+    val format = MeasureFormat.getInstance(Locale.getDefault(), MeasureFormat.FormatWidth.WIDE)
+    val hoursMeasure = Measure(hours, MeasureUnit.HOUR)
+    val minutesMeasure = Measure(minutes, MeasureUnit.MINUTE)
+    val secondsMeasure = Measure(seconds, MeasureUnit.SECOND)
+    return when {
+        hours > 0 -> format.formatMeasures(hoursMeasure, minutesMeasure, secondsMeasure)
+        minutes > 0 -> format.formatMeasures(minutesMeasure, secondsMeasure)
+        else -> format.formatMeasures(secondsMeasure)
+    }
+}
+
+private fun timeParts(milliseconds: Long): Triple<Long, Long, Long> {
     val seconds = milliseconds.coerceAtLeast(0) / MILLIS_PER_SECOND
     val minutes = seconds / SECONDS_PER_MINUTE
-    return "$minutes:${(seconds % SECONDS_PER_MINUTE).toString().padStart(2, '0')}"
+    return Triple(minutes / MINUTES_PER_HOUR, minutes % MINUTES_PER_HOUR, seconds % SECONDS_PER_MINUTE)
 }
 
 private const val MILLIS_PER_SECOND = 1000
 private const val SECONDS_PER_MINUTE = 60
+private const val MINUTES_PER_HOUR = 60
 
 internal fun readerAudioDockContent(
     state: AudioPlaybackState,

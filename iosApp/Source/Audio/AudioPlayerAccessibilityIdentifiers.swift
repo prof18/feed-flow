@@ -18,6 +18,7 @@ enum AudioPlayerAccessibilityIdentifiers {
     static let returnToEpisode = "audio_return_to_episode"
     static let miniPause = "audio_mini_pause"
     static let miniPlay = "audio_mini_play"
+    static let miniClose = "audio_mini_close"
     static let dockReturnToEpisode = "audio_dock_return_to_episode"
     static func speedOption(_ speed: Double) -> String {
         "audio_playback_speed_\(speedLabel(speed))"

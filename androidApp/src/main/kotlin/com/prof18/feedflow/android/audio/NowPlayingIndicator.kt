@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Headphones
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
@@ -32,6 +33,7 @@ internal fun NowPlayingIndicator(
     state: AudioPlaybackState,
     onOpenEpisode: (AudioEpisode) -> Unit,
     onToggle: () -> Unit,
+    onClose: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val episode = state.episode ?: return
@@ -80,11 +82,11 @@ internal fun NowPlayingIndicator(
                     }
                 }
                 if (state.isPreparingSpeech) {
-                    SpeechPreparationIndicator(modifier = Modifier.padding(end = 6.dp))
+                    SpeechPreparationIndicator()
                 } else {
                     IconButton(
                         onClick = onToggle,
-                        modifier = Modifier.padding(end = 6.dp).testTag(
+                        modifier = Modifier.testTag(
                             if (state.isPlaying) "audio_mini_pause" else "audio_mini_play",
                         ),
                     ) {
@@ -93,6 +95,15 @@ internal fun NowPlayingIndicator(
                             if (state.isPlaying) strings.audioPause else strings.audioPlay,
                         )
                     }
+                }
+                IconButton(
+                    onClick = onClose,
+                    modifier = Modifier.padding(end = 6.dp).testTag("audio_mini_close"),
+                ) {
+                    Icon(
+                        Icons.Default.Close,
+                        if (state.isPreparingSpeech) strings.cancelButton else strings.audioClosePlayer,
+                    )
                 }
             }
         }

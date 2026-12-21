@@ -58,6 +58,32 @@ appId: com.prof18.feedflow.dev
     id: audio_mini_pause
 - assertVisible:
     id: audio_mini_play
+- tapOn:
+    id: audio_mini_close
+- assertNotVisible:
+    id: audio_now_playing
+- tapOn:
+    id: article_row_e2e_audio_episode
+- waitForAnimationToEnd
+- tapOn:
+    text: "^Play audio: E2E Audio Episode: Language Notes$"
+- extendedWaitUntil:
+    visible:
+      id: audio_pause
+    timeout: 10000
+- tapOn:
+    id: audio_pause
+- tapOn:
+    id: reader_audio_player_expand
+- assertVisible:
+    id: audio_position
+    text: "^0:[2-4][0-9]$"
+- swipe:
+    start: 1%, 50%
+    end: 90%, 50%
+    duration: 500
+- assertVisible:
+    id: audio_now_playing
 # The indicator would cover the bottom toolbar of the in-app browser.
 - longPressOn:
     id: article_row_e2e_audio_episode

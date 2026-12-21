@@ -70,8 +70,9 @@ elapsed time, duration and playback rate for the Lock Screen and Control Center.
 the end of preparation refresh the system metadata and scrubbing availability even while paused.
 Seeking updates system progress immediately, and closing playback clears that session's metadata.
 
-Outside the reader, mobile browsing screens show a compact active-episode indicator with its title
-and play/pause control. Android uses a full-width bottom bar with a top divider and a background
+Outside the reader, mobile browsing screens show a compact active-episode indicator with its title,
+play/pause control and close button. Closing it there does the same as closing the reader's player,
+so the saved position is kept. Android uses a full-width bottom bar with a top divider and a background
 extending behind system navigation; iOS keeps its glass accessory above native bottom controls.
 It remains visible while paused. Tapping the title returns directly to the
 episode using its per-feed or global article-opening preference, while preserving playback and position.
@@ -97,7 +98,7 @@ and Android typed/fallback intent behavior have deterministic unit coverage. REG
 audio badge, **Play audio** action, external opening action, and clearing the card on a plain article.
 REG-174 uses the local 60-second low-amplitude WAV fixture to cover play/pause, seeking, closing and
 reopening at the saved position, and keeping the active episode while moving to a plain article.
-REG-175 covers the compact indicator on timeline and search, mini play/pause, direct return from another
+REG-175 covers the compact indicator on timeline and search, mini play/pause, closing it and resuming at the saved position, direct return from another
 article and from search, position retention, no duplicate indicator in the reader, and removal after
 closing playback. It passed on Pixel and the dedicated iPhone 17 Pro Simulator on 2026-10-08; screenshots
 confirm the indicator stays above the keyboard and the iOS native search field.

@@ -246,6 +246,7 @@ class MainActivity : BaseThemeActivity() {
                         state = audioState,
                         onOpenEpisode = onOpenAudioEpisode,
                         onToggle = audioPlayer::togglePlayback,
+                        onClose = audioPlayer::close,
                         modifier = Modifier
                             .fillMaxWidth()
                             .background(MaterialTheme.colorScheme.surfaceContainerHigh)

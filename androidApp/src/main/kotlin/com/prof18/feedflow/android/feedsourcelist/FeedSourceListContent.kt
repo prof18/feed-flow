@@ -68,6 +68,7 @@ fun FeedSourceListContent(
                     .fillMaxSize(),
             )
             feedSourceListState.isEmpty() -> NoFeedSourcesView(
+                onAddFeedClick = onAddFeedClick,
                 modifier = Modifier
                     .padding(paddingValues)
                     .fillMaxSize(),

@@ -29,6 +29,7 @@ import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material.icons.outlined.AddCircleOutline
 import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.rounded.DragHandle
+import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -697,15 +698,23 @@ internal fun FeedSourceNavBar(
 
 @Composable
 internal fun NoFeedSourcesView(
+    onAddFeedClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Box(
+    Column(
         modifier = modifier,
+        verticalArrangement = Arrangement.Center,
+        horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Text(
-            modifier = Modifier
-                .padding(Spacing.regular),
             text = LocalFeedFlowStrings.current.noFeedsAddOneMessage,
+            style = MaterialTheme.typography.bodyMedium,
         )
+        Button(
+            modifier = Modifier.padding(top = Spacing.regular),
+            onClick = onAddFeedClick,
+        ) {
+            Text(LocalFeedFlowStrings.current.addFeed)
+        }
     }
 }

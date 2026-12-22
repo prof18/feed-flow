@@ -349,6 +349,6 @@ struct EditFeedScreenContent: View {
             }
         }
         .accessibilityIdentifier(EditFeedAccessibilityIdentifiers.saveButton)
-        .disabled(feedURL.isEmpty || isAddingFeed)
+        .disabled(feedURL.isEmpty || feedName.isEmpty || isAddingFeed)
     }
 }

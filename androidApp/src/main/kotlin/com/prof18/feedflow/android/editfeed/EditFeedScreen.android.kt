@@ -171,19 +171,11 @@ internal fun EditScreen(
                     }
                 },
                 actions = {
-                    TextButton(
-                        modifier = Modifier.testTag(FeedFormE2eIds.SAVE_BUTTON),
-                        enabled = hasUnsavedChanges && feedUrl.isNotBlank() && !showLoading,
+                    SaveButton(
+                        canSave = hasUnsavedChanges && feedUrl.isNotBlank() && feedName.isNotBlank(),
+                        isSaving = showLoading,
                         onClick = { viewModel.editFeed() },
-                    ) {
-                        if (showLoading) {
-                            CircularProgressIndicator(
-                                modifier = Modifier.size(ButtonDefaults.IconSize),
-                            )
-                        } else {
-                            Text(LocalFeedFlowStrings.current.actionSave)
-                        }
-                    }
+                    )
                 },
             )
         },
@@ -391,6 +383,23 @@ private fun DiscardChangesDialog(
             }
         },
     )
+}
+
+@Composable
+private fun SaveButton(canSave: Boolean, isSaving: Boolean, onClick: () -> Unit) {
+    TextButton(
+        modifier = Modifier.testTag(FeedFormE2eIds.SAVE_BUTTON),
+        enabled = canSave && !isSaving,
+        onClick = onClick,
+    ) {
+        if (isSaving) {
+            CircularProgressIndicator(
+                modifier = Modifier.size(ButtonDefaults.IconSize),
+            )
+        } else {
+            Text(LocalFeedFlowStrings.current.actionSave)
+        }
+    }
 }
 
 private fun FeedEditedState.Error.toMessage(strings: FeedFlowStrings): String = when (this) {

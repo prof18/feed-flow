@@ -24,9 +24,14 @@ appId: com.prof18.feedflow.debug
 - longPressOn:
     id: drawer_feed_source_e2e_feed_android_weekly
 - tapOn: "Feed settings"
+# Tap past the end of the name: eraseText only deletes what is before the cursor.
 - tapOn:
     id: edit_feed_name
+    point: "95%,50%"
 - eraseText: 100
+- assertVisible:
+    id: edit_feed_save
+    enabled: false
 - inputText: E2E Renamed Android Feed
 - runFlow: ../../shared/android-hide-keyboard.yaml
 - tapOn:

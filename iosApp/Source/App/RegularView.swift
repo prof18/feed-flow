@@ -218,7 +218,9 @@ struct RegularView: View {
             }
         }
         .sheet(item: $addFeedSheet) { request in
-            AddFeedScreen(showCloseButton: true, initialUrl: request.initialUrl)
+            NavigationStack {
+                AddFeedScreen(showCloseButton: true, initialUrl: request.initialUrl)
+            }
                 .environment(appState)
                 .environment(browserSelector)
                 .toggleStyle(BlueToggleStyle())
@@ -235,15 +237,19 @@ struct RegularView: View {
                 .snackbarPresentationSurface()
         }
         .sheet(isPresented: $showImportExportSheet) {
-            ImportExportScreen(
-                showCloseButton: true,
-                fetchFeeds: { homeViewModel.getNewFeeds(isFirstLaunch: false, forceRefresh: false) }
-            )
+            NavigationStack {
+                ImportExportScreen(
+                    showCloseButton: true,
+                    fetchFeeds: { homeViewModel.getNewFeeds(isFirstLaunch: false, forceRefresh: false) }
+                )
+            }
                 .environment(appState)
                 .snackbarPresentationSurface()
         }
         .sheet(item: $feedSourceToEdit) { item in
-            EditFeedScreen(feedSource: item.feedSource)
+            NavigationStack {
+                EditFeedScreen(feedSource: item.feedSource)
+            }
                 .environment(appState)
                 .environment(browserSelector)
                 .toggleStyle(BlueToggleStyle())

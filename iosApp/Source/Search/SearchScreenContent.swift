@@ -89,7 +89,9 @@ struct SearchScreenContent: View {
             }
         )
         .sheet(item: $feedSourceToEdit) { item in
-            EditFeedScreen(feedSource: item.feedSource)
+            NavigationStack {
+                EditFeedScreen(feedSource: item.feedSource)
+            }
                 .environment(appState)
                 .environment(browserSelector)
                 .toggleStyle(BlueToggleStyle())

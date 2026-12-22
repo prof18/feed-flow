@@ -30,118 +30,116 @@ struct ImportExportScreen: View {
     let fetchFeeds: () -> Void
 
     var body: some View {
-        NavigationStack {
-            ImportExportContent(
-                feedImportExportState: displayedState,
-                articleExportFilter: $articleExportFilter,
-                onImportClick: {
-                    sheetToShow = .opmlFilePicker
-                },
-                onExportClick: exportFeeds,
-                onImportArticlesClick: {
-                    sheetToShow = .csvFilePicker
-                },
-                onExportArticlesClick: exportArticles,
-                onRetryClick: retryFailedOperation,
-                onChooseAnotherFileClick: {
-                    vmStoreOwner.instance.clearState()
-                    sheetToShow = .opmlFilePicker
-                },
-                onDoneClick: {
-                    fetchFeeds()
-                    vmStoreOwner.instance.clearState()
-                }
-            )
-            .navigationTitle(feedFlowStrings.importExportOpmlTitle)
-            .navigationBarTitleDisplayMode(.inline)
-            .background(Color.secondaryBackgroundColor)
-            .toolbar {
-                if showCloseButton {
-                    ToolbarItem(placement: .navigationBarLeading) {
-                        Button {
-                            dismiss()
-                        } label: {
-                            if isiOS26OrLater() {
-                                Image(systemName: "xmark")
-                            } else {
-                                Image(systemName: "xmark.circle")
-                            }
-                        }
-                        .accessibilityLabel(feedFlowStrings.closeButtonContentDescription)
-                    }
-                }
+        ImportExportContent(
+            feedImportExportState: displayedState,
+            articleExportFilter: $articleExportFilter,
+            onImportClick: {
+                sheetToShow = .opmlFilePicker
+            },
+            onExportClick: exportFeeds,
+            onImportArticlesClick: {
+                sheetToShow = .csvFilePicker
+            },
+            onExportArticlesClick: exportArticles,
+            onRetryClick: retryFailedOperation,
+            onChooseAnotherFileClick: {
+                vmStoreOwner.instance.clearState()
+                sheetToShow = .opmlFilePicker
+            },
+            onDoneClick: {
+                fetchFeeds()
+                vmStoreOwner.instance.clearState()
             }
-            .task {
-                for await state in vmStoreOwner.instance.importExportState {
-                    self.feedImportExportState = state
-                    if state is FeedImportExportState.ExportSuccess {
-                        isAwaitingSave = true
-                        prepareExport(
-                            url: getUrlForOpmlExport(),
-                            contentType: .xml,
-                            defaultFileName: getDefaultOpmlFilename(),
-                            operation: .exportFeeds
-                        )
-                    } else if state is FeedImportExportState.ArticleExportSuccess {
-                        isAwaitingSave = true
-                        prepareExport(
-                            url: getUrlForArticlesExport(filter: articleExportFilter),
-                            contentType: .commaSeparatedText,
-                            defaultFileName: getDefaultArticlesFilename(filter: articleExportFilter),
-                            operation: .exportArticles
-                        )
-                    }
-                }
-            }
-            .sheet(item: $sheetToShow) { item in
-                switch item {
-                case .opmlFilePicker:
-                    FilePickerController(
-                        supportedTypes: opmlImportContentTypes,
-                        initialDirectoryURL: e2eImportDirectoryURL
-                    ) { url in
-                        Task {
-                            do {
-                                let data = try await readFileData(from: url)
-                                vmStoreOwner.instance.importFeed(opmlInput: OpmlInput(opmlData: data))
-                            } catch {
-                                reportFileLoadError(operation: .importFeeds)
-                            }
+        )
+        .navigationTitle(feedFlowStrings.importExportOpmlTitle)
+        .navigationBarTitleDisplayMode(.inline)
+        .background(Color.secondaryBackgroundColor)
+        .toolbar {
+            if showCloseButton {
+                ToolbarItem(placement: .navigationBarLeading) {
+                    Button {
+                        dismiss()
+                    } label: {
+                        if isiOS26OrLater() {
+                            Image(systemName: "xmark")
+                        } else {
+                            Image(systemName: "xmark.circle")
                         }
                     }
-                case .csvFilePicker:
-                    FilePickerController(
-                        supportedTypes: [.commaSeparatedText],
-                        initialDirectoryURL: e2eImportDirectoryURL
-                    ) { url in
-                        Task {
-                            do {
-                                let data = try await readFileData(from: url)
-                                vmStoreOwner.instance.importArticles(csvInput: CsvInput(csvData: data))
-                            } catch {
-                                reportFileLoadError(operation: .importArticles)
-                            }
-                        }
-                    }
+                    .accessibilityLabel(feedFlowStrings.closeButtonContentDescription)
                 }
             }
-            .fileExporter(
-                isPresented: $showFileExporter,
-                document: exportDocument,
-                contentTypes: [exportContentType],
-                defaultFilename: exportDefaultFileName,
-                onCompletion: { result in
-                    isAwaitingSave = false
-                    if case .failure = result {
-                        vmStoreOwner.instance.reportError(operation: exportOperation)
-                    }
-                },
-                onCancellation: {
-                    isAwaitingSave = false
-                    vmStoreOwner.instance.clearState()
-                }
-            )
         }
+        .task {
+            for await state in vmStoreOwner.instance.importExportState {
+                self.feedImportExportState = state
+                if state is FeedImportExportState.ExportSuccess {
+                    isAwaitingSave = true
+                    prepareExport(
+                        url: getUrlForOpmlExport(),
+                        contentType: .xml,
+                        defaultFileName: getDefaultOpmlFilename(),
+                        operation: .exportFeeds
+                    )
+                } else if state is FeedImportExportState.ArticleExportSuccess {
+                    isAwaitingSave = true
+                    prepareExport(
+                        url: getUrlForArticlesExport(filter: articleExportFilter),
+                        contentType: .commaSeparatedText,
+                        defaultFileName: getDefaultArticlesFilename(filter: articleExportFilter),
+                        operation: .exportArticles
+                    )
+                }
+            }
+        }
+        .sheet(item: $sheetToShow) { item in
+            switch item {
+            case .opmlFilePicker:
+                FilePickerController(
+                    supportedTypes: opmlImportContentTypes,
+                    initialDirectoryURL: e2eImportDirectoryURL
+                ) { url in
+                    Task {
+                        do {
+                            let data = try await readFileData(from: url)
+                            vmStoreOwner.instance.importFeed(opmlInput: OpmlInput(opmlData: data))
+                        } catch {
+                            reportFileLoadError(operation: .importFeeds)
+                        }
+                    }
+                }
+            case .csvFilePicker:
+                FilePickerController(
+                    supportedTypes: [.commaSeparatedText],
+                    initialDirectoryURL: e2eImportDirectoryURL
+                ) { url in
+                    Task {
+                        do {
+                            let data = try await readFileData(from: url)
+                            vmStoreOwner.instance.importArticles(csvInput: CsvInput(csvData: data))
+                        } catch {
+                            reportFileLoadError(operation: .importArticles)
+                        }
+                    }
+                }
+            }
+        }
+        .fileExporter(
+            isPresented: $showFileExporter,
+            document: exportDocument,
+            contentTypes: [exportContentType],
+            defaultFilename: exportDefaultFileName,
+            onCompletion: { result in
+                isAwaitingSave = false
+                if case .failure = result {
+                    vmStoreOwner.instance.reportError(operation: exportOperation)
+                }
+            },
+            onCancellation: {
+                isAwaitingSave = false
+                vmStoreOwner.instance.clearState()
+            }
+        )
     }
 
     /// While the save dialog is open, the export is not done yet: keep showing its progress.

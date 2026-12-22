@@ -47,232 +47,230 @@ struct EditFeedScreen: View {
     @State private var verificationTooEarly = false
 
     var body: some View {
-        NavigationStack {
-            EditFeedScreenContent(
-                feedURL: $feedURL,
-                feedName: $feedName,
-                savedFeedName: savedFeedName,
-                canEditUrl: vmStoreOwner.instance.canEditUrl(),
-                showError: showError,
-                errorMessage: errorMessage,
-                isAddingFeed: $isAddingFeed,
-                articleOpenMode: $articleOpenMode,
-                articleBrowserName: browserSelector.articleBrowserId() == BrowserIds.shared.IN_APP_BROWSER
-                    ? feedFlowStrings.inAppBrowser
-                    : browserSelector.articleBrowserName(),
-                isHidden: $isHidden,
-                isHideImagesEnabled: $isHideImagesEnabled,
-                showHideShortsToggle: showHideShortsToggle,
-                isHideShortsEnabled: $isHideShortsEnabled,
-                isKeepUnreadOnScrollEnabled: $isKeepUnreadOnScrollEnabled,
-                isMarkReadWhenScrollingEnabled: isMarkReadWhenScrollingEnabled,
-                isPinned: $isPinned,
-                notificationPermissionDenied: notificationPermissionDenied,
-                isNotificationEnabled: $isNotificationEnabled,
-                categorySelectorObserver: categorySelectorObserver,
-                viewModel: vmStoreOwner.instance,
-                updateFeedUrlTextFieldValue: { value in
-                    clearVerification()
-                    vmStoreOwner.instance.updateFeedUrlTextFieldValue(feedUrlTextFieldValue: value)
-                },
-                updateFeedNameTextFieldValue: { value in
-                    vmStoreOwner.instance.updateFeedNameTextFieldValue(feedNameTextFieldValue: value)
-                },
-                updateArticleOpenMode: { mode in
-                    vmStoreOwner.instance.updateArticleOpenMode(articleOpenMode: mode)
-                },
-                onHiddenToggled: { hidden in
-                    vmStoreOwner.instance.updateIsHiddenFromTimeline(isHidden: hidden)
-                },
-                onHideImagesToggled: { hideImages in
-                    vmStoreOwner.instance.updateIsHideImagesEnabled(isHideImagesEnabled: hideImages)
-                },
-                onHideShortsToggled: { enabled in
-                    vmStoreOwner.instance.updateHideShortsStatus(status: enabled)
-                },
-                onKeepUnreadOnScrollToggled: { keepUnread in
-                    vmStoreOwner.instance.updateIsKeepUnreadOnScrollEnabled(isKeepUnreadOnScrollEnabled: keepUnread)
-                },
-                onPinnedToggled: { pinned in
-                    vmStoreOwner.instance.updateIsPinned(isPinned: pinned)
-                },
-                onNotificationToggled: { enabled in
-                    vmStoreOwner.instance.updateIsNotificationEnabled(isNotificationEnabled: enabled)
-                    if enabled {
-                        Task {
-                            notificationPermissionDenied = await NotificationPermissionRequester.requestIfNeeded() == .denied
-                        }
+        EditFeedScreenContent(
+            feedURL: $feedURL,
+            feedName: $feedName,
+            savedFeedName: savedFeedName,
+            canEditUrl: vmStoreOwner.instance.canEditUrl(),
+            showError: showError,
+            errorMessage: errorMessage,
+            isAddingFeed: $isAddingFeed,
+            articleOpenMode: $articleOpenMode,
+            articleBrowserName: browserSelector.articleBrowserId() == BrowserIds.shared.IN_APP_BROWSER
+                ? feedFlowStrings.inAppBrowser
+                : browserSelector.articleBrowserName(),
+            isHidden: $isHidden,
+            isHideImagesEnabled: $isHideImagesEnabled,
+            showHideShortsToggle: showHideShortsToggle,
+            isHideShortsEnabled: $isHideShortsEnabled,
+            isKeepUnreadOnScrollEnabled: $isKeepUnreadOnScrollEnabled,
+            isMarkReadWhenScrollingEnabled: isMarkReadWhenScrollingEnabled,
+            isPinned: $isPinned,
+            notificationPermissionDenied: notificationPermissionDenied,
+            isNotificationEnabled: $isNotificationEnabled,
+            categorySelectorObserver: categorySelectorObserver,
+            viewModel: vmStoreOwner.instance,
+            updateFeedUrlTextFieldValue: { value in
+                clearVerification()
+                vmStoreOwner.instance.updateFeedUrlTextFieldValue(feedUrlTextFieldValue: value)
+            },
+            updateFeedNameTextFieldValue: { value in
+                vmStoreOwner.instance.updateFeedNameTextFieldValue(feedNameTextFieldValue: value)
+            },
+            updateArticleOpenMode: { mode in
+                vmStoreOwner.instance.updateArticleOpenMode(articleOpenMode: mode)
+            },
+            onHiddenToggled: { hidden in
+                vmStoreOwner.instance.updateIsHiddenFromTimeline(isHidden: hidden)
+            },
+            onHideImagesToggled: { hideImages in
+                vmStoreOwner.instance.updateIsHideImagesEnabled(isHideImagesEnabled: hideImages)
+            },
+            onHideShortsToggled: { enabled in
+                vmStoreOwner.instance.updateHideShortsStatus(status: enabled)
+            },
+            onKeepUnreadOnScrollToggled: { keepUnread in
+                vmStoreOwner.instance.updateIsKeepUnreadOnScrollEnabled(isKeepUnreadOnScrollEnabled: keepUnread)
+            },
+            onPinnedToggled: { pinned in
+                vmStoreOwner.instance.updateIsPinned(isPinned: pinned)
+            },
+            onNotificationToggled: { enabled in
+                vmStoreOwner.instance.updateIsNotificationEnabled(isNotificationEnabled: enabled)
+                if enabled {
+                    Task {
+                        notificationPermissionDenied = await NotificationPermissionRequester.requestIfNeeded() == .denied
                     }
-                },
-                onOpenSettings: {
-                    if let url = URL(string: UIApplication.openSettingsURLString) {
-                        UIApplication.shared.open(url)
-                    }
-                },
-                addFeed: {
-                    vmStoreOwner.instance.editFeed()
-                },
-                updateCategoryName: { categoryId, categoryName in
-                    vmStoreOwner.instance.editCategory(
-                        categoryId: CategoryId(value: categoryId),
-                        newName: CategoryName(name: categoryName)
-                    )
-                },
-                onDeleteFeed: {
-                    vmStoreOwner.instance.deleteFeed()
-                },
-                hasUnsavedChanges: hasUnsavedChanges,
-                onClose: {
-                    dismiss()
                 }
-            )
-            .websiteVerificationExplanation(
-                url: verificationExplanationUrl,
-                identity: "\(verificationExplanationID)",
-                hint: verificationTooEarly ? feedFlowStrings.feedVerificationTooEarly : nil,
-                onCancel: {
-                    clearVerification()
-                    vmStoreOwner.instance.cancelRecovery()
-                    errorMessage = feedFlowStrings.feedVerificationSkippedEdit
-                    showError = true
-                },
-                onConfirm: {
-                    clearVerification()
-                    vmStoreOwner.instance.verifyWebsite()
+            },
+            onOpenSettings: {
+                if let url = URL(string: UIApplication.openSettingsURLString) {
+                    UIApplication.shared.open(url)
                 }
-            )
-            .onDisappear {
+            },
+            addFeed: {
+                vmStoreOwner.instance.editFeed()
+            },
+            updateCategoryName: { categoryId, categoryName in
+                vmStoreOwner.instance.editCategory(
+                    categoryId: CategoryId(value: categoryId),
+                    newName: CategoryName(name: categoryName)
+                )
+            },
+            onDeleteFeed: {
+                vmStoreOwner.instance.deleteFeed()
+            },
+            hasUnsavedChanges: hasUnsavedChanges,
+            onClose: {
+                dismiss()
+            }
+        )
+        .websiteVerificationExplanation(
+            url: verificationExplanationUrl,
+            identity: "\(verificationExplanationID)",
+            hint: verificationTooEarly ? feedFlowStrings.feedVerificationTooEarly : nil,
+            onCancel: {
+                clearVerification()
                 vmStoreOwner.instance.cancelRecovery()
+                errorMessage = feedFlowStrings.feedVerificationSkippedEdit
+                showError = true
+            },
+            onConfirm: {
+                clearVerification()
+                vmStoreOwner.instance.verifyWebsite()
             }
-            .onAppear {
-                vmStoreOwner.instance.loadFeedToEdit(feedSource: feedSource)
+        )
+        .onDisappear {
+            vmStoreOwner.instance.cancelRecovery()
+        }
+        .onAppear {
+            vmStoreOwner.instance.loadFeedToEdit(feedSource: feedSource)
 
-                categorySelectorObserver.onCategorySelected = { categoryId in
-                    vmStoreOwner.instance.onCategorySelected(categoryId: CategoryId(value: categoryId))
-                }
+            categorySelectorObserver.onCategorySelected = { categoryId in
+                vmStoreOwner.instance.onCategorySelected(categoryId: CategoryId(value: categoryId))
             }
-            .task {
-                for await state in vmStoreOwner.instance.feedUrlState {
-                    self.feedURL = state
-                }
+        }
+        .task {
+            for await state in vmStoreOwner.instance.feedUrlState {
+                self.feedURL = state
             }
-            .task {
-                for await state in vmStoreOwner.instance.feedNameState {
-                    self.feedName = state
-                }
+        }
+        .task {
+            for await state in vmStoreOwner.instance.feedNameState {
+                self.feedName = state
             }
-            .task {
-                for await state in vmStoreOwner.instance.savedFeedTitleState {
-                    self.savedFeedName = state
-                }
+        }
+        .task {
+            for await state in vmStoreOwner.instance.savedFeedTitleState {
+                self.savedFeedName = state
             }
-            .task {
-                for await state in vmStoreOwner.instance.feedEditedState {
-                    switch onEnum(of: state) {
-                    case let .feedEdited(feedEditedState):
-                        self.appState.snackbarQueue.append(
-                            SnackbarData(
-                                title: feedEditedState.shortsFilterFallback
-                                    ? feedFlowStrings.hideYoutubeShortsEditFallback
-                                    : feedFlowStrings.feedEditedMessage(feedEditedState.feedName),
-                                subtitle: nil,
-                                showBanner: true
-                            )
+        }
+        .task {
+            for await state in vmStoreOwner.instance.feedEditedState {
+                switch onEnum(of: state) {
+                case let .feedEdited(feedEditedState):
+                    self.appState.snackbarQueue.append(
+                        SnackbarData(
+                            title: feedEditedState.shortsFilterFallback
+                                ? feedFlowStrings.hideYoutubeShortsEditFallback
+                                : feedFlowStrings.feedEditedMessage(feedEditedState.feedName),
+                            subtitle: nil,
+                            showBanner: true
                         )
-                        self.appState.redrawAfterFeedSourceEdit.toggle()
-                        clearVerification()
-                        dismiss()
+                    )
+                    self.appState.redrawAfterFeedSourceEdit.toggle()
+                    clearVerification()
+                    dismiss()
 
-                    case .idle:
-                        errorMessage = ""
-                        showError = false
-                        clearVerification()
+                case .idle:
+                    errorMessage = ""
+                    showError = false
+                    clearVerification()
 
-                    case .loading:
-                        clearVerification()
-                        showError = false
-                        errorMessage = ""
+                case .loading:
+                    clearVerification()
+                    showError = false
+                    errorMessage = ""
 
-                    case let .error(error):
-                        clearVerification()
-                        switch onEnum(of: error) {
-                        case .invalidUrl:
-                            errorMessage = feedFlowStrings.invalidRssUrl
+                case let .error(error):
+                    clearVerification()
+                    switch onEnum(of: error) {
+                    case .invalidUrl:
+                        errorMessage = feedFlowStrings.invalidRssUrl
 
-                        case .invalidTitleLink:
-                            errorMessage = feedFlowStrings.missingTitleAndLink
+                    case .invalidTitleLink:
+                        errorMessage = feedFlowStrings.missingTitleAndLink
 
-                        case .genericError:
-                            errorMessage = feedFlowStrings.editFeedGenericError
+                    case .genericError:
+                        errorMessage = feedFlowStrings.editFeedGenericError
 
-                        case let .verificationFailed(failed):
-                            errorMessage = failed.reason.message
+                    case let .verificationFailed(failed):
+                        errorMessage = failed.reason.message
 
-                        case let .feedAlreadyExists(existing):
-                            errorMessage = feedFlowStrings.feedAlreadyExistsMessage(existing.feedName)
+                    case let .feedAlreadyExists(existing):
+                        errorMessage = feedFlowStrings.feedAlreadyExistsMessage(existing.feedName)
 
-                        case let .fetchFailed(fetchFailure):
-                            verificationChallengeUrl = fetchFailure.verificationUrl
-                            verificationTooEarly = fetchFailure.verificationTooEarly
-                            errorMessage = feedFlowStrings.feedFetchRefusedError
-                        }
-
-                        isAddingFeed = false
-                        showError = true
-                        updateVerificationPresentation()
+                    case let .fetchFailed(fetchFailure):
+                        verificationChallengeUrl = fetchFailure.verificationUrl
+                        verificationTooEarly = fetchFailure.verificationTooEarly
+                        errorMessage = feedFlowStrings.feedFetchRefusedError
                     }
+
+                    isAddingFeed = false
+                    showError = true
+                    updateVerificationPresentation()
                 }
             }
-            .task {
-                for await required in vmStoreOwner.instance.verificationRequiredState
-                    where !(required as? Bool ?? false) {
-                    verificationExplanationUrl = nil
-                }
+        }
+        .task {
+            for await required in vmStoreOwner.instance.verificationRequiredState
+                where !(required as? Bool ?? false) {
+                verificationExplanationUrl = nil
             }
-            .task {
-                for await state in vmStoreOwner.instance.categoriesState {
-                    self.categorySelectorObserver.selectedCategory = state.categories.first { $0.isSelected }
-                }
+        }
+        .task {
+            for await state in vmStoreOwner.instance.categoriesState {
+                self.categorySelectorObserver.selectedCategory = state.categories.first { $0.isSelected }
             }
-            .task {
-                for await state in vmStoreOwner.instance.feedSourceSettingsState {
-                    self.articleOpenMode = state.articleOpenMode
-                    self.isHidden = state.isHiddenFromTimeline
-                    self.isHideImagesEnabled = state.isHideImagesEnabled
-                    self.isKeepUnreadOnScrollEnabled = state.isKeepUnreadOnScrollEnabled
-                    self.isPinned = state.isPinned
-                    self.isNotificationEnabled = state.isNotificationEnabled
-                }
+        }
+        .task {
+            for await state in vmStoreOwner.instance.feedSourceSettingsState {
+                self.articleOpenMode = state.articleOpenMode
+                self.isHidden = state.isHiddenFromTimeline
+                self.isHideImagesEnabled = state.isHideImagesEnabled
+                self.isKeepUnreadOnScrollEnabled = state.isKeepUnreadOnScrollEnabled
+                self.isPinned = state.isPinned
+                self.isNotificationEnabled = state.isNotificationEnabled
             }
-            .task {
-                for await state in vmStoreOwner.instance.youTubeOptionsState {
-                    self.showHideShortsToggle = state.showHideShortsToggle
-                    self.isHideShortsEnabled = state.hideShorts
-                }
+        }
+        .task {
+            for await state in vmStoreOwner.instance.youTubeOptionsState {
+                self.showHideShortsToggle = state.showHideShortsToggle
+                self.isHideShortsEnabled = state.hideShorts
             }
-            .task {
+        }
+        .task {
+            notificationPermissionDenied = await NotificationPermissionRequester.currentStatus() == .denied
+        }
+        .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in
+            Task {
                 notificationPermissionDenied = await NotificationPermissionRequester.currentStatus() == .denied
             }
-            .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in
-                Task {
-                    notificationPermissionDenied = await NotificationPermissionRequester.currentStatus() == .denied
-                }
+        }
+        .task {
+            for await state in vmStoreOwner.instance.hasUnsavedChangesState {
+                self.hasUnsavedChanges = state as? Bool ?? false
             }
-            .task {
-                for await state in vmStoreOwner.instance.hasUnsavedChangesState {
-                    self.hasUnsavedChanges = state as? Bool ?? false
-                }
+        }
+        .task {
+            for await enabled in vmStoreOwner.instance.markReadWhenScrollingEnabledState {
+                self.isMarkReadWhenScrollingEnabled = enabled as? Bool ?? true
             }
-            .task {
-                for await enabled in vmStoreOwner.instance.markReadWhenScrollingEnabledState {
-                    self.isMarkReadWhenScrollingEnabled = enabled as? Bool ?? true
-                }
-            }
-            .task {
-                for await _ in vmStoreOwner.instance.feedDeletedState {
-                    self.appState.redrawAfterFeedSourceEdit.toggle()
-                    dismiss()
-                }
+        }
+        .task {
+            for await _ in vmStoreOwner.instance.feedDeletedState {
+                self.appState.redrawAfterFeedSourceEdit.toggle()
+                dismiss()
             }
         }
     }

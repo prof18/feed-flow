@@ -377,17 +377,23 @@ private extension HomeContent {
             .environment(browserSelector)
 
         case .addFeed:
-            AddFeedScreen(showCloseButton: true)
+            NavigationStack {
+                AddFeedScreen(showCloseButton: true)
+            }
                 .environment(appState)
                 .environment(browserSelector)
                 .toggleStyle(BlueToggleStyle())
 
         case .importExport:
-            ImportExportScreen(showCloseButton: true, fetchFeeds: onRefresh)
+            NavigationStack {
+                ImportExportScreen(showCloseButton: true, fetchFeeds: onRefresh)
+            }
                 .environment(appState)
 
         case let .editFeed(source):
-            EditFeedScreen(feedSource: source)
+            NavigationStack {
+                EditFeedScreen(feedSource: source)
+            }
                 .environment(appState)
                 .environment(browserSelector)
                 .toggleStyle(BlueToggleStyle())

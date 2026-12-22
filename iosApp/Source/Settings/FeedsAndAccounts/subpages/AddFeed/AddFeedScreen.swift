@@ -38,47 +38,45 @@ struct AddFeedScreen: View {
     }
 
     var body: some View {
-        NavigationStack {
-            AddFeedScreenContent(
-                feedURL: $feedURL,
-                showError: showError,
-                errorMessage: errorMessage,
-                isAddingFeed: $isAddingFeed,
-                notificationPermissionDenied: notificationPermissionDenied,
-                youTubeOptionsState: youTubeOptionsState,
-                isNotificationEnabled: $isNotificationEnabled,
-                canForceAdd: canForceAdd,
-                categorySelectorObserver: categorySelectorObserver,
-                viewModel: vmStoreOwner.instance,
-                showCloseButton: showCloseButton,
-                updateFeedUrlTextFieldValue: { value in
-                    clearVerification()
-                    vmStoreOwner.instance.updateFeedUrlTextFieldValue(feedUrlTextFieldValue: value)
-                },
-                onNotificationToggled: { enabled in
-                    vmStoreOwner.instance.updateNotificationStatus(status: enabled)
-                    if enabled {
-                        Task {
-                            notificationPermissionDenied = await NotificationPermissionRequester.requestIfNeeded() == .denied
-                        }
+        AddFeedScreenContent(
+            feedURL: $feedURL,
+            showError: showError,
+            errorMessage: errorMessage,
+            isAddingFeed: $isAddingFeed,
+            notificationPermissionDenied: notificationPermissionDenied,
+            youTubeOptionsState: youTubeOptionsState,
+            isNotificationEnabled: $isNotificationEnabled,
+            canForceAdd: canForceAdd,
+            categorySelectorObserver: categorySelectorObserver,
+            viewModel: vmStoreOwner.instance,
+            showCloseButton: showCloseButton,
+            updateFeedUrlTextFieldValue: { value in
+                clearVerification()
+                vmStoreOwner.instance.updateFeedUrlTextFieldValue(feedUrlTextFieldValue: value)
+            },
+            onNotificationToggled: { enabled in
+                vmStoreOwner.instance.updateNotificationStatus(status: enabled)
+                if enabled {
+                    Task {
+                        notificationPermissionDenied = await NotificationPermissionRequester.requestIfNeeded() == .denied
                     }
-                },
-                onOpenSettings: {
-                    if let url = URL(string: UIApplication.openSettingsURLString) {
-                        UIApplication.shared.open(url)
-                    }
-                },
-                onHideShortsToggled: { enabled in
-                    vmStoreOwner.instance.updateHideShortsStatus(status: enabled)
-                },
-                addFeed: {
-                    vmStoreOwner.instance.addFeed()
-                },
-                forceAddFeed: {
-                    vmStoreOwner.instance.forceAddFeed()
                 }
-            )
-        }
+            },
+            onOpenSettings: {
+                if let url = URL(string: UIApplication.openSettingsURLString) {
+                    UIApplication.shared.open(url)
+                }
+            },
+            onHideShortsToggled: { enabled in
+                vmStoreOwner.instance.updateHideShortsStatus(status: enabled)
+            },
+            addFeed: {
+                vmStoreOwner.instance.addFeed()
+            },
+            forceAddFeed: {
+                vmStoreOwner.instance.forceAddFeed()
+            }
+        )
         .websiteVerificationExplanation(
             url: verificationExplanationUrl,
             identity: "\(verificationExplanationID)",

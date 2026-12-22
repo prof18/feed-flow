@@ -316,7 +316,7 @@ class DatabaseHelper(
 
     suspend fun insertFeedItems(
         feedItems: List<FeedItem>,
-        lastSyncTimestamp: Long,
+        lastSyncTimestamp: Long?,
         markFirstSyncItemsAsNotified: Boolean = false,
         alreadyNotifiedItemIds: List<String> = emptyList(),
     ) =
@@ -349,7 +349,7 @@ class DatabaseHelper(
 
     private fun writeFetchedItems(
         feedItems: List<FeedItem>,
-        lastSyncTimestamp: Long,
+        lastSyncTimestamp: Long?,
         markFirstSyncItemsAsNotified: Boolean,
     ) {
         writeFeedItems(feedItems)
@@ -364,6 +364,8 @@ class DatabaseHelper(
                 }
         }
 
+        if (lastSyncTimestamp == null) return
+
         // One update per source instead of one per item: the timestamp is identical for all
         // of them, and this transaction is on the path that gets killed for running long.
         for (feedSourceId in feedItems.mapTo(mutableSetOf()) { it.feedSource.id }) {
@@ -374,7 +376,8 @@ class DatabaseHelper(
     private fun writeFeedItems(feedItems: List<FeedItem>) {
         for (feedItem in feedItems) {
             with(feedItem) {
-                val isDeleted = dbRef.deletedFeedItemsQueries.isItemDeleted(id).executeAsOne()
+                // Bookmarked articles are never deleted, so one that is bookmarked now must come back.
+                val isDeleted = !isBookmarked && dbRef.deletedFeedItemsQueries.isItemDeleted(id).executeAsOne()
                 if (isDeleted) return@with
 
                 val validatedAudioUrl = AudioEnclosure.validatedUrl(audioUrl)
@@ -389,6 +392,9 @@ class DatabaseHelper(
                     pub_date = pubDateMillis,
                     comments_url = commentsUrl,
                     audio_url = validatedAudioUrl,
+                    is_read = isRead,
+                    is_bookmarked = isBookmarked,
+                    notification_sent = isRead,
                 )
                 // INSERT OR IGNORE leaves existing items untouched; enrich or rotate their audio URL.
                 validatedAudioUrl?.let {
@@ -422,15 +428,22 @@ class DatabaseHelper(
     }
 
     suspend fun getMissingFeedItemIds(feedItemIds: List<String>): Set<String> =
-        withContext(backgroundDispatcher) {
-            dbRef.feedItemTempQueries.clearTempFeedItemIds()
-            feedItemIds.forEach { feedItemId ->
-                dbRef.feedItemTempQueries.insertTempFeedItemId(feedItemId)
+        dbRef.transactionWithContext(backgroundDispatcher, suspensionGuardReason = "Finding missing articles") {
+            withFeedItemIdsForChecks(feedItemIds) {
+                dbRef.feedItemTempQueries.selectMissingFeedItemIds().executeAsList().toSet()
             }
-            val missingIds = dbRef.feedItemTempQueries.selectMissingFeedItemIds().executeAsList().toSet()
-            dbRef.feedItemTempQueries.clearTempFeedItemIds()
-            missingIds
         }
+
+    /** Must run inside a transaction: the ids table is shared. */
+    private fun <T> withFeedItemIdsForChecks(feedItemIds: Collection<String>, block: () -> T): T {
+        dbRef.feedItemTempQueries.clearTempFeedItemIds()
+        feedItemIds.forEach { feedItemId ->
+            dbRef.feedItemTempQueries.insertTempFeedItemId(feedItemId)
+        }
+        val result = block()
+        dbRef.feedItemTempQueries.clearTempFeedItemIds()
+        return result
+    }
 
     suspend fun markAsRead(itemsToUpdates: List<FeedItemId>) =
         dbRef.transactionWithContext(backgroundDispatcher) {
@@ -455,7 +468,9 @@ class DatabaseHelper(
         cloudSessionId: String? = null,
         withCurrentSession: (() -> Unit) -> Unit = { it() },
     ) = cloudMutation(withCurrentSession, suspensionGuardReason = "Updating read status") {
-        dbRef.feedItemQueries.updateAllReadStatus(urlHash = feedItemId.map { it.id }, isRead = isRead)
+        feedItemId.chunked(SQL_BATCH_SIZE).forEach { batch ->
+            dbRef.feedItemQueries.updateAllReadStatus(urlHash = batch.map { it.id }, isRead = isRead)
+        }
         recordCloudPendingArticleFlags(cloudSessionId, feedItemId.map { it.id }, CloudArticleFlag.READ, isRead)
     }
 
@@ -616,11 +631,13 @@ class DatabaseHelper(
         isRead: Boolean,
         syncAccount: String,
     ) = dbRef.transactionWithContext(backgroundDispatcher) {
-        dbRef.readStatusPendingActionQueries.deleteReadStatusPendingActions(
-            syncAccount = syncAccount,
-            isRead = isRead,
-            feedItemIds = feedItemIds.map { it.id },
-        )
+        feedItemIds.chunked(SQL_BATCH_SIZE).forEach { batch ->
+            dbRef.readStatusPendingActionQueries.deleteReadStatusPendingActions(
+                syncAccount = syncAccount,
+                isRead = isRead,
+                feedItemIds = batch.map { it.id },
+            )
+        }
     }
 
     suspend fun deleteAllReadStatusPendingActions() =
@@ -787,9 +804,9 @@ class DatabaseHelper(
                         deleted_at = currentTimestamp,
                     )
                 }
-                if (oldItems.isNotEmpty()) {
+                oldItems.chunked(SQL_BATCH_SIZE).forEach { batch ->
                     dbRef.readStatusPendingActionQueries.deleteReadStatusPendingActionsForFeedItems(
-                        oldItems.map { it.url_hash },
+                        batch.map { it.url_hash },
                     )
                 }
 
@@ -917,7 +934,7 @@ class DatabaseHelper(
         dbRef.feedSourceCacheInfoQueries.deleteAllExcept(keptFeedSourceIds)
         val removedFeedSourceIds = dbRef.feedSourceQueries.selectIdsExcept(keptFeedSourceIds).executeAsList()
         // Android 8-11 SQLite binds at most 999 variables per statement.
-        removedFeedSourceIds.chunked(REMOVED_FEED_SOURCES_BATCH_SIZE).forEach { batch ->
+        removedFeedSourceIds.chunked(SQL_BATCH_SIZE).forEach { batch ->
             dbRef.readStatusPendingActionQueries.deleteReadStatusPendingActionsForFeedSources(batch)
             dbRef.feedItemQueries.deleteAllWithFeedSources(batch)
         }
@@ -1362,34 +1379,51 @@ class DatabaseHelper(
             }
     }
 
-    suspend fun updateFeedItemReadStatus(feedItemIds: List<String>) =
-        try {
-            dbRef.transactionWithContext(backgroundDispatcher, suspensionGuardReason = "Syncing read status") {
-                // in the feed item tables are set unread by default.
-                feedItemIds.forEach { feedItemId ->
-                    dbRef.feedItemStatusQueries.insertFeedItemStatus(
-                        feed_item_id = feedItemId,
-                        type = FeedItemStatusType.UNREAD,
-                    )
-                }
-                dbRef.feedItemQueries.updateReadStatusFromFeedItemStatus()
-                dbRef.feedItemStatusQueries.deleteAllStatuses()
-            }
-        } catch (e: Exception) {
-            logger.e(e) { "Error while updating read status with FreshRSS" }
+    /**
+     * Applies the server's unread list. Articles in [protectedIds] or with a pending read action keep
+     * their state. When the list was cut short ([isComplete] is false), the articles it does not
+     * contain are left alone, because they can still be unread on the server.
+     */
+    suspend fun updateFeedItemReadStatus(
+        feedItemIds: List<String>,
+        isComplete: Boolean = true,
+        protectedIds: Set<String> = emptySet(),
+    ) = dbRef.transactionWithContext(backgroundDispatcher, suspensionGuardReason = "Syncing read status") {
+        feedItemIds.forEach { feedItemId ->
+            dbRef.feedItemStatusQueries.insertFeedItemStatus(
+                feed_item_id = feedItemId,
+                type = FeedItemStatusType.UNREAD,
+            )
         }
+        withFeedItemIdsForChecks(protectedIds) {
+            dbRef.feedItemQueries.markListedAsUnread()
+            if (isComplete) {
+                dbRef.feedItemQueries.markUnlistedAsRead()
+            }
+        }
+        dbRef.feedItemStatusQueries.deleteAllStatuses()
+    }
 
-    suspend fun updateFeedItemBookmarkStatus(feedItemIds: List<String>) =
-        dbRef.transactionWithContext(backgroundDispatcher, suspensionGuardReason = "Syncing bookmarks") {
-            feedItemIds.forEach { feedItemId ->
-                dbRef.feedItemStatusQueries.insertFeedItemStatus(
-                    feed_item_id = feedItemId,
-                    type = FeedItemStatusType.STARRED,
-                )
-            }
-            dbRef.feedItemQueries.updateBookmarkStatusFromFeedItemStatus()
-            dbRef.feedItemStatusQueries.deleteAllStatuses()
+    /** Applies the server's bookmark list, with the same rules as [updateFeedItemReadStatus]. */
+    suspend fun updateFeedItemBookmarkStatus(
+        feedItemIds: List<String>,
+        isComplete: Boolean = true,
+        protectedIds: Set<String> = emptySet(),
+    ) = dbRef.transactionWithContext(backgroundDispatcher, suspensionGuardReason = "Syncing bookmarks") {
+        feedItemIds.forEach { feedItemId ->
+            dbRef.feedItemStatusQueries.insertFeedItemStatus(
+                feed_item_id = feedItemId,
+                type = FeedItemStatusType.STARRED,
+            )
         }
+        withFeedItemIdsForChecks(protectedIds) {
+            dbRef.feedItemQueries.markListedAsBookmarked()
+            if (isComplete) {
+                dbRef.feedItemQueries.markUnlistedAsNotBookmarked()
+            }
+        }
+        dbRef.feedItemStatusQueries.deleteAllStatuses()
+    }
 
     suspend fun deleteAllCloudSubscriptions(
         sessionId: String,
@@ -2462,6 +2496,6 @@ class DatabaseHelper(
         const val APP_DATABASE_NAME_DEBUG = "FeedFlowDB-debug"
         private const val KNOWN_IDS_CHUNK_SIZE = 400
         private val SLOW_TRANSACTION = 5.seconds
-        private const val REMOVED_FEED_SOURCES_BATCH_SIZE = 500
+        private const val SQL_BATCH_SIZE = 500
     }
 }

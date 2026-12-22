@@ -24,8 +24,8 @@ CREATE INDEX idx_feed_item_read_blocked ON feed_item(is_read, is_blocked);
 CREATE INDEX idx_feed_item_timeline ON feed_item(feed_source_id, is_read, is_blocked, pub_date DESC);
 
 insertFeedItem:
-INSERT OR IGNORE INTO feed_item(url_hash, url, title, subtitle, content, image_url, feed_source_id, pub_date, comments_url, audio_url)
-VALUES (?,?,?,?,?,?,?,?,?,?);
+INSERT OR IGNORE INTO feed_item(url_hash, url, title, subtitle, content, image_url, feed_source_id, pub_date, comments_url, audio_url, is_read, is_bookmarked, notification_sent)
+VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?);
 
 updateFeedItemAudioUrl:
 UPDATE feed_item SET audio_url = :audioUrl
@@ -573,23 +573,35 @@ SET notification_sent = 1
 WHERE feed_source_id = :feedSourceId
 AND notification_sent = 0;
 
-updateReadStatusFromFeedItemStatus:
+markListedAsUnread:
 UPDATE feed_item
-SET is_read = CASE 
-    WHEN url_hash IN (SELECT feed_item_id FROM feed_item_status WHERE type = 'UNREAD') THEN 0
-    ELSE 1
-END,
-notification_sent = CASE
-    WHEN url_hash IN (SELECT feed_item_id FROM feed_item_status WHERE type = 'UNREAD') THEN notification_sent
-    ELSE 1
-END;
+SET is_read = 0
+WHERE is_read = 1
+AND url_hash IN (SELECT feed_item_id FROM feed_item_status WHERE type = 'UNREAD')
+AND url_hash NOT IN (SELECT feed_item_id FROM read_status_pending_action)
+AND url_hash NOT IN (SELECT url_hash FROM feed_item_ids_for_checks);
 
-updateBookmarkStatusFromFeedItemStatus:
+markUnlistedAsRead:
 UPDATE feed_item
-SET is_bookmarked = CASE
-    WHEN url_hash IN (SELECT feed_item_id FROM feed_item_status WHERE type = 'STARRED') THEN 1
-    ELSE 0
-END;
+SET is_read = 1, notification_sent = 1
+WHERE is_read = 0
+AND url_hash NOT IN (SELECT feed_item_id FROM feed_item_status WHERE type = 'UNREAD')
+AND url_hash NOT IN (SELECT feed_item_id FROM read_status_pending_action)
+AND url_hash NOT IN (SELECT url_hash FROM feed_item_ids_for_checks);
+
+markListedAsBookmarked:
+UPDATE feed_item
+SET is_bookmarked = 1
+WHERE is_bookmarked = 0
+AND url_hash IN (SELECT feed_item_id FROM feed_item_status WHERE type = 'STARRED')
+AND url_hash NOT IN (SELECT url_hash FROM feed_item_ids_for_checks);
+
+markUnlistedAsNotBookmarked:
+UPDATE feed_item
+SET is_bookmarked = 0
+WHERE is_bookmarked = 1
+AND url_hash NOT IN (SELECT feed_item_id FROM feed_item_status WHERE type = 'STARRED')
+AND url_hash NOT IN (SELECT url_hash FROM feed_item_ids_for_checks);
 
 CREATE TRIGGER IF NOT EXISTS update_blocked_on_feed_insert
 AFTER INSERT ON feed_item

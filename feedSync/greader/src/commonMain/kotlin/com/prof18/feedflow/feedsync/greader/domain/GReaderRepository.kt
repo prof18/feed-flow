@@ -14,13 +14,10 @@ import com.prof18.feedflow.core.model.FeedSource
 import com.prof18.feedflow.core.model.FeedSourceCategory
 import com.prof18.feedflow.core.model.NetworkFailure
 import com.prof18.feedflow.core.model.SyncAccounts
-import com.prof18.feedflow.core.model.allSuccess
 import com.prof18.feedflow.core.model.error
-import com.prof18.feedflow.core.model.firstError
 import com.prof18.feedflow.core.model.isError
 import com.prof18.feedflow.core.model.map
 import com.prof18.feedflow.core.model.onSuccessSuspend
-import com.prof18.feedflow.core.model.plus
 import com.prof18.feedflow.core.model.requireSuccess
 import com.prof18.feedflow.core.model.success
 import com.prof18.feedflow.core.utils.DispatcherProvider
@@ -32,6 +29,10 @@ import com.prof18.feedflow.feedsync.greader.data.dto.StreamItemsContentsDTO
 import com.prof18.feedflow.feedsync.greader.domain.mapping.ItemContentDTOMapper
 import com.prof18.feedflow.feedsync.greader.domain.mapping.toFeedSource
 import com.prof18.feedflow.feedsync.networkcore.NetworkSettings
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlin.time.Clock
 
@@ -45,6 +46,13 @@ class GReaderRepository internal constructor(
     private val dispatcherProvider: DispatcherProvider,
     private val feedSourceLogoRetriever: FeedSourceLogoRetriever,
 ) {
+    // Sign-in, adding a feed and the iOS refresh sync outside the lock of FeedFetcherRepository.
+    private val syncMutex = Mutex()
+
+    // Articles the user changed since a sync last applied the server's states. The lists of a running
+    // sync can be older than those changes, so it must not overwrite them.
+    private val changedItemIds = MutableStateFlow<Set<String>>(emptySet())
+
     fun isAccountSet(): Boolean {
         val hasCredentials = networkSettings.getSyncPwd().isNotEmpty() &&
             networkSettings.getSyncUrl().isNotEmpty()
@@ -76,29 +84,53 @@ class GReaderRepository internal constructor(
                 logger.d { "Unauthorized Login" }
                 return NetworkFailure.Unauthorised.error()
             }
-            networkSettings.setSyncPwd(authToken)
-            networkSettings.setSyncUsername(username)
-            networkSettings.setSyncUrl(baseURL)
-            networkSettings.clearLastSyncDate()
-            databaseHelper.deleteAll()
+            syncMutex.withLock {
+                networkSettings.setSyncPwd(authToken)
+                networkSettings.setSyncUsername(username)
+                networkSettings.setSyncUrl(baseURL)
+                networkSettings.clearLastSyncDate()
+                changedItemIds.value = emptySet()
+                databaseHelper.deleteAll()
+            }
         }
 
-    suspend fun sync(): DataResult<Unit> = withContext(dispatcherProvider.io) {
+    suspend fun sync(): DataResult<Unit> = syncMutex.withLock {
+        withContext(dispatcherProvider.io) { syncAccount() }
+    }
+
+    private suspend fun syncAccount(): DataResult<Unit> {
         logger.d { "Sync started" }
+        val syncStart = Clock.System.now()
 
         val categoriesResult = fetchFeedSourcesAndCategories()
         if (categoriesResult.isError()) {
-            return@withContext categoriesResult
+            return categoriesResult
         }
 
-        val lastUpdate = networkSettings.getLastSyncDate()
+        val previousSync = networkSettings.getLastSyncDate()
         val feedSources = databaseHelper.getFeedSources()
+
+        // The states come first: an article downloaded below brings its own, newer state.
+        val (unreadResult, starredResult) = parZip(
+            ctx = dispatcherProvider.io,
+            { fetchIds(stream = Stream.ReadingList(), excludedStream = Stream.Read()) },
+            { fetchIds(stream = Stream.Starred()) },
+        ) { unread, starred -> unread to starred }
+        if (unreadResult.isError()) {
+            return unreadResult.failure.error()
+        }
+        if (starredResult.isError()) {
+            return starredResult.failure.error()
+        }
+        val unread = unreadResult.requireSuccess()
+        val starred = starredResult.requireSuccess()
+        applyServerStates(unread = unread, starred = starred)
 
         val readingListResult = if (usesItemIdsSync()) {
             fetchContentWithItemIds(
                 stream = Stream.ReadingList(),
                 excludedStream = Stream.Read(),
-                since = lastUpdate,
+                since = previousSync,
                 feedSources = feedSources,
             )
         } else {
@@ -106,7 +138,7 @@ class GReaderRepository internal constructor(
                 block = { continuation ->
                     gReaderClient.getItems(
                         continuation = continuation,
-                        lastModified = lastUpdate,
+                        lastModified = previousSync,
                         excludeTargets = listOf(
                             Stream.Read().id,
                             Stream.Starred().id,
@@ -118,20 +150,20 @@ class GReaderRepository internal constructor(
             )
         }
         if (readingListResult.isError()) {
-            return@withContext readingListResult
+            return readingListResult
         }
 
-        val starredResult = if (usesItemIdsSync()) {
+        val starredContentResult = if (usesItemIdsSync()) {
             fetchContentWithItemIds(
                 stream = Stream.Starred(),
-                since = lastUpdate,
+                since = previousSync,
                 feedSources = feedSources,
             )
         } else {
             fetchContent(
                 block = { continuation ->
                     gReaderClient.getStarredItemsContent(
-                        since = lastUpdate,
+                        since = previousSync,
                         maxNumber = PAGE_SIZE,
                         continuation = continuation,
                     )
@@ -139,43 +171,42 @@ class GReaderRepository internal constructor(
                 feedSources = feedSources,
             )
         }
-        if (starredResult.isError()) {
-            return@withContext starredResult
+        if (starredContentResult.isError()) {
+            return starredContentResult
         }
 
-        parZip(
-            ctx = dispatcherProvider.io,
-            { fetchStarredItems() },
-            { fetchUnreadItems() },
-        ) { starredItemsResult, unreadItemsResult ->
-            val results = starredItemsResult + unreadItemsResult
-
-            if (results.allSuccess()) {
-                val unreadIds = unreadItemsResult.requireSuccess().map { it.getHexID() }
-                val starredIds = starredItemsResult.requireSuccess().map { it.getHexID() }
-                if (!usesItemIdsSync()) {
-                    // Runs before the status update: inserted items start unread and unstarred.
-                    backfillMissingItems(
-                        itemIds = unreadIds + starredIds,
-                        feedSources = feedSources,
-                        lastSyncDate = lastUpdate,
-                    )
-                }
-                databaseHelper.updateFeedItemReadStatus(unreadIds)
-                databaseHelper.updateFeedItemBookmarkStatus(starredIds)
-            } else {
-                return@parZip results.firstError()?.error()
-            }
+        if (!usesItemIdsSync()) {
+            backfillMissingItems(
+                itemIds = unread.ids + starred.ids,
+                feedSources = feedSources,
+                lastSyncDate = previousSync,
+            )
         }
 
         // Stamp every source, not only those that returned items, so a source's first real article
         // after this sync is not mistaken for its back-catalog.
         databaseHelper.updateLastSyncTimestamps(
             feedSourceIds = feedSources.map { it.id },
-            lastSyncTimestamp = dateFormatter.currentTimeMillis(),
+            lastSyncTimestamp = syncStart.toEpochMilliseconds(),
         )
-        networkSettings.setLastSyncDate(Clock.System.now().epochSeconds)
-        return@withContext Unit.success()
+        networkSettings.setLastSyncDate(syncStart.epochSeconds)
+        return Unit.success()
+    }
+
+    private suspend fun applyServerStates(unread: ItemIds, starred: ItemIds) {
+        val changedBeforeRead = changedItemIds.value
+        databaseHelper.updateFeedItemReadStatus(
+            feedItemIds = unread.ids,
+            isComplete = unread.isComplete,
+            protectedIds = changedBeforeRead,
+        )
+        val changedBeforeBookmark = changedItemIds.value
+        databaseHelper.updateFeedItemBookmarkStatus(
+            feedItemIds = starred.ids,
+            isComplete = starred.isComplete,
+            protectedIds = changedBeforeBookmark,
+        )
+        changedItemIds.update { it - changedBeforeRead - changedBeforeBookmark }
     }
 
     suspend fun updateFavicons() =
@@ -193,11 +224,17 @@ class GReaderRepository internal constructor(
     fun getLastSyncDate(): Long? = networkSettings.getLastSyncDate()
 
     suspend fun disconnect() {
+        // Without credentials a running sync fails at its next request, so the wait below is short.
         networkSettings.deleteAll()
-        databaseHelper.deleteAll()
+        syncMutex.withLock {
+            networkSettings.clearLastSyncDate()
+            changedItemIds.value = emptySet()
+            databaseHelper.deleteAll()
+        }
     }
 
     suspend fun updateBookmarkStatus(feedItemId: FeedItemId, isBookmarked: Boolean): DataResult<Unit> {
+        changedItemIds.update { it + feedItemId.id }
         val addTag = if (isBookmarked) Stream.Starred() else null
         val removeTag = if (isBookmarked) null else Stream.Starred()
 
@@ -211,10 +248,14 @@ class GReaderRepository internal constructor(
         }
 
         databaseHelper.updateBookmarkStatus(feedItemId, isBookmarked = isBookmarked)
+        // Again: a sync can have dropped the ID while the request was on its way.
+        changedItemIds.update { it + feedItemId.id }
         return Unit.success()
     }
 
     suspend fun updateReadStatus(feedItemIds: List<FeedItemId>, isRead: Boolean): DataResult<Unit> {
+        val changedIds = feedItemIds.map { it.id }
+        changedItemIds.update { it + changedIds }
         val addTag = if (isRead) Stream.Read() else null
         val removeTag = if (isRead) null else Stream.Read()
 
@@ -228,6 +269,8 @@ class GReaderRepository internal constructor(
         }
 
         databaseHelper.updateReadStatus(feedItemIds, isRead = isRead)
+        // Again: a sync can have dropped the IDs while the request was on its way.
+        changedItemIds.update { it + changedIds }
         return Unit.success()
     }
 
@@ -360,39 +403,28 @@ class GReaderRepository internal constructor(
         return Unit.success()
     }
 
-    private suspend fun fetchStarredItems(): DataResult<List<ItemDTO>> {
-        logger.d { "Fetching starred items" }
-
-        val result = gReaderClient.getStreamItemsIDs(
-            count = PAGE_SIZE * MAX_PAGES,
-            stream = Stream.Starred(),
-        )
-
-        logger.d { "Result: $result" }
-
-        if (result.isError()) {
-            logger.d { "Failed to fetch starred items: $result" }
-            return result.failure.error()
-        }
-
-        return result.map { it.itemRefs }
-    }
-
-    private suspend fun fetchUnreadItems(): DataResult<List<ItemDTO>> {
-        logger.d { "Fetching unread items" }
-
-        val result = gReaderClient.getStreamItemsIDs(
-            stream = Stream.ReadingList(),
-            excludedStream = Stream.Read(),
-            count = PAGE_SIZE * MAX_PAGES,
-        )
-
-        if (result.isError()) {
-            logger.d { "Failed to fetch unread items: $result" }
-            return result.failure.error()
-        }
-
-        return result.map { it.itemRefs }
+    private suspend fun fetchIds(
+        stream: Stream,
+        excludedStream: Stream? = null,
+    ): DataResult<ItemIds> {
+        val ids = mutableListOf<String>()
+        var continuation: String? = null
+        do {
+            val result = gReaderClient.getStreamItemsIDs(
+                stream = stream,
+                continuation = continuation,
+                count = ID_LIST_LIMIT - ids.size,
+                excludedStream = excludedStream,
+            )
+            if (result.isError()) {
+                logger.d { "Failed to fetch the IDs of ${stream.id}: $result" }
+                return result.failure.error()
+            }
+            val page = result.requireSuccess()
+            page.itemRefs.mapTo(ids) { it.getHexID() }
+            continuation = page.continuation
+        } while (continuation != null && page.itemRefs.isNotEmpty() && ids.size < ID_LIST_LIMIT)
+        return ItemIds(ids = ids, isComplete = continuation == null).success()
     }
 
     private suspend fun fetchContent(
@@ -630,8 +662,11 @@ class GReaderRepository internal constructor(
         return "$userPrefix/label/${newName.name}"
     }
 
+    private data class ItemIds(val ids: List<String>, val isComplete: Boolean)
+
     companion object {
         private const val UNAUTHORIZED_MESSAGE = "Unauthorized"
+        private const val ID_LIST_LIMIT = 10_000
         private const val PAGE_SIZE = 500
         private const val MAX_PAGES = 2
         private const val ITEM_CONTENTS_CHUNK_SIZE = 200

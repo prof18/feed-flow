@@ -46,17 +46,6 @@ fun <T> DataResult<T>.requireError(): Failure {
     return this.failure
 }
 
-operator fun <T> DataResult<T>.plus(otherResult: DataResult<T>): List<DataResult<T>> {
-    listOf<String>() + ""
-    return listOf(this, otherResult)
-}
-
-operator fun <T> List<DataResult<T>>.plus(otherResult: DataResult<T>): List<DataResult<T>> {
-    return toMutableList().apply {
-        add(otherResult)
-    }
-}
-
 fun <T> DataResult<T>.ignoreResultOnSuccess(): DataResult<Unit> {
     return when (this) {
         is DataResult.Success -> DataResult.Success(Unit)
@@ -113,15 +102,6 @@ fun <T> List<DataResult<T>>.doOnEveryError(onEveryError: (Failure) -> Unit) {
             onEveryError(it.failure)
         }
     }
-}
-
-fun <T> List<DataResult<T>>.firstError() =
-    this.filterIsInstance<DataResult.Error>()
-        .map { it.failure }
-        .firstOrNull()
-
-fun <T> List<DataResult<T>>.allSuccess(): Boolean {
-    return all { it is DataResult.Success }
 }
 
 fun <T> List<DataResult<T>>.allErrors(): Boolean {

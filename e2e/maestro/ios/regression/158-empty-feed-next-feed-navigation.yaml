@@ -59,6 +59,7 @@ appId: com.prof18.feedflow.dev
     visible:
       id: article_row_e2e_article_reader_fallback
     timeout: 10000
+- assertVisible: "Uncategorized"
 - tapOn: "Mark all as read"
 - assertVisible: "Mark all articles in Uncategorized as read?"
 - tapOn: "Mark as read"

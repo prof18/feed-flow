@@ -340,6 +340,9 @@ extension HomeContent {
         case is FeedFilter.Bookmarks:
             return feedFlowStrings.drawerTitleBookmarks
 
+        case is FeedFilter.Uncategorized:
+            return feedFlowStrings.noCategory
+
         default:
             return feedFlowStrings.appName
         }

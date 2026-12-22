@@ -237,22 +237,9 @@ class GReaderRepository internal constructor(
     }
 
     suspend fun deleteCategory(categoryId: String): DataResult<Unit> {
-        val feedSources = databaseHelper.getFeedSourcesByCategory(categoryId)
-
         val result = gReaderClient.disableTag(categoryId)
         if (result.isError()) {
             return result
-        }
-
-        for (feedSource in feedSources) {
-            gReaderClient.editSubscription(
-                feedSourceId = feedSource.id,
-                editAction = SubscriptionEditAction.EDIT,
-                removeCategoryId = categoryId,
-            )
-            if (result.isError()) {
-                return result
-            }
         }
 
         databaseHelper.deleteCategory(categoryId)

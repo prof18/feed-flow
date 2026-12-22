@@ -57,6 +57,13 @@ internal fun GReaderMockEngineBuilder.configureDefaultGReaderMocks() {
         responseContent = "OK",
     )
 
+    // Disable tag success
+    addMockResponse(
+        urlPattern = "/reader/api/0/disable-tag",
+        method = "POST",
+        responseContent = "OK",
+    )
+
     // Subscription edit success
     addMockResponse(
         urlPattern = "/reader/api/0/subscription/edit",

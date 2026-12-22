@@ -1539,35 +1539,6 @@ class DatabaseHelper(
         dbRef.feedSourceCategoryQueries.deleteAllExcept(categoryIds)
     }
 
-    suspend fun getFeedSourcesByCategory(categoryId: String) = withContext(backgroundDispatcher) {
-        dbRef.feedSourceQueries
-            .selectByCategory(categoryId)
-            .executeAsList()
-            .map { feedSource ->
-                FeedSource(
-                    id = feedSource.url_hash,
-                    url = feedSource.url,
-                    title = feedSource.feed_source_title,
-                    category = FeedSourceCategory(
-                        id = requireNotNull(feedSource.category_id),
-                        title = requireNotNull(feedSource.category_title),
-                        position = feedSource.category_position ?: 0,
-                    ),
-                    lastSyncTimestamp = feedSource.last_sync_timestamp,
-                    logoUrl = feedSource.feed_source_logo_url,
-                    fetchFailed = feedSource.fetch_failed,
-                    articleOpenMode = feedSource.article_open_mode ?: ArticleOpenMode.DEFAULT,
-                    isHiddenFromTimeline = feedSource.is_hidden ?: false,
-                    isPinned = feedSource.is_pinned ?: false,
-                    isNotificationEnabled = feedSource.notifications_enabled ?: false,
-                    isHideImagesEnabled = feedSource.hide_images ?: false,
-                    pinnedPosition = feedSource.pinned_position ?: 0,
-                    position = feedSource.feed_source_position,
-                    websiteUrl = feedSource.feed_source_website_url,
-                )
-            }
-    }
-
     fun observeFeedItemReadStatus(feedItemId: String): Flow<Boolean?> =
         dbRef.feedItemQueries.selectFeedItemReadStatus(feedItemId)
             .asFlow()

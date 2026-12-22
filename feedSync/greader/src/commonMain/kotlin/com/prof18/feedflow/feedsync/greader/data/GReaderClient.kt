@@ -175,7 +175,7 @@ internal class GReaderClient internal constructor(
         withPostToken {
             executeNetwork {
                 getOrCreateHttpClient()
-                    .post(ReaderResource.Api.Zero.EditTag()) {
+                    .post(ReaderResource.Api.Zero.DisableTag()) {
                         contentType(ContentType.Application.FormUrlEncoded)
                         val formData = Parameters.build {
                             append("s", tagId)

@@ -2,7 +2,6 @@ package com.prof18.feedflow.feedsync.greader.domain
 
 import arrow.fx.coroutines.parZip
 import co.touchlab.kermit.Logger
-import com.prof18.feedflow.core.domain.DateFormatter
 import com.prof18.feedflow.core.domain.FeedSourceLogoRetriever
 import com.prof18.feedflow.core.model.CategoryId
 import com.prof18.feedflow.core.model.CategoryName
@@ -24,7 +23,6 @@ import com.prof18.feedflow.core.utils.DispatcherProvider
 import com.prof18.feedflow.database.DatabaseHelper
 import com.prof18.feedflow.feedsync.greader.data.GReaderClient
 import com.prof18.feedflow.feedsync.greader.data.dto.ItemContentDTO
-import com.prof18.feedflow.feedsync.greader.data.dto.ItemDTO
 import com.prof18.feedflow.feedsync.greader.domain.mapping.ItemContentDTOMapper
 import com.prof18.feedflow.feedsync.greader.domain.mapping.toFeedSource
 import com.prof18.feedflow.feedsync.networkcore.NetworkSettings
@@ -41,7 +39,6 @@ class GReaderRepository internal constructor(
     private val networkSettings: NetworkSettings,
     private val databaseHelper: DatabaseHelper,
     private val itemContentDTOMapper: ItemContentDTOMapper,
-    private val dateFormatter: DateFormatter,
     private val dispatcherProvider: DispatcherProvider,
     private val feedSourceLogoRetriever: FeedSourceLogoRetriever,
 ) {
@@ -135,16 +132,12 @@ class GReaderRepository internal constructor(
         val starred = starredResult.requireSuccess()
         applyServerStates(unread = unread, starred = starred)
 
-        val contentResult = if (isBazquxAccount()) {
-            fetchNewContent(since = previousSync, feedSources = feedSources)
-        } else {
-            downloadMissingItems(
-                unread = unread,
-                starred = starred,
-                feedSources = feedSources,
-                previousSync = previousSync,
-            )
-        }
+        val contentResult = downloadMissingItems(
+            unread = unread,
+            starred = starred,
+            feedSources = feedSources,
+            previousSync = previousSync,
+        )
         if (contentResult.isError()) {
             return contentResult
         }
@@ -204,7 +197,7 @@ class GReaderRepository internal constructor(
         val removeTag = if (isBookmarked) null else Stream.Starred()
 
         val result = gReaderClient.editTag(
-            itemIds = formatItemIdsForTagging(listOf(feedItemId)),
+            itemIds = toServerIds(listOf(feedItemId.id)),
             addTag = addTag,
             removeTag = removeTag,
         )
@@ -225,7 +218,7 @@ class GReaderRepository internal constructor(
         val removeTag = if (isRead) null else Stream.Read()
 
         val result = gReaderClient.editTag(
-            itemIds = formatItemIdsForTagging(feedItemIds),
+            itemIds = toServerIds(changedIds),
             addTag = addTag,
             removeTag = removeTag,
         )
@@ -414,7 +407,7 @@ class GReaderRepository internal constructor(
             starred.ids.filter { it in missingStarredIds && it !in skippedIds }.take(MAX_DOWNLOADS_PER_LIST)
 
         for (chunk in idsToDownload.distinct().chunked(ITEM_CONTENTS_CHUNK_SIZE)) {
-            val contentResult = gReaderClient.getItemContents(chunk)
+            val contentResult = gReaderClient.getItemContents(toServerIds(chunk))
             if (contentResult.isError()) {
                 logger.d { "Failed to download missing articles: $contentResult" }
                 return contentResult.failure.error()
@@ -474,107 +467,6 @@ class GReaderRepository internal constructor(
             arrivedAtMillis < (previousSync - NOTIFICATION_MARGIN_SECONDS) * MILLIS_IN_SECOND
     }
 
-    private suspend fun fetchNewContent(since: Long?, feedSources: List<FeedSource>): DataResult<Unit> {
-        val unreadResult = fetchContentWithItemIds(
-            stream = Stream.ReadingList(),
-            excludedStream = Stream.Read(),
-            since = since,
-            feedSources = feedSources,
-        )
-        if (unreadResult.isError()) {
-            return unreadResult
-        }
-        return fetchContentWithItemIds(stream = Stream.Starred(), since = since, feedSources = feedSources)
-    }
-
-    private suspend fun fetchContentWithItemIds(
-        stream: Stream,
-        excludedStream: Stream? = null,
-        since: Long?,
-        feedSources: List<FeedSource>,
-    ): DataResult<Unit> {
-        var idsResult = fetchItemIds(stream = stream, excludedStream = excludedStream, since = since)
-        if (idsResult.isError()) {
-            logger.d { "Failed to fetch item IDs: $idsResult" }
-            return idsResult.failure.error()
-        }
-
-        var itemIds = idsResult.requireSuccess().map { it.id }
-        if (itemIds.isEmpty() && since != null && !databaseHelper.hasFeedItems()) {
-            logger.d { "No items with since filter and empty DB; retrying without since" }
-            idsResult = fetchItemIds(stream = stream, excludedStream = excludedStream, since = null)
-            if (idsResult.isError()) {
-                logger.d { "Failed to fetch item IDs without since: $idsResult" }
-                return idsResult.failure.error()
-            }
-            itemIds = idsResult.requireSuccess().map { it.id }
-        }
-        if (itemIds.isEmpty()) {
-            return Unit.success()
-        }
-
-        val itemsToSave = mutableListOf<ItemContentDTO>()
-        for (chunk in itemIds.chunked(ITEM_CONTENTS_CHUNK_SIZE)) {
-            val contentResult = gReaderClient.getItemContents(chunk)
-            if (contentResult.isError()) {
-                logger.d { "Failed to fetch item contents: $contentResult" }
-                return contentResult.failure.error()
-            }
-            contentResult.onSuccessSuspend { items ->
-                itemsToSave.addAll(items.items)
-            }
-        }
-
-        val feedItems = itemsToSave.mapNotNull { item ->
-            val feedSource = feedSources.firstOrNull {
-                it.id == item.origin.streamId
-            } ?: return@mapNotNull null
-            itemContentDTOMapper.mapToFeedItem(
-                itemContentDTO = item,
-                feedSource = feedSource,
-            )
-        }
-        databaseHelper.insertFeedItems(
-            feedItems = feedItems,
-            lastSyncTimestamp = dateFormatter.currentTimeMillis(),
-            markFirstSyncItemsAsNotified = true,
-        )
-
-        return Unit.success()
-    }
-
-    private suspend fun fetchItemIds(
-        stream: Stream,
-        excludedStream: Stream?,
-        since: Long?,
-    ): DataResult<List<ItemDTO>> {
-        var continuation: String? = null
-        var page = 0
-        val items = mutableListOf<ItemDTO>()
-
-        do {
-            val result = gReaderClient.getStreamItemsIDs(
-                stream = stream,
-                since = since,
-                continuation = continuation,
-                count = PAGE_SIZE,
-                excludedStream = excludedStream,
-            )
-
-            if (result.isError()) {
-                return result.failure.error()
-            }
-
-            result.onSuccessSuspend { response ->
-                items.addAll(response.itemRefs)
-                continuation = response.continuation
-                page++
-            }
-        } while (continuation != null && page < MAX_PAGES)
-
-        return items.success()
-    }
-
     private fun getAuthToken(responseBody: String): String? =
         responseBody
             .split("\n")
@@ -584,23 +476,13 @@ class GReaderRepository internal constructor(
             }
             .getOrElse("Auth") { null }
 
-    private fun isBazquxAccount(): Boolean =
-        networkSettings.getSyncAccountType() == SyncAccounts.BAZQUX
-
-    private fun formatItemIdsForTagging(feedItemIds: List<FeedItemId>): List<String> {
-        if (!isBazquxAccount()) {
-            return feedItemIds.map { it.id }
+    /** The stored IDs are bare hex, which BazQux would read as decimal: it needs the long form. */
+    private fun toServerIds(itemIds: List<String>): List<String> =
+        if (networkSettings.getSyncAccountType() == SyncAccounts.BAZQUX) {
+            itemIds.map { BAZQUX_ITEM_ID_PREFIX + it.removePrefix(BAZQUX_ITEM_ID_PREFIX) }
+        } else {
+            itemIds
         }
-
-        return feedItemIds.map { feedItemId ->
-            val id = feedItemId.id
-            if (id.startsWith(BAZQUX_ITEM_ID_PREFIX)) {
-                id
-            } else {
-                "$BAZQUX_ITEM_ID_PREFIX$id"
-            }
-        }
-    }
 
     fun buildCategoryId(categoryName: CategoryName): String =
         "user/-/label/${categoryName.name}"
@@ -622,8 +504,6 @@ class GReaderRepository internal constructor(
         private const val ID_LIST_LIMIT = 10_000
         private const val MAX_DOWNLOADS_PER_LIST = 1_000
         private const val NOTIFICATION_MARGIN_SECONDS = 600
-        private const val PAGE_SIZE = 500
-        private const val MAX_PAGES = 2
         private const val ITEM_CONTENTS_CHUNK_SIZE = 100
         private const val MILLIS_IN_SECOND = 1000
         private const val BAZQUX_ITEM_ID_PREFIX = "tag:google.com,2005:reader/item/"

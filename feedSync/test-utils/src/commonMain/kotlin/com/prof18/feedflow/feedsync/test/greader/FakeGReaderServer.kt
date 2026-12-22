@@ -114,7 +114,6 @@ class FakeGReaderServer(var provider: SyncAccounts = SyncAccounts.FRESH_RSS) {
         request.path == ITEM_IDS_PATH -> itemIds(request.parameters)
         request.path == ITEM_CONTENTS_PATH && isAnsweredEmpty(request) -> itemContents(emptyList())
         request.path == ITEM_CONTENTS_PATH -> itemContents(request.itemIds)
-        request.path.startsWith(STREAM_CONTENTS_PATH) -> streamContents(request)
         request.path == "/edit-tag" -> editTag(request)
         else -> error("FakeGReaderServer does not know ${request.path}")
     }
@@ -140,15 +139,6 @@ class FakeGReaderServer(var provider: SyncAccounts = SyncAccounts.FRESH_RSS) {
             putJsonArray("itemRefs") {
                 page.forEach { article -> addJsonObject { put("id", article.id.toString()) } }
             }
-            put("continuation", continuation)
-        }.toString()
-    }
-
-    private fun streamContents(request: Request): String {
-        val matching = select(request.path.substringAfter("$STREAM_CONTENTS_PATH/"), request.parameters)
-        val (page, continuation) = matching.page(request.parameters)
-        return buildJsonObject {
-            putJsonArray("items") { page.forEach { add(it.toJson()) } }
             put("continuation", continuation)
         }.toString()
     }
@@ -181,18 +171,9 @@ class FakeGReaderServer(var provider: SyncAccounts = SyncAccounts.FRESH_RSS) {
 
     private fun select(stream: String, parameters: Parameters): List<Article> {
         val excluded = parameters.getAll("xt").orEmpty()
-            // FreshRSS reads a single value, and PHP keeps the last one.
-            .let { if (provider == SyncAccounts.FRESH_RSS) it.takeLast(1) else it }
-        val olderThan = parameters["ot"]?.toLong() ?: 0
         return articles
             .filter { stream != STARRED || it.isStarred }
             .filterNot { READ in excluded && it.isRead }
-            .filterNot { STARRED in excluded && it.isStarred }
-            .filter {
-                // Miniflux compares with the publish date, the others with the arrival time.
-                val time = if (provider == SyncAccounts.MINIFLUX) it.publishedSeconds else it.crawledSeconds
-                time >= olderThan
-            }
             .sortedByDescending { it.id }
     }
 
@@ -209,7 +190,7 @@ class FakeGReaderServer(var provider: SyncAccounts = SyncAccounts.FRESH_RSS) {
 
     private fun parseItemId(itemId: String): Long {
         if (provider == SyncAccounts.BAZQUX) {
-            require(itemId.startsWith(ITEM_ID_PREFIX)) { "BazQux needs the long item id, got $itemId" }
+            require(itemId.startsWith(ITEM_ID_PREFIX)) { "BazQux reads a bare id as decimal, got $itemId" }
         }
         return itemId.removePrefix(ITEM_ID_PREFIX).toULong(HEX_RADIX).toLong()
     }
@@ -245,7 +226,6 @@ class FakeGReaderServer(var provider: SyncAccounts = SyncAccounts.FRESH_RSS) {
         private const val LOGIN_PATH = "/accounts/ClientLogin"
         private const val ITEM_IDS_PATH = "/stream/items/ids"
         private const val ITEM_CONTENTS_PATH = "/stream/items/contents"
-        private const val STREAM_CONTENTS_PATH = "/stream/contents"
         private const val ITEM_ID_PREFIX = "tag:google.com,2005:reader/item/"
         private const val PAGE_LIMIT = 10_000
         private const val BAZQUX_PAGE_LIMIT = 50_000

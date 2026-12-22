@@ -360,6 +360,42 @@ class FeedFetcherRepositoryGReaderSyncTest : FeedFetcherRepositoryTestBase() {
             assertEquals(listOf(late.hexId), databaseHelper.getArticlesToNotify().map { it.id })
         }
 
+    @Test
+    fun `an old BazQux article bookmarked on another device is requested with its long id`() =
+        runTest(testDispatcher) {
+            setupAccount(lastSyncDate = 1_700_000_000, provider = SyncAccounts.BAZQUX)
+            val known = Article(id = 1, isRead = true)
+            val bookmarked = Article(id = -5, crawledSeconds = 1_600_000_000, isRead = true, isStarred = true)
+            store(listOf(known))
+            server.articles = listOf(known, bookmarked)
+
+            sync()
+
+            assertEquals(State(isRead = true, isBookmarked = true), states()[bookmarked.hexId])
+            assertEquals(
+                listOf("tag:google.com,2005:reader/item/fffffffffffffffb"),
+                server.requests.single { it.path == ITEM_CONTENTS }.itemIds,
+            )
+        }
+
+    @Test
+    fun `a sync without changes needs three requests on every service`() = runTest(testDispatcher) {
+        server.articles = listOf(Article(id = 1), Article(id = 2, isRead = true, isStarred = true))
+        listOf(SyncAccounts.FRESH_RSS, SyncAccounts.MINIFLUX, SyncAccounts.BAZQUX).forEach { provider ->
+            setupAccount(provider = provider)
+            sync()
+            val requestsBefore = server.requests.size
+
+            sync()
+
+            assertEquals(
+                listOf("/stream/items/ids", "/stream/items/ids", "/subscription/list"),
+                server.requests.drop(requestsBefore).map { it.path }.sorted(),
+                "Requests of $provider",
+            )
+        }
+    }
+
     private suspend fun storeAndDelete(article: Article) {
         store(listOf(article))
         databaseHelper.deleteOldFeedItems(

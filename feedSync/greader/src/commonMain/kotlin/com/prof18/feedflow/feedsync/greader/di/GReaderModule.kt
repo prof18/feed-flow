@@ -27,7 +27,6 @@ fun getGReaderModule(appEnvironment: AppEnvironment) = module {
             itemContentDTOMapper = ItemContentDTOMapper(
                 htmlParser = get(),
             ),
-            dateFormatter = get(),
             dispatcherProvider = get(),
             feedSourceLogoRetriever = get(),
         )
@@ -63,7 +62,6 @@ fun getGReaderTestModule(
             itemContentDTOMapper = ItemContentDTOMapper(
                 htmlParser = get(),
             ),
-            dateFormatter = get(),
             dispatcherProvider = get(),
             feedSourceLogoRetriever = get(),
         )

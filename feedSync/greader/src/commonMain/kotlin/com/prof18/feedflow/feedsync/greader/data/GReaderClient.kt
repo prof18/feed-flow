@@ -104,9 +104,8 @@ internal class GReaderClient internal constructor(
 
     suspend fun getStreamItemsIDs(
         stream: Stream,
-        since: Long? = null,
         continuation: String? = null,
-        count: Int = 15_000,
+        count: Int,
         excludedStream: Stream? = null,
     ): DataResult<StreamItemIdDTO> = withContext(dispatcherProvider.io) {
         val client = getOrCreateHttpClient()
@@ -114,7 +113,6 @@ internal class GReaderClient internal constructor(
             client.get(
                 ReaderResource.Api.Zero.StreamRes.Items.IDs(
                     s = stream.id,
-                    ot = since,
                     c = continuation,
                     n = count,
                     xt = excludedStream?.id,

@@ -58,12 +58,10 @@ class ReaderResource {
                         val parent: Items = Items(),
                         // stream ID
                         val s: String,
-                        /** Epoch timestamp. Items older than this timestamp are filtered out. */
-                        val ot: Long? = null,
                         // continuation
                         val c: String? = null,
                         // count
-                        val n: Int = 15_000,
+                        val n: Int,
                         // A stream ID to exclude.
                         val xt: String? = null,
                         val output: String = "json",

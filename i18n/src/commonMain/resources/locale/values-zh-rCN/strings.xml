@@ -652,4 +652,5 @@
     <string name="feed_verification_feed">订阅源：%s</string>
     <string name="feed_verification_feeds">订阅源：%s</string>
     <string name="feed_verification_too_early">该网站要求等待再次检查。请稍后重试。</string>
+    <string name="reader_mode_details_default_summary">详情</string>
 </resources>

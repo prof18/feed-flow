@@ -69,6 +69,7 @@ import com.prof18.feedflow.desktop.ui.desktopWindowBackgroundColor
 import com.prof18.feedflow.desktop.ui.rememberDesktopDarkTheme
 import com.prof18.feedflow.desktop.utils.initSentry
 import com.prof18.feedflow.desktop.utils.integrateAppImageIfNeeded
+import com.prof18.feedflow.desktop.utils.stopThemeMonitorOnExit
 import com.prof18.feedflow.desktop.window.FeedFlowWindowStateStore
 import com.prof18.feedflow.desktop.window.MainWindowCloseSequence
 import com.prof18.feedflow.desktop.window.MainWindowVisibility
@@ -144,6 +145,7 @@ private suspend fun runE2eStartupSeed() {
 private fun runDesktopApp(args: Array<String>, onConfigReady: (DesktopConfig) -> Unit) {
     integrateAppImageIfNeeded()
     setupSandboxEnvironment()
+    stopThemeMonitorOnExit()
     installMacOpenUriHandler()
     if (getDesktopOS().isMacOs()) installMacOsReopenHandler { dockReopenRequests.tryEmit(Unit) }
     val launchLink = args.firstOrNull { AddFeedLinkParser.parse(it) != null }

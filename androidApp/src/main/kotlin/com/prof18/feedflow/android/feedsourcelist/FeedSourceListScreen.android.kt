@@ -24,6 +24,7 @@ import com.prof18.feedflow.core.model.FeedSource
 import com.prof18.feedflow.shared.presentation.ChangeFeedCategoryViewModel
 import com.prof18.feedflow.shared.presentation.FeedSourceListViewModel
 import com.prof18.feedflow.shared.presentation.model.UIErrorState
+import com.prof18.feedflow.shared.presentation.model.databaseErrorMessage
 import com.prof18.feedflow.shared.presentation.model.syncErrorMessage
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
@@ -65,7 +66,7 @@ fun FeedSourceListScreen(
             when (errorState) {
                 is UIErrorState.DatabaseError -> {
                     snackbarHostState.showSnackbar(
-                        strings.databaseError(errorState.errorCode.code),
+                        strings.databaseErrorMessage(errorState.errorCode),
                         duration = SnackbarDuration.Short,
                     )
                 }

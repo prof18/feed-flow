@@ -118,7 +118,7 @@ struct SearchScreen: View {
                 case let .databaseError(errorState):
                     self.appState.snackbarQueue.append(
                         SnackbarData(
-                            title: feedFlowStrings.databaseError(errorState.errorCode.code),
+                            title: feedFlowStrings.databaseErrorMessage(errorCode: errorState.errorCode),
                             subtitle: nil,
                             showBanner: true
                         )

@@ -43,6 +43,7 @@ import com.prof18.feedflow.shared.presentation.model.NextFeedPreviewState
 import com.prof18.feedflow.shared.presentation.model.NextFeedPreviewState.NextFeedPreviewDisabledState
 import com.prof18.feedflow.shared.presentation.model.NextFeedPreviewState.NextFeedPreviewEnabledState
 import com.prof18.feedflow.shared.presentation.model.UIErrorState
+import com.prof18.feedflow.shared.presentation.model.databaseErrorMessage
 import com.prof18.feedflow.shared.presentation.model.syncErrorMessage
 import kotlinx.collections.immutable.toImmutableSet
 import org.koin.compose.koinInject
@@ -115,7 +116,7 @@ internal fun HomeScreen(
             when (errorState) {
                 is UIErrorState.DatabaseError -> {
                     snackbarHostState.showSnackbar(
-                        strings.databaseError(errorState.errorCode.code),
+                        strings.databaseErrorMessage(errorState.errorCode),
                         duration = SnackbarDuration.Long,
                     )
                 }

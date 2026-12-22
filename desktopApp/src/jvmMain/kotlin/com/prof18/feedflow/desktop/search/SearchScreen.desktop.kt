@@ -30,10 +30,10 @@ import com.prof18.feedflow.desktop.utils.openUriSafely
 import com.prof18.feedflow.shared.data.DesktopHomeSettingsRepository
 import com.prof18.feedflow.shared.presentation.SearchViewModel
 import com.prof18.feedflow.shared.presentation.model.UIErrorState
+import com.prof18.feedflow.shared.presentation.model.databaseErrorMessage
 import com.prof18.feedflow.shared.presentation.model.syncErrorMessage
 import kotlinx.coroutines.launch
 import org.koin.compose.viewmodel.koinViewModel
-import com.prof18.feedflow.core.model.DatabaseError as DatabaseErrorCode
 
 @Composable
 internal fun SearchScreen(
@@ -79,11 +79,7 @@ internal fun SearchScreen(
             when (errorState) {
                 is UIErrorState.DatabaseError -> {
                     snackbarHostState.showFeedback(
-                        message = if (errorState.errorCode == DatabaseErrorCode.SaveFailed) {
-                            strings.databaseSaveError(errorState.errorCode.code)
-                        } else {
-                            strings.databaseError(errorState.errorCode.code)
-                        },
+                        message = strings.databaseErrorMessage(errorState.errorCode),
                         duration = DesktopFeedbackDuration.Short,
                         tone = DesktopFeedbackTone.Error,
                     )

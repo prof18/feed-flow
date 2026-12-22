@@ -54,9 +54,9 @@ import com.prof18.feedflow.shared.presentation.model.NextFeedPreviewState.NextFe
 import com.prof18.feedflow.shared.presentation.model.NextFeedPreviewState.NextFeedPreviewEnabledState
 import com.prof18.feedflow.shared.presentation.model.UIErrorState
 import com.prof18.feedflow.shared.presentation.model.UnreadCount
+import com.prof18.feedflow.shared.presentation.model.databaseErrorMessage
 import kotlinx.coroutines.launch
 import org.koin.compose.viewmodel.koinViewModel
-import com.prof18.feedflow.core.model.DatabaseError as DatabaseErrorCode
 
 @Composable
 internal fun HomeScreen(
@@ -490,11 +490,7 @@ private suspend fun showHomeError(
     when (errorState) {
         is UIErrorState.DatabaseError -> {
             state.showFeedback(
-                message = if (errorState.errorCode == DatabaseErrorCode.SaveFailed) {
-                    strings.databaseSaveError(errorState.errorCode.code)
-                } else {
-                    strings.databaseError(errorState.errorCode.code)
-                },
+                message = strings.databaseErrorMessage(errorState.errorCode),
                 duration = DesktopFeedbackDuration.Short,
                 tone = DesktopFeedbackTone.Error,
             )

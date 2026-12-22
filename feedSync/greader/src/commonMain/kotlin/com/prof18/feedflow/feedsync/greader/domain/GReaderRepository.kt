@@ -104,11 +104,12 @@ class GReaderRepository internal constructor(
         databaseHelper.clearDeletedFeedItems()
     }
 
-    suspend fun sync(): DataResult<Unit> = syncMutex.withLock {
-        withContext(dispatcherProvider.io) { syncAccount() }
+    /** Once [isBudgetUsedUp] returns true, the articles still missing are left for the next sync. */
+    suspend fun sync(isBudgetUsedUp: () -> Boolean = { false }): DataResult<Unit> = syncMutex.withLock {
+        withContext(dispatcherProvider.io) { syncAccount(isBudgetUsedUp) }
     }
 
-    private suspend fun syncAccount(): DataResult<Unit> {
+    private suspend fun syncAccount(isBudgetUsedUp: () -> Boolean): DataResult<Unit> {
         logger.d { "Sync started" }
         val syncStart = Clock.System.now()
 
@@ -137,14 +138,19 @@ class GReaderRepository internal constructor(
         lastUnreadIds.value = unread.ids
         applyServerStates(unread = unread, starred = starred)
 
-        val contentResult = downloadMissingItems(
+        val downloadResult = downloadMissingItems(
             unread = unread,
             starred = starred,
             feedSources = feedSources,
             previousSync = previousSync,
+            isBudgetUsedUp = isBudgetUsedUp,
         )
-        if (contentResult.isError()) {
-            return contentResult
+        if (downloadResult.isError()) {
+            return downloadResult.failure.error()
+        }
+        if (downloadResult.requireSuccess() == DownloadOutcome.STOPPED) {
+            // The last sync date stays, so the articles left behind are still announced when they arrive.
+            return Unit.success()
         }
 
         // Stamp every source, not only those that returned items, so a source's first real article
@@ -413,7 +419,8 @@ class GReaderRepository internal constructor(
         starred: ItemIds,
         feedSources: List<FeedSource>,
         previousSync: Long?,
-    ): DataResult<Unit> {
+        isBudgetUsedUp: () -> Boolean,
+    ): DataResult<DownloadOutcome> {
         val feedSourcesById = feedSources.associateBy { it.id }
         val skippedIds = skippedItems.value
             .filterValues { missingFeedId -> missingFeedId == null || missingFeedId !in feedSourcesById }
@@ -425,6 +432,9 @@ class GReaderRepository internal constructor(
             starred.ids.filter { it in missingStarredIds && it !in skippedIds }.take(MAX_DOWNLOADS_PER_LIST)
 
         for (chunk in idsToDownload.distinct().chunked(ITEM_CONTENTS_CHUNK_SIZE)) {
+            if (isBudgetUsedUp()) {
+                return DownloadOutcome.STOPPED.success()
+            }
             val contentResult = gReaderClient.getItemContents(toServerIds(chunk))
             if (contentResult.isError()) {
                 logger.d { "Failed to download missing articles: $contentResult" }
@@ -437,7 +447,7 @@ class GReaderRepository internal constructor(
                 previousSync = previousSync,
             )
         }
-        return Unit.success()
+        return DownloadOutcome.FINISHED.success()
     }
 
     private suspend fun saveDownloadedItems(
@@ -514,6 +524,8 @@ class GReaderRepository internal constructor(
         }
         return "$userPrefix/label/${newName.name}"
     }
+
+    private enum class DownloadOutcome { FINISHED, STOPPED }
 
     private data class ItemIds(val ids: List<String>, val isComplete: Boolean)
 

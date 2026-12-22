@@ -3,6 +3,7 @@ package com.prof18.feedflow.shared.domain.feed
 import co.touchlab.kermit.Logger
 import com.prof18.feedflow.core.model.ArticleOpenMode
 import com.prof18.feedflow.core.model.FeedFilter
+import com.prof18.feedflow.core.model.FeedItem
 import com.prof18.feedflow.core.model.FeedOrder
 import com.prof18.feedflow.core.model.FeedSource
 import com.prof18.feedflow.core.model.FinishedFeedUpdateStatus
@@ -18,6 +19,7 @@ import org.koin.core.module.Module
 import org.koin.test.inject
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class SerialFeedFetcherRepositoryFreshRssTest : FeedFetcherRepositoryTestBase() {
@@ -36,25 +38,56 @@ class SerialFeedFetcherRepositoryFreshRssTest : FeedFetcherRepositoryTestBase() 
 
     @Test
     fun `quick refresh syncs a FreshRSS account and stores its items`() = runTest(testDispatcher) {
+        setupAccount()
+
+        repository().refreshFeedsQuickly(timeBudgetMillis = 20_000)
+        advanceUntilIdle()
+
+        assertTrue(storedItems().isNotEmpty())
+        assertEquals(FinishedFeedUpdateStatus, feedStateRepository.updateState.value)
+    }
+
+    @Test
+    fun `quick refresh without time left applies read states and downloads nothing`() = runTest(testDispatcher) {
+        setupAccount()
+        val readElsewhere = FeedItem(
+            id = "00000000000000ff",
+            url = "https://www.20percent.berlin/read-elsewhere",
+            title = "Read elsewhere",
+            subtitle = null,
+            content = null,
+            imageUrl = null,
+            feedSource = berlinFeedSource(),
+            pubDateMillis = 1_000,
+            isRead = false,
+            dateString = null,
+            commentsUrl = null,
+            isBookmarked = false,
+        )
+        databaseHelper.insertFeedItems(listOf(readElsewhere), lastSyncTimestamp = 1)
+
+        repository().refreshFeedsQuickly(timeBudgetMillis = 0)
+        advanceUntilIdle()
+
+        assertEquals(mapOf(readElsewhere.id to true), storedItems().associate { it.url_hash to it.is_read })
+        assertNull(getKoin().get<NetworkSettings>().getLastSyncDate())
+    }
+
+    private suspend fun setupAccount() {
         val settings: NetworkSettings = getKoin().get()
         settings.setSyncAccountType(SyncAccounts.FRESH_RSS)
         settings.setSyncUsername("testuser")
         settings.setSyncPwd("testpassword")
         settings.setSyncUrl("https://freshrss.example.com/api/greader.php/")
         databaseHelper.insertFeedSource(listOf(berlinFeedSource().toParsedFeedSource()))
-
-        repository().refreshFeedsQuickly(timeBudgetMillis = 20_000)
-        advanceUntilIdle()
-
-        val items = databaseHelper.getFeedItems(
-            feedFilter = FeedFilter.Timeline,
-            pageSize = 50,
-            showReadItems = true,
-            sortOrder = FeedOrder.NEWEST_FIRST,
-        )
-        assertTrue(items.isNotEmpty())
-        assertEquals(FinishedFeedUpdateStatus, feedStateRepository.updateState.value)
     }
+
+    private suspend fun storedItems() = databaseHelper.getFeedItems(
+        feedFilter = FeedFilter.Timeline,
+        pageSize = 50,
+        showReadItems = true,
+        sortOrder = FeedOrder.NEWEST_FIRST,
+    )
 
     private fun repository(): SerialFeedFetcherRepository = SerialFeedFetcherRepository(
         dispatcherProvider = getKoin().get(),

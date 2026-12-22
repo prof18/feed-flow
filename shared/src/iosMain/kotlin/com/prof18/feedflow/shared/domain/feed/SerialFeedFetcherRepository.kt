@@ -86,10 +86,11 @@ class SerialFeedFetcherRepository internal constructor(
     }
 
     /**
-     * The short iOS background refresh. Sync accounts (FreshRSS, Miniflux, Feedbin, …) sync as
-     * usual. Local feeds skip the cloud backup sync (Dropbox, Google Drive, iCloud), which the long
-     * background task does, and stop starting new feeds once [timeBudgetMillis] is used up so the
-     * caller still has time to post notifications; the skipped feeds stay due for the next refresh.
+     * The short iOS background refresh. Feedbin accounts sync as usual. Local feeds skip the cloud
+     * backup sync (Dropbox, Google Drive, iCloud), which the long background task does. Once
+     * [timeBudgetMillis] is used up, local feeds stop starting new feeds and FreshRSS, Miniflux and
+     * BazQux stop downloading articles, so the caller still has time to post notifications; what is
+     * left stays due for the next refresh.
      */
     @SuspendInterop.Enabled
     @Throws(Exception::class)
@@ -98,18 +99,19 @@ class SerialFeedFetcherRepository internal constructor(
         return withContext(dispatcherProvider.io) {
             withSuspensionGuard("FeedFlow quick feed refresh") {
                 feedStateRepository.emitUpdateStatus(StartedFeedUpdateStatus)
+                val isBudgetUsedUp = {
+                    val isUsedUp = startMark.elapsedNow().inWholeMilliseconds >= timeBudgetMillis
+                    if (isUsedUp) logger.d { "Time budget used up, leaving the rest for the next refresh" }
+                    isUsedUp
+                }
                 when {
-                    gReaderRepository.isAccountSet() -> fetchFeedsWithGReader()
+                    gReaderRepository.isAccountSet() -> fetchFeedsWithGReader(isBudgetUsedUp)
                     feedbinRepository.isAccountSet() -> fetchFeedsWithFeedbin()
                     else -> {
                         parseFeedsSerially(
                             feedSourceUrls = databaseHelper.getFeedSources(),
                             forceRefresh = false,
-                            isBudgetUsedUp = {
-                                val isUsedUp = startMark.elapsedNow().inWholeMilliseconds >= timeBudgetMillis
-                                if (isUsedUp) logger.d { "Time budget used up, leaving the rest for the next refresh" }
-                                isUsedUp
-                            },
+                            isBudgetUsedUp = isBudgetUsedUp,
                         )
                         feedStateRepository.publishFetchedFeeds()
                         feedStateRepository.emitUpdateStatus(FinishedFeedUpdateStatus)
@@ -119,8 +121,8 @@ class SerialFeedFetcherRepository internal constructor(
         }
     }
 
-    private suspend fun fetchFeedsWithGReader() {
-        gReaderRepository.sync()
+    private suspend fun fetchFeedsWithGReader(isBudgetUsedUp: () -> Boolean = { false }) {
+        gReaderRepository.sync(isBudgetUsedUp)
         feedStateRepository.publishFetchedFeeds()
         feedStateRepository.emitUpdateStatus(FinishedFeedUpdateStatus)
     }

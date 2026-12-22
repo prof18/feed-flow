@@ -85,9 +85,6 @@ struct RegularView: View {
                     preferredCompactColumn = .detail
                     homeViewModel.onFeedFilterSelected(selectedFeedFilter: feedFilter)
                 },
-                deleteAllFeeds: {
-                    homeViewModel.deleteAllFeeds()
-                },
                 onShowSettingsClick: {
                     showSidebarSettingsSheet.toggle()
                 },

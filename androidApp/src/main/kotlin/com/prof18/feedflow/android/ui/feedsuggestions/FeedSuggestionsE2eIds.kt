@@ -1,7 +1,6 @@
 package com.prof18.feedflow.android.ui.feedsuggestions
 
 object FeedSuggestionsE2eIds {
-    const val DRAWER_ITEM = "feed_suggestions_drawer_item"
     const val ADD_OPTIONS_BUTTON = "feed_suggestions_add_options_button"
     const val ADD_OPTIONS_ITEM = "feed_suggestions_add_options_item"
     const val EMPTY_STATE_BUTTON = "feed_suggestions_empty_state_button"

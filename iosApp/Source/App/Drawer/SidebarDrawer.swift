@@ -45,7 +45,6 @@ struct SidebarDrawer: View {
     // so the caller passes the split view's own layout.
     let isCompactPhone: Bool
     let onFeedFilterSelected: (FeedFilter) -> Void
-    let deleteAllFeeds: () -> Void
     let onShowSettingsClick: () -> Void
     let onAddFeedClick: () -> Void
     let onImportExportClick: () -> Void

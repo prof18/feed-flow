@@ -99,7 +99,6 @@ import org.jetbrains.jewel.foundation.lazy.SingleSelectionLazyColumn
 import org.jetbrains.jewel.foundation.lazy.items
 import org.jetbrains.jewel.foundation.lazy.rememberSingleSelectionLazyListState
 import org.jetbrains.jewel.foundation.theme.JewelTheme
-import org.jetbrains.jewel.ui.component.CheckboxRow
 import org.jetbrains.jewel.ui.component.Icon
 import org.jetbrains.jewel.ui.component.ListItemState
 import org.jetbrains.jewel.ui.component.Text
@@ -301,16 +300,6 @@ private val SETTINGS_CONTENT_MAX_WIDTH = 680.dp
 private val SETTINGS_SIDE_PREVIEW_MIN_WIDTH = 720.dp
 private val SETTINGS_SIDE_PREVIEW_WIDTH = 336.dp
 private val SETTINGS_CARD_SHAPE = RoundedCornerShape(10.dp)
-
-/** Page-level heading for a settings category. */
-@Composable
-internal fun SettingsGroup(title: String, modifier: Modifier = Modifier) {
-    Text(
-        text = title,
-        modifier = modifier.fillMaxWidth().padding(top = 12.dp, bottom = 20.dp),
-        style = settingsPageTitleStyle(),
-    )
-}
 
 @Composable
 @ReadOnlyComposable
@@ -639,33 +628,6 @@ internal fun SettingsBlock(
         verticalArrangement = Arrangement.spacedBy(8.dp),
         content = content,
     )
-}
-
-@Composable
-internal fun SettingsCheckbox(
-    title: String,
-    checked: Boolean,
-    onCheckedChange: (Boolean) -> Unit,
-    modifier: Modifier = Modifier,
-    enabled: Boolean = true,
-    supportingText: String? = null,
-) {
-    Column(modifier = modifier.fillMaxWidth()) {
-        CheckboxRow(
-            text = title,
-            checked = checked,
-            onCheckedChange = onCheckedChange,
-            enabled = enabled,
-            modifier = Modifier.padding(vertical = 6.dp),
-        )
-        if (supportingText != null) {
-            Text(
-                text = supportingText,
-                modifier = Modifier.padding(start = 28.dp, end = 12.dp, bottom = 8.dp),
-                color = JewelTheme.globalColors.text.info,
-            )
-        }
-    }
 }
 
 @Composable

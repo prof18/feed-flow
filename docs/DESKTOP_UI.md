@@ -39,7 +39,7 @@ between rows. Rows keep the label on the leading side and the control on the
 trailing side. Boolean preferences use `SettingsSwitch` (the whole row toggles,
 exposed as a switch). Navigation rows (`SettingsActionRow`) show a chevron or an
 external-link icon; destructive actions use `ConfirmationSetting`, a red action row
-that confirms before running. `SettingsCheckbox` remains for task-window forms.
+that confirms before running.
 
 ## Workspace and windows
 

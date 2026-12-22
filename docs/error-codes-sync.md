@@ -40,7 +40,7 @@ Categories:
 | FS1 | Failed to delete feed source | `FeedSourcesRepository.kt` | All | FreshRSS API error |
 | FS2 | Failed to edit feed source name | `FeedSourcesRepository.kt` | All | FreshRSS API error |
 | FS3 | Failed to mark items as read | `FeedActionsRepository.kt` | All | FreshRSS API error |
-| FS4 | Failed to mark all feeds as read | `FeedActionsRepository.kt` | All | FreshRSS API error |
+| FS4 | Failed to mark all feeds as read | `FeedActionsRepository.kt` | All | Feedbin API error |
 | FS5 | Failed to update bookmark status | `FeedActionsRepository.kt` | All | FreshRSS API error |
 | FS6 | Failed to update read status | `FeedActionsRepository.kt` | All | FreshRSS API error |
 | FS7 | Failed to create category | `FeedCategoryRepository.kt` | All | FreshRSS API error |

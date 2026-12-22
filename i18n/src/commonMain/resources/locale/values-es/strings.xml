@@ -15,7 +15,6 @@
     <string name="feeds_import_done_message">Importación realizada</string>
     <string name="feeds_export_done_message">Exportación realizada</string>
     <string name="settings_title">Ajustes</string>
-    <string name="browser_selection_button">Navegador</string>
     <string name="import_feed_button">Importar feed desde OPML</string>
     <string name="about_button">Acerca de</string>
     <string name="import_dialog_title">Selecciona el archivo OPML</string>
@@ -102,8 +101,6 @@
     <string name="menu_copy_link_comments">Copiar enlace de comentarios</string>
     <string name="settings_crash_reporting">Enviar informe anónimo de errores</string>
     <string name="settings_hide_images">Ocultar imagen del artículo</string>
-    <string name="edit_feed_source_name_button">Editar</string>
-    <string name="edit_feed">Editar feed</string>
     <string name="feed_name">Nombre del feed</string>
     <string name="feed_edited_message">Feed %s actualizado</string>
     <string name="open_another_feed">Abrir otro feed</string>
@@ -137,7 +134,6 @@
     <string name="widget_check_feed_sources">Asegúrate de tener fuentes añadidas</string>
     <string name="widget_latest_items">Más reciente</string>
     <string name="widget_configuration_title">Configuración del widget</string>
-    <string name="widget_configuration_confirm">Añadir widget</string>
     <string name="file_menu">Archivo</string>
     <string name="settings_left_swipe_action">Deslizar desde la izquierda</string>
     <string name="settings_right_swipe_action">Deslizar desde la derecha</string>
@@ -173,7 +169,6 @@
     <string name="fresh_rss_url_hint">El endpoint de la API de FreshRSS. Por ejemplo, %s</string>
     <string name="link_opening_preference_default">Por defecto</string>
     <string name="link_opening_preference_internal_browser">Navegador integrado en la app</string>
-    <string name="link_opening_preference_preferred_browser">Navegador favorito</string>
     <string name="delete_category_confirmation_message">¿Seguro que quieres eliminar esta categoría? Los feeds en esta categoría serán movidos a Sin Categoría.</string>
     <string name="feed_url_help_text">Añade cualquier dirección de feed, página web o enlace de un canal de YouTube. El feed será detectado automáticamente siempre que sea posible</string>
     <string name="hide_feed_from_timeline_description">Ocultar los artículos de este feed de la línea de tiempo</string>

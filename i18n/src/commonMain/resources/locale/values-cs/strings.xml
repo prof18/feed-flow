@@ -22,7 +22,6 @@
     <string name="feeds_importing_message">Importování zdroje</string>
     <string name="feeds_import_done_message">Import dokončen</string>
     <string name="settings_title">Možnosti</string>
-    <string name="browser_selection_button">Prohlížeč</string>
     <string name="export_feeds_button">Exportovat do OPML</string>
     <string name="import_dialog_title">Vyberte soubor OPML</string>
     <string name="export_started_message">Generování exportu</string>
@@ -85,8 +84,6 @@
     <string name="settings_hide_duplicated_title_from_desc">Skrýt název z popisu článku</string>
     <string name="settings_hide_images">Skrýt obrázek článku</string>
     <string name="reader_mode_font_size">Velikost písma čtečky</string>
-    <string name="edit_feed_source_name_button">Editovat</string>
-    <string name="edit_feed">Upravit zdroj</string>
     <string name="feed_name">Názvy zdroje</string>
     <string name="feed_edited_message">Zdroj %s aktualizován</string>
     <string name="open_another_feed">Otevřít další zdroj</string>
@@ -123,7 +120,6 @@
     <string name="widget_check_feed_sources">Přidejte zdroj, abyste si zde mohli prohlížet jeho články.</string>
     <string name="widget_latest_items">Nejnovější</string>
     <string name="widget_configuration_title">Konfigurace widgetu</string>
-    <string name="widget_configuration_confirm">Přidat widget</string>
     <string name="mark_all_read_button">Označ vše jako přečtené</string>
     <string name="export_dialog_title">Uložit soubor OPML</string>
     <string name="loading_feed_message">Načítání zdrojů %s</string>
@@ -132,7 +128,6 @@
     <string name="dropbox_sync_desktop_description">Kliknutím na tlačítko Připojit budete přesměrováni na webovou stránku služby Dropbox. Po připojení účtu zkopírujte autorizační kód a zadejte jej zde v aplikaci</string>
     <string name="bookmarked_articles_empty_screen_message">Nic tu není, je čas si něco založit!</string>
     <string name="delete_category_confirmation_message">Opravdu chcete tuto kategorii odstranit? Kanály v této kategorii budou přesunuty do kategorie Uncategorized.</string>
-    <string name="link_opening_preference_preferred_browser">Oblíbený prohlížeč</string>
     <string name="link_opening_preference_internal_browser">Prohlížeč v aplikaci</string>
     <string name="accounts_description">Připojte účet k synchronizaci zdrojů, kategorií, přečtených článků a článků se záložkami.</string>
     <string name="settings_font_scale_subtitle_example">To je titulek článku</string>
@@ -362,7 +357,6 @@
     <string name="reader_mode_text_settings">Nastavení textu</string>
     <string name="reader_mode_reset_to_default">Obnovit výchozí</string>
     <string name="settings_feed_layout_big_image">Karta s velkým obrázkem</string>
-    <string name="settings_feed_layout_grid">Mřížka</string>
     <string name="settings_feed_layout_grid_toggle">Použijte mřížku na široké obrazovky</string>
     <string name="expand_category_button_content_description">Rozbalit %s</string>
     <string name="collapse_category_button_content_description">Sbalit %s</string>
@@ -435,22 +429,12 @@
     <string name="desktop_accounts_available_status">Dostupné</string>
     <string name="desktop_accounts_unavailable_status">Není k dispozici, zatímco jiný účet je připojen</string>
     <string name="accounts_single_provider_explanation">FeedFlow podporuje jeden synchronizační účet. Odpojte svůj aktuální účet pro připojení jiné služby.</string>
-    <string name="desktop_accounts_overview_description">Vyberte službu pro zobrazení možností připojení. Vyberte si nepřipojenou službu.</string>
-    <string name="desktop_accounts_services_title">Služby</string>
     <string name="accounts_reader_services_title">Služby čtečky</string>
     <string name="accounts_backup_services_title">Služby zálohování</string>
     <string name="accounts_manage_button">Správa účtu</string>
     <string name="desktop_accounts_back_to_services">Zpět na služby</string>
-    <string name="desktop_accounts_choose_service">Vyberte službu pro zobrazení svých údajů o připojení.</string>
     <string name="accounts_backup_description">Zálohovat zdroje, přečtené články a záložky.</string>
     <string name="accounts_reader_description">Synchronizuje zdroje a stav čtení článků s vaším čtenářským účtem.</string>
-    <string name="desktop_accounts_dropbox_title">Dropbox</string>
-    <string name="desktop_accounts_google_drive_title">Disk Google</string>
-    <string name="desktop_accounts_icloud_title">iCloud</string>
-    <string name="desktop_accounts_fresh_rss_title">FreshRSS</string>
-    <string name="desktop_accounts_miniflux_title">Miniflux</string>
-    <string name="desktop_accounts_bazqux_title">BazQux</string>
-    <string name="desktop_accounts_feedbin_title">Feedbin</string>
     <string name="desktop_account_show_password">Zobrazit heslo</string>
     <string name="desktop_account_hide_password">Skrýt heslo</string>
     <string name="desktop_account_server_required">Zadejte adresu URL serveru.</string>
@@ -486,7 +470,6 @@
     <string name="keep_unread_when_scrolling_for_feed">Uchovávejte nepřečtené při posouvání</string>
     <string name="keep_unread_when_scrolling_for_feed_description">Články z tohoto zdroje nebudou označeny jako přečtené, když se budete přesouvat k dalším.</string>
     <string name="keep_unread_when_scrolling_for_feed_disabled">K dispozici, když je zapnuto \"Označ jako přečtené při posouvání\".</string>
-    <string name="desktop_clear_feed_selection">Vyčistit výběr</string>
     <string name="desktop_expand_all_feeds">Rozbalit vše</string>
     <string name="desktop_collapse_all_feeds">Sbalit vše</string>
     <string name="desktop_move_selected_feeds">Přesunout zdroje…</string>
@@ -507,7 +490,6 @@
     <string name="widget_content_no_categories">Zatím nejsou žádné kategorie. Chcete-li ji použít, vytvořte je nejprve ve FeedFlow.</string>
     <string name="widget_content_category">Kategorie</string>
     <string name="widget_content_feed_source">Zdroj</string>
-    <string name="widget_list_item_title">Widget %s</string>
     <string name="widget_list_item_description">Widget %s · %s</string>
     <string name="widget_list_empty">Zatím nebyly přidány žádné widgety. Přidejte widget FeedFlow ze spouštěče.</string>
     <string name="menu_article">Články</string>

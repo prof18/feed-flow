@@ -18,7 +18,6 @@
     <string name="feeds_import_done_message">Importimi u krye</string>
     <string name="feeds_export_done_message">Eksportimi u krye</string>
     <string name="settings_title">Cilësimet</string>
-    <string name="browser_selection_button">Shfletues</string>
     <string name="import_feed_button">Importo prurje nga OPML</string>
     <string name="export_feeds_button">Eksporto prurjet në OPML</string>
     <string name="about_button">Mbi aplikacionin</string>
@@ -103,8 +102,6 @@
     <string name="settings_hide_duplicated_title_from_desc">Fshih titullin nga përshkrimi i artikullit</string>
     <string name="settings_hide_images">Fshih imazhin e artikullit</string>
     <string name="reader_mode_font_size">Madhësia e tekstit</string>
-    <string name="edit_feed_source_name_button">Redakto</string>
-    <string name="edit_feed">Redakto prurjen</string>
     <string name="feed_name">Emri i prurjes</string>
     <string name="feed_edited_message">Prurja %s u përditësua</string>
     <string name="open_another_feed">Hap një prurje tjetër</string>

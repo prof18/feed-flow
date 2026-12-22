@@ -17,7 +17,6 @@
     <string name="mark_all_read_button">Označiť všetko ako prečítané</string>
     <string name="settings_button">Nastavenia</string>
     <string name="feeds_import_done_message">Import hotový</string>
-    <string name="browser_selection_button">Prehliadač</string>
     <string name="settings_title">Nastavenia</string>
     <string name="feeds_export_done_message">Export hotový</string>
     <string name="about_button">O aplikácii</string>
@@ -96,9 +95,7 @@
     <string name="settings_hide_duplicated_title_from_desc">Skryť názov z popisu článku</string>
     <string name="no_icloud_sync_yet">Údaje ešte nie sú synchronizované s iCloud. Klikni na tlačidlo zálohovania pre spustenie synchronizácie</string>
     <string name="reader_mode_font_size">Veľkosť písma</string>
-    <string name="edit_feed">Upraviť feed</string>
     <string name="feed_name">Názov feedu</string>
-    <string name="edit_feed_source_name_button">Upraviť</string>
     <string name="feed_edited_message">Feed %s aktualizovaný</string>
     <string name="settings_font_scale_subtitle_example">Toto je titulok článku</string>
     <string name="clear_old_articles_button">Odstráňte týždenné príspevky</string>

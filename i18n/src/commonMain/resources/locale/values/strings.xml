@@ -29,7 +29,6 @@
     <string name="feeds_import_done_message">Import done</string>
     <string name="feeds_export_done_message">Export done</string>
     <string name="settings_title">Settings</string>
-    <string name="browser_selection_button">Browser</string>
     <string name="import_feed_button">Import feed from OPML</string>
     <string name="export_feeds_button">Export feeds to OPML</string>
     <string name="about_button">About</string>
@@ -198,22 +197,19 @@
     <string name="desktop_accounts_available_status">Available</string>
     <string name="desktop_accounts_unavailable_status">Unavailable while another account is connected</string>
     <string name="accounts_single_provider_explanation">FeedFlow supports one sync account at a time. Disconnect your current account to connect a different service.</string>
-    <string name="desktop_accounts_overview_description">Select a service to view its connection options. Selecting a service does not connect it.</string>
-    <string name="desktop_accounts_services_title">Services</string>
     <string name="accounts_reader_services_title">Reader services</string>
     <string name="accounts_backup_services_title">Backup services</string>
     <string name="accounts_manage_button">Manage account</string>
     <string name="desktop_accounts_back_to_services">Back to services</string>
-    <string name="desktop_accounts_choose_service">Choose a service to view its connection details.</string>
     <string name="accounts_backup_description">Backs up feeds, read articles and bookmarks.</string>
     <string name="accounts_reader_description">Syncs feeds and article state with your reader account.</string>
-    <string name="desktop_accounts_dropbox_title">Dropbox</string>
-    <string name="desktop_accounts_google_drive_title">Google Drive</string>
-    <string name="desktop_accounts_icloud_title">iCloud</string>
-    <string name="desktop_accounts_fresh_rss_title">FreshRSS</string>
-    <string name="desktop_accounts_miniflux_title">Miniflux</string>
-    <string name="desktop_accounts_bazqux_title">BazQux</string>
-    <string name="desktop_accounts_feedbin_title">Feedbin</string>
+    <string name="desktop_accounts_dropbox_title" translatable="false">Dropbox</string>
+    <string name="desktop_accounts_google_drive_title" translatable="false">Google Drive</string>
+    <string name="desktop_accounts_icloud_title" translatable="false">iCloud</string>
+    <string name="desktop_accounts_fresh_rss_title" translatable="false">FreshRSS</string>
+    <string name="desktop_accounts_miniflux_title" translatable="false">Miniflux</string>
+    <string name="desktop_accounts_bazqux_title" translatable="false">BazQux</string>
+    <string name="desktop_accounts_feedbin_title" translatable="false">Feedbin</string>
     <string name="settings_help_title">Help</string>
     <string name="settings_crash_reporting">Send anonymous crash reports</string>
     <string name="account_connect_button">Connect</string>
@@ -283,8 +279,6 @@
     <string name="reader_mode_reset_to_default">Reset to default</string>
     <string name="reader_mode_preview_title">A slow morning with a good article</string>
     <string name="reader_mode_preview_body">This preview changes as you adjust the fonts and sizes, so you can find a setup that is comfortable to read before going back to the article.</string>
-    <string name="edit_feed_source_name_button">Edit</string>
-    <string name="edit_feed">Edit feed</string>
     <string name="feed_name">Feed name</string>
     <string name="feed_edited_message">Feed %s updated</string>
     <string name="open_another_feed">Open another feed</string>
@@ -350,7 +344,6 @@
     <string name="link_opening_preference_default">Same as app setting</string>
     <string name="link_opening_preference_default_short">App setting</string>
     <string name="link_opening_preference_internal_browser">In-app browser</string>
-    <string name="link_opening_preference_preferred_browser">Favourite browser</string>
     <string name="link_opening_preference_system_browser">Default browser</string>
     <string name="article_open_mode">Open articles in</string>
     <string name="article_open_mode_subtitle">Articles you tap in your feeds, search and widgets</string>
@@ -407,7 +400,6 @@
     <string name="edit_category">Edit category name</string>
     <string name="rename_category">Rename category</string>
     <string name="change_category">Change category</string>
-    <string name="desktop_clear_feed_selection">Clear selection</string>
     <string name="desktop_expand_all_feeds">Expand all</string>
     <string name="desktop_collapse_all_feeds">Collapse all</string>
     <string name="desktop_move_selected_feeds">Move feeds…</string>
@@ -422,7 +414,6 @@
     <string name="widget_latest_items">Most Recent</string>
     <string name="widget_configuration_title">Widget Configuration</string>
     <string name="widget_configuration_description">Widget updates follow your background refresh settings in Sync &amp; refresh.</string>
-    <string name="widget_configuration_confirm">Add Widget</string>
     <string name="widget_background_sync_disabled_warning">Background refresh is off, so the widget won\'t update automatically.</string>
     <string name="widget_appearance_title">Appearance</string>
     <string name="widget_show_header_title">Show header title</string>
@@ -453,7 +444,6 @@
     <string name="widget_content_no_categories">No categories yet. Create one in FeedFlow to use it here.</string>
     <string name="widget_content_category">Category</string>
     <string name="widget_content_feed_source">Feed</string>
-    <string name="widget_list_item_title">Widget %s</string>
     <string name="widget_list_item_description">Widget %s · %s</string>
     <string name="widget_list_empty">No widgets added yet. Add a FeedFlow widget from your launcher.</string>
     <string name="file_menu">File</string>
@@ -552,7 +542,6 @@
     <string name="settings_feed_layout_list">List</string>
     <string name="settings_feed_layout_card">Card</string>
     <string name="settings_feed_layout_big_image">Big image card</string>
-    <string name="settings_feed_layout_grid">Grid</string>
     <string name="settings_feed_layout_grid_toggle">Use grid on wide screens</string>
     <string name="feed_layout_title">Feed layout</string>
     <string name="settings_feed_order_title">Sort by date</string>

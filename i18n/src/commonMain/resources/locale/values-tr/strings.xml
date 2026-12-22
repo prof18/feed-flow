@@ -19,7 +19,6 @@
     <string name="feeds_import_done_message">İçe aktarma tamamlandı</string>
     <string name="feeds_export_done_message">Dışa aktarma tamamlandı</string>
     <string name="settings_title">Ayarlar</string>
-    <string name="browser_selection_button">Tarayıcı</string>
     <string name="import_feed_button">OPML\'den akış içe aktar</string>
     <string name="export_feeds_button">Akışları OPML\'e dışa aktar</string>
     <string name="about_button">Hakkında</string>
@@ -104,8 +103,6 @@
     <string name="settings_hide_duplicated_title_from_desc">Başlığı makale açıklamasından gizle</string>
     <string name="settings_hide_images">Makale resmini gizle</string>
     <string name="reader_mode_font_size">Yazı Tipi Boyutu</string>
-    <string name="edit_feed_source_name_button">Düzenle</string>
-    <string name="edit_feed">Akışı düzenle</string>
     <string name="feed_name">Akış adı</string>
     <string name="feed_edited_message">\"%s\" akışı güncellendi</string>
     <string name="open_another_feed">Başka bir akış aç</string>
@@ -132,7 +129,6 @@
     <string name="fresh_rss_url_hint">FreshRSS API uç noktası, örneğin %s</string>
     <string name="link_opening_preference_default">Uygulama ayarıyla aynı</string>
     <string name="link_opening_preference_internal_browser">Uygulama içi tarayıcı</string>
-    <string name="link_opening_preference_preferred_browser">Favori tarayıcı</string>
     <string name="delete_category_confirmation_message">Bu kategoriyi silmek istediğinizden emin misiniz? Bu kategorideki akışlar \"Kategorisiz\" bölümüne taşınacaktır.</string>
     <string name="settings_auto_delete">Eski makaleleri otomatik sil</string>
     <string name="settings_auto_delete_period_disabled">Devre dışı</string>
@@ -160,7 +156,6 @@
     <string name="widget_check_feed_sources">Birkaç akış kaynağı eklediğinizden emin olun</string>
     <string name="widget_latest_items">En Son</string>
     <string name="widget_configuration_title">Widget Yapılandırması</string>
-    <string name="widget_configuration_confirm">Widget Ekle</string>
     <string name="file_menu">Dosya</string>
     <string name="settings_left_swipe_action">Sola kaydırma</string>
     <string name="settings_right_swipe_action">Sağa kaydırma</string>
@@ -249,7 +244,6 @@
     <string name="audio_return_to_episode">Bölüme dön</string>
     <string name="article_report_send">Gönder</string>
     <string name="widget_appearance_title">Görünüm</string>
-    <string name="desktop_accounts_overview_description">Bağlantı seçeneklerini görmek için bir hizmet seçin. Bir hizmeti seçmek onu hemen bağlamaz.</string>
     <string name="menu_article">Makale</string>
     <string name="desktop_account_updating">Hesap güncelleniyor…</string>
     <string name="confirm_button">Onayla</string>
@@ -264,7 +258,6 @@
     <string name="audio_paused">Duraklatıldı</string>
     <string name="mark_all_below_as_read_confirmation_message">Bu makalenin altındaki tüm makaleler okundu olarak işaretlenecektir.</string>
     <string name="google_drive_connect_button">Google Drive\'ı bağla</string>
-    <string name="desktop_accounts_miniflux_title">Miniflux</string>
     <string name="settings_notifications_permission_description">FeedFlow, akışlarınıza yeni makaleler geldiğinde bildirim göndermek için izninize ihtiyaç duyar.</string>
     <string name="widget_sync_settings_action">Değiştir</string>
     <string name="settings_description_lines_no_limit">Sınırsız</string>
@@ -272,7 +265,6 @@
     <string name="desktop_search_back_button">Geri</string>
     <string name="change_category">Kategoriyi değiştir</string>
     <string name="open_feed_settings">Akış ayarları</string>
-    <string name="desktop_accounts_feedbin_title">Feedbin</string>
     <string name="browser_launch_error">Bağlantı açılamıyor. Lütfen tarayıcı ayarlarınızı kontrol edin.</string>
     <string name="drawer_menu_button_content_description">Gezinme menüsünü aç</string>
     <string name="link_opening_preference_system_browser">Varsayılan tarayıcı</string>
@@ -303,7 +295,6 @@
     <string name="choose_another_file_button">Başka bir dosya seç</string>
     <string name="settings_desktop_multi_pane_layout">Çok bölmeli ana ekran düzenini kullan</string>
     <string name="desktop_account_password_required">Parolanızı girin.</string>
-    <string name="desktop_accounts_google_drive_title">Google Drive</string>
     <string name="widget_text_color_dark">Koyu</string>
     <string name="settings_clear_downloaded_articles">İndirilen makaleleri temizle</string>
     <string name="reader_mode_comments_button_content_description">Yorumları aç</string>
@@ -326,11 +317,9 @@
     <string name="settings_swipe_action_open_in_browser">Tercih edilen tarayıcıda aç</string>
     <string name="feedbin_password_hint">Feedbin parolanız</string>
     <string name="widget_background_opacity_title">Arka plan opaklığı: %s%%</string>
-    <string name="desktop_accounts_fresh_rss_title">FreshRSS</string>
     <string name="reader_mode_tts_listen">Makaleyi dinle</string>
     <string name="reader_mode_reset_to_default">Varsayılana sıfırla</string>
     <string name="desktop_new_category_menu">Yeni kategori…</string>
-    <string name="widget_list_item_title">Widget %s</string>
     <string name="exit_menu">Çıkış</string>
     <string name="settings_auto_delete_period_one_day">Bir günlük</string>
     <string name="settings_description_lines_five">5 satır</string>
@@ -354,7 +343,6 @@
     <string name="reader_mode_archive_button">archive.is sitesinde aç</string>
     <string name="remove_bookmark_dialog_message">Bu makaleyi Yer İmleri\'nden kaldırmak istediğinizden emin misiniz?</string>
     <string name="settings_force_english_description">Uygulama arayüzünde cihaz dili yerine İngilizce kullanılsın.</string>
-    <string name="desktop_clear_feed_selection">Seçimi temizle</string>
     <string name="add_feed_anyway_acknowledgement">Bu akış doğrulanmadı. Yine de içerik getirilmeye çalışılacaktır ve çalışmazsa daha sonra kaldırılabilir.</string>
     <string name="reader_content_source_web">Web sitesinden makale</string>
     <string name="articles_export_filter_unread">Okunmamış makaleler</string>
@@ -380,7 +368,6 @@
     <string name="settings_notification_mode">Bildirim gruplandırma</string>
     <string name="widget_preview_note">Duvar kâğıdı, tema ve başlatıcı arka planı nihai sonucu etkileyebileceğinden, önizleme renkleri ana ekranınızda farklı görünebilir.</string>
     <string name="widget_content_bookmarks_description">Kaydedilen makaleleriniz</string>
-    <string name="desktop_accounts_choose_service">Bağlantı ayrıntılarını görüntülemek için bir hizmet seçin.</string>
     <string name="reader_mode_tts_error">Bu makale sesli okunamadı. Tekrar deneyin.</string>
     <string name="support_the_project">Projeyi destekle</string>
     <string name="server_account_subscriptions_warning">Bu hesap sunucusunda depolanan abonelikleri kullanır.</string>
@@ -432,7 +419,6 @@
     <string name="desktop_search_result_context">\"%s\" için sonuçlar</string>
     <string name="delete_feed_button">Akışı sil</string>
     <string name="settings_appearance">Görünüm</string>
-    <string name="settings_feed_layout_grid">Izgara</string>
     <string name="blocked_word_removed">Engellenen kelime kaldırıldı.</string>
     <string name="blocked_word_operation_error">Bu engellenen kelime güncellenemedi. Lütfen tekrar deneyin.</string>
     <string name="time_format_hours_12">12 saat</string>
@@ -452,7 +438,6 @@
     <string name="reader_mode_tts_preparing">Makale sesi hazırlanıyor…</string>
     <string name="about_menu_faq">SSS</string>
     <string name="article_open_mode">Makaleleri şurada aç:</string>
-    <string name="desktop_accounts_services_title">Hizmetler</string>
     <string name="hide_images_for_feed_description">Bu akış için görselleri gizle</string>
     <string name="menu_mark_all_above_as_read">Yukarıdakilerin tümünü okundu olarak işaretle</string>
     <string name="audio_pause">Sesi duraklat</string>
@@ -468,7 +453,6 @@
     <string name="desktop_settings_preview_title">Önizleme</string>
     <string name="widget_enable_sync">Eşitlemeyi etkinleştir</string>
     <string name="hide_youtube_shorts_fallback">Bu kanal için Shorts videoları gizlenemedi, bu nedenle akışın tamamı eklendi.</string>
-    <string name="desktop_accounts_icloud_title">iCloud</string>
     <string name="reader_mode_fallback_open_browser_button">Tarayıcıda aç</string>
     <string name="desktop_collapse_all_feeds">Tümünü daralt</string>
     <string name="accounts_connected_status">Bağlandı</string>
@@ -477,7 +461,6 @@
     <string name="feedbin_username_hint">Feedbin e-posta adresiniz</string>
     <string name="widget_text_color_automatic">Otomatik</string>
     <string name="feedbin_last_sync">Son eşitleme: %s</string>
-    <string name="desktop_accounts_dropbox_title">Dropbox</string>
     <string name="reset_button">Sıfırla</string>
     <string name="desktop_delete_selected_feeds">Akışları sil…</string>
     <string name="widget_background_color_brightness">Parlaklık</string>
@@ -488,7 +471,6 @@
     <string name="about_the_app">FeedFlow; algoritmalardan ve karmaşadan uzak, temiz ve kronolojik bir zaman tüneli sunan sade bir RSS okuyucudur. Makaleleri favori tarayıcınızda açın veya Okuyucu Modu ile dikkat dağıtıcı unsurlar olmadan okuyun. Her yerde çevrimdışı okuyabilmek için makalelerin tam içeriğini önceden indirip önbelleğe alın.\niCloud, Dropbox, Google Drive, FreshRSS, Miniflux, Feedbin veya BazQux kullanarak akışlarınızı, okundu durumunuzu ve yer imlerinizi Android, iOS, macOS, Windows ve Linux cihazlarınız arasında eşitleyin. Akışlarınızı kategorilere ayırın, istemediğiniz anahtar kelimeleri engelleyin ve her şeyi OPML ile içe veya dışa aktarın.</string>
     <string name="menu_open_audio">Sesi aç</string>
     <string name="audio_episode_untitled">Sesli bölüm</string>
-    <string name="desktop_accounts_bazqux_title">BazQux</string>
     <string name="settings_description_lines_three">3 satır</string>
     <string name="increase_font_size_button_content_description">Yazı tipi boyutunu büyüt</string>
     <string name="sort_and_filter_button">Sırala ve filtrele</string>

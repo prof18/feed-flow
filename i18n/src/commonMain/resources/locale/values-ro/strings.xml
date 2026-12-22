@@ -19,7 +19,6 @@
     <string name="feeds_import_done_message">Importul s-a încheiat</string>
     <string name="feeds_export_done_message">Exportul s-a încheiat</string>
     <string name="settings_title">Setări</string>
-    <string name="browser_selection_button">Browser</string>
     <string name="import_feed_button">Importă flux din OPML</string>
     <string name="export_feeds_button">Exportă fluxurile în OPML</string>
     <string name="about_button">Despre</string>
@@ -187,8 +186,6 @@
     <string name="reader_mode_line_height">Înălțimea rândului</string>
     <string name="reader_mode_text_settings">Setări text</string>
     <string name="reader_mode_reset_to_default">Restaurează setările implicite</string>
-    <string name="edit_feed_source_name_button">Editează</string>
-    <string name="edit_feed">Editează fluxul</string>
     <string name="feed_name">Numele fluxului</string>
     <string name="feed_edited_message">Fluxul %s actualizat</string>
     <string name="open_another_feed">Deschide un alt flux</string>
@@ -238,7 +235,6 @@
     <string name="link_opening_preference_default">La fel ca setările aplicației</string>
     <string name="link_opening_preference_default_short">Setări aplicație</string>
     <string name="link_opening_preference_internal_browser">Browser integrat în aplicație</string>
-    <string name="link_opening_preference_preferred_browser">Browserul preferat</string>
     <string name="link_opening_preference_system_browser">Browserul implicit</string>
     <string name="article_open_mode">Deschide articolele în</string>
     <string name="article_open_mode_section_reader">Modul cititor</string>
@@ -290,7 +286,6 @@
     <string name="widget_latest_items">Cele mai recente</string>
     <string name="widget_configuration_title">Configurarea widgetului</string>
     <string name="widget_configuration_description">Actualizările pentru widgeturi urmează setările pentru actualizarea în fundal din Sincronizare și actualizare.</string>
-    <string name="widget_configuration_confirm">Adaugă widget</string>
     <string name="widget_background_sync_disabled_warning">Actualizarea în fundal este dezactivată, așa că widgetul nu se va actualiza automat.</string>
     <string name="widget_appearance_title">Aspect</string>
     <string name="widget_show_header_title">Afișează titlul antetului</string>
@@ -321,7 +316,6 @@
     <string name="widget_content_no_categories">Nu există încă categorii. Crează una în FeedFlow pentru a o putea folosi aici.</string>
     <string name="widget_content_category">Categorie</string>
     <string name="widget_content_feed_source">Flux</string>
-    <string name="widget_list_item_title">Widget %s</string>
     <string name="widget_list_item_description">Widget %s · %s</string>
     <string name="widget_list_empty">Nu s-au adăugat încă widgeturi. Adaugă un widget FeedFlow din lansatorul tău.</string>
     <string name="file_menu">Fișier</string>
@@ -356,7 +350,6 @@
     <string name="settings_feed_layout_list">Listă</string>
     <string name="settings_feed_layout_card">Cartelă</string>
     <string name="settings_feed_layout_big_image">Card cu imagine mare</string>
-    <string name="settings_feed_layout_grid">Grilă</string>
     <string name="settings_feed_layout_grid_toggle">Utilizează grila pe ecranele late</string>
     <string name="feed_layout_title">Aspectul fluxului</string>
     <string name="settings_feed_order_title">Sortează după dată</string>
@@ -451,22 +444,12 @@
     <string name="desktop_accounts_available_status">Disponibil</string>
     <string name="desktop_accounts_unavailable_status">Indisponibil cât timp este conectat un alt cont</string>
     <string name="accounts_single_provider_explanation">FeedFlow acceptă un singur cont de sincronizare la un moment dat. Deconectează contul tău actual pentru a conecta un alt serviciu.</string>
-    <string name="desktop_accounts_overview_description">Selectează un serviciu pentru a vizualiza opțiunile de conectare ale acestuia. Selectarea unui serviciu nu înseamnă că acesta se conectează.</string>
-    <string name="desktop_accounts_services_title">Servicii</string>
     <string name="accounts_reader_services_title">Servicii cititor</string>
     <string name="accounts_backup_services_title">Servicii pentru copii de rezervă</string>
     <string name="accounts_manage_button">Gestionare cont</string>
     <string name="desktop_accounts_back_to_services">Înapoi la servicii</string>
-    <string name="desktop_accounts_choose_service">Alege un serviciu pentru a vizualiza detaliile conexiunii acestuia.</string>
     <string name="accounts_backup_description">Creează copii de rezervă ale fluxurilor, articolelor citite și marcajelor.</string>
     <string name="accounts_reader_description">Sincronizează fluxurile și starea articolelor cu contul tău de cititor.</string>
-    <string name="desktop_accounts_dropbox_title">Dropbox</string>
-    <string name="desktop_accounts_google_drive_title">Google Drive</string>
-    <string name="desktop_accounts_icloud_title">iCloud</string>
-    <string name="desktop_accounts_fresh_rss_title">FreshRSS</string>
-    <string name="desktop_accounts_miniflux_title">Miniflux</string>
-    <string name="desktop_accounts_bazqux_title">BazQux</string>
-    <string name="desktop_accounts_feedbin_title">Feedbin</string>
     <string name="desktop_account_show_password">Afișează parola</string>
     <string name="desktop_account_hide_password">Ascunde parola</string>
     <string name="desktop_account_server_required">Introdu URL-ul serverului.</string>
@@ -476,7 +459,6 @@
     <string name="desktop_account_updating">Se actualizează contul…</string>
     <string name="desktop_dropbox_restart_authorization">Începe din nou</string>
     <string name="desktop_dropbox_code_required">Introdu codul de autorizare de la Dropbox.</string>
-    <string name="desktop_clear_feed_selection">Șterge selecția</string>
     <string name="desktop_expand_all_feeds">Extinde tot</string>
     <string name="desktop_collapse_all_feeds">Restrânge tot</string>
     <string name="desktop_move_selected_feeds">Mută fluxurile…</string>

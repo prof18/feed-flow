@@ -33,7 +33,6 @@
     <string name="feeds_import_done_message">இறக்குமதி முடிந்தது</string>
     <string name="feeds_export_done_message">ஏற்றுமதி முடிந்தது</string>
     <string name="settings_title">அமைப்புகள்</string>
-    <string name="browser_selection_button">உலாவி</string>
     <string name="import_feed_button">OPML இலிருந்து ஊட்டத்தை இறக்குமதி செய்யுங்கள்</string>
     <string name="export_feeds_button">OPML க்கு ஊட்டங்களை ஏற்றுமதி செய்யுங்கள்</string>
     <string name="about_button">பற்றி</string>
@@ -97,8 +96,6 @@
     <string name="no_dropbox_sync_yet">டிராப்பாக்சுடன் தரவு இன்னும் ஒத்திசைக்கப்படவில்லை. ஒத்திசைவைத் தூண்டுவதற்கு காப்பு பொத்தானைக் சொடுக்கு செய்க</string>
     <string name="error_account_sync">மன்னிக்கவும், உங்கள் கணக்கில் தரவை ஒத்திசைக்கும்போது ஏதோ தவறு ஏற்பட்டது - error code: %s</string>
     <string name="reader_mode_font_size">எழுத்துரு அளவு</string>
-    <string name="edit_feed_source_name_button">தொகு</string>
-    <string name="edit_feed">ஊட்டத்தைத் திருத்து</string>
     <string name="feed_name">உணவுப் பெயர்</string>
     <string name="feed_edited_message">ஊட்டி %s புதுப்பிக்கப்பட்டன</string>
 </resources>

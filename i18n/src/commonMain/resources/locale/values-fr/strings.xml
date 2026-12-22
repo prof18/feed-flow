@@ -24,7 +24,6 @@
     <string name="delete_feed">Supprimer</string>
     <string name="about_nav_bar">À propos</string>
     <string name="open_source_licenses">Licences Open Source</string>
-    <string name="browser_selection_button">Navigateur</string>
     <string name="export_dialog_title">Enregistrer un fichier OPML</string>
     <string name="empty_feed_message">Il n\'y a rien d\'autre à lire ici !</string>
     <string name="export_feeds_button">Exporter les flux vers OPML</string>
@@ -92,8 +91,6 @@
     <string name="no_dropbox_sync_yet">Pas encore sauvegardé sur Dropbox. Sélectionnez « Sauvegarder maintenant » pour commencer.</string>
     <string name="error_account_sync">Désolé, une erreur est survenue lors de la synchronisation des données dans votre compte - Code erreur : %s</string>
     <string name="drawer_title_feed_sources">Flux</string>
-    <string name="edit_feed_source_name_button">Modifier</string>
-    <string name="edit_feed">Modifier le flux</string>
     <string name="settings_feed_list_title">Liste des flux</string>
     <string name="settings_feed_list_scale_title">Échelle de texte</string>
     <string name="settings_font_scale_title_example">Titre de l\'article</string>
@@ -150,10 +147,8 @@
     <string name="widget_check_feed_sources">Ajoutez un flux pour voir ses articles ici.</string>
     <string name="widget_latest_items">Plus récent</string>
     <string name="widget_configuration_title">Configuration du widget</string>
-    <string name="widget_configuration_confirm">Ajouter le widget</string>
     <string name="settings_font_scale_subtitle_example">Ceci est le sous-titre de l\'article</string>
     <string name="link_opening_preference_internal_browser">Navigateur de l\'application</string>
-    <string name="link_opening_preference_preferred_browser">Navigateur préféré</string>
     <string name="feed_url_help_text">Ajoutez le lien direct d’un flux, d’un site web ou d’une chaîne YouTube. Le flux sera détecté automatiquement lorsque cela est possible</string>
     <string name="account_text_field_username">Nom d\'utilisateur</string>
     <string name="category_name">Nom de la catégorie</string>
@@ -361,7 +356,6 @@
     <string name="reorder_mode_enter">Réordonner</string>
     <string name="greader_bad_token_sync_error_message">Le serveur a rejeté le jeton de synchronisation. Si votre service compatible avec Google Reader est derrière un proxy inverse, assurez-vous que celui-ci transmet bien l\'en-tête « Authorization ».</string>
     <string name="miniflux_bad_token_error_message">La connexion a réussi, mais Miniflux a rejeté le jeton de synchronisation. Si Miniflux est derrière un proxy inverse, assurez-vous que celui-ci transmet l\'en-tête « Authorization ».</string>
-    <string name="settings_feed_layout_grid">Grille</string>
     <string name="settings_feed_layout_grid_toggle">Utiliser la grille sur les écrans larges</string>
     <string name="settings_feed_layout_big_image">Carte avec grande image</string>
     <string name="mark_all_above_as_read_confirmation_title">Marquer tout ce qui précède comme lu ?</string>
@@ -408,7 +402,6 @@
     <string name="widget_content_no_categories">Aucune catégorie pour l\'instant. Créez-en une dans FeedFlow pour l\'utiliser ici.</string>
     <string name="widget_content_category">Catégorie</string>
     <string name="widget_content_feed_source">Flux</string>
-    <string name="widget_list_item_title">Widget %s</string>
     <string name="widget_list_item_description">Widget %s · %s</string>
     <string name="widget_list_empty">Aucun widget ajouté pour l\'instant. Ajoutez un widget FeedFlow depuis votre lanceur.</string>
     <string name="audio_episode_badge_content_description">Episode audio</string>
@@ -461,8 +454,6 @@
     <string name="desktop_accounts_available_status">Disponible</string>
     <string name="desktop_accounts_unavailable_status">Indisponible tant qu\'un autre compte est connecté</string>
     <string name="accounts_single_provider_explanation">FeedFlow ne prend en charge qu\'un seul compte de synchronisation à la fois. Déconnectez votre compte actuel pour connecter un autre service.</string>
-    <string name="desktop_accounts_overview_description">Sélectionnez un service pour afficher ses options de connexion. La sélection d\'un service n\'entraîne pas sa connexion.</string>
-    <string name="desktop_accounts_services_title">Services</string>
     <string name="accounts_reader_services_title">Services de lecture</string>
     <string name="accounts_backup_services_title">Services de sauvegarde</string>
     <string name="accounts_manage_button">Gérer le compte</string>
@@ -470,21 +461,12 @@
     <string name="desktop_account_server_required">Saisir l\'URL du serveur.</string>
     <string name="desktop_account_username_required">Saisir votre nom.</string>
     <string name="desktop_account_password_required">Saisir votre mot de passe.</string>
-    <string name="desktop_accounts_google_drive_title">Google Drive</string>
-    <string name="desktop_clear_feed_selection">Effacer la sélection</string>
     <string name="desktop_expand_all_feeds">Tout développer</string>
     <string name="desktop_account_show_password">Afficher le mot de passe</string>
     <string name="accounts_connected_status">Connecté</string>
     <string name="desktop_accounts_back_to_services">Retour aux services</string>
     <string name="accounts_backup_description">Sauvegarde les flux, les articles lus et les favoris.</string>
     <string name="accounts_reader_description">Synchronise les flux et l\'état des articles avec votre compte de lecteur.</string>
-    <string name="desktop_accounts_dropbox_title">Dropbox</string>
-    <string name="desktop_accounts_bazqux_title">BazQux</string>
-    <string name="desktop_accounts_feedbin_title">Feedbin</string>
-    <string name="desktop_accounts_choose_service">Sélectionnez un service pour afficher les détails de sa connexion.</string>
-    <string name="desktop_accounts_fresh_rss_title">FreshRSS</string>
-    <string name="desktop_accounts_miniflux_title">Miniflux</string>
-    <string name="desktop_accounts_icloud_title">iCloud</string>
     <string name="desktop_accounts_local_status">Aucun compte à synchroniser n\'est connecté</string>
     <string name="desktop_new_category_menu">Nouvelle catégorie…</string>
     <string name="desktop_accounts_local_title">Sur cet appareil</string>

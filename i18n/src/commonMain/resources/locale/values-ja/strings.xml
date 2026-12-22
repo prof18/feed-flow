@@ -19,7 +19,6 @@
     <string name="feeds_import_done_message">インポートが完了しました</string>
     <string name="feeds_export_done_message">エクスポートが完了しました</string>
     <string name="settings_title">設定</string>
-    <string name="browser_selection_button">ブラウザ</string>
     <string name="import_feed_button">OPMLからフィードをインポート</string>
     <string name="export_feeds_button">フィードをOPMLにエクスポート</string>
     <string name="about_button">FeedFlowについて</string>
@@ -104,8 +103,6 @@
     <string name="settings_hide_duplicated_title_from_desc">記事の説明からタイトルを隠す</string>
     <string name="settings_hide_images">記事の画像を隠す</string>
     <string name="reader_mode_font_size">フォントの大きさ</string>
-    <string name="edit_feed_source_name_button">編集</string>
-    <string name="edit_feed">フィードを編集</string>
     <string name="feed_name">フィードの名称</string>
     <string name="feed_edited_message">フィード %s が更新されました</string>
     <string name="open_another_feed">他のフィードを開く</string>
@@ -132,7 +129,6 @@
     <string name="fresh_rss_url_hint">FreshRSS APIの終点、例えば %s</string>
     <string name="link_opening_preference_default">デフォルト</string>
     <string name="link_opening_preference_internal_browser">アプリ内蔵ブラウザ</string>
-    <string name="link_opening_preference_preferred_browser">お好みのブラウザ</string>
     <string name="delete_category_confirmation_message">このカテゴリを削除してもよろしいですか？このカテゴリ内のフィードは 未分類 に移動されます。</string>
     <string name="settings_auto_delete">古い記事を自動的に削除</string>
     <string name="settings_auto_delete_period_disabled">無効</string>
@@ -157,7 +153,6 @@
     <string name="widget_check_feed_sources">フィードのソースを追加</string>
     <string name="widget_latest_items">もっとも最近</string>
     <string name="widget_configuration_title">ウィジェットの設定</string>
-    <string name="widget_configuration_confirm">ウィジェットを追加</string>
     <string name="open_feed_settings">フィードの設定を開く</string>
     <string name="about_menu_faq">よくある質問</string>
     <string name="settings_auto_delete_period_one_day">1日前</string>

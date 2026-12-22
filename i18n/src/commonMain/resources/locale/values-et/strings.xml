@@ -60,7 +60,6 @@
     <string name="add_feed">Lisa uudisvoog</string>
     <string name="feeds_title">Uudisvood</string>
     <string name="feeds_export_done_message">Eksportimine õnnestus</string>
-    <string name="browser_selection_button">Brauser</string>
     <string name="export_feeds_button">Ekspordi uudisvoog OPML-faili</string>
     <string name="export_dialog_title">Salvesta OPML-fail</string>
     <string name="open_source_nav_bar">Avatud lähtekoodiga tarkvara litsentsid</string>
@@ -96,8 +95,6 @@
     <string name="no_icloud_sync_yet">Andmed on veel iCloudiga sünkroonimata. Selle käivitamiseks klõpsi nuppu „Varundus“</string>
     <string name="no_dropbox_sync_yet">Andmed on veel Dropboxiga sünkroonimata. Selle käivitamiseks klõpsi nuppu „Varundus“</string>
     <string name="reader_mode_font_size">Kirjatüübi suurus</string>
-    <string name="edit_feed">Muuda uudisvoogu</string>
-    <string name="edit_feed_source_name_button">Muuda</string>
     <string name="feed_name">Uudisvoo nimi</string>
     <string name="feed_edited_message">Uudisvoog on muudetud: %s</string>
     <string name="icloud_sync_description">Lisa oma iCloudi kasutajakonto ning sünkrooni uudisvoogusid, kategooriaid, loetud ja järjehoidjatesse salvestatud artikleid oma iOSi, iPadOSi ja macOSi seadmete vahel. Andmed salvestuvad rakendustekohasesse kausta ning FeedFlowl puudub igasugune ligipääs sinu muudele failidele ja andmetele</string>
@@ -125,7 +122,6 @@
     <string name="fresh_rss_url_hint">FreshRSS-i API otspunkt, näiteks %s</string>
     <string name="link_opening_preference_default">Sama, nagu rakenduse seadistustes</string>
     <string name="link_opening_preference_internal_browser">Rakendusesisene brauser</string>
-    <string name="link_opening_preference_preferred_browser">Lemmikbrauser</string>
     <string name="settings_auto_delete_period_disabled">Pole kasutusel</string>
     <string name="settings_auto_delete_period_one_week">Ühe nädala möödumisel</string>
     <string name="settings_auto_delete_period_two_weeks">Kahe nädala möödumisel</string>
@@ -154,7 +150,6 @@
     <string name="settings_sync_period_six_hours">Kord kuue tunni jooksul</string>
     <string name="widget_check_feed_sources">Palun kontrolli, et sul oleks mõned uudisvoogude allikad lisatud</string>
     <string name="widget_latest_items">Viimatised</string>
-    <string name="widget_configuration_confirm">Lisa vidin</string>
     <string name="widget_configuration_title">Vidinate seadistus</string>
     <string name="settings_sync_period_twelve_hours">Kord kaheteist tunni jooksul</string>
     <string name="settings_sync_period_never">Mitte kunagi</string>
@@ -359,7 +354,6 @@
     <string name="reader_mode_text_settings">Tekstiseadistused</string>
     <string name="reader_mode_reset_to_default">Lähtesta vaikimisi väärtusteks</string>
     <string name="settings_feed_layout_big_image">Suure pildiga kaart</string>
-    <string name="settings_feed_layout_grid">Ruudustik</string>
     <string name="settings_feed_layout_grid_toggle">Näita laiadel ekraanidel ruudustikuvaadet</string>
     <string name="reorder_drag_handle">Muuda järjestust</string>
     <string name="reorder_mode_enter">Muuda järjestust</string>
@@ -408,7 +402,6 @@
     <string name="widget_content_no_categories">Kategooriaid veel pole. Siin kasutamiseks lisa FeedFlows mõni kategooria.</string>
     <string name="widget_content_category">Kategooria</string>
     <string name="widget_content_feed_source">Uudisvoog</string>
-    <string name="widget_list_item_title">„%s“ vidin</string>
     <string name="widget_list_item_description">Vidin %s · %s</string>
     <string name="widget_list_empty">Ühtegi vidinat veel pole. Lisa FeedFlow vidin oma käivitajast.</string>
     <string name="audio_play">Esita heliriba</string>
@@ -450,13 +443,6 @@
     <string name="accounts_connected_status">Ühendatud</string>
     <string name="desktop_accounts_available_status">Saadaval</string>
     <string name="desktop_accounts_unavailable_status">Teise konto ühendamisel pole saadaval</string>
-    <string name="desktop_accounts_dropbox_title">Dropbox</string>
-    <string name="desktop_accounts_google_drive_title">Google Drive</string>
-    <string name="desktop_accounts_icloud_title">iCloud</string>
-    <string name="desktop_accounts_fresh_rss_title">FreshRSS</string>
-    <string name="desktop_accounts_miniflux_title">Miniflux</string>
-    <string name="desktop_accounts_bazqux_title">BazQux</string>
-    <string name="desktop_accounts_feedbin_title">Feedbin</string>
     <string name="desktop_account_show_password">Näita salasõna</string>
     <string name="desktop_account_hide_password">Peida salasõna</string>
     <string name="desktop_account_server_required">Sisesta serveri võrguaadress.</string>
@@ -466,7 +452,6 @@
     <string name="desktop_account_updating">Kasutajakonto on uuendamisel…</string>
     <string name="desktop_dropbox_restart_authorization">Alusta uuesti</string>
     <string name="desktop_dropbox_code_required">Sisesta Dropboxi autentimiskood.</string>
-    <string name="desktop_clear_feed_selection">Eemalda valik</string>
     <string name="desktop_expand_all_feeds">Laienda kõik</string>
     <string name="desktop_collapse_all_feeds">Ahenda kõik</string>
     <string name="desktop_move_selected_feeds">Teisalda uudisvood…</string>
@@ -484,12 +469,10 @@
     <string name="desktop_restore_reader_layout">Taasta artiklite loend</string>
     <string name="desktop_accounts_local_title">Selles seadmes</string>
     <string name="desktop_accounts_local_status">Ühtegi sünkroonimiskontot pole ühendatud</string>
-    <string name="desktop_accounts_services_title">Teenused</string>
     <string name="accounts_reader_services_title">Lugemisteenused</string>
     <string name="accounts_backup_services_title">Vatundusteenused</string>
     <string name="accounts_manage_button">Halda kasutajakontot</string>
     <string name="desktop_accounts_back_to_services">Tagasi teenuste juurde</string>
-    <string name="desktop_accounts_choose_service">Ühenduse üksikasjade vaatamiseks vali soovitud teenus.</string>
     <string name="accounts_backup_description">Varundab tellimused, loetud artiklid ja järjehoidjad.</string>
     <string name="accounts_reader_description">Sünkroonib tellimuste ja artiklite olekud sinu lugejakontoga.</string>
     <string name="feed_verification_open_website">Ava veebisait</string>

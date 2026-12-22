@@ -25,7 +25,6 @@
     <string name="delete_feed">Törlés</string>
     <string name="about_nav_bar">Névjegy</string>
     <string name="open_source_licenses">Nyílt forráskódú licencek</string>
-    <string name="browser_selection_button">Böngésző</string>
     <string name="export_dialog_title">OPML-fájl mentése</string>
     <string name="empty_feed_message">Itt nincs semi olvasnivaló!</string>
     <string name="export_feeds_button">Hírforrások exportálása OPML-fájlba</string>
@@ -92,8 +91,6 @@
     <string name="dropbox_sync_success">A Dropbox-fiók sikeresen össze lett kapcsolva az alkalmazással</string>
     <string name="no_icloud_sync_yet">Az adatok még nincsenek szinkronizálva az iClouddal. Kattintson/koppintson a biztonsági mentés gombra a szinkronizálás elindításához</string>
     <string name="settings_hide_duplicated_title_from_desc">Cím elrejtése a cikkek leírásában</string>
-    <string name="edit_feed_source_name_button">Szerkesztés</string>
-    <string name="edit_feed">Hírforrás szerkesztése</string>
     <string name="wrong_credentials_error_message">A hitelesítési adatok hibásak. Próbálja újra.</string>
     <string name="wrong_url_error_message">A megadott hivatkozás hibás. Próbálja újra.</string>
     <string name="account_text_field_username">Felhasználónév</string>
@@ -146,7 +143,6 @@
     <string name="fresh_rss_password_hint">A FreshRss API-jelszó (Beállítások &gt; Profil)</string>
     <string name="fresh_rss_url_hint">A FreshRss API-végpont, például: %s</string>
     <string name="link_opening_preference_default">Megegyezik az alkalmazás beállításaival</string>
-    <string name="link_opening_preference_preferred_browser">Kedvenc böngésző</string>
     <string name="account_refresh_progress">Frissítés folyamatban</string>
     <string name="dropbox_sync_desktop_description">Az összekapcsolás gombra kattintva/koppintva átirányítjuk a Dropbox weboldalára. A fiók összekapcsolása után másolja ki a hitelesítési kódot, és adja meg itt az alkalmazásban</string>
     <string name="dropbox_confirm_button">Megerősítés</string>
@@ -158,7 +154,6 @@
     <string name="drawer_title_pinned_feeds">Kitűzött hírforrások</string>
     <string name="category_name">Kategória neve</string>
     <string name="edit_category">Kategória nevének szerkesztése</string>
-    <string name="widget_configuration_confirm">Modul hozzáadása</string>
     <string name="settings_left_swipe_action">Balra húzás</string>
     <string name="settings_right_swipe_action">Jobbra húzás</string>
     <string name="settings_swipe_action_toggle_read">Olvasottnak jelölés ki/be</string>
@@ -302,22 +297,12 @@
     <string name="desktop_accounts_available_status">Készenlétben</string>
     <string name="desktop_accounts_unavailable_status">Más fiók már csatlakozva van, nem elérhető</string>
     <string name="accounts_single_provider_explanation">A FeedFlow egy fiókkal tud szinkronizálni. Kapcsold le a jelenlegi fiókot más szolgáltatás igénybevételéhez.</string>
-    <string name="desktop_accounts_overview_description">Válaszd ki a szolgáltatást, hogy a csatlakozási lehetőságeket megnézd. A szolgáltatás kiválasztása nem jelent csatlakozást is.</string>
-    <string name="desktop_accounts_services_title">Szolgáltatások</string>
     <string name="accounts_reader_services_title">Olvasási szolgálattások</string>
     <string name="accounts_backup_services_title">Adatmentési szolgáltatások</string>
     <string name="accounts_manage_button">Fiók beállításai</string>
     <string name="desktop_accounts_back_to_services">Vissza a szolgáltatásokhoz</string>
-    <string name="desktop_accounts_choose_service">Válassz szolgáltatást a csatlakozási részletek megtekintéséhez.</string>
     <string name="accounts_backup_description">Könyvjelzők, cikkek és hírfolyam-feliratkozások mentése.</string>
     <string name="accounts_reader_description">Feliratkozások és olvasási állapotok szinkronizálása az olvasási fókoddal.</string>
-    <string name="desktop_accounts_dropbox_title">Dropbox</string>
-    <string name="desktop_accounts_google_drive_title">Google Drive</string>
-    <string name="desktop_accounts_icloud_title">iCloud</string>
-    <string name="desktop_accounts_fresh_rss_title">FreshRSS</string>
-    <string name="desktop_accounts_miniflux_title">Miniflux</string>
-    <string name="desktop_accounts_bazqux_title">BazQux</string>
-    <string name="desktop_accounts_feedbin_title">Feedbin</string>
     <string name="desktop_account_show_password">Jelszó mutatása</string>
     <string name="desktop_account_hide_password">Jelszó elrejtése</string>
     <string name="desktop_account_server_required">Szerver címe.</string>
@@ -402,7 +387,6 @@
     <string name="account_disconnect_server_message">A hírcsatornák, cikkek, könyvjelzők és olvasott státusz eltávolításra kerülnek erről az eszközről. A szerveren lévő fiókod nem változik, és ha újra csatlakozol, visszatölti azt. A csatlakozáskor kicserélt feedek nem kerülnek vissza.</string>
     <string name="account_disconnect_backup_message">A FeedFlow megszakítja a biztonsági mentést. A feedjeid és cikkeid ezen az eszközön maradnak, és a meglévő biztonsági mentés nem törlődik.</string>
     <string name="change_category">Csoport változtatása</string>
-    <string name="desktop_clear_feed_selection">Jelölés törlése</string>
     <string name="desktop_expand_all_feeds">Összes mutatása</string>
     <string name="desktop_collapse_all_feeds">Összes bezárása</string>
     <string name="desktop_move_selected_feeds">Hírcstornák áthelyezése…</string>
@@ -440,7 +424,6 @@
     <string name="widget_content_no_categories">Nincs csoporthoz hozzárendelve még. A FeedFlowban létrehozhatsz egy újat.</string>
     <string name="widget_content_category">Csoport</string>
     <string name="widget_content_feed_source">Hírfolyam címe</string>
-    <string name="widget_list_item_title">Widget (ablakelem) %s</string>
     <string name="widget_list_item_description">Widget (ablakelem) %s · %s</string>
     <string name="widget_list_empty">Widget (ablakelem) még nincs hozzárendelve. Kezdőképernyőről állíts be FeedFlow widgetet.</string>
     <string name="exit_menu">Bezár</string>
@@ -463,7 +446,6 @@
     <string name="time_format_hours_24">24 óra</string>
     <string name="time_format_hours_12">12 óra</string>
     <string name="settings_feed_layout_big_image">Nagyképes megjelen1tés</string>
-    <string name="settings_feed_layout_grid">Rács</string>
     <string name="settings_feed_layout_grid_toggle">Rács használata nagyképernyőn</string>
     <string name="reader_mode_archive_button">arhive.is megnyitása</string>
     <string name="article_bookmarked_content_description">Könyvjelzőhöz adva</string>

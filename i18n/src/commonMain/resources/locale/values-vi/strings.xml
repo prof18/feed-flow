@@ -68,7 +68,6 @@
     <string name="last_download">Tải xuống lần cuối: %s</string>
     <string name="ok_button">OK</string>
     <string name="settings_title_feed">Nguồn tin</string>
-    <string name="browser_selection_button">Trình duyệt</string>
     <string name="delete_feed">Xóa</string>
     <string name="mark_all_read_button">Đánh dấu đã đọc hết</string>
     <string name="retry_button">Thử lại</string>
@@ -96,10 +95,8 @@
     <string name="menu_remove_from_bookmark">Bỏ lưu bài viết</string>
     <string name="icloud_sync_success">Kết nối tài khoản iCloud thành công</string>
     <string name="dropbox_sync_mobile_description">Nhấn vào nút Kết nối, bạn sẽ được chuyển hướng đến ứng dụng hoặc trang web Dropbox. Sau khi kết nối tài khoản, bạn có thể quay lại FeedFlow.</string>
-    <string name="edit_feed_source_name_button">Sửa</string>
     <string name="feed_name">Tên nguồn tin</string>
     <string name="feed_edited_message">Nguồn tin %s đã được cập nhật</string>
-    <string name="edit_feed">Cập nhật nguồn tin</string>
     <string name="icloud_sync_description">Kết nối tài khoản iCloud của bạn để đồng bộ các nguồn tin, danh mục, bài viết đã đọc và đã lưu giữa các thiết bị iOS, iPadOS và iPadOS. Dữ liệu sẽ được lưu trong một thư mục dành riêng cho ứng dụng; FeedFlow không có quyền truy cập vào bất kỳ file nào của bạn.</string>
     <string name="settings_feed_list_scale_title">Cỡ chữ</string>
     <string name="settings_font_scale_feed_source_example">Tên nguồn tin</string>
@@ -124,7 +121,6 @@
     <string name="fresh_rss_account_connected">Tài khoản FreshRSS của bạn đã được kết nối thành công</string>
     <string name="fresh_rss_url_hint">Endpoint FreshRSS API, ví dụ %s</string>
     <string name="link_opening_preference_internal_browser">Mở trong app</string>
-    <string name="link_opening_preference_preferred_browser">Mở bằng trình duyệt</string>
     <string name="link_opening_preference_default">Giống cài đặt ứng dụng</string>
     <string name="fresh_rss_password_hint">Mật khẩu FreshRSS API (Cài đặt &gt; Hồ sơ)</string>
     <string name="settings_auto_delete">Tự động xóa bài viết cũ</string>
@@ -157,7 +153,6 @@
     <string name="settings_sync_period_two_hours">Mỗi 2 giờ</string>
     <string name="settings_sync_period_twelve_hours">Mỗi 12 giờ</string>
     <string name="widget_configuration_title">Thiết lập Widget</string>
-    <string name="widget_configuration_confirm">Thêm Widget</string>
     <string name="file_menu">File</string>
     <string name="settings_sync_period_thirty_minutes">Mỗi 30 phút</string>
     <string name="settings_sync_period_one_day">Mỗi ngày</string>
@@ -359,7 +354,6 @@
     <string name="reader_mode_text_settings">Cài đặt văn bản</string>
     <string name="reader_mode_reset_to_default">Đặt về mặc định</string>
     <string name="settings_feed_layout_big_image">Thẻ hình ảnh lớn</string>
-    <string name="settings_feed_layout_grid">Ô</string>
     <string name="settings_feed_layout_grid_toggle">Dùng ô trên các màn hình rộng</string>
     <string name="reorder_drag_handle">Sắp xếp lại</string>
     <string name="reorder_mode_enter">Sắp xếp lại</string>
@@ -408,7 +402,6 @@
     <string name="widget_content_no_categories">Chưa có danh mục nào. Hãy tạo một danh mục trong FeedFlow để sử dụng ở đây.</string>
     <string name="widget_content_category">Danh mục</string>
     <string name="widget_content_feed_source">Nguồn tin</string>
-    <string name="widget_list_item_title">Widget %s</string>
     <string name="widget_list_item_description">Widget %s · %s</string>
     <string name="widget_list_empty">Chưa thêm widget nào. Thêm widget FeedFlow từ trình launcher của bạn.</string>
     <string name="audio_episode_badge_content_description">Tập âm thanh</string>
@@ -451,22 +444,12 @@
     <string name="desktop_accounts_available_status">Khả dụng</string>
     <string name="desktop_accounts_unavailable_status">Không khả dụng nếu đã kết nối với một tài khoản khác</string>
     <string name="accounts_single_provider_explanation">FeedFlow hỗ trợ chỉ một tài khoản đồng bộ. Ngắt kết nối tài khoản hiện tại để kết nối một dịch vụ khác.</string>
-    <string name="desktop_accounts_overview_description">Chọn một dịch vụ để xem các tùy chọn kết nối của nó. Chọn một dịch vụ không kết nối nó.</string>
-    <string name="desktop_accounts_services_title">Dịch vụ</string>
     <string name="accounts_reader_services_title">Dịch vụ trình đọc</string>
     <string name="accounts_backup_services_title">Dịch vụ sao lưu</string>
     <string name="accounts_manage_button">Quản lý tài khoản</string>
     <string name="desktop_accounts_back_to_services">Quay lại dịch vụ</string>
-    <string name="desktop_accounts_choose_service">Chọn một dịch vụ để xem chi tiết kết nối của nó.</string>
     <string name="accounts_backup_description">Sao lưu các nguồn tin, bài viết đã đọc và đã lưu.</string>
     <string name="accounts_reader_description">Đồng bộ nguồn tin và trạng thái bài viết với tài khoản trình đọc của bạn.</string>
-    <string name="desktop_accounts_dropbox_title">Dropbox</string>
-    <string name="desktop_accounts_google_drive_title">Google Drive</string>
-    <string name="desktop_accounts_icloud_title">iCloud</string>
-    <string name="desktop_accounts_fresh_rss_title">FreshRSS</string>
-    <string name="desktop_accounts_miniflux_title">Miniflux</string>
-    <string name="desktop_accounts_bazqux_title">BazQux</string>
-    <string name="desktop_accounts_feedbin_title">Feedbin</string>
     <string name="desktop_account_show_password">Hiện mật khẩu</string>
     <string name="desktop_account_hide_password">Ẩn mật khẩu</string>
     <string name="desktop_account_server_required">Nhập URL máy chủ.</string>
@@ -476,7 +459,6 @@
     <string name="desktop_account_updating">Đang cập nhật tài khoản…</string>
     <string name="desktop_dropbox_restart_authorization">Bắt đầu lại</string>
     <string name="desktop_dropbox_code_required">Nhập mã xác thực từ Dropbox.</string>
-    <string name="desktop_clear_feed_selection">Xóa mục đã chọn</string>
     <string name="desktop_expand_all_feeds">Mở rộng tất cả</string>
     <string name="desktop_collapse_all_feeds">Thu gọn tất cả</string>
     <string name="desktop_move_selected_feeds">Di chuyển nguồn tin…</string>

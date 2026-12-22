@@ -26,7 +26,6 @@
     <string name="about_nav_bar">Über</string>
     <string name="missing_title_and_link">Es gab einen Fehler beim Abrufen des Feed-Titels</string>
     <string name="open_source_licenses">Open-Source-Lizenzen</string>
-    <string name="browser_selection_button">Browser</string>
     <string name="drawer_title_feed_sources">Feeds</string>
     <string name="export_dialog_title">OPML-Datei speichern</string>
     <string name="no_category_selected_header">Nicht kategorisiert</string>
@@ -96,10 +95,8 @@
     <string name="bookmarked_articles_empty_screen_message">Hier ist noch nichts eingetragen - ein guter Zeitpunkt, um Lesezeichen hinzuzufügen!</string>
     <string name="no_icloud_sync_yet">Noch nicht auf iCloud gesichert. \"Jetzt sichern \"wählen, um zu beginnen.</string>
     <string name="account_refresh_progress">Aktualisierung läuft</string>
-    <string name="edit_feed_source_name_button">Bearbeiten</string>
     <string name="clear_old_articles_button">1 Woche alte Artikel löschen</string>
     <string name="deleting_feed_dialog_title">Löschvorgang läuft...</string>
-    <string name="edit_feed">Feed bearbeiten</string>
     <string name="feed_name">Name des Feeds</string>
     <string name="feed_edited_message">Feed %s aktualisiert</string>
     <string name="settings_feed_list_title">Feed-Liste</string>
@@ -126,7 +123,6 @@
     <string name="fresh_rss_url_hint">Endpunkt der FreshRSS-API, zum Beispiel %s</string>
     <string name="link_opening_preference_default">Gleich wie die App-Einstellungen</string>
     <string name="link_opening_preference_internal_browser">In-App Browser</string>
-    <string name="link_opening_preference_preferred_browser">Bevorzugter Browser</string>
     <string name="delete_category_confirmation_message">Möchtest du diese Kategorie wirklich löschen? Die Feeds in dieser Kategorie werden zu \"Ohne Kategorie\" verschoben.</string>
     <string name="settings_auto_delete">Alte Artikel automatisch löschen</string>
     <string name="settings_auto_delete_period_disabled">Deaktiviert</string>
@@ -157,7 +153,6 @@
     <string name="widget_check_feed_sources">Einen Feed hinzufügen, um hier dessen Artikel zu sehen.</string>
     <string name="widget_latest_items">Aktuellste</string>
     <string name="widget_configuration_title">Widget-Konfiguration</string>
-    <string name="widget_configuration_confirm">Widget hinzufügen</string>
     <string name="file_menu">Datei</string>
     <string name="settings_swipe_action_toggle_bookmark">Lesezeichen hinzufügen oder entfernen</string>
     <string name="settings_swipe_action_none">Keine</string>
@@ -360,7 +355,6 @@
     <string name="reader_mode_reset_to_default">Auf Grundeinstellungen setzen</string>
     <string name="settings_feed_layout_grid_toggle">Raster bei großen Bildschirmen verwenden</string>
     <string name="settings_feed_layout_big_image">Große Bildkarte</string>
-    <string name="settings_feed_layout_grid">Raster</string>
     <string name="reorder_mode_done">Fertig</string>
     <string name="reorder_drag_handle">Neu anordnen</string>
     <string name="reorder_mode_enter">Neu anordnen</string>
@@ -408,7 +402,6 @@
     <string name="widget_content_no_categories">Noch keine Kategorien vorhanden. Erstellen sie welche in FeedFlow, um sie hier zu verwenden.</string>
     <string name="widget_content_category">Kategorie</string>
     <string name="widget_content_feed_source">Feed</string>
-    <string name="widget_list_item_title">Widget %s</string>
     <string name="widget_list_item_description">Widget %s · %s</string>
     <string name="widget_list_empty">Noch wurden keine Widgets hinzugefügt. Fügen sie ein Widget von ihrem Launcher hinzu.</string>
     <string name="audio_episode_badge_content_description">Audioepisode</string>
@@ -458,22 +451,12 @@
     <string name="desktop_accounts_available_status">Verfügbar</string>
     <string name="desktop_accounts_unavailable_status">Nicht verfügbar, solange ein anderes Konto verbunden ist</string>
     <string name="accounts_single_provider_explanation">FeedFlow unterstützt eine Sync zur gleichen Zeit. Trennen sie ihre aktuelles Konto, um ein anderes Service zu verbinden.</string>
-    <string name="desktop_accounts_overview_description">Wählen sie ein Service zur Anzeige der Verbindungsoptionen. Die Auswahl eines Services stellt keine Verbindung her.</string>
-    <string name="desktop_accounts_services_title">Services</string>
     <string name="accounts_reader_services_title">Reader Services</string>
     <string name="accounts_backup_services_title">Backup Services</string>
     <string name="accounts_manage_button">Konto verwalten</string>
     <string name="desktop_accounts_back_to_services">Zurück zu Services</string>
-    <string name="desktop_accounts_choose_service">Ein Service wählen, um die Verbindungsdetails anzuzeigen.</string>
     <string name="accounts_backup_description">Sichert die Feeds, gelesene Artikel und Lesezeichen.</string>
     <string name="accounts_reader_description">Synchronisiert Feeds und Artikelstatus mit ihrem Reader-Konto.</string>
-    <string name="desktop_accounts_dropbox_title">Dropbox</string>
-    <string name="desktop_accounts_google_drive_title">Google Drive</string>
-    <string name="desktop_accounts_icloud_title">iCloud</string>
-    <string name="desktop_accounts_fresh_rss_title">FreshRSS</string>
-    <string name="desktop_accounts_miniflux_title">Miniflux</string>
-    <string name="desktop_accounts_bazqux_title">BazQux</string>
-    <string name="desktop_accounts_feedbin_title">Feedbin</string>
     <string name="desktop_account_show_password">Passwort anzeigen</string>
     <string name="desktop_account_hide_password">Passwort verbergen</string>
     <string name="desktop_account_server_required">URL des Servers eingeben.</string>
@@ -483,7 +466,6 @@
     <string name="desktop_account_updating">Konto wird upgedated…</string>
     <string name="desktop_dropbox_restart_authorization">Erneut beginnen</string>
     <string name="desktop_dropbox_code_required">Den Autorisationscode von Dropbox eingeben.</string>
-    <string name="desktop_clear_feed_selection">Auswahl aufheben</string>
     <string name="desktop_expand_all_feeds">Alles erweitern</string>
     <string name="desktop_collapse_all_feeds">Alles reduzieren</string>
     <string name="desktop_move_selected_feeds">Feeds verschieben…</string>

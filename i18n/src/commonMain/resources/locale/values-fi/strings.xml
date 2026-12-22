@@ -16,7 +16,6 @@
     <string name="feeds_importing_message">Tuo syötteitä</string>
     <string name="feeds_export_done_message">Vienti valmis</string>
     <string name="settings_title">Asetukset</string>
-    <string name="browser_selection_button">Selain</string>
     <string name="import_feed_button">Tuo syötteet OPML -tiedostosta</string>
     <string name="export_feeds_button">Vie syötteet OPML-muotoon</string>
     <string name="about_button">Tietoja</string>

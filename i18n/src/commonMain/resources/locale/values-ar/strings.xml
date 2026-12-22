@@ -18,7 +18,6 @@
     <string name="feeds_import_done_message">تمت عملية الاستيراد</string>
     <string name="feeds_export_done_message">انتهت عملية التصدير بنجاح</string>
     <string name="settings_title">الإعدادات</string>
-    <string name="browser_selection_button">متصفح</string>
     <string name="import_feed_button">استيراد الخلاصات من OPML</string>
     <string name="export_feeds_button">تصدير الخلاصات من OPML</string>
     <string name="about_button">حول</string>

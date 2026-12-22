@@ -17,7 +17,6 @@
     <string name="feeds_import_done_message">Importação concluída</string>
     <string name="feeds_export_done_message">Exportação concluída</string>
     <string name="settings_title">Configurações</string>
-    <string name="browser_selection_button">Navegador</string>
     <string name="import_feed_button">Importar feed usando OPML</string>
     <string name="export_feeds_button">Exportar feeds para OPML</string>
     <string name="about_button">Sobre</string>

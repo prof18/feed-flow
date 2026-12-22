@@ -19,7 +19,6 @@
     <string name="feeds_import_done_message">Import zakończony</string>
     <string name="feeds_export_done_message">Eksport zakończony</string>
     <string name="settings_title">Ustawienia</string>
-    <string name="browser_selection_button">Przeglądarka</string>
     <string name="import_feed_button">Importuj kanał z OPML</string>
     <string name="export_feeds_button">Eksportuj kanały do OPML</string>
     <string name="about_button">Informacje</string>
@@ -104,8 +103,6 @@
     <string name="settings_hide_duplicated_title_from_desc">Ukryj tytuł w opisie artykułu</string>
     <string name="settings_hide_images">Ukryj obraz artykułu</string>
     <string name="reader_mode_font_size">Wielkość czcionki</string>
-    <string name="edit_feed_source_name_button">Edytuj</string>
-    <string name="edit_feed">Edytuj kanał</string>
     <string name="feed_name">Nazwa kanału</string>
     <string name="feed_edited_message">Kanał %s zaktualizowany</string>
     <string name="open_another_feed">Otwórz inny kanał</string>
@@ -132,7 +129,6 @@
     <string name="fresh_rss_url_hint">Punkt końcowy API FreshRSS, na przykład %s</string>
     <string name="link_opening_preference_default">Tak samo jak w ustawieniach aplikacji</string>
     <string name="link_opening_preference_internal_browser">Przeglądarka w aplikacji</string>
-    <string name="link_opening_preference_preferred_browser">Ulubiona przeglądarka</string>
     <string name="delete_category_confirmation_message">Czy na pewno chcesz usunąć tę kategorię? Kanały w tej kategorii zostaną przeniesione do sekcji Nieskategoryzowane.</string>
     <string name="settings_auto_delete">Automatyczne usuwanie starych artykułów</string>
     <string name="settings_auto_delete_period_disabled">Wyłączone</string>
@@ -160,7 +156,6 @@
     <string name="widget_check_feed_sources">Upewnij się, że dodano źródła kanałów</string>
     <string name="widget_latest_items">Najnowsze</string>
     <string name="widget_configuration_title">Konfiguracja widżetu</string>
-    <string name="widget_configuration_confirm">Dodaj widżet</string>
     <string name="file_menu">Plik</string>
     <string name="settings_left_swipe_action">Przesuń w lewo</string>
     <string name="settings_right_swipe_action">Przesuń w prawo</string>
@@ -359,7 +354,6 @@
     <string name="reader_mode_text_settings">Ustawienia tekstu</string>
     <string name="reader_mode_reset_to_default">Przywróć ustawienia domyślne</string>
     <string name="settings_feed_layout_big_image">Karta z dużym obrazkiem</string>
-    <string name="settings_feed_layout_grid">Siatka</string>
     <string name="settings_feed_layout_grid_toggle">Włącz siatkę na szerokich ekranach</string>
     <string name="reorder_drag_handle">Zmień kolejność</string>
     <string name="reorder_mode_enter">Zmień kolejność</string>

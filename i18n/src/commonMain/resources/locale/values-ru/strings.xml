@@ -13,7 +13,6 @@
     <string name="settings_button">Настройки</string>
     <string name="feeds_importing_message">Импортирование ленты</string>
     <string name="feeds_import_done_message">Импорт выполнен</string>
-    <string name="browser_selection_button">Браузер</string>
     <string name="import_feed_button">Импортировать ленту из OPML</string>
     <string name="export_feeds_button">Экспортировать ленты в OPML</string>
     <string name="about_button">О приложении</string>
@@ -101,8 +100,6 @@
     <string name="settings_feed_list_scale_title">Масштаб текста</string>
     <string name="settings_font_scale_feed_source_example">Название ленты</string>
     <string name="clear_old_articles_button">Удалить статьи старше недели</string>
-    <string name="edit_feed_source_name_button">Изменить</string>
-    <string name="edit_feed">Изменить ленту</string>
     <string name="feed_name">Название ленты</string>
     <string name="settings_feed_list_title">Список лент</string>
     <string name="settings_font_scale_title_example">Заголовок статьи</string>
@@ -135,7 +132,6 @@
     <string name="settings_auto_delete">Автоудаление старых статей</string>
     <string name="hide_feed_from_timeline_description">Скрыть статьи этой ленты из хроники</string>
     <string name="link_opening_preference_internal_browser">Встроенный браузер</string>
-    <string name="link_opening_preference_preferred_browser">Избранный браузер</string>
     <string name="settings_auto_delete_period_one_week">Старше одной недели</string>
     <string name="settings_auto_delete_period_two_weeks">Старше двух недель</string>
     <string name="settings_auto_delete_period_one_month">Старше одного месяца</string>
@@ -156,7 +152,6 @@
     <string name="settings_sync_period_twelve_hours">Каждые двенадцать часов</string>
     <string name="widget_check_feed_sources">Добавьте ленту, чтобы увидеть её статьи здесь.</string>
     <string name="widget_latest_items">Самые ранние</string>
-    <string name="widget_configuration_confirm">Добавить виджет</string>
     <string name="widget_configuration_title">Конфигурация виджета</string>
     <string name="file_menu">Файл</string>
     <string name="settings_notifications_enable_all_title">Включить все уведомления</string>
@@ -359,7 +354,6 @@
     <string name="reader_mode_text_settings">Настройки текста</string>
     <string name="reader_mode_reset_to_default">Сбросить по умолчанию</string>
     <string name="settings_feed_layout_big_image">Большая карточка с изображением</string>
-    <string name="settings_feed_layout_grid">Сетка</string>
     <string name="settings_feed_layout_grid_toggle">Использовать сетку на широких экранах</string>
     <string name="reorder_drag_handle">Изменить порядок</string>
     <string name="reorder_mode_enter">Изменить порядок</string>
@@ -451,22 +445,12 @@
     <string name="desktop_accounts_available_status">Доступно</string>
     <string name="desktop_accounts_unavailable_status">Недоступно, пока подключена другая учётная запись</string>
     <string name="accounts_single_provider_explanation">FeedFlow поддерживает только одну учётную запись синхронизации одновременно. Отключите текущую учётную запись, чтобы подключить другой сервис.</string>
-    <string name="desktop_accounts_overview_description">Выберите сервис, чтобы просмотреть параметры подключения. Выбор сервиса не запускает подключение.</string>
-    <string name="desktop_accounts_services_title">Сервисы</string>
     <string name="accounts_reader_services_title">Сервисы чтения</string>
     <string name="accounts_backup_services_title">Сервисы резервного копирования</string>
     <string name="accounts_manage_button">Управление учётной записью</string>
     <string name="desktop_accounts_back_to_services">Назад к сервисам</string>
-    <string name="desktop_accounts_choose_service">Выберите сервис, чтобы просмотреть данные для подключения.</string>
     <string name="accounts_backup_description">Создаёт резервные копии лент, прочитанных статей и закладок.</string>
     <string name="accounts_reader_description">Синхронизирует ленты и статусы статей с вашей учётной записью сервиса чтения.</string>
-    <string name="desktop_accounts_dropbox_title">Dropbox</string>
-    <string name="desktop_accounts_google_drive_title">Google Диск</string>
-    <string name="desktop_accounts_icloud_title">iCloud</string>
-    <string name="desktop_accounts_fresh_rss_title">FreshRSS</string>
-    <string name="desktop_accounts_miniflux_title">Miniflux</string>
-    <string name="desktop_accounts_bazqux_title">BazQux</string>
-    <string name="desktop_accounts_feedbin_title">Feedbin</string>
     <string name="desktop_account_show_password">Показать пароль</string>
     <string name="desktop_account_hide_password">Скрыть пароль</string>
     <string name="desktop_account_server_required">Введите URL-адрес сервера.</string>
@@ -517,7 +501,6 @@
     <string name="keep_unread_when_scrolling_for_feed">Оставлять непрочитанным при прокрутке</string>
     <string name="keep_unread_when_scrolling_for_feed_description">Статьи из этой ленты не будут отмечаться как прочитанные при прокрутке.</string>
     <string name="keep_unread_when_scrolling_for_feed_disabled">Доступно, когда включена опция «Отмечать как прочитанное при прокрутке».</string>
-    <string name="desktop_clear_feed_selection">Снять выделение</string>
     <string name="desktop_expand_all_feeds">Развернуть все</string>
     <string name="desktop_collapse_all_feeds">Свернуть все</string>
     <string name="desktop_move_selected_feeds">Переместить ленты…</string>
@@ -538,7 +521,6 @@
     <string name="widget_content_no_categories">Категорий пока нет. Создайте категорию в FeedFlow, чтобы использовать её здесь.</string>
     <string name="widget_content_category">Категория</string>
     <string name="widget_content_feed_source">Лента</string>
-    <string name="widget_list_item_title">Виджет %s</string>
     <string name="widget_list_item_description">Виджет %s · %s</string>
     <string name="widget_list_empty">Виджеты ещё не добавлены. Добавьте виджет FeedFlow с главного экрана.</string>
     <string name="menu_article">Статья</string>

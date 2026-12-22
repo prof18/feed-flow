@@ -33,7 +33,6 @@
     <string name="no_feeds_found_message">לא נמצאו עדכונים. אנא הוסף עדכון חדש!</string>
     <string name="mark_all_read_button">סמן הכל כנקרא</string>
     <string name="feeds_importing_message">מייבא פיד</string>
-    <string name="browser_selection_button">דפדפן</string>
     <string name="about_button">אודות</string>
     <string name="import_dialog_title">בחר קובץ OPML</string>
     <string name="open_source_nav_bar">רישיונות קוד פתוח</string>
@@ -103,9 +102,7 @@
     <string name="last_upload">העלאה אחרונה: %s</string>
     <string name="feed_edited_message">העדכון %s עודכן</string>
     <string name="icloud_sync_description">חבר את חשבון ה-iCloud שלך כדי לסנכרן מינויים, קטגוריות, קריאה וסימניות של מאמרים בין מכשירי iOS, iPadOS ו-macOS שלך. הנתונים יישמרו בתיקייה ספציפית לאפליקציה; ל-FeedFlow לא תהיה גישה לאף אחד מהקבצים שלך</string>
-    <string name="edit_feed_source_name_button">ערוך</string>
     <string name="no_icloud_sync_yet">הנתונים עדיין לא מסונכרנים עם iCloud. לחץ על לחצן הגיבוי כדי להפעיל סנכרון</string>
-    <string name="edit_feed">ערוך עדכון</string>
     <string name="settings_font_scale_title_example">כותרת המאמר</string>
     <string name="settings_font_scale_subtitle_example">זו כותרת המשנה של המאמר</string>
 </resources>

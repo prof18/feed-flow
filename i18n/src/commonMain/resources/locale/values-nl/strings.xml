@@ -18,7 +18,6 @@
     <string name="feeds_import_done_message">Importeren voltooid</string>
     <string name="feeds_export_done_message">Exporteren voltooid</string>
     <string name="settings_title">Instellingen</string>
-    <string name="browser_selection_button">Browser</string>
     <string name="import_feed_button">Feed importeren vanuit OPML</string>
     <string name="export_feeds_button">Feeds exporteren naar OPML</string>
     <string name="about_button">Over</string>

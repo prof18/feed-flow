@@ -28,7 +28,6 @@
     <string name="about_nav_bar">Informazioni</string>
     <string name="missing_title_and_link">Si è verificato un errore durante il recupero del titolo del feed</string>
     <string name="open_source_licenses">License Open source</string>
-    <string name="browser_selection_button">Web browser</string>
     <string name="export_dialog_title">Salve file OPML</string>
     <string name="no_category_selected_header">Senza categoria</string>
     <string name="empty_feed_message">Niente da leggere qui!</string>
@@ -112,8 +111,6 @@
     <string name="edit_feed_generic_error">Si è verificato un problema durante la modifica del feed. Si prega di riprovare.</string>
     <string name="wrong_url_error_message">Il link fornito non è corretto. Si prega di riprovare.</string>
     <string name="deleting_feed_dialog_title">Eliminazione in corso...</string>
-    <string name="edit_feed_source_name_button">Modifica</string>
-    <string name="edit_feed">Modifica feed</string>
     <string name="feed_name">Nome del feed</string>
     <string name="feed_edited_message">Feed %s aggiornato</string>
     <string name="settings_feed_list_title">Lista dei feed</string>
@@ -134,7 +131,6 @@
     <string name="settings_auto_delete_period_disabled">Disabilitato</string>
     <string name="settings_auto_delete">Eliminazione automatica vecchi articoli</string>
     <string name="hide_feed_from_timeline_description">Nascondi gli articoli di questo feed dalla timeline</string>
-    <string name="link_opening_preference_preferred_browser">Browser preferito</string>
     <string name="settings_auto_delete_period_one_month">Di un mese</string>
     <string name="feed_url_help_text">Aggiungi qualsiasi link diretto a feed, siti web o canali YouTube. Il feed verrà rilevato automaticamente quando possibile</string>
     <string name="settings_hide_images">Nascondi immagine articolo</string>
@@ -157,7 +153,6 @@
     <string name="settings_sync_period_one_hour">Ogni ora</string>
     <string name="settings_sync_period_two_hours">Ogni 2 ore</string>
     <string name="widget_configuration_title">Configurazione widget</string>
-    <string name="widget_configuration_confirm">Aggiungi Widget</string>
     <string name="settings_feed_layout_list">Lista</string>
     <string name="settings_feed_layout_card">Schede</string>
     <string name="feed_layout_title">Layout dei feed</string>
@@ -358,7 +353,6 @@
     <string name="delete_all_feeds_confirmation_message">Sei sicuro di voler eliminare tutti i feed in questa categoria? Questa azione non può essere annullata.</string>
     <string name="settings_appearance">Aspetto</string>
     <string name="sort_and_filter_button">Ordina e filtra</string>
-    <string name="settings_feed_layout_grid">Griglia</string>
     <string name="reorder_drag_handle">Riordina</string>
     <string name="reorder_mode_enter">Riordina</string>
     <string name="reorder_mode_done">Fatto</string>
@@ -408,7 +402,6 @@
     <string name="widget_content_no_categories">Nessuna categoria presente. Creane una in FeedFlow per utilizzarla qui.</string>
     <string name="widget_content_category">Categoria</string>
     <string name="widget_content_feed_source">Feed</string>
-    <string name="widget_list_item_title">Widget %s</string>
     <string name="widget_list_item_description">Widget %s · %s</string>
     <string name="widget_list_empty">Nessun widget aggiunto. Aggiungi un widget di FeedFlow dal tuo launcher.</string>
     <string name="audio_episode_badge_content_description">Episodio audio</string>
@@ -458,22 +451,12 @@
     <string name="desktop_accounts_available_status">Disponibile</string>
     <string name="desktop_accounts_unavailable_status">Non disponibile con un altro account collegato</string>
     <string name="accounts_single_provider_explanation">FeedFlow supporta un solo account di sincronizzazione alla volta. Disconnetti l\'account attuale per collegare un altro servizio.</string>
-    <string name="desktop_accounts_overview_description">Seleziona un servizio per visualizzare le opzioni di connessione. Selezionare un servizio non comporta la connessione.</string>
-    <string name="desktop_accounts_services_title">Servizi</string>
     <string name="accounts_reader_services_title">Servizi di lettura</string>
     <string name="accounts_backup_services_title">Servizi di backup</string>
     <string name="accounts_manage_button">Gestisci account</string>
     <string name="desktop_accounts_back_to_services">Torna ai servizi</string>
-    <string name="desktop_accounts_choose_service">Scegli un servizio per visualizzarne i dettagli di connessione.</string>
     <string name="accounts_backup_description">Esegue il backup dei feed, degli articoli letti e dei segnalibri.</string>
     <string name="accounts_reader_description">Sincronizza i feed e lo stato degli articoli con il tuo account di lettura.</string>
-    <string name="desktop_accounts_dropbox_title">Dropbox</string>
-    <string name="desktop_accounts_google_drive_title">Google Drive</string>
-    <string name="desktop_accounts_icloud_title">iCloud</string>
-    <string name="desktop_accounts_fresh_rss_title">FreshRSS</string>
-    <string name="desktop_accounts_miniflux_title">Miniflux</string>
-    <string name="desktop_accounts_bazqux_title">BazQux</string>
-    <string name="desktop_accounts_feedbin_title">Feedbin</string>
     <string name="desktop_account_show_password">Mostra password</string>
     <string name="desktop_account_hide_password">Nascondi password</string>
     <string name="desktop_account_server_required">Inserisci l\'URL del server.</string>
@@ -483,7 +466,6 @@
     <string name="desktop_account_updating">Aggiornamento dell’account…</string>
     <string name="desktop_dropbox_restart_authorization">Ricomincia</string>
     <string name="desktop_dropbox_code_required">Inserisci il codice di autorizzazione di Dropbox.</string>
-    <string name="desktop_clear_feed_selection">Deseleziona</string>
     <string name="desktop_expand_all_feeds">Espandi tutto</string>
     <string name="desktop_collapse_all_feeds">Comprimi tutto</string>
     <string name="desktop_move_selected_feeds">Sposta feed…</string>

@@ -18,7 +18,6 @@
     <string name="feeds_import_done_message">匯入完成</string>
     <string name="feeds_export_done_message">匯出完成</string>
     <string name="settings_title">設定</string>
-    <string name="browser_selection_button">瀏覽器</string>
     <string name="import_feed_button">從 OPML 檔案匯入消息來源</string>
     <string name="export_feeds_button">將消息來源匯出為 OPML 檔案</string>
     <string name="about_button">關於</string>
@@ -107,8 +106,6 @@
     <string name="settings_hide_duplicated_title_from_desc">隱藏文章描述中的標題</string>
     <string name="settings_hide_images">隱藏文章圖片</string>
     <string name="reader_mode_font_size">字型大小</string>
-    <string name="edit_feed_source_name_button">編輯</string>
-    <string name="edit_feed">編輯消息來源</string>
     <string name="feed_name">消息來源名稱</string>
     <string name="feed_edited_message">已更新「%s」</string>
     <string name="open_another_feed">開啟其他消息來源</string>
@@ -136,7 +133,6 @@
     <string name="fresh_rss_url_hint">FreshRSS API端點，例如%s</string>
     <string name="link_opening_preference_default">沿用應用程式設定</string>
     <string name="link_opening_preference_internal_browser">內建瀏覽器</string>
-    <string name="link_opening_preference_preferred_browser">偏好的瀏覽器</string>
     <string name="delete_category_confirmation_message">是否確定要刪除此分類？此分類中的訂閱源將移至未分類。</string>
     <string name="settings_auto_delete">自動刪除舊文</string>
     <string name="settings_auto_delete_period_disabled">已停用</string>
@@ -165,7 +161,6 @@
     <string name="widget_check_feed_sources">別忘了新增一些消息來源</string>
     <string name="widget_latest_items">最新消息</string>
     <string name="widget_configuration_title">小工具設定</string>
-    <string name="widget_configuration_confirm">新增小工具</string>
     <string name="file_menu">檔案</string>
     <string name="settings_left_swipe_action">向左滑動</string>
     <string name="settings_right_swipe_action">向右滑動</string>
@@ -364,7 +359,6 @@
     <string name="new_articles_button">%s 篇新文章</string>
     <string name="date_format_iso">年-月-日</string>
     <string name="settings_feed_layout_big_image">大圖卡片</string>
-    <string name="settings_feed_layout_grid">網格</string>
     <string name="settings_feed_layout_grid_toggle">在寬螢幕上使用網格</string>
     <string name="article_bookmarked_content_description">已新增至書籤收藏</string>
     <string name="expand_category_button_content_description">展開 %s</string>

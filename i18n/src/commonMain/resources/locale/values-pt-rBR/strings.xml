@@ -18,7 +18,6 @@
     <string name="feeds_import_done_message">Importação concluída</string>
     <string name="feeds_export_done_message">Exportação concluída</string>
     <string name="settings_title">Configurações</string>
-    <string name="browser_selection_button">Navegador</string>
     <string name="import_feed_button">Importar feed usando OPML</string>
     <string name="export_feeds_button">Exportar feeds para OPML</string>
     <string name="about_button">Sobre</string>
@@ -150,8 +149,6 @@
     <string name="reader_mode_line_height">Altura da Linha</string>
     <string name="reader_mode_text_settings">Configurações do Texto</string>
     <string name="reader_mode_reset_to_default">Restaurar ao padrão</string>
-    <string name="edit_feed_source_name_button">Editar</string>
-    <string name="edit_feed">Editar feed</string>
     <string name="feed_name">Nome do feed</string>
     <string name="feed_edited_message">Feed %s atualizado</string>
     <string name="open_another_feed">Abrir outro feed</string>
@@ -200,7 +197,6 @@
     <string name="link_opening_preference_default">Igual à configuração do aplicativo</string>
     <string name="link_opening_preference_default_short">Configuração do aplicativo</string>
     <string name="link_opening_preference_internal_browser">Navegador interno do aplicativo</string>
-    <string name="link_opening_preference_preferred_browser">Navegador favorito</string>
     <string name="link_opening_preference_system_browser">Navegador padrão</string>
     <string name="article_open_mode">Abrir antigos em</string>
     <string name="article_open_mode_section_reader">Modo leitor</string>
@@ -252,7 +248,6 @@
     <string name="widget_latest_items">Mais Recentes</string>
     <string name="widget_configuration_title">Configuração do Widget</string>
     <string name="widget_configuration_description">Atualizações do Widget seguem suas configurações de segundo plano de Sincronia &amp; Armazenamento.</string>
-    <string name="widget_configuration_confirm">Adicionar Widget</string>
     <string name="widget_background_sync_disabled_warning">Sincronia em segundo plano está atualmente, então, o widget não se atualizará automaticamente.</string>
     <string name="widget_appearance_title">Aparência</string>
     <string name="widget_show_header_title">Mostrar título do cabeçalho</string>
@@ -303,7 +298,6 @@
     <string name="settings_feed_layout_list">Lista</string>
     <string name="settings_feed_layout_card">Cartão</string>
     <string name="settings_feed_layout_big_image">Cartão com imagem grande</string>
-    <string name="settings_feed_layout_grid">Grade</string>
     <string name="settings_feed_layout_grid_toggle">Usar grade em telas grandes</string>
     <string name="feed_layout_title">Layout do Feed</string>
     <string name="settings_feed_order_title">Ordenar por Data</string>

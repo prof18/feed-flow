@@ -13,7 +13,6 @@
     <string name="feeds_import_done_message">Імпортування завершено</string>
     <string name="feeds_export_done_message">Експортування завершено</string>
     <string name="settings_title">Налаштування</string>
-    <string name="browser_selection_button">Браузер</string>
     <string name="import_feed_button">Імпортувати стрічки з OPML</string>
     <string name="export_feeds_button">Експортувати стрічки до OPML</string>
     <string name="import_dialog_title">Виберіть файл OPML</string>
@@ -78,8 +77,6 @@
     <string name="error_account_sync">Під час синхронізації даних облікового запису сталася помилка. Код помилки: %s</string>
     <string name="settings_hide_duplicated_title_from_desc">Приховувати повтор заголовка в описі статті</string>
     <string name="reader_mode_font_size">Розмір шрифту</string>
-    <string name="edit_feed_source_name_button">Редагувати</string>
-    <string name="edit_feed">Редагувати стрічку</string>
     <string name="feed_name">Назва стрічки</string>
     <string name="feed_edited_message">Стрічку %s оновлено</string>
     <string name="open_another_feed">Відкрити іншу стрічку</string>
@@ -123,7 +120,6 @@
     <string name="feed_url_placeholder">https://myfavouriteblog.com/feed</string>
     <string name="app_name" translatable="false">FeedFlow</string>
     <string name="link_opening_preference_internal_browser">Вбудований браузер</string>
-    <string name="link_opening_preference_preferred_browser">Улюблений браузер</string>
     <string name="link_opening_preference_default">Те саме, що й налаштування програми</string>
     <string name="fresh_rss_url_hint">Адреса API FreshRSS, наприклад %s</string>
     <string name="fresh_rss_password_hint">Пароль API FreshRSS («Налаштування» &gt; «Профіль»)</string>
@@ -157,7 +153,6 @@
     <string name="settings_sync_period_one_hour">Щогодини</string>
     <string name="settings_sync_period_twelve_hours">Кожні 12 годин</string>
     <string name="widget_configuration_title">Налаштування віджета</string>
-    <string name="widget_configuration_confirm">Додати віджет</string>
     <string name="file_menu">Файл</string>
     <string name="settings_left_swipe_action">Проведення ліворуч</string>
     <string name="settings_swipe_action_toggle_read">Позначити прочитаним або непрочитаним</string>
@@ -358,7 +353,6 @@
     <string name="greader_bad_token_sync_error_message">Сервер відхилив токен синхронізації. Якщо сервіс, сумісний із Google Reader, працює за зворотним проксі, переконайтеся, що той передає HTTP-заголовок Authorization.</string>
     <string name="miniflux_bad_token_error_message">Вхід виконано, але Miniflux відхилив токен синхронізації. Якщо Miniflux працює за зворотним проксі, переконайтеся, що той передає HTTP-заголовок Authorization.</string>
     <string name="settings_feed_layout_big_image">Картка з великим зображенням</string>
-    <string name="settings_feed_layout_grid">Сітка</string>
     <string name="settings_feed_layout_grid_toggle">Використовувати сітку на широких екранах</string>
     <string name="reader_mode_reset_to_default">Відновити типові налаштування</string>
     <string name="reorder_mode_done">Готово</string>
@@ -407,7 +401,6 @@
     <string name="widget_content_no_categories">Поки що немає категорій. Створіть категорію у FeedFlow, щоб використовувати її тут.</string>
     <string name="widget_content_category">Категорія</string>
     <string name="widget_content_feed_source">Стрічка</string>
-    <string name="widget_list_item_title">Віджет %s</string>
     <string name="widget_list_item_description">Віджет %s · %s</string>
     <string name="widget_list_empty">Віджетів поки немає. Додайте віджет FeedFlow із головного екрана.</string>
     <string name="remove_bookmark_dialog_message">Вилучити цю статтю із закладок?</string>
@@ -473,22 +466,12 @@
     <string name="desktop_accounts_available_status">Доступно</string>
     <string name="desktop_accounts_unavailable_status">Недоступно, поки підключено інший обліковий запис</string>
     <string name="accounts_single_provider_explanation">FeedFlow підтримує лише один обліковий запис для синхронізації одночасно. Щоб підключити інший сервіс, від’єднайте поточний обліковий запис.</string>
-    <string name="desktop_accounts_overview_description">Виберіть сервіс, щоб переглянути параметри підключення. Сам вибір сервісу не підключає його.</string>
-    <string name="desktop_accounts_services_title">Сервіси</string>
     <string name="accounts_reader_services_title">Сервіси для читання стрічок</string>
     <string name="accounts_backup_services_title">Сервіси резервного копіювання</string>
     <string name="accounts_manage_button">Керувати обліковим записом</string>
     <string name="desktop_accounts_back_to_services">Назад до списку сервісів</string>
-    <string name="desktop_accounts_choose_service">Виберіть сервіс, щоб переглянути відомості про підключення.</string>
     <string name="accounts_backup_description">Створює резервні копії стрічок, прочитаних статей і закладок.</string>
     <string name="accounts_reader_description">Синхронізує стрічки та стан статей з обліковим записом у сервісі для читання.</string>
-    <string name="desktop_accounts_dropbox_title">Dropbox</string>
-    <string name="desktop_accounts_google_drive_title">Google Диск</string>
-    <string name="desktop_accounts_icloud_title">iCloud</string>
-    <string name="desktop_accounts_fresh_rss_title">FreshRSS</string>
-    <string name="desktop_accounts_miniflux_title">Miniflux</string>
-    <string name="desktop_accounts_bazqux_title">BazQux</string>
-    <string name="desktop_accounts_feedbin_title">Feedbin</string>
     <string name="desktop_account_show_password">Показати пароль</string>
     <string name="desktop_account_hide_password">Приховати пароль</string>
     <string name="desktop_account_server_required">Введіть URL-адресу сервера.</string>
@@ -538,7 +521,6 @@
     <string name="keep_unread_when_scrolling_for_feed">Не позначати прочитаним під час прокручування</string>
     <string name="keep_unread_when_scrolling_for_feed_description">Статті з цієї стрічки не позначатимуться прочитаними, коли ви прокручуватимете їх.</string>
     <string name="keep_unread_when_scrolling_for_feed_disabled">Доступно, коли ввімкнено «Позначати прочитаним під час прокручування».</string>
-    <string name="desktop_clear_feed_selection">Зняти виділення</string>
     <string name="desktop_expand_all_feeds">Розгорнути все</string>
     <string name="desktop_collapse_all_feeds">Згорнути все</string>
     <string name="desktop_move_selected_feeds">Перемістити стрічки…</string>

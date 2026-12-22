@@ -20,7 +20,6 @@
     <string name="feeds_import_done_message">Impor selesai</string>
     <string name="feeds_export_done_message">Ekspor selesai</string>
     <string name="settings_title">Pengaturan</string>
-    <string name="browser_selection_button">Browser</string>
     <string name="import_feed_button">Impor umpan dari OPML</string>
     <string name="export_feeds_button">Ekspor umpan ke OPML</string>
     <string name="import_dialog_title">Pilih file OPML</string>
@@ -93,10 +92,8 @@
     <string name="no_icloud_sync_yet">Belum dicadangkan ke iCloud. Pilih Cadangkan sekarang untuk memulai.</string>
     <string name="settings_hide_duplicated_title_from_desc">Sembunyikan judul dari deskripsi artikel</string>
     <string name="reader_mode_font_size">Ukuran font</string>
-    <string name="edit_feed">Sunting umpan</string>
     <string name="feed_name">Nama umpan</string>
     <string name="feed_edited_message">Umpan %s diperbarui</string>
-    <string name="edit_feed_source_name_button">Sunting</string>
     <string name="open_another_feed">Buka umpan lainnya</string>
     <string name="settings_feed_list_title">Daftar umpan</string>
     <string name="settings_feed_list_scale_title">Skala teks</string>
@@ -185,7 +182,6 @@
     <string name="feedbin_password_hint">Kata sandi Feedbin Anda</string>
     <string name="link_opening_preference_default">Sama dengan pengaturan aplikasi</string>
     <string name="link_opening_preference_internal_browser">Browser dalam aplikasi</string>
-    <string name="link_opening_preference_preferred_browser">Browser favorit</string>
     <string name="delete_category_confirmation_message">Apakah Anda yakin ingin menghapus kategori ini? Feed dalam kategori ini akan dipindahkan ke Tanpa Kategori.</string>
     <string name="settings_auto_delete">Hapus otomatis artikel lama</string>
     <string name="settings_auto_delete_period_disabled">Dinonaktifkan</string>
@@ -216,7 +212,6 @@
     <string name="widget_check_feed_sources">Tambahkan umpan untuk melihat artikelnya di sini.</string>
     <string name="widget_latest_items">Paling Baru</string>
     <string name="widget_configuration_title">Konfigurasi Widget</string>
-    <string name="widget_configuration_confirm">Tambah Widget</string>
     <string name="widget_appearance_title">Tampilan</string>
     <string name="widget_show_header_title">Tampilkan judul header</string>
     <string name="widget_background_color_title">Warna latar belakang</string>
@@ -355,7 +350,6 @@
     <string name="category_name_already_exists">Kategori dengan nama ini sudah ada</string>
     <string name="rename_category">Ubah nama kategori</string>
     <string name="settings_feed_layout_big_image">Kartu gambar besar</string>
-    <string name="settings_feed_layout_grid">Grid</string>
     <string name="settings_feed_layout_grid_toggle">Gunakan grid pada layar lebar</string>
     <string name="article_bookmarked_content_description">Ditandai markah</string>
     <string name="sort_and_filter_button">Urut &amp; filter</string>
@@ -442,22 +436,12 @@
     <string name="desktop_accounts_available_status">Tersedia</string>
     <string name="desktop_accounts_unavailable_status">Tidak tersedia selama akun lain terhubung</string>
     <string name="accounts_single_provider_explanation">FeedFlow mendukung satu akun sinkronisasi pada satu waktu. Putuskan koneksi akun Anda saat ini untuk menghubungkan layanan lain.</string>
-    <string name="desktop_accounts_overview_description">Pilih layanan untuk melihat opsi koneksinya. Memilih layanan tidak langsung menghubungkannya.</string>
-    <string name="desktop_accounts_services_title">Layanan</string>
     <string name="accounts_reader_services_title">Layanan pembaca</string>
     <string name="accounts_backup_services_title">Layanan pencadangan</string>
     <string name="accounts_manage_button">Kelola akun</string>
     <string name="desktop_accounts_back_to_services">Kembali ke layanan</string>
-    <string name="desktop_accounts_choose_service">Pilih layanan untuk melihat detail koneksinya.</string>
     <string name="accounts_backup_description">Mencadangkan umpan, artikel yang sudah dibaca, dan markah.</string>
     <string name="accounts_reader_description">Menyinkronkan umpan dan status artikel dengan akun pembaca Anda.</string>
-    <string name="desktop_accounts_dropbox_title">Dropbox</string>
-    <string name="desktop_accounts_google_drive_title">Google Drive</string>
-    <string name="desktop_accounts_icloud_title">iCloud</string>
-    <string name="desktop_accounts_fresh_rss_title">FreshRSS</string>
-    <string name="desktop_accounts_miniflux_title">Miniflux</string>
-    <string name="desktop_accounts_bazqux_title">BazQux</string>
-    <string name="desktop_accounts_feedbin_title">Feedbin</string>
     <string name="desktop_account_show_password">Tampilkan kata sandi</string>
     <string name="desktop_account_hide_password">Sembunyikan kata sandi</string>
     <string name="desktop_account_server_required">Masukkan URL server.</string>
@@ -482,7 +466,6 @@
     <string name="keep_unread_when_scrolling_for_feed">Tetap tandai belum dibaca saat menggulir</string>
     <string name="keep_unread_when_scrolling_for_feed_description">Artikel dari umpan ini tidak akan ditandai sudah dibaca saat Anda menggulir melewatinya.</string>
     <string name="keep_unread_when_scrolling_for_feed_disabled">Tersedia saat “Tandai sudah dibaca saat menggulir” aktif.</string>
-    <string name="desktop_clear_feed_selection">Batalkan pilihan</string>
     <string name="desktop_expand_all_feeds">Perluas semua</string>
     <string name="desktop_collapse_all_feeds">Ciutkan semua</string>
     <string name="desktop_move_selected_feeds">Pindahkan umpan…</string>
@@ -501,7 +484,6 @@
     <string name="widget_content_no_categories">Belum ada kategori. Buat kategori di FeedFlow untuk digunakan di sini.</string>
     <string name="widget_content_category">Kategori</string>
     <string name="widget_content_feed_source">Umpan</string>
-    <string name="widget_list_item_title">Widget %s</string>
     <string name="widget_list_item_description">Widget %s · %s</string>
     <string name="widget_list_empty">Belum ada widget yang ditambahkan. Tambahkan widget FeedFlow dari peluncur Anda.</string>
     <string name="menu_article">Artikel</string>

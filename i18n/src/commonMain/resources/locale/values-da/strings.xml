@@ -18,7 +18,6 @@
     <string name="feeds_import_done_message">Import gennemført</string>
     <string name="feeds_export_done_message">Eksport gennemført</string>
     <string name="settings_title">Indstillinger</string>
-    <string name="browser_selection_button">Browser</string>
     <string name="import_feed_button">Importer feed fra OPML</string>
     <string name="export_feeds_button">Eksporter feed til OPML</string>
     <string name="about_button">Om</string>

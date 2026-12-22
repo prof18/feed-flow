@@ -1,6 +1,7 @@
 package com.prof18.feedflow.shared.domain.feed
 
 import com.prof18.feedflow.core.model.FeedFilter
+import com.prof18.feedflow.core.model.FeedItem
 import com.prof18.feedflow.core.model.FeedItemId
 import com.prof18.feedflow.core.model.FeedOrder
 import com.prof18.feedflow.core.model.SyncAccounts
@@ -15,6 +16,7 @@ import com.prof18.feedflow.shared.test.generators.FeedSourceGenerator
 import com.prof18.feedflow.shared.test.insertFeedSourceWithCategory
 import com.prof18.feedflow.shared.test.koin.TestModules
 import io.ktor.http.HttpStatusCode
+import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 import org.koin.core.module.Module
@@ -46,6 +48,25 @@ class FeedActionsRepositoryFreshRssFailureTest : KoinTestBase() {
 
     @Test
     fun `markAsRead failure keeps pending action and local read state`() = runTest(testDispatcher) {
+        val feedItem = setupUnreadArticle()
+
+        feedActionsRepository.markAsRead(hashSetOf(FeedItemId(feedItem.id)))
+        advanceUntilIdle()
+
+        assertReadAndPending(feedItem)
+    }
+
+    @Test
+    fun `markAllFeedAsRead failure keeps pending action and local read state`() = runTest(testDispatcher) {
+        val feedItem = setupUnreadArticle()
+
+        feedActionsRepository.markAllFeedAsRead(FeedFilter.Timeline)
+        advanceUntilIdle()
+
+        assertReadAndPending(feedItem)
+    }
+
+    private suspend fun TestScope.setupUnreadArticle(): FeedItem {
         val settings: NetworkSettings = getKoin().get()
         settings.setSyncAccountType(SyncAccounts.FRESH_RSS)
         settings.setSyncUsername("testuser")
@@ -57,10 +78,10 @@ class FeedActionsRepositoryFreshRssFailureTest : KoinTestBase() {
         databaseHelper.insertFeedItems(listOf(feedItem), lastSyncTimestamp = 0)
         feedStateRepository.getFeeds()
         advanceUntilIdle()
+        return feedItem
+    }
 
-        feedActionsRepository.markAsRead(hashSetOf(FeedItemId(feedItem.id)))
-        advanceUntilIdle()
-
+    private suspend fun assertReadAndPending(feedItem: FeedItem) {
         val updatedItem = databaseHelper.getFeedItems(
             feedFilter = FeedFilter.Timeline,
             pageSize = 10,

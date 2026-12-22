@@ -53,6 +53,9 @@ class GReaderRepository internal constructor(
     // itself is unusable. Kept in memory so they don't take the place of others at every sync.
     private val skippedItems = MutableStateFlow<Map<String, String?>>(emptyMap())
 
+    // What the last sync listed as unread, so mark all as read also reaches articles not stored here.
+    private val lastUnreadIds = MutableStateFlow<List<String>>(emptyList())
+
     fun isAccountSet(): Boolean {
         val hasCredentials = networkSettings.getSyncPwd().isNotEmpty() &&
             networkSettings.getSyncUrl().isNotEmpty()
@@ -96,6 +99,7 @@ class GReaderRepository internal constructor(
     private suspend fun clearAccountData() {
         changedItemIds.value = emptySet()
         skippedItems.value = emptyMap()
+        lastUnreadIds.value = emptyList()
         databaseHelper.deleteAll()
         databaseHelper.clearDeletedFeedItems()
     }
@@ -130,6 +134,7 @@ class GReaderRepository internal constructor(
         }
         val unread = unreadResult.requireSuccess()
         val starred = starredResult.requireSuccess()
+        lastUnreadIds.value = unread.ids
         applyServerStates(unread = unread, starred = starred)
 
         val contentResult = downloadMissingItems(
@@ -217,13 +222,15 @@ class GReaderRepository internal constructor(
         val addTag = if (isRead) Stream.Read() else null
         val removeTag = if (isRead) null else Stream.Read()
 
-        val result = gReaderClient.editTag(
-            itemIds = toServerIds(changedIds),
-            addTag = addTag,
-            removeTag = removeTag,
-        )
-        if (result.isError()) {
-            return result
+        for (chunk in changedIds.chunked(EDIT_TAG_CHUNK_SIZE)) {
+            val result = gReaderClient.editTag(
+                itemIds = toServerIds(chunk),
+                addTag = addTag,
+                removeTag = removeTag,
+            )
+            if (result.isError()) {
+                return result
+            }
         }
 
         databaseHelper.updateReadStatus(feedItemIds, isRead = isRead)
@@ -232,9 +239,20 @@ class GReaderRepository internal constructor(
         return Unit.success()
     }
 
-    suspend fun markAllFeedAsRead(filter: FeedFilter): DataResult<Unit> {
-        val feedItemIds = databaseHelper.selectAllUrlsForFilter(filter).map { FeedItemId(it) }
-        return updateReadStatus(feedItemIds, isRead = true)
+    /**
+     * The timeline also covers unread articles that are only on the server. Their feed is unknown, so
+     * they are left out when a feed is hidden from the timeline: they could belong to it.
+     */
+    suspend fun getUnreadIdsToMark(filter: FeedFilter): List<FeedItemId> {
+        val storedIds = databaseHelper.selectAllUrlsForFilter(filter)
+        val serverOnlyIds = if (
+            filter == FeedFilter.Timeline && databaseHelper.getFeedSources().none { it.isHiddenFromTimeline }
+        ) {
+            databaseHelper.getMissingFeedItemIds(lastUnreadIds.value)
+        } else {
+            emptySet()
+        }
+        return (storedIds + serverOnlyIds).map { FeedItemId(it) }
     }
 
     suspend fun deleteCategory(categoryId: String): DataResult<Unit> {
@@ -505,6 +523,7 @@ class GReaderRepository internal constructor(
         private const val MAX_DOWNLOADS_PER_LIST = 1_000
         private const val NOTIFICATION_MARGIN_SECONDS = 600
         private const val ITEM_CONTENTS_CHUNK_SIZE = 100
+        private const val EDIT_TAG_CHUNK_SIZE = 1_000
         private const val MILLIS_IN_SECOND = 1000
         private const val BAZQUX_ITEM_ID_PREFIX = "tag:google.com,2005:reader/item/"
     }

@@ -109,12 +109,13 @@ internal class FeedActionsRepository(
         isRead: Boolean,
         currentAccount: SyncAccounts,
     ) {
-        databaseHelper.updateReadStatus(feedItemIds, isRead)
+        // Queued first: a sync between the two writes must not restore the server's older state.
         databaseHelper.upsertReadStatusPendingActions(
             feedItemIds = feedItemIds,
             isRead = isRead,
             syncAccount = currentAccount.name,
         )
+        databaseHelper.updateReadStatus(feedItemIds, isRead)
     }
 
     private suspend fun sendRemoteReadStatus(
@@ -264,10 +265,7 @@ internal class FeedActionsRepository(
         feedStateRepository.runUserWrite(onDatabaseFailure = Unit) {
             when (accountsRepository.getCurrentSyncAccount()) {
                 SyncAccounts.FRESH_RSS, SyncAccounts.MINIFLUX, SyncAccounts.BAZQUX -> {
-                    gReaderRepository.markAllFeedAsRead(feedFilter)
-                        .onErrorSuspend {
-                            feedStateRepository.emitErrorState(SyncError(FeedSyncError.MarkAllFeedsAsReadFailed))
-                        }
+                    updateReadStatus(gReaderRepository.getUnreadIdsToMark(feedFilter), isRead = true)
                 }
 
                 SyncAccounts.FEEDBIN -> {

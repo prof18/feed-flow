@@ -396,6 +396,61 @@ class FeedFetcherRepositoryGReaderSyncTest : FeedFetcherRepositoryTestBase() {
         }
     }
 
+    @Test
+    fun `marking the timeline as read clears a backlog that is only partly downloaded`() = runTest(testDispatcher) {
+        setupAccount()
+        server.articles = (1L..1_500L).map { Article(id = it) }
+        sync()
+        assertEquals(1_000, states().size)
+
+        feedActionsRepository.markAllFeedAsRead(FeedFilter.Timeline)
+        sync()
+
+        assertEquals(emptySet(), states().filterValues { !it.isRead }.keys)
+        assertEquals(emptyList(), server.articles.filterNot { it.isRead })
+        val largestEdit = server.requests.filter { it.path == "/edit-tag" }.maxOf { it.itemIds.size }
+        assertTrue(largestEdit <= 1_000, "One request carried $largestEdit articles")
+    }
+
+    @Test
+    fun `marking the timeline as read includes unread articles deleted locally`() = runTest(testDispatcher) {
+        setupAccount()
+        val article = Article(id = 1)
+        storeAndDelete(article)
+        server.articles = listOf(article)
+        sync()
+
+        feedActionsRepository.markAllFeedAsRead(FeedFilter.Timeline)
+        advanceUntilIdle()
+
+        assertEquals(listOf(article.copy(isRead = true)), server.articles)
+    }
+
+    @Test
+    fun `marking the timeline as read leaves the feeds hidden from it unread`() = runTest(testDispatcher) {
+        server.feedIds += NEW_FEED_ID
+        setupAccount()
+        val shown = Article(id = 1)
+        val hidden = Article(id = 2, feedId = NEW_FEED_ID)
+        val hiddenAndDeleted = Article(id = 3, feedId = NEW_FEED_ID)
+        storeAndDelete(hiddenAndDeleted)
+        databaseHelper.insertFeedSourcePreference(
+            feedSourceId = NEW_FEED_ID,
+            articleOpenMode = ArticleOpenMode.DEFAULT,
+            isHidden = true,
+            isPinned = false,
+            isNotificationEnabled = false,
+            isHideImagesEnabled = false,
+        )
+        server.articles = listOf(shown, hidden, hiddenAndDeleted)
+        sync()
+
+        feedActionsRepository.markAllFeedAsRead(FeedFilter.Timeline)
+        advanceUntilIdle()
+
+        assertEquals(listOf(hidden, hiddenAndDeleted), server.articles.filterNot { it.isRead })
+    }
+
     private suspend fun storeAndDelete(article: Article) {
         store(listOf(article))
         databaseHelper.deleteOldFeedItems(

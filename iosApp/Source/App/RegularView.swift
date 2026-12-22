@@ -72,7 +72,8 @@ struct RegularView: View {
         self.onOpenAudioEpisode = onOpenAudioEpisode
     }
 
-    var body: some View {
+    /// Split out of `body` so the compiler can type-check each part in time.
+    private var splitView: some View {
         NavigationSplitView(
             columnVisibility: $columnVisibility,
             preferredCompactColumn: $preferredCompactColumn
@@ -203,6 +204,10 @@ struct RegularView: View {
         }
         .background(Color(.systemGroupedBackground))
         .loadingDialog(isLoading: showFeedOperationDialog, message: feedOperationLoadingMessage)
+    }
+
+    var body: some View {
+        splitView
         .task {
             for await state in homeViewModel.feedOperationState {
                 switch onEnum(of: state) {

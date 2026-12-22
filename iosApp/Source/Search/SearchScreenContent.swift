@@ -238,7 +238,8 @@ struct SearchScreenContent: View {
             commentsUrl: feedItem.commentsUrl,
             imageUrl: feedItem.imageUrl,
             feedSourceTitle: feedItem.feedSource.title,
-            feedSourceBaseUrl: feedItem.feedSource.websiteUrlFallback()
+            feedSourceBaseUrl: feedItem.feedSource.websiteUrlFallback(),
+            author: feedItem.author
         )
 
         // URL-less items can only be shown in the reader from their feed content.

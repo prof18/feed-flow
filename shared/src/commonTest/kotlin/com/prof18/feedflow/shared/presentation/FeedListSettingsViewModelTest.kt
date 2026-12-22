@@ -33,6 +33,7 @@ class FeedListSettingsViewModelTest : KoinTestBase() {
     fun `initial state is loaded correctly`() = runTest {
         val initialState = viewModel.state.value
         assertFalse(initialState.isHideDescriptionEnabled)
+        assertFalse(initialState.isHideAuthorEnabled)
         assertFalse(initialState.isHideImagesEnabled)
         assertFalse(initialState.isHideDateEnabled)
         assertEquals(DateFormat.NORMAL, initialState.dateFormat)
@@ -53,6 +54,19 @@ class FeedListSettingsViewModelTest : KoinTestBase() {
             assertEquals(emptyList(), awaitItem())
             viewModel.updateHideDescription(true)
             assertTrue(viewModel.state.value.isHideDescriptionEnabled)
+            awaitItem()
+        }
+    }
+
+    @Test
+    fun `updateHideAuthor updates state and triggers getFeeds`() = runTest {
+        populateDatabase()
+
+        feedStateRepository.feedState.test {
+            assertEquals(emptyList(), awaitItem())
+            viewModel.updateHideAuthor(true)
+            assertTrue(viewModel.state.value.isHideAuthorEnabled)
+            assertTrue(feedAppearanceSettingsRepository.getHideAuthor())
             awaitItem()
         }
     }

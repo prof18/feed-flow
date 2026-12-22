@@ -293,6 +293,25 @@ class EntryDTOMapperTest {
         assertNull(result.commentsUrl)
     }
 
+    @Test
+    fun `mapToFeedItem trims author and drops blank author`() {
+        val withAuthor = createEntryDTO(
+            id = 11,
+            published = "2023-11-14T10:00:00Z",
+            summary = "Summary",
+            content = "<p>Body</p>",
+        ).copy(author = "  Jane Doe  ")
+        val blankAuthor = withAuthor.copy(id = 12, author = "   ")
+
+        assertEquals(
+            "Jane Doe",
+            mapper.mapToFeedItem(withAuthor, feedSource, isRead = false, isBookmarked = false).author,
+        )
+        assertNull(
+            mapper.mapToFeedItem(blankAuthor, feedSource, isRead = false, isBookmarked = false).author,
+        )
+    }
+
     private fun createEntryDTO(
         id: Long,
         published: String,

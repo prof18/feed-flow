@@ -87,6 +87,7 @@ internal fun FeedItemView(
                         commentsUrl = feedItem.commentsUrl,
                         imageUrl = feedItem.imageUrl,
                         feedSourceTitle = feedItem.feedSource.title,
+                        author = feedItem.author,
                     ),
                 )
             },
@@ -169,14 +170,14 @@ internal fun FeedItemView(
                     descriptionLineLimit = feedItemDisplaySettings.descriptionLineLimit,
                 )
 
-                feedItem.dateString?.let { dateString ->
+                feedItem.dateAndAuthorText()?.let { metaText ->
                     Text(
                         // Fills the width so the date follows the item direction: the enclosing
                         // Column resolves its alignment outside this provider, in locale direction.
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(top = Spacing.small),
-                        text = dateString,
+                        text = metaText,
                         fontSize = feedFontSize.feedMetaFontSize.sp,
                         style = MaterialTheme.typography.bodySmall,
                         color = feedItem.textColor(currentFeedFilter),

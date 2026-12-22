@@ -17,6 +17,7 @@ import com.prof18.feedflow.core.model.hasNoUrl
 import com.prof18.feedflow.core.model.isReaderMode
 import com.prof18.feedflow.core.model.resolveWith
 import com.prof18.feedflow.database.DatabaseHelper
+import com.prof18.feedflow.shared.data.FeedAppearanceSettingsRepository
 import com.prof18.feedflow.shared.data.SettingsRepository
 import com.prof18.feedflow.shared.domain.ReaderContentLanguage
 import com.prof18.feedflow.shared.domain.articlereport.ArticleReporter
@@ -55,6 +56,7 @@ import kotlin.time.Duration.Companion.seconds
 
 class ReaderModeViewModel internal constructor(
     private val settingsRepository: SettingsRepository,
+    private val feedAppearanceSettingsRepository: FeedAppearanceSettingsRepository,
     private val feedActionsRepository: FeedActionsRepository,
     private val articleContentParser: ArticleContentParser,
     private val readerContentFetcher: ReaderContentFetcher,
@@ -171,6 +173,7 @@ class ReaderModeViewModel internal constructor(
     private var currentArticleId: String? = null
     private var currentShownSource: ShownContentSource? = null
     private var lastRequestedSource: ShownContentSource? = null
+    private var lastHideAuthor: Boolean? = null
 
     fun setLoading() {
         loadReaderModeJob?.cancel()
@@ -182,9 +185,13 @@ class ReaderModeViewModel internal constructor(
     fun loadReaderContent(urlInfo: FeedItemUrlInfo) {
         if (urlInfo.id != currentArticleId) articleRevealMutableState.value = null
         val effectiveSource = urlInfo.effectiveContentSource()
-        val isSameArticle = selectArticle(urlInfo) && lastRequestedSource == effectiveSource
+        val hideAuthor = feedAppearanceSettingsRepository.getHideAuthor()
+        val isSameArticle = selectArticle(urlInfo) &&
+            lastRequestedSource == effectiveSource &&
+            lastHideAuthor == hideAuthor
         if (!isSameArticle) {
             lastRequestedSource = effectiveSource
+            lastHideAuthor = hideAuthor
             loadArticleContent(urlInfo, effectiveSource)
         }
     }
@@ -255,6 +262,7 @@ class ReaderModeViewModel internal constructor(
         currentArticleId = null
         currentShownSource = null
         lastRequestedSource = null
+        lastHideAuthor = null
         clearSelection()
         canNavigateToPreviousMutableState.value = false
         canNavigateToNextMutableState.value = false
@@ -392,26 +400,35 @@ class ReaderModeViewModel internal constructor(
         shownContentSource: ShownContentSource,
         canToggleContentSource: Boolean,
         baseUrl: String,
-    ): ReaderModeData = ReaderModeData(
-        id = FeedItemId(urlInfo.id),
-        title = urlInfo.title,
-        content = content,
-        url = urlInfo.url,
-        baseUrl = baseUrl,
-        fontSize = settingsRepository.getReaderModeFontSize(),
-        lineHeight = settingsRepository.getReaderModeLineHeight(),
-        bodyFont = settingsRepository.getReaderModeBodyFont(),
-        headlineFont = settingsRepository.getReaderModeHeadlineFont(),
-        isBookmarked = urlInfo.isBookmarked,
-        commentsUrl = urlInfo.commentsUrl,
-        imageUrl = readerImageUrl(urlInfo, shownContentSource),
-        shownContentSource = shownContentSource,
-        canToggleContentSource = canToggleContentSource,
-        siteName = databaseHelper.getFeedItemUrlInfo(urlInfo.id)?.feedSourceTitle ?: urlInfo.feedSourceTitle,
-        audioUrl = databaseHelper.getFeedItemAudioUrl(urlInfo.id),
-        audioImageUrl = databaseHelper.getFeedItemAudioArtwork(urlInfo.id),
-        languageTag = ReaderContentLanguage.fromCachedContent(content),
-    )
+    ): ReaderModeData {
+        val storedUrlInfo = databaseHelper.getFeedItemUrlInfo(urlInfo.id)
+        val author = if (feedAppearanceSettingsRepository.getHideAuthor()) {
+            null
+        } else {
+            (storedUrlInfo?.author ?: urlInfo.author)?.trim()?.takeIf { it.isNotBlank() }
+        }
+        return ReaderModeData(
+            id = FeedItemId(urlInfo.id),
+            title = urlInfo.title,
+            content = content,
+            url = urlInfo.url,
+            baseUrl = baseUrl,
+            fontSize = settingsRepository.getReaderModeFontSize(),
+            lineHeight = settingsRepository.getReaderModeLineHeight(),
+            bodyFont = settingsRepository.getReaderModeBodyFont(),
+            headlineFont = settingsRepository.getReaderModeHeadlineFont(),
+            isBookmarked = urlInfo.isBookmarked,
+            commentsUrl = urlInfo.commentsUrl,
+            imageUrl = readerImageUrl(urlInfo, shownContentSource),
+            shownContentSource = shownContentSource,
+            canToggleContentSource = canToggleContentSource,
+            siteName = storedUrlInfo?.feedSourceTitle ?: urlInfo.feedSourceTitle,
+            author = author,
+            audioUrl = databaseHelper.getFeedItemAudioUrl(urlInfo.id),
+            audioImageUrl = databaseHelper.getFeedItemAudioArtwork(urlInfo.id),
+            languageTag = ReaderContentLanguage.fromCachedContent(content),
+        )
+    }
 
     private suspend fun readerImageUrl(urlInfo: FeedItemUrlInfo, source: ShownContentSource): String? {
         val imageUrl = urlInfo.imageUrl ?: return null
@@ -586,6 +603,7 @@ class ReaderModeViewModel internal constructor(
         imageUrl = imageUrl,
         feedSourceTitle = feedSource.title,
         feedSourceBaseUrl = feedSource.websiteUrlFallback(),
+        author = author,
     )
 
     /**

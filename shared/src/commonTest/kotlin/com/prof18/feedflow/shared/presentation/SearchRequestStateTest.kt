@@ -340,6 +340,7 @@ class SearchRequestStateTest : KoinTestBase() {
         feed_source_article_open_mode = ArticleOpenMode.DEFAULT,
         feed_source_hide_images = false,
         audio_url = null,
+        author = null,
     )
 
     private fun viewModel(search: (String, FeedFilter?) -> Flow<List<Search>>): SearchViewModel = SearchViewModel(

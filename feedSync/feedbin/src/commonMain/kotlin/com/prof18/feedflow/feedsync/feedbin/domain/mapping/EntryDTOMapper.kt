@@ -46,6 +46,7 @@ internal class EntryDTOMapper(
             dateString = null, // This is not saved on database, so we can skip it for this mapper
             commentsUrl = commentsUrl,
             isBookmarked = isBookmarked,
+            author = entryDTO.author?.trim()?.takeIf { it.isNotBlank() },
         )
     }
 }

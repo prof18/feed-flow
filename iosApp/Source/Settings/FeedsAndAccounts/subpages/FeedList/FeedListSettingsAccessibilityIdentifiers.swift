@@ -1,4 +1,5 @@
 enum FeedListSettingsAccessibilityIdentifiers {
+    static let hideAuthorToggle = "feed_list_settings_hide_author"
     static let hideDateToggle = "feed_list_settings_hide_date"
     static let hideFeedSourceToggle = "feed_list_settings_hide_feed_source"
     static let hideImagesToggle = "feed_list_settings_hide_images"

@@ -5,6 +5,7 @@ import androidx.compose.runtime.Immutable
 @Immutable
 data class FeedListSettingsState(
     val isHideDescriptionEnabled: Boolean = false,
+    val isHideAuthorEnabled: Boolean = false,
     val isHideImagesEnabled: Boolean = false,
     val isHideDateEnabled: Boolean = false,
     val dateFormat: DateFormat = DateFormat.NORMAL,

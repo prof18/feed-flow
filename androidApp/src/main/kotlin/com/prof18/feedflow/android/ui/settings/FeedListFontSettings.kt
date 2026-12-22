@@ -39,6 +39,7 @@ fun FeedItemPreview(
     dateFormat: DateFormat,
     timeFormat: TimeFormat,
     modifier: Modifier = Modifier,
+    isHideAuthorEnabled: Boolean = false,
     feedItemDisplaySettings: FeedItemDisplaySettings = FeedItemDisplaySettings(),
 ) {
     val context = LocalContext.current
@@ -113,6 +114,11 @@ fun FeedItemPreview(
                     commentsUrl = null,
                     isRead = false,
                     isBookmarked = false,
+                    author = if (isHideAuthorEnabled) {
+                        null
+                    } else {
+                        LocalFeedFlowStrings.current.settingsFontScaleAuthorExample
+                    },
                 ),
                 feedFontSize = fontSizes,
                 shareCommentsMenuLabel = LocalFeedFlowStrings.current.menuShareComments,

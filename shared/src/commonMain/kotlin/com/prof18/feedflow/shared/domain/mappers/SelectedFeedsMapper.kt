@@ -69,5 +69,6 @@ internal fun SelectFeeds.toFeedItem(
         commentsUrl = comments_url?.let { sanitizeUrl(it) },
         isBookmarked = is_bookmarked,
         audioUrl = AudioEnclosure.validatedUrl(audio_url),
+        author = author?.trim()?.takeIf { it.isNotBlank() && !settings.hideAuthor },
     )
 }

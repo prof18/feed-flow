@@ -82,8 +82,8 @@ struct FeedItemView: View {
                     feedItemImage
                 }
 
-                if let dateString = feedItem.dateString {
-                    Text(dateString)
+                if let metaText = dateAndAuthorText {
+                    Text(metaText)
                         .font(.system(size: CGFloat(feedFontSizes.feedMetaFontSize)))
                         .padding(.bottom, Spacing.small)
                         .opacity(readTextOpacity)
@@ -142,8 +142,8 @@ struct FeedItemView: View {
                         .padding(.top, feedItem.title == nil ? 0 : Spacing.small)
                 }
 
-                if let dateString = feedItem.dateString {
-                    Text(dateString)
+                if let metaText = dateAndAuthorText {
+                    Text(metaText)
                         .font(.system(size: CGFloat(feedFontSizes.feedMetaFontSize)))
                         .foregroundStyle(.primary)
                         .opacity(readTextOpacity)
@@ -344,6 +344,13 @@ struct FeedItemView: View {
         } else {
             Spacer()
         }
+    }
+
+    private var dateAndAuthorText: String? {
+        let parts = [feedItem.dateString, feedItem.author]
+            .compactMap { $0?.trimmingCharacters(in: .whitespacesAndNewlines) }
+            .filter { !$0.isEmpty }
+        return parts.isEmpty ? nil : parts.joined(separator: " • ")
     }
 
     private func getPaddingTop(feedItem: FeedItem) -> CGFloat {

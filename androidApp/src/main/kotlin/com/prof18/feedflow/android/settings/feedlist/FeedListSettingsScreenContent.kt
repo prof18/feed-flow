@@ -59,6 +59,7 @@ internal fun FeedListSettingsScreenContent(
     setFeedLayout: (FeedLayout) -> Unit,
     setGridLayoutEnabled: (Boolean) -> Unit,
     setHideDescription: (Boolean) -> Unit,
+    setHideAuthor: (Boolean) -> Unit,
     setHideImages: (Boolean) -> Unit,
     setHideDate: (Boolean) -> Unit,
     onDateFormatSelected: (DateFormat) -> Unit,
@@ -101,6 +102,7 @@ internal fun FeedListSettingsScreenContent(
                 fontSizes = fontSizes,
                 feedLayout = state.feedLayout,
                 isHideDescriptionEnabled = state.isHideDescriptionEnabled,
+                isHideAuthorEnabled = state.isHideAuthorEnabled,
                 isHideImagesEnabled = state.isHideImagesEnabled,
                 isHideDateEnabled = state.isHideDateEnabled,
                 dateFormat = state.dateFormat,
@@ -208,6 +210,14 @@ internal fun FeedListSettingsScreenContent(
                         supportingText = strings.settingsRequiresDescription.takeIf {
                             state.isHideDescriptionEnabled
                         },
+                    )
+                }
+
+                item {
+                    SettingSwitchItem(
+                        title = strings.settingsShowAuthor,
+                        isChecked = !state.isHideAuthorEnabled,
+                        onCheckedChange = { setHideAuthor(!it) },
                     )
                 }
 
@@ -443,6 +453,7 @@ private fun FeedListSettingsScreenContentPreview() {
             setFeedLayout = {},
             setGridLayoutEnabled = {},
             setHideDescription = {},
+            setHideAuthor = {},
             setHideImages = {},
             setHideDate = {},
             onDateFormatSelected = {},

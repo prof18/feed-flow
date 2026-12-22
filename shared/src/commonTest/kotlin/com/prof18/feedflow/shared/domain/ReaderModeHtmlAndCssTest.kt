@@ -510,4 +510,34 @@ class ReaderModeHtmlAndCssTest {
 
         assertTrue(css.contains("#__content svg {\n    max-width: 100% !important;\n    height: auto !important;"))
     }
+
+    @Test
+    fun `getReaderModeStyledHtml shows author next to site name and omits blank author`() {
+        val withBoth = getReaderModeStyledHtml(
+            colors = null,
+            content = "<p>Body</p>",
+            fontSize = 18,
+            siteName = "Example Site",
+            author = "  Jane <Doe>  ",
+        )
+        assertTrue(withBoth.contains("<h4>Example Site • Jane &lt;Doe&gt;</h4>"))
+
+        val authorOnly = getReaderModeStyledHtml(
+            colors = null,
+            content = "<p>Body</p>",
+            fontSize = 18,
+            siteName = null,
+            author = "Jane Doe",
+        )
+        assertTrue(authorOnly.contains("<h4>Jane Doe</h4>"))
+
+        val blankAuthor = getReaderModeStyledHtml(
+            colors = null,
+            content = "<p>Body</p>",
+            fontSize = 18,
+            siteName = "Example Site",
+            author = "   ",
+        )
+        assertTrue(blankAuthor.contains("<h4>Example Site</h4>"))
+    }
 }

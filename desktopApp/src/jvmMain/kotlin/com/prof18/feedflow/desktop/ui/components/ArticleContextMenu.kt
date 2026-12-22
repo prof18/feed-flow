@@ -94,4 +94,5 @@ internal fun FeedItem.toArticleUrlInfo() =
         commentsUrl = commentsUrl,
         imageUrl = imageUrl,
         feedSourceTitle = feedSource.title,
+        author = author,
     )

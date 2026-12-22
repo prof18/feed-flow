@@ -118,6 +118,27 @@ class SelectedFeedsMapperTest {
     }
 
     @Test
+    fun `toFeedItem trims author and hides it when requested`() {
+        val visible = createSelectFeeds(author = "  Jane Doe  ").toFeedItem(
+            dateFormatter = dateFormatter,
+            settings = FeedItemMappingSettings(),
+        )
+        assertEquals("Jane Doe", visible.author)
+
+        val blank = createSelectFeeds(author = "   ").toFeedItem(
+            dateFormatter = dateFormatter,
+            settings = FeedItemMappingSettings(),
+        )
+        assertNull(blank.author)
+
+        val hidden = createSelectFeeds(author = "Jane Doe").toFeedItem(
+            dateFormatter = dateFormatter,
+            settings = FeedItemMappingSettings(hideAuthor = true),
+        )
+        assertNull(hidden.author)
+    }
+
+    @Test
     fun `toFeedItem uses defaults for missing feed source preferences`() {
         val selectFeeds = createSelectFeeds(
             feedSourceCategoryId = "cat-1",
@@ -166,6 +187,7 @@ class SelectedFeedsMapperTest {
         isNotificationEnabled: Boolean? = false,
         feedSourceHideImages: Boolean? = false,
         audioUrl: String? = null,
+        author: String? = null,
     ): SelectFeeds = SelectFeeds(
         url_hash = "item-1",
         url = "https://example.com/item-1",
@@ -178,6 +200,7 @@ class SelectedFeedsMapperTest {
         is_bookmarked = false,
         notification_sent = false,
         audio_url = audioUrl,
+        author = author,
         feed_source_title = "Feed Source",
         feed_source_id = "source-1",
         feed_source_url = "https://example.com/feed.xml",

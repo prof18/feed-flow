@@ -8,6 +8,7 @@ struct FeedListSettingsScreenContent: View {
     let articleDescription: String?
     @Binding var scaleFactor: Double
     @Binding var isHideDescriptionEnabled: Bool
+    @Binding var isHideAuthorEnabled: Bool
     @Binding var isHideImagesEnabled: Bool
     @Binding var isHideDateEnabled: Bool
     @Binding var dateFormat: DateFormat
@@ -66,7 +67,8 @@ struct FeedListSettingsScreenContent: View {
                         commentsUrl: nil,
                         isBookmarked: false,
                         contentDirection: nil,
-                        audioUrl: nil
+                        audioUrl: nil,
+                        author: isHideAuthorEnabled ? nil : feedFlowStrings.settingsFontScaleAuthorExample
                     ),
                     index: 0,
                     feedFontSizes: feedFontSizes,
@@ -140,6 +142,11 @@ struct FeedListSettingsScreenContent: View {
                     }
                     .disabled(isHideDescriptionEnabled)
                     .accessibilityIdentifier(FeedListSettingsAccessibilityIdentifiers.removeTitleToggle)
+
+                    Toggle(isOn: inverted($isHideAuthorEnabled)) {
+                        Text(feedFlowStrings.settingsShowAuthor)
+                    }
+                    .accessibilityIdentifier(FeedListSettingsAccessibilityIdentifiers.hideAuthorToggle)
 
                     Toggle(isOn: inverted($isHideImagesEnabled)) {
                         Text(feedFlowStrings.settingsShowImages)

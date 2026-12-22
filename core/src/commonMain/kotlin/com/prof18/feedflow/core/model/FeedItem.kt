@@ -19,4 +19,5 @@ data class FeedItem(
     val isBookmarked: Boolean,
     val contentDirection: ContentDirection? = null,
     val audioUrl: String? = null,
+    val author: String? = null,
 )

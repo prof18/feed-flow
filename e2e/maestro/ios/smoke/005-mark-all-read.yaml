@@ -14,7 +14,7 @@ appId: com.prof18.feedflow.dev
 - tapOn: "Mark all as read"
 - assertVisible: "Mark all articles as read?"
 - tapOn: "Mark as read"
-- assertVisible: "Nothing else to read here!"
+- assertVisible: "Nothing to read here right now."
 - tapOn:
     id: drawer_menu_button
 - tapOn:

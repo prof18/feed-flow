@@ -31,7 +31,7 @@ appId: com.prof18.feedflow.dev
 - tapOn:
     id: drawer_category_e2e_category_technology
 - extendedWaitUntil:
-    visible: "Nothing else to read here!"
+    visible: "Nothing to read here right now."
     timeout: 10000
 
 # Uncategorized has the same action. Once everything in it is read, the menu

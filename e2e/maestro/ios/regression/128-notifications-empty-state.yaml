@@ -26,4 +26,4 @@ appId: com.prof18.feedflow.dev
 - tapOn:
     text: "Allow"
     optional: true
-- assertVisible: "Looks like you haven't added any feeds yet.*"
+- assertVisible: "No feeds yet. Add a feed to get notifications for it."

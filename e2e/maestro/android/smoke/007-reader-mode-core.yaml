@@ -62,8 +62,8 @@ appId: com.prof18.feedflow.debug
 - tapOn:
     id: reader_more_menu_button
 - tapOn:
-    text: "Text Settings"
+    text: "Text settings"
 - extendedWaitUntil:
-    visible: "Font Size"
+    visible: "Font size"
     timeout: 5000
-- assertVisible: "Line Height"
+- assertVisible: "Line height"

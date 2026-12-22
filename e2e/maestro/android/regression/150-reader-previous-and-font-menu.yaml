@@ -37,16 +37,16 @@ appId: com.prof18.feedflow.debug
 # their current values.
 - tapOn:
     id: reader_more_menu_button
-- tapOn: "Text Settings"
-- assertVisible: "Text Settings"
-- assertVisible: "Line Height"
-- assertVisible: "Title Size"
+- tapOn: "Text settings"
+- assertVisible: "Text settings"
+- assertVisible: "Line height"
+- assertVisible: "Title size"
 - assertVisible: "32"
 - assertVisible: "Reset to default"
 - assertVisible: "20"
 - assertVisible: "1.6"
 
-# Choose a font tile, reopen Text Settings to check it persisted, then reset it.
+# Choose a font tile, reopen Text settings to check it persisted, then reset it.
 - assertVisible:
     id: reader_font_option_SYSTEM
     checked: true
@@ -58,7 +58,7 @@ appId: com.prof18.feedflow.debug
 - back
 - tapOn:
     id: reader_more_menu_button
-- tapOn: "Text Settings"
+- tapOn: "Text settings"
 - assertVisible:
     id: reader_font_option_IBM_PLEX_SANS
     checked: true
@@ -68,7 +68,7 @@ appId: com.prof18.feedflow.debug
     id: reader_font_option_SYSTEM
     checked: true
 
-# Dismiss Text Settings, then switch to a different article before leaving the reader.
+# Dismiss Text settings, then switch to a different article before leaving the reader.
 - back
 - tapOn:
     id: reader_next_button

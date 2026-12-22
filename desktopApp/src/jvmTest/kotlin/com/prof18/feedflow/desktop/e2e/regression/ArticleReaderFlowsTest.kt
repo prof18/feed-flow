@@ -239,7 +239,7 @@ class ArticleReaderFlowsTest {
         flow.assertAbsent(flow.strings.markAllReadButton)
     }
 
-    // fallback article, browser action, Text Settings: desktop reaadermode/ReaderModeScreen.desktop.kt
+    // fallback article, browser action, Text settings: desktop reaadermode/ReaderModeScreen.desktop.kt
     @Test
     fun `REG-110 reader fallback`() {
         val flow = e2e.start(Seed.ReaderMode)
@@ -269,7 +269,7 @@ class ArticleReaderFlowsTest {
         assertTrue(flow.openedUris().size == opened)
     }
 
-    // previous/next and Text Settings: desktop reaadermode/ReaderTextSettings.kt (readerModeTitleFontSize,
+    // previous/next and Text settings: desktop reaadermode/ReaderTextSettings.kt (readerModeTitleFontSize,
     // readerModeLineHeight, readerModeResetToDefault, font radio buttons)
     @Test
     fun `REG-150 reader previous and font menu`() {
@@ -392,7 +392,7 @@ class ArticleReaderFlowsTest {
      * reader next and the list: desktop ui/components/DesktopArticleList.kt (revealArticleId)
      *
      * The large-content articles point at e2e.feedflow.local, which does not resolve, so the reader shows
-     * "Unable to parse article"; the flow follows the selected row instead of the reader title.
+     * "Reader mode can't show this page"; the flow follows the selected row instead of the reader title.
      */
     @Test
     fun `REG-184 reader navigation list follow`() {

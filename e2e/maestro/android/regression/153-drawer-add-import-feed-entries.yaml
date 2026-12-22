@@ -10,13 +10,13 @@ appId: com.prof18.feedflow.debug
     id: e2e_open_app
 
 # Open the drawer and tap the add-options "+" button. The bottom sheet shows
-# Add feed, Feed Suggestions, and Import feed destinations.
+# Add feed, Feed suggestions, and Import feed destinations.
 - tapOn:
     id: drawer_menu_button
 - tapOn:
     id: feed_suggestions_add_options_button
 - assertVisible: "Add feed"
-- assertVisible: "Feed Suggestions"
+- assertVisible: "Feed suggestions"
 - assertVisible: "Import feed from OPML"
 
 # Add feed destination from the drawer entry (not the Add feed row in Settings).

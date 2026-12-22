@@ -94,9 +94,9 @@ def split_flow(source: str) -> tuple[str, str, str, str]:
         "id: reader_article_e2e_article_reader_fallback",
         "- tapOn:\n    id: reader_bookmark_button",
         "- tapOn:\n    id: reader_more_menu_button",
-        'text: "Text Settings"',
-        'visible: "Font Size"',
-        '- assertVisible: "Line Height"',
+        'text: "Text settings"',
+        'visible: "Font size"',
+        '- assertVisible: "Line height"',
     )
     tail_positions = [tail.find(fragment) for fragment in required_tail]
     if any(position < 0 for position in tail_positions) or tail_positions != sorted(tail_positions):

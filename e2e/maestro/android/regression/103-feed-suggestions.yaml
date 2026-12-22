@@ -5,13 +5,13 @@ appId: com.prof18.feedflow.debug
 - assertVisible: "E2E seed complete"
 - tapOn:
     id: e2e_open_app
-- assertVisible: "Nothing else to read here!"
+- assertVisible: "Nothing to read here right now."
 - tapOn:
     text: "Open another feed"
 - tapOn:
     id: feed_suggestions_add_options_button
 - tapOn:
-    text: "Feed Suggestions"
+    text: "Feed suggestions"
 - assertVisible:
     id: feed_suggestions_screen
 - tapOn:

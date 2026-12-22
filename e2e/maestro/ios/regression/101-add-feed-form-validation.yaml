@@ -7,7 +7,7 @@ appId: com.prof18.feedflow.dev
     optional: true
 - assertVisible:
     id: e2e_seed_complete
-- assertVisible: "Nothing else to read here!"
+- assertVisible: "Nothing to read here right now."
 - tapOn:
     id: drawer_menu_button
 - tapOn:

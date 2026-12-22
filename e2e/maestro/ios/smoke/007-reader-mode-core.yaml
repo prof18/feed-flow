@@ -49,6 +49,6 @@ appId: com.prof18.feedflow.dev
 - tapOn:
     id: reader_more_menu_button
 - tapOn:
-    text: "Text Settings"
+    text: "Text settings"
 - assertVisible:
-    text: "Text Settings"
+    text: "Text settings"

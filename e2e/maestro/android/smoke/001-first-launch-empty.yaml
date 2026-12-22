@@ -5,4 +5,4 @@ appId: com.prof18.feedflow.debug
 - assertVisible: "E2E seed complete"
 - tapOn:
     id: e2e_open_app
-- assertVisible: "Nothing else to read here!"
+- assertVisible: "Nothing to read here right now."

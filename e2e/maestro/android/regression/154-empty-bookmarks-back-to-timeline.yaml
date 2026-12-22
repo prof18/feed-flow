@@ -39,7 +39,7 @@ appId: com.prof18.feedflow.debug
 
 # Empty Bookmarks state shows the bookmark-specific message and the
 # Back to timeline shortcut.
-- assertVisible: "Nothing here, time to bookmark something!"
+- assertVisible: "No bookmarks yet. Bookmark an article to keep it here."
 - assertVisible: "Back to timeline"
 - tapOn: "Back to timeline"
 

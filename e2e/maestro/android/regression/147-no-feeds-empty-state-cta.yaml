@@ -11,7 +11,7 @@ appId: com.prof18.feedflow.debug
 
 # After first launch with no feeds the home shows EmptyFeedView. Tapping
 # "Refresh feeds" forces a fetch attempt which then surfaces NoFeedsSourceView.
-- assertVisible: "Nothing else to read here!"
+- assertVisible: "Nothing to read here right now."
 - tapOn: "Refresh feeds"
 - extendedWaitUntil:
     visible: "No feeds yet"

@@ -30,8 +30,8 @@ class SplitFlowTest(unittest.TestCase):
         self.assertTrue(tail.startswith("- extendedWaitUntil:\n    notVisible:"))
         self.assertIn("- tapOn:\n    id: reader_next_button", tail)
         self.assertIn("- tapOn:\n    id: reader_bookmark_button", tail)
-        self.assertIn('text: "Text Settings"', tail)
-        self.assertIn('- assertVisible: "Line Height"', tail)
+        self.assertIn('text: "Text settings"', tail)
+        self.assertIn('- assertVisible: "Line height"', tail)
 
     def test_rejects_missing_or_nonstationary_gesture_and_bad_dismissal(self):
         source = FLOW.read_text()

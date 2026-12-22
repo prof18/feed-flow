@@ -11,7 +11,7 @@ appId: com.prof18.feedflow.dev
 - tapOn:
     id: drawer_timeline
     optional: true
-- assertVisible: "Nothing else to read here!"
+- assertVisible: "Nothing to read here right now."
 - openLink: feedflow://add?url=https%3A%2F%2Fe2e.feedflow.local%2Ffeed.xml
 - tapOn:
     text: "^Open$"
@@ -28,7 +28,7 @@ appId: com.prof18.feedflow.dev
     direction: DOWN
     from:
       id: add_feed_url_input
-- assertVisible: "Nothing else to read here!"
+- assertVisible: "Nothing to read here right now."
 - tapOn:
     id: drawer_menu_button
 - tapOn:
@@ -50,11 +50,11 @@ appId: com.prof18.feedflow.dev
 - tapOn:
     id: drawer_timeline
     optional: true
-- assertVisible: "Nothing else to read here!"
+- assertVisible: "Nothing to read here right now."
 - openLink: feedflow://add?url=javascript%3Aalert(1)
 - tapOn:
     text: "^Open$"
     optional: true
-- assertVisible: "Nothing else to read here!"
+- assertVisible: "Nothing to read here right now."
 - assertNotVisible:
     id: add_feed_url_input

@@ -57,7 +57,7 @@ appId: com.prof18.feedflow.dev
     id: reader-report-action
 - tapOn:
     id: reader-report-send
-- assertVisible: "Couldn’t send the report. Please try again."
+- assertVisible: "Couldn’t send the report. Try again."
 - assertNotVisible: "Report saved[\\s\\S]*"
 - assertVisible:
     id: app_snackbar
@@ -73,4 +73,4 @@ appId: com.prof18.feedflow.dev
     id: reader-report-send
 - tapOn:
     id: reader-report-send
-- assertVisible: "Couldn’t send the report. Please try again."
+- assertVisible: "Couldn’t send the report. Try again."

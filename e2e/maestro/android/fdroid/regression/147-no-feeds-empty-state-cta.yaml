@@ -10,7 +10,7 @@ appId: com.prof18.feedflow.debug
     id: e2e_open_app
 
 # Keep the same empty timeline, refresh, and no-feeds CTA journey as Google Play.
-- assertVisible: "Nothing else to read here!"
+- assertVisible: "Nothing to read here right now."
 - tapOn: "Refresh feeds"
 - extendedWaitUntil:
     visible: "No feeds yet"

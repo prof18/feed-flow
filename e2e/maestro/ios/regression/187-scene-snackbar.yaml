@@ -29,8 +29,8 @@ appId: com.prof18.feedflow.dev
     id: app_snackbar
 - tapOn:
     id: reader_more_menu_button
-- tapOn: "Text Settings"
-- assertVisible: "Text Settings"
+- tapOn: "Text settings"
+- assertVisible: "Text settings"
 - openLink: feedflow://e2e/snackbar
 - assertVisible:
     id: app_snackbar

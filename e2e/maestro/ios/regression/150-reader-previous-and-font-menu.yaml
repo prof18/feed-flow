@@ -39,11 +39,11 @@ appId: com.prof18.feedflow.dev
 # reader text controls appear.
 - tapOn:
     id: reader_more_menu_button
-- tapOn: "Text Settings"
+- tapOn: "Text settings"
 - assertVisible:
     id: reader_text_settings_sheet
-- assertVisible: "Line Height"
-- assertVisible: "Title Size"
+- assertVisible: "Line height"
+- assertVisible: "Title size"
 - assertVisible: "32"
 - assertVisible:
     id: reader_text_settings_reset_button
@@ -53,7 +53,7 @@ appId: com.prof18.feedflow.dev
     id: reader_line_height_value_label
 - assertVisible: "1.6"
 
-# Choose a font tile, reopen Text Settings to check it persisted, then reset it.
+# Choose a font tile, reopen Text settings to check it persisted, then reset it.
 - assertVisible:
     id: reader_font_picker_SYSTEM
     selected: true
@@ -65,7 +65,7 @@ appId: com.prof18.feedflow.dev
 - tapOn: "Done"
 - tapOn:
     id: reader_more_menu_button
-- tapOn: "Text Settings"
+- tapOn: "Text settings"
 - assertVisible:
     id: reader_font_picker_IBM_PLEX_SANS
     selected: true

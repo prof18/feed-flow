@@ -184,7 +184,7 @@ class SmokeFlowsTest {
     /**
      * reader article and browser action: desktop reaadermode/ReaderModeScreen.desktop.kt
      * (readerModeBrowserButtonContentDescription, nextArticle)
-     * Text Settings: desktop reaadermode/ReaderTextSettings.kt (readerModeFontSize, readerModeLineHeight)
+     * Text settings: desktop reaadermode/ReaderTextSettings.kt (readerModeFontSize, readerModeLineHeight)
      *
      * Not on desktop: Listen to article (readerModeTtsListen has no desktop caller). Skipped: the
      * toolbar long-press tooltip (an Android gesture).

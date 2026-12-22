@@ -68,7 +68,7 @@ The app reads these properties only in debug builds. A passing test deletes its 
 - DSK-006: Jewel's Markdown renderer exposes an inline image to accessibility by its Markdown source (`![alt](url)`), so the flow finds the image by its alt text in a node of its own; it cannot check that the image loaded.
 - REG-163: the row merges its title and image into one node, so the flow checks every RTL row renders; it cannot compare image and title positions.
 - REG-169: the Bookmarks footer has no Mark all as read button; marking bookmarks read is left to the Feed menu entry, which Spectre cannot reach, so the flow only checks the button is absent.
-- REG-184: the large-content articles point at e2e.feedflow.local, so the reader shows "Unable to parse article"; the flow follows the selected row.
+- REG-184: the large-content articles point at e2e.feedflow.local, so the reader shows "Reader mode can't show this page"; the flow follows the selected row.
 - REG-121: the Reading pane has no Browser row; desktop opens links in the system default browser.
 - REG-123: the Android-only background refresh Wi-Fi and charging restrictions are skipped.
 - REG-124: desktop has no home "more" menu; the flow uses the Refresh feeds toolbar button (not pressed), Settings → Feed list for order and read articles, and Settings → Storage → Delete week-old articles.

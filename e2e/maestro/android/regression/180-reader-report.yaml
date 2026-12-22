@@ -83,11 +83,11 @@ appId: com.prof18.feedflow.debug
 - tapOn:
     id: reader-report-send
 - extendedWaitUntil:
-    visible: "Couldn’t send the report. Please try again."
+    visible: "Couldn’t send the report. Try again."
     timeout: 5000
 - assertNotVisible: "Close"
 - extendedWaitUntil:
-    notVisible: "Couldn’t send the report. Please try again."
+    notVisible: "Couldn’t send the report. Try again."
     timeout: 10000
 - assertNotVisible: "Report saved[\\s\\S]*"
 - tapOn:
@@ -99,6 +99,6 @@ appId: com.prof18.feedflow.debug
 - tapOn:
     id: reader-report-send
 - extendedWaitUntil:
-    visible: "Couldn’t send the report. Please try again."
+    visible: "Couldn’t send the report. Try again."
     timeout: 5000
-- assertVisible: "Couldn’t send the report. Please try again."
+- assertVisible: "Couldn’t send the report. Try again."

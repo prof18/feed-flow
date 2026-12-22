@@ -1,5 +1,5 @@
 ---
-title: "Why does FeedFlow say “The link you provided is not a valid RSS feed”?"
+title: "Why does FeedFlow say “No feed found at this link”?"
 weight: 40
 ---
 

@@ -51,7 +51,7 @@ class ServerAccountErrorMessagesTest {
             failure = DataNotFound,
             account = SyncAccounts.FRESH_RSS,
             field = ServerLoginField.ServerUrl,
-            message = "The provided link is not correct. Please try again.",
+            message = "Nothing found at this server URL. Check the URL and try again.",
         )
         assertError(
             failure = DataNotFound,
@@ -76,6 +76,6 @@ class ServerAccountErrorMessagesTest {
     }
 
     private companion object {
-        const val GENERIC_MESSAGE = "Sorry, something went wrong :("
+        const val GENERIC_MESSAGE = "Something went wrong. Try again."
     }
 }

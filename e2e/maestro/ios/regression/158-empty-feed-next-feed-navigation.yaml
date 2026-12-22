@@ -31,7 +31,7 @@ appId: com.prof18.feedflow.dev
 - tapOn: "Mark all as read"
 - assertVisible: "Mark all articles in Ars Technica as read?"
 - tapOn: "Mark as read"
-- assertVisible: "Nothing else to read here!"
+- assertVisible: "Nothing to read here right now."
 
 # The NextFeedButton renders below Refresh feeds / Open another feed with
 # the next unread source's title as its label.
@@ -63,7 +63,7 @@ appId: com.prof18.feedflow.dev
 - tapOn: "Mark all as read"
 - assertVisible: "Mark all articles in Uncategorized as read?"
 - tapOn: "Mark as read"
-- assertVisible: "Nothing else to read here!"
+- assertVisible: "Nothing to read here right now."
 - tapOn: "News"
 - extendedWaitUntil:
     visible:

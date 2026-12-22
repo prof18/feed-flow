@@ -27,6 +27,7 @@ struct EmptyFeedView: View {
 
             Text(currentFeedFilter.getEmptyMessage())
                 .font(.body)
+                .multilineTextAlignment(.center)
 
             Button(
                 action: {

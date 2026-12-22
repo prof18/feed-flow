@@ -461,11 +461,12 @@ private fun EmptyTimeline(
             }
         } else {
             Text(
-                when (currentFilter) {
+                text = when (currentFilter) {
                     FeedFilter.Read -> strings.readArticlesEmptyScreenMessage
                     FeedFilter.Bookmarks -> strings.bookmarkedArticlesEmptyScreenMessage
                     else -> strings.emptyFeedMessage
                 },
+                textAlign = TextAlign.Center,
             )
             DefaultButton(
                 onClick = if (isSpecialFilter) onTimeline else onRefresh,

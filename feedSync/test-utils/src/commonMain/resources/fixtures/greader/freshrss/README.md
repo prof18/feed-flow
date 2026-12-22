@@ -12,9 +12,7 @@ This directory contains JSON response fixtures for testing the GReader client ag
 - `subscriptions_list.json` - List of user subscriptions with categories
 
 ### Streams
-- `stream_contents_reading_list_page1.json` - First page of reading list contents
-- `stream_contents_reading_list_page2.json` - Second page of reading list contents (with continuation)
-- `stream_contents_starred.json` - Starred items contents
+- `stream_items_contents.json` - Contents of the listed items
 - `stream_items_ids_unread.json` - Unread item IDs
 - `stream_items_ids_starred.json` - Starred item IDs
 
@@ -53,4 +51,3 @@ override fun getTestModules() = super.getTestModules() + getFeedSyncTestModules(
 
 - These fixtures are based on actual FreshRSS API responses
 - FreshRSS login format differs from other providers: `LSID=null` instead of a value
-- Stream contents responses include continuation tokens for pagination

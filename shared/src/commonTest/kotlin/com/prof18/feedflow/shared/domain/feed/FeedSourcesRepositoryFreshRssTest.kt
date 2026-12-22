@@ -116,9 +116,7 @@ class FeedSourcesRepositoryFreshRssTest : KoinTestBase() {
 
         val streamRequests = (recordingClient.engine as MockEngine).requestHistory.count {
             it.method == HttpMethod.Get &&
-                it.url.encodedPath.endsWith(
-                    "/stream/contents/user/-/state/com.google/reading-list",
-                )
+                it.url.encodedPath.endsWith("/stream/items/ids")
         }
         assertTrue(streamRequests > 0, "Adding a YouTube channel should sync its articles")
         assertEquals(FinishedFeedUpdateStatus, feedStateRepository.updateState.value)

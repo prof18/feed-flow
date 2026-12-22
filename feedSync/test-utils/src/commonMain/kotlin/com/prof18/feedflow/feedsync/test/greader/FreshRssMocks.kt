@@ -31,27 +31,6 @@ fun GReaderMockEngineBuilder.configureFreshRssMocks() {
         responseFile = "subscriptions_list.json",
     )
 
-    // Reading list contents - first page
-    addMockResponse(
-        urlPattern = "/reader/api/0/stream/contents/user/-/state/com.google/reading-list",
-        method = "GET",
-        responseFile = "stream_contents_reading_list_page1.json",
-    )
-
-    // Reading list contents - second page (with continuation)
-    addMockResponse(
-        urlPattern = "/reader/api/0/stream/contents/user/-/state/com.google/reading-list",
-        method = "GET",
-        responseFile = "stream_contents_reading_list_page2.json",
-    )
-
-    // Starred items contents
-    addMockResponse(
-        urlPattern = "/reader/api/0/stream/contents/user/-/state/com.google/starred",
-        method = "GET",
-        responseFile = "stream_contents_starred.json",
-    )
-
     // Unread items IDs
     addMockResponse(
         urlPattern = "/reader/api/0/stream/items/ids",
@@ -66,11 +45,11 @@ fun GReaderMockEngineBuilder.configureFreshRssMocks() {
         responseFile = "stream_items_ids_starred.json",
     )
 
-    // Item contents by ID (back-fill of items older than the last sync): nothing to add
+    // Item contents by ID
     addMockResponse(
         urlPattern = "/reader/api/0/stream/items/contents",
         method = "POST",
-        responseContent = """{"items":[]}""",
+        responseFile = "stream_items_contents.json",
     )
 
     // Edit tag success

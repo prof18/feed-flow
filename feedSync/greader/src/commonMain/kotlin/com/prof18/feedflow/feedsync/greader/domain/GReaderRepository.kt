@@ -25,7 +25,6 @@ import com.prof18.feedflow.database.DatabaseHelper
 import com.prof18.feedflow.feedsync.greader.data.GReaderClient
 import com.prof18.feedflow.feedsync.greader.data.dto.ItemContentDTO
 import com.prof18.feedflow.feedsync.greader.data.dto.ItemDTO
-import com.prof18.feedflow.feedsync.greader.data.dto.StreamItemsContentsDTO
 import com.prof18.feedflow.feedsync.greader.domain.mapping.ItemContentDTOMapper
 import com.prof18.feedflow.feedsync.greader.domain.mapping.toFeedSource
 import com.prof18.feedflow.feedsync.networkcore.NetworkSettings
@@ -52,6 +51,10 @@ class GReaderRepository internal constructor(
     // Articles the user changed since a sync last applied the server's states. The lists of a running
     // sync can be older than those changes, so it must not overwrite them.
     private val changedItemIds = MutableStateFlow<Set<String>>(emptySet())
+
+    // Listed articles that can't be stored, with the feed that is missing, or null when the article
+    // itself is unusable. Kept in memory so they don't take the place of others at every sync.
+    private val skippedItems = MutableStateFlow<Map<String, String?>>(emptyMap())
 
     fun isAccountSet(): Boolean {
         val hasCredentials = networkSettings.getSyncPwd().isNotEmpty() &&
@@ -89,10 +92,16 @@ class GReaderRepository internal constructor(
                 networkSettings.setSyncUsername(username)
                 networkSettings.setSyncUrl(baseURL)
                 networkSettings.clearLastSyncDate()
-                changedItemIds.value = emptySet()
-                databaseHelper.deleteAll()
+                clearAccountData()
             }
         }
+
+    private suspend fun clearAccountData() {
+        changedItemIds.value = emptySet()
+        skippedItems.value = emptyMap()
+        databaseHelper.deleteAll()
+        databaseHelper.clearDeletedFeedItems()
+    }
 
     suspend fun sync(): DataResult<Unit> = syncMutex.withLock {
         withContext(dispatcherProvider.io) { syncAccount() }
@@ -126,61 +135,18 @@ class GReaderRepository internal constructor(
         val starred = starredResult.requireSuccess()
         applyServerStates(unread = unread, starred = starred)
 
-        val readingListResult = if (usesItemIdsSync()) {
-            fetchContentWithItemIds(
-                stream = Stream.ReadingList(),
-                excludedStream = Stream.Read(),
-                since = previousSync,
-                feedSources = feedSources,
-            )
+        val contentResult = if (usesItemIdsSync()) {
+            fetchNewContent(since = previousSync, feedSources = feedSources)
         } else {
-            fetchContent(
-                block = { continuation ->
-                    gReaderClient.getItems(
-                        continuation = continuation,
-                        lastModified = previousSync,
-                        excludeTargets = listOf(
-                            Stream.Read().id,
-                            Stream.Starred().id,
-                        ),
-                        max = PAGE_SIZE,
-                    )
-                },
+            downloadMissingItems(
+                unread = unread,
+                starred = starred,
                 feedSources = feedSources,
+                previousSync = previousSync,
             )
         }
-        if (readingListResult.isError()) {
-            return readingListResult
-        }
-
-        val starredContentResult = if (usesItemIdsSync()) {
-            fetchContentWithItemIds(
-                stream = Stream.Starred(),
-                since = previousSync,
-                feedSources = feedSources,
-            )
-        } else {
-            fetchContent(
-                block = { continuation ->
-                    gReaderClient.getStarredItemsContent(
-                        since = previousSync,
-                        maxNumber = PAGE_SIZE,
-                        continuation = continuation,
-                    )
-                },
-                feedSources = feedSources,
-            )
-        }
-        if (starredContentResult.isError()) {
-            return starredContentResult
-        }
-
-        if (!usesItemIdsSync()) {
-            backfillMissingItems(
-                itemIds = unread.ids + starred.ids,
-                feedSources = feedSources,
-                lastSyncDate = previousSync,
-            )
+        if (contentResult.isError()) {
+            return contentResult
         }
 
         // Stamp every source, not only those that returned items, so a source's first real article
@@ -228,8 +194,7 @@ class GReaderRepository internal constructor(
         networkSettings.deleteAll()
         syncMutex.withLock {
             networkSettings.clearLastSyncDate()
-            changedItemIds.value = emptySet()
-            databaseHelper.deleteAll()
+            clearAccountData()
         }
     }
 
@@ -427,95 +392,99 @@ class GReaderRepository internal constructor(
         return ItemIds(ids = ids, isComplete = continuation == null).success()
     }
 
-    private suspend fun fetchContent(
-        block: suspend (continuation: String?) -> DataResult<StreamItemsContentsDTO>,
+    /**
+     * Downloads by ID the listed articles the database does not have, newest first. A backlog larger
+     * than [MAX_DOWNLOADS_PER_LIST] fills in over the next syncs. Every answer is saved at once, so a
+     * failure loses nothing and the next sync continues from there.
+     */
+    private suspend fun downloadMissingItems(
+        unread: ItemIds,
+        starred: ItemIds,
         feedSources: List<FeedSource>,
+        previousSync: Long?,
     ): DataResult<Unit> {
-        logger.d { "Fetching reading list items" }
-        var currentContinuation: String? = null
-        var count = 0
-        val itemsToSave = mutableListOf<ItemContentDTO>()
+        val feedSourcesById = feedSources.associateBy { it.id }
+        val skippedIds = skippedItems.value
+            .filterValues { missingFeedId -> missingFeedId == null || missingFeedId !in feedSourcesById }
+            .keys
+        val knownIds = databaseHelper.getKnownFeedItemIds(unread.ids)
+        // Articles deleted here are included: one that is bookmarked now was bookmarked elsewhere.
+        val missingStarredIds = databaseHelper.getMissingFeedItemIds(starred.ids)
+        val idsToDownload = unread.ids.filter { it !in knownIds && it !in skippedIds }.take(MAX_DOWNLOADS_PER_LIST) +
+            starred.ids.filter { it in missingStarredIds && it !in skippedIds }.take(MAX_DOWNLOADS_PER_LIST)
 
-        do {
-            val result = block(currentContinuation)
-
-            if (result.isError()) {
-                logger.d { "Failed to fetch reading list items: $result" }
-                return result.failure.error()
+        for (chunk in idsToDownload.distinct().chunked(ITEM_CONTENTS_CHUNK_SIZE)) {
+            val contentResult = gReaderClient.getItemContents(chunk)
+            if (contentResult.isError()) {
+                logger.d { "Failed to download missing articles: $contentResult" }
+                return contentResult.failure.error()
             }
-
-            result.onSuccessSuspend { items ->
-                logger.d { "Reading list items: ${items.items.size}" }
-                itemsToSave.addAll(items.items)
-                currentContinuation = items.continuation
-                count++
-                if (currentContinuation != null) {
-                    logger.d { "Will fetch more reading list items" }
-                }
-            }
-        } while (currentContinuation != null && count < MAX_PAGES)
-
-        val feedItems = itemsToSave.mapNotNull { item ->
-            val feedSource = feedSources.firstOrNull {
-                it.id == item.origin.streamId
-            } ?: return@mapNotNull null
-            itemContentDTOMapper.mapToFeedItem(
-                itemContentDTO = item,
-                feedSource = feedSource,
+            saveDownloadedItems(
+                requestedIds = chunk,
+                items = contentResult.requireSuccess().items,
+                feedSourcesById = feedSourcesById,
+                previousSync = previousSync,
             )
         }
-        databaseHelper.insertFeedItems(
-            feedItems = feedItems,
-            lastSyncTimestamp = dateFormatter.currentTimeMillis(),
-            markFirstSyncItemsAsNotified = true,
-        )
-
         return Unit.success()
     }
 
-    /**
-     * The contents stream is read with `ot=<last sync>`, so unread or starred articles older than
-     * that cursor (for example from a feed that was hidden on the server) would never arrive.
-     * Fetches by ID those the database has never seen. A failure is retried on the next sync.
-     */
-    private suspend fun backfillMissingItems(
-        itemIds: List<String>,
-        feedSources: List<FeedSource>,
-        lastSyncDate: Long?,
+    private suspend fun saveDownloadedItems(
+        requestedIds: List<String>,
+        items: List<ItemContentDTO>,
+        feedSourcesById: Map<String, FeedSource>,
+        previousSync: Long?,
     ) {
-        val distinctIds = itemIds.distinct()
-        val knownIds = databaseHelper.getKnownFeedItemIds(distinctIds)
-        val missingIds = distinctIds.filterNot { it in knownIds }
-        if (missingIds.isEmpty()) {
-            return
+        val skipped = mutableMapOf<String, String?>()
+        val oldItemIds = mutableListOf<String>()
+        val feedItems = items.mapNotNull { item ->
+            val feedSource = feedSourcesById[item.origin.streamId]
+            val feedItem = feedSource?.let {
+                itemContentDTOMapper.mapToFeedItem(itemContentDTO = item, feedSource = it)
+            }
+            if (feedItem == null) {
+                skipped[item.hexID] = item.origin.streamId.takeIf { feedSource == null }
+            } else if (item.isOlderThan(previousSync)) {
+                oldItemIds.add(feedItem.id)
+            }
+            feedItem
         }
-        logger.d { "Back-filling ${missingIds.size} items older than the last sync" }
+        // An answer without any article is not trusted: FreshRSS sends one when its database fails.
+        if (items.isNotEmpty()) {
+            val returnedIds = items.mapTo(mutableSetOf()) { it.hexID }
+            requestedIds.filter { it !in returnedIds }.associateWithTo(skipped) { null }
+        }
+        skippedItems.update { it + skipped }
+        databaseHelper.insertFeedItems(
+            feedItems = feedItems,
+            // Written when every download succeeded: until then the feed still counts as never synced.
+            lastSyncTimestamp = null,
+            markFirstSyncItemsAsNotified = true,
+            alreadyNotifiedItemIds = oldItemIds,
+        )
+    }
 
-        for (chunk in missingIds.chunked(ITEM_CONTENTS_CHUNK_SIZE)) {
-            val contentResult = gReaderClient.getItemContents(chunk)
-            if (contentResult.isError()) {
-                logger.d { "Failed to back-fill item contents: $contentResult" }
-                return
-            }
-            val oldItemIds = mutableListOf<String>()
-            val feedItems = contentResult.requireSuccess().items.mapNotNull { item ->
-                val feedSource = feedSources.firstOrNull { it.id == item.origin.streamId } ?: return@mapNotNull null
-                val feedItem = itemContentDTOMapper.mapToFeedItem(itemContentDTO = item, feedSource = feedSource)
-                // Articles the server had before the last sync are back-catalog: don't announce them.
-                // One it fetched during this sync is new and keeps its notification.
-                val addedAtMillis = item.crawlTimeMsec?.toLongOrNull() ?: (item.published * MILLIS_IN_SECOND)
-                if (feedItem != null && (lastSyncDate == null || addedAtMillis < lastSyncDate * MILLIS_IN_SECOND)) {
-                    oldItemIds.add(feedItem.id)
-                }
-                feedItem
-            }
-            databaseHelper.insertFeedItems(
-                feedItems = feedItems,
-                lastSyncTimestamp = dateFormatter.currentTimeMillis(),
-                markFirstSyncItemsAsNotified = true,
-                alreadyNotifiedItemIds = oldItemIds,
-            )
+    /**
+     * Articles the server had before the last sync are back-catalog and must not be announced. The
+     * margin covers servers that publish an article some minutes after fetching it, and clock drift.
+     */
+    private fun ItemContentDTO.isOlderThan(previousSync: Long?): Boolean {
+        val arrivedAtMillis = crawlTimeMsec?.toLongOrNull() ?: (published * MILLIS_IN_SECOND)
+        return previousSync == null ||
+            arrivedAtMillis < (previousSync - NOTIFICATION_MARGIN_SECONDS) * MILLIS_IN_SECOND
+    }
+
+    private suspend fun fetchNewContent(since: Long?, feedSources: List<FeedSource>): DataResult<Unit> {
+        val unreadResult = fetchContentWithItemIds(
+            stream = Stream.ReadingList(),
+            excludedStream = Stream.Read(),
+            since = since,
+            feedSources = feedSources,
+        )
+        if (unreadResult.isError()) {
+            return unreadResult
         }
+        return fetchContentWithItemIds(stream = Stream.Starred(), since = since, feedSources = feedSources)
     }
 
     private suspend fun fetchContentWithItemIds(
@@ -667,9 +636,11 @@ class GReaderRepository internal constructor(
     companion object {
         private const val UNAUTHORIZED_MESSAGE = "Unauthorized"
         private const val ID_LIST_LIMIT = 10_000
+        private const val MAX_DOWNLOADS_PER_LIST = 1_000
+        private const val NOTIFICATION_MARGIN_SECONDS = 600
         private const val PAGE_SIZE = 500
         private const val MAX_PAGES = 2
-        private const val ITEM_CONTENTS_CHUNK_SIZE = 200
+        private const val ITEM_CONTENTS_CHUNK_SIZE = 100
         private const val MILLIS_IN_SECOND = 1000
         private const val BAZQUX_ITEM_ID_PREFIX = "tag:google.com,2005:reader/item/"
     }

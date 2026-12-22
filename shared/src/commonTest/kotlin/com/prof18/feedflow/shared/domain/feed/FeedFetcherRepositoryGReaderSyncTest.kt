@@ -181,6 +181,177 @@ class FeedFetcherRepositoryGReaderSyncTest : FeedFetcherRepositoryTestBase() {
         assertNull(settings.getLastSyncDate())
     }
 
+    @Test
+    fun `articles read elsewhere are downloaded only when they are bookmarked`() = runTest(testDispatcher) {
+        setupAccount()
+        val unread = Article(id = 1)
+        val readAndBookmarked = Article(id = 2, isRead = true, isStarred = true)
+        server.articles = listOf(unread, readAndBookmarked, Article(id = 3, isRead = true))
+
+        sync()
+
+        assertEquals(
+            mapOf(
+                unread.hexId to State(isRead = false, isBookmarked = false),
+                readAndBookmarked.hexId to State(isRead = true, isBookmarked = true),
+            ),
+            states(),
+        )
+    }
+
+    @Test
+    fun `a failed download keeps what was saved and the next sync fetches only the rest`() = runTest(testDispatcher) {
+        setupAccount()
+        server.articles = (1L..250L).map { Article(id = it) }
+        val oldest = server.articles.take(50).map { it.hexId }.toSet()
+        server.isFailing = { it.path == ITEM_CONTENTS && server.requestedContentIds().size > 200 }
+
+        feedStateRepository.errorState.test {
+            sync()
+
+            assertEquals(FeedSyncError.SyncFeedsFailed, assertIs<SyncError>(awaitItem()).errorCode)
+        }
+        assertEquals(server.articles.map { it.hexId }.toSet() - oldest, states().keys)
+
+        server.isFailing = { false }
+        val requestedBefore = server.requestedContentIds().size
+        sync()
+
+        assertEquals(oldest, server.requestedContentIds().drop(requestedBefore).toSet())
+        assertEquals(250, states().size)
+    }
+
+    @Test
+    fun `a large backlog arrives over several syncs with the newest articles first`() = runTest(testDispatcher) {
+        setupAccount()
+        server.articles = (1L..1_500L).map { Article(id = it) }
+
+        sync()
+        assertEquals(server.articles.takeLast(1_000).map { it.hexId }.toSet(), states().keys)
+
+        sync()
+        assertEquals(1_500, states().size)
+    }
+
+    @Test
+    fun `an article without a link or text is requested once`() = runTest(testDispatcher) {
+        setupAccount()
+        val unusable = Article(id = 1, isUsable = false)
+        server.articles = listOf(unusable)
+
+        sync()
+        sync()
+
+        assertEquals(listOf(unusable.hexId), server.requestedContentIds())
+    }
+
+    @Test
+    fun `an article of an unknown feed is requested again only when the feed appears`() = runTest(testDispatcher) {
+        setupAccount()
+        val article = Article(id = 1, feedId = NEW_FEED_ID, isStarred = true)
+        server.articles = listOf(article)
+
+        sync()
+        sync()
+        assertEquals(listOf(article.hexId), server.requestedContentIds())
+
+        server.feedIds += NEW_FEED_ID
+        sync()
+        assertEquals(mapOf(article.hexId to State(isRead = false, isBookmarked = true)), states())
+    }
+
+    @Test
+    fun `an article the server lists but does not return is requested once`() = runTest(testDispatcher) {
+        setupAccount()
+        val (hidden, visible) = listOf(Article(id = 1), Article(id = 2))
+        server.articles = listOf(hidden, visible)
+        server.idsWithoutContent = setOf(hidden.id)
+
+        sync()
+        sync()
+
+        assertEquals(setOf(visible.hexId), states().keys)
+        assertEquals(1, server.requestedContentIds().count { it == hidden.hexId })
+    }
+
+    @Test
+    fun `an empty content answer does not hide the articles from the next sync`() = runTest(testDispatcher) {
+        setupAccount()
+        val article = Article(id = 1)
+        server.articles = listOf(article)
+        server.isAnsweredEmpty = { true }
+        sync()
+        assertEquals(emptySet(), states().keys)
+
+        server.isAnsweredEmpty = { false }
+        sync()
+
+        assertEquals(setOf(article.hexId), states().keys)
+    }
+
+    @Test
+    fun `an article deleted locally comes back when it is bookmarked on another device`() = runTest(testDispatcher) {
+        setupAccount()
+        val article = Article(id = 1)
+        storeAndDelete(article)
+        server.articles = listOf(article.copy(isRead = true, isStarred = true))
+
+        sync()
+
+        assertEquals(mapOf(article.hexId to State(isRead = true, isBookmarked = true)), states())
+    }
+
+    @Test
+    fun `signing in again brings back articles deleted under the previous account`() = runTest(testDispatcher) {
+        setupAccount()
+        val article = Article(id = 1)
+        storeAndDelete(article)
+        server.articles = listOf(article)
+
+        gReaderRepository.login("testuser", "testpassword", SERVER_URL)
+        gReaderRepository.sync()
+
+        assertEquals(setOf(article.hexId), states().keys)
+    }
+
+    @Test
+    fun `the back catalog of a new feed is not announced after a failed download`() = runTest(testDispatcher) {
+        setupAccount(lastSyncDate = 1_600_000_000)
+        databaseHelper.updateNotificationEnabledStatus(NEW_FEED_ID, true)
+        server.feedIds += NEW_FEED_ID
+        server.articles = (1L..150L).map { Article(id = it, feedId = NEW_FEED_ID) }
+        server.isFailing = { it.path == ITEM_CONTENTS && server.requestedContentIds().size > 100 }
+        sync()
+
+        server.isFailing = { false }
+        sync()
+
+        assertEquals(150, states().size)
+        assertEquals(emptyList(), databaseHelper.getArticlesToNotify())
+    }
+
+    @Test
+    fun `an article the server publishes minutes after fetching it is announced`() = runTest(testDispatcher) {
+        val lastSyncDate = 1_700_000_000L
+        setupAccount(lastSyncDate)
+        databaseHelper.updateNotificationEnabledStatus(FakeGReaderServer.DEFAULT_FEED_ID, true)
+        val article = Article(id = 1, crawledSeconds = lastSyncDate - 5 * 60)
+        server.articles = listOf(article)
+
+        sync()
+
+        assertEquals(listOf(article.hexId), databaseHelper.getArticlesToNotify().map { it.id })
+    }
+
+    private suspend fun storeAndDelete(article: Article) {
+        store(listOf(article))
+        databaseHelper.deleteOldFeedItems(
+            timeThreshold = (article.publishedSeconds + 1) * 1_000,
+            feedFilter = FeedFilter.Timeline,
+        )
+        assertEquals(emptySet(), states().keys)
+    }
+
     private data class State(val isRead: Boolean, val isBookmarked: Boolean)
 
     private suspend fun TestScope.sync() {
@@ -195,6 +366,7 @@ class FeedFetcherRepositoryGReaderSyncTest : FeedFetcherRepositoryTestBase() {
         settings.setSyncUrl(SERVER_URL)
         lastSyncDate?.let { settings.setLastSyncDate(it) }
         databaseHelper.insertFeedSource(server.feedIds.map { feedSource(it).toParsedFeedSource() })
+        databaseHelper.updateLastSyncTimestamps(server.feedIds, lastSyncTimestamp = 1)
     }
 
     private suspend fun store(articles: List<Article>) = databaseHelper.insertFeedItems(
@@ -241,6 +413,8 @@ class FeedFetcherRepositoryGReaderSyncTest : FeedFetcherRepositoryTestBase() {
     )
 
     private companion object {
+        const val NEW_FEED_ID = "feed/2"
+        const val ITEM_CONTENTS = "/stream/items/contents"
         const val SERVER_URL = "https://reader.example.com/api/greader.php/"
     }
 }

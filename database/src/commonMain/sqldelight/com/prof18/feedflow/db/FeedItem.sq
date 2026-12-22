@@ -560,7 +560,9 @@ AND is_blocked = 0;
 selectKnownItemIds:
 SELECT url_hash FROM feed_item WHERE url_hash IN :ids
 UNION
-SELECT url_hash FROM deleted_feed_items WHERE url_hash IN :ids;
+SELECT url_hash FROM deleted_feed_items WHERE url_hash IN :ids
+UNION
+SELECT feed_item_id FROM read_status_pending_action WHERE feed_item_id IN :ids;
 
 markArticleItemsNotified:
 UPDATE feed_item

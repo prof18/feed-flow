@@ -83,6 +83,7 @@ class FeedFetcherRepositoryFreshRssTest : FeedFetcherRepositoryTestBase() {
     @Test
     fun `first gReader sync of a feed does not notify its back catalog`() = runTest(testDispatcher) {
         setupFreshRssAccount()
+        getKoin().get<NetworkSettings>().setLastSyncDate(1_600_000_000)
         val feedSource = berlinFeedSource()
         databaseHelper.insertFeedSource(listOf(feedSource.toParsedFeedSource()))
         databaseHelper.updateNotificationEnabledStatus(feedSource.id, true)
@@ -97,6 +98,7 @@ class FeedFetcherRepositoryFreshRssTest : FeedFetcherRepositoryTestBase() {
     @Test
     fun `gReader sync of a previously synced feed keeps new articles pending`() = runTest(testDispatcher) {
         setupFreshRssAccount()
+        getKoin().get<NetworkSettings>().setLastSyncDate(1_600_000_000)
         val feedSource = berlinFeedSource()
         databaseHelper.insertFeedSource(listOf(feedSource.toParsedFeedSource()))
         databaseHelper.updateLastSyncTimestamps(listOf(feedSource.id), lastSyncTimestamp = 1)

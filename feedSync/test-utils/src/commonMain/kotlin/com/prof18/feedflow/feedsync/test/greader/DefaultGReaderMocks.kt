@@ -36,14 +36,7 @@ internal fun GReaderMockEngineBuilder.configureDefaultGReaderMocks() {
         responseContent = """{"itemRefs":[],"continuation":null}""",
     )
 
-    // Empty stream contents by default
-    addMockResponse(
-        urlPattern = "/reader/api/0/stream/contents",
-        method = "GET",
-        responseContent = """{"items":[],"continuation":null}""",
-    )
-
-    // Item contents by ID (back-fill of items older than the last sync): nothing to add
+    // Empty item contents by default
     addMockResponse(
         urlPattern = "/reader/api/0/stream/items/contents",
         method = "POST",

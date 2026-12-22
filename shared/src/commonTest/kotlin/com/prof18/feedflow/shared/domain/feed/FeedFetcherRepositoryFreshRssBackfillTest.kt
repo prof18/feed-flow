@@ -19,8 +19,8 @@ import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 /**
- * The reading list is fetched with `ot=<last sync>`, so unread articles older than the cursor
- * (for example from a feed that was hidden on the server) only reach FeedFlow by ID.
+ * Unread articles older than the last sync, for example from a feed that was hidden on the server,
+ * must arrive too, without being announced as new.
  */
 class FeedFetcherRepositoryFreshRssBackfillTest : FeedFetcherRepositoryTestBase() {
 
@@ -33,14 +33,6 @@ class FeedFetcherRepositoryFreshRssBackfillTest : FeedFetcherRepositoryTestBase(
             gReaderBaseURL = "https://freshrss.example.com/api/greader.php/",
             gReaderConfig = {
                 // First match wins: these override the default FreshRSS fixtures.
-                addMockResponse(
-                    urlPattern = "/reader/api/0/stream/contents/user/-/state/com.google/reading-list",
-                    responseContent = """{"items":[]}""",
-                )
-                addMockResponse(
-                    urlPattern = "/reader/api/0/stream/contents/user/-/state/com.google/starred",
-                    responseContent = """{"items":[]}""",
-                )
                 addMockResponse(
                     urlPattern = "/reader/api/0/stream/items/ids",
                     responseContent = """{"itemRefs":[{"id":"10"},{"id":"11"},{"id":"12"}]}""",

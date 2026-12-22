@@ -1457,6 +1457,11 @@ class DatabaseHelper(
         dbRef.feedSourceQueries.deleteAll()
     }
 
+    /** For a change of sync account: what was deleted under the old one must not hide articles of the new one. */
+    suspend fun clearDeletedFeedItems() = dbRef.transactionWithContext(backgroundDispatcher) {
+        dbRef.deletedFeedItemsQueries.deleteAllDeletedFeedItems()
+    }
+
     suspend fun deleteAllE2eData() = dbRef.transactionWithContext(backgroundDispatcher) {
         dbRef.readStatusPendingActionQueries.deleteAllReadStatusPendingActions()
         dbRef.cloudPendingArticleFlagQueries.deleteAllCloudPendingArticleFlags()
@@ -1665,9 +1670,9 @@ class DatabaseHelper(
         }
     }
 
-    /** The ids that are stored, or were deleted locally and must not be fetched again. */
+    /** The ids that are stored, wait to be marked on the server, or were deleted and must not be fetched again. */
     suspend fun getKnownFeedItemIds(ids: List<String>): Set<String> = withContext(backgroundDispatcher) {
-        // The query binds each chunk twice; keep it well below SQLite's bound-variable limit.
+        // The query binds each chunk three times; keep it well below SQLite's bound-variable limit.
         ids.chunked(KNOWN_IDS_CHUNK_SIZE).flatMapTo(mutableSetOf()) { chunk ->
             dbRef.feedItemQueries.selectKnownItemIds(chunk).executeAsList()
         }
@@ -2465,7 +2470,7 @@ class DatabaseHelper(
         internal const val DB_FILE_NAME_WITH_EXTENSION = "FeedFlow.db"
         const val APP_DATABASE_NAME_PROD = "FeedFlowDB"
         const val APP_DATABASE_NAME_DEBUG = "FeedFlowDB-debug"
-        private const val KNOWN_IDS_CHUNK_SIZE = 400
+        private const val KNOWN_IDS_CHUNK_SIZE = 300
         private val SLOW_TRANSACTION = 5.seconds
         private const val SQL_BATCH_SIZE = 500
     }

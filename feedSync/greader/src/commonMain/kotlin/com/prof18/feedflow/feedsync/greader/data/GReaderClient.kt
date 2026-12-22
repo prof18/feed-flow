@@ -237,42 +237,6 @@ internal class GReaderClient internal constructor(
         }
     }
 
-    suspend fun getItems(
-        excludeTargets: List<String>?,
-        max: Int,
-        lastModified: Long?,
-        continuation: String?,
-    ): DataResult<StreamItemsContentsDTO> = withContext(dispatcherProvider.io) {
-        executeNetwork {
-            getOrCreateHttpClient()
-                .get(
-                    ReaderResource.Api.Zero.StreamRes.Contents.ReadingList(
-                        xt = excludeTargets,
-                        n = max,
-                        ot = lastModified,
-                        c = continuation,
-                    ),
-                )
-        }
-    }
-
-    suspend fun getStarredItemsContent(
-        continuation: String?,
-        maxNumber: Int,
-        since: Long?,
-    ): DataResult<StreamItemsContentsDTO> = withContext(dispatcherProvider.io) {
-        executeNetwork {
-            getOrCreateHttpClient()
-                .get(
-                    ReaderResource.Api.Zero.StreamRes.Contents.Starred(
-                        n = maxNumber,
-                        ot = since,
-                        c = continuation,
-                    ),
-                )
-        }
-    }
-
     suspend fun getItemContents(
         itemIds: List<String>,
     ): DataResult<StreamItemsContentsDTO> = withContext(dispatcherProvider.io) {

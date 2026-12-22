@@ -58,6 +58,12 @@ class FakeGReaderServer(private val provider: SyncAccounts) {
     /** Answers with a server error every request this returns true for. */
     var isFailing: (Request) -> Boolean = { false }
 
+    /** Content requests that get an answer without articles, as FreshRSS sends when its database fails. */
+    var isAnsweredEmpty: (Request) -> Boolean = { false }
+
+    /** Articles the server lists but leaves out of its content answers, as a FreshRSS extension can do. */
+    var idsWithoutContent: Set<Long> = emptySet()
+
     /** Runs when a request arrives, before the server acts on it. */
     var beforeAnswer: suspend (Request) -> Unit = {}
 
@@ -66,7 +72,11 @@ class FakeGReaderServer(private val provider: SyncAccounts) {
 
     fun idListRequests(): List<Request> = requests.filter { it.path == ITEM_IDS_PATH }
 
-    fun contentRequests(): List<Request> = requests.filter { it.path == ITEM_CONTENTS_PATH }
+    /** The hex ids of every article whose content was requested, one entry per request. */
+    fun requestedContentIds(): List<String> = requests
+        .filter { it.path == ITEM_CONTENTS_PATH }
+        .flatMap { it.itemIds }
+        .map { it.removePrefix(ITEM_ID_PREFIX) }
 
     internal fun createEngine(dispatcher: CoroutineDispatcher): MockEngine {
         val config = MockEngineConfig()
@@ -82,7 +92,7 @@ class FakeGReaderServer(private val provider: SyncAccounts) {
             } else {
                 respond(
                     content = answer,
-                    headers = headersOf(HttpHeaders.ContentType, "application/json"),
+                    headers = headersOf(HttpHeaders.ContentType, request.answerType()),
                 )
             }
         }
@@ -94,10 +104,15 @@ class FakeGReaderServer(private val provider: SyncAccounts) {
         parameters = (body as? FormDataContent)?.formData ?: url.parameters,
     )
 
+    private fun Request.answerType() =
+        if (path == "/token" || path.endsWith(LOGIN_PATH)) "text/plain" else "application/json"
+
     private fun answer(request: Request): String = when {
+        request.path.endsWith(LOGIN_PATH) -> "SID=test\nLSID=null\nAuth=testuser/token"
         request.path == "/token" -> "test-token"
         request.path == "/subscription/list" -> subscriptions()
         request.path == ITEM_IDS_PATH -> itemIds(request.parameters)
+        request.path == ITEM_CONTENTS_PATH && isAnsweredEmpty(request) -> itemContents(emptyList())
         request.path == ITEM_CONTENTS_PATH -> itemContents(request.itemIds)
         request.path.startsWith(STREAM_CONTENTS_PATH) -> streamContents(request)
         request.path == "/edit-tag" -> editTag(request)
@@ -142,7 +157,7 @@ class FakeGReaderServer(private val provider: SyncAccounts) {
         val requestedIds = itemIds.mapTo(mutableSetOf(), ::parseItemId)
         return buildJsonObject {
             putJsonArray("items") {
-                articles.filter { it.id in requestedIds }.forEach { add(it.toJson()) }
+                articles.filter { it.id in requestedIds && it.id !in idsWithoutContent }.forEach { add(it.toJson()) }
             }
         }.toString()
     }
@@ -226,6 +241,7 @@ class FakeGReaderServer(private val provider: SyncAccounts) {
         const val READ = "user/-/state/com.google/read"
         const val STARRED = "user/-/state/com.google/starred"
 
+        private const val LOGIN_PATH = "/accounts/ClientLogin"
         private const val ITEM_IDS_PATH = "/stream/items/ids"
         private const val ITEM_CONTENTS_PATH = "/stream/items/contents"
         private const val STREAM_CONTENTS_PATH = "/stream/contents"

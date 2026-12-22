@@ -26,7 +26,7 @@ import kotlinx.serialization.json.putJsonObject
  * A Google Reader server that keeps its articles in memory and behaves like [provider]: it pages ID
  * lists, filters by stream and applies tag edits. Use it when a test needs more than fixed responses.
  */
-class FakeGReaderServer(private val provider: SyncAccounts) {
+class FakeGReaderServer(var provider: SyncAccounts = SyncAccounts.FRESH_RSS) {
 
     data class Article(
         val id: Long,
@@ -49,8 +49,8 @@ class FakeGReaderServer(private val provider: SyncAccounts) {
     var articles: List<Article> = emptyList()
     var feedIds: List<String> = listOf(DEFAULT_FEED_ID)
 
-    /** The most articles or IDs one answer holds, whatever the client asks for. */
-    var maxPageSize: Int = if (provider == SyncAccounts.BAZQUX) BAZQUX_PAGE_LIMIT else PAGE_LIMIT
+    /** The most articles or IDs one answer holds. Null for the provider's own limit. */
+    var maxPageSize: Int? = null
 
     val requests: List<Request> get() = recordedRequests
     private val recordedRequests = mutableListOf<Request>()
@@ -198,7 +198,8 @@ class FakeGReaderServer(private val provider: SyncAccounts) {
 
     private fun List<Article>.page(parameters: Parameters): Pair<List<Article>, String?> {
         val offset = parameters["c"]?.toInt() ?: 0
-        val pageSize = minOf(parameters["n"]?.toInt() ?: DEFAULT_PAGE_SIZE, maxPageSize)
+        val pageLimit = maxPageSize ?: if (provider == SyncAccounts.BAZQUX) BAZQUX_PAGE_LIMIT else PAGE_LIMIT
+        val pageSize = minOf(parameters["n"]?.toInt() ?: DEFAULT_PAGE_SIZE, pageLimit)
         val page = drop(offset).take(pageSize)
         val next = offset + page.size
         // FreshRSS cannot tell a full last page from one with more behind it.

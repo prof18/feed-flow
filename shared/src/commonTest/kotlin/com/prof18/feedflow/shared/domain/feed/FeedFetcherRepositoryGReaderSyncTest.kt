@@ -47,7 +47,7 @@ class FeedFetcherRepositoryGReaderSyncTest : FeedFetcherRepositoryTestBase() {
     private lateinit var server: FakeGReaderServer
 
     override fun getTestModules(): List<Module> {
-        server = FakeGReaderServer(SyncAccounts.FRESH_RSS)
+        server = FakeGReaderServer()
         return super.getTestModules() +
             getGReaderTestModule(createFakeGReaderHttpClient(server, SERVER_URL, testDispatcher))
     }
@@ -343,6 +343,23 @@ class FeedFetcherRepositoryGReaderSyncTest : FeedFetcherRepositoryTestBase() {
         assertEquals(listOf(article.hexId), databaseHelper.getArticlesToNotify().map { it.id })
     }
 
+    @Test
+    fun `a Miniflux article that arrives long after its publish date is downloaded and announced`() =
+        runTest(testDispatcher) {
+            val lastSyncDate = 1_700_000_000L
+            setupAccount(lastSyncDate, provider = SyncAccounts.MINIFLUX)
+            databaseHelper.updateNotificationEnabledStatus(FakeGReaderServer.DEFAULT_FEED_ID, true)
+            val known = Article(id = 1, isRead = true)
+            val late = Article(id = 2, publishedSeconds = lastSyncDate - 86_400, crawledSeconds = lastSyncDate + 60)
+            store(listOf(known))
+            server.articles = listOf(known, late)
+
+            sync()
+
+            assertEquals(State(isRead = false, isBookmarked = false), states()[late.hexId])
+            assertEquals(listOf(late.hexId), databaseHelper.getArticlesToNotify().map { it.id })
+        }
+
     private suspend fun storeAndDelete(article: Article) {
         store(listOf(article))
         databaseHelper.deleteOldFeedItems(
@@ -359,8 +376,12 @@ class FeedFetcherRepositoryGReaderSyncTest : FeedFetcherRepositoryTestBase() {
         advanceUntilIdle()
     }
 
-    private suspend fun setupAccount(lastSyncDate: Long? = null) {
-        settings.setSyncAccountType(SyncAccounts.FRESH_RSS)
+    private suspend fun setupAccount(
+        lastSyncDate: Long? = null,
+        provider: SyncAccounts = SyncAccounts.FRESH_RSS,
+    ) {
+        server.provider = provider
+        settings.setSyncAccountType(provider)
         settings.setSyncUsername("testuser")
         settings.setSyncPwd("testpassword")
         settings.setSyncUrl(SERVER_URL)

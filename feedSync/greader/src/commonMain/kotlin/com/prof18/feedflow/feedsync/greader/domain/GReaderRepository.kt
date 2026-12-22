@@ -135,7 +135,7 @@ class GReaderRepository internal constructor(
         val starred = starredResult.requireSuccess()
         applyServerStates(unread = unread, starred = starred)
 
-        val contentResult = if (usesItemIdsSync()) {
+        val contentResult = if (isBazquxAccount()) {
             fetchNewContent(since = previousSync, feedSources = feedSources)
         } else {
             downloadMissingItems(
@@ -499,13 +499,7 @@ class GReaderRepository internal constructor(
             return idsResult.failure.error()
         }
 
-        var itemIds = idsResult.requireSuccess().map { item ->
-            if (isBazquxAccount()) {
-                item.id
-            } else {
-                item.getHexID()
-            }
-        }
+        var itemIds = idsResult.requireSuccess().map { it.id }
         if (itemIds.isEmpty() && since != null && !databaseHelper.hasFeedItems()) {
             logger.d { "No items with since filter and empty DB; retrying without since" }
             idsResult = fetchItemIds(stream = stream, excludedStream = excludedStream, since = null)
@@ -513,13 +507,7 @@ class GReaderRepository internal constructor(
                 logger.d { "Failed to fetch item IDs without since: $idsResult" }
                 return idsResult.failure.error()
             }
-            itemIds = idsResult.requireSuccess().map { item ->
-                if (isBazquxAccount()) {
-                    item.id
-                } else {
-                    item.getHexID()
-                }
-            }
+            itemIds = idsResult.requireSuccess().map { it.id }
         }
         if (itemIds.isEmpty()) {
             return Unit.success()
@@ -595,10 +583,6 @@ class GReaderRepository internal constructor(
                 it.first() to it.last()
             }
             .getOrElse("Auth") { null }
-
-    private fun usesItemIdsSync(): Boolean =
-        networkSettings.getSyncAccountType() == SyncAccounts.MINIFLUX ||
-            networkSettings.getSyncAccountType() == SyncAccounts.BAZQUX
 
     private fun isBazquxAccount(): Boolean =
         networkSettings.getSyncAccountType() == SyncAccounts.BAZQUX

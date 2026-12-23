@@ -3,8 +3,6 @@ package com.prof18.feedflow.shared.domain.feed
 import co.touchlab.kermit.Logger
 import com.prof18.feedflow.core.domain.DateFormatter
 import com.prof18.feedflow.core.domain.FeedSourceLogoRetriever
-import com.prof18.feedflow.core.model.AutoDeletePeriod
-import com.prof18.feedflow.core.model.Failure
 import com.prof18.feedflow.core.model.FeedFilter
 import com.prof18.feedflow.core.model.FeedItem
 import com.prof18.feedflow.core.model.FeedRecoveryRecord
@@ -17,13 +15,14 @@ import com.prof18.feedflow.core.model.InProgressFeedUpdateStatus
 import com.prof18.feedflow.core.model.NetworkFailure
 import com.prof18.feedflow.core.model.NoFeedSourcesStatus
 import com.prof18.feedflow.core.model.StartedFeedUpdateStatus
+import com.prof18.feedflow.core.model.fold
 import com.prof18.feedflow.core.model.onErrorSuspend
 import com.prof18.feedflow.core.utils.DispatcherProvider
 import com.prof18.feedflow.database.DatabaseHelper
 import com.prof18.feedflow.database.isDatabaseFailure
 import com.prof18.feedflow.feedsync.feedbin.domain.FeedbinRepository
 import com.prof18.feedflow.feedsync.greader.domain.GReaderRepository
-import com.prof18.feedflow.shared.data.SettingsRepository
+import com.prof18.feedflow.feedsync.greader.domain.GReaderSyncOutcome
 import com.prof18.feedflow.shared.domain.contentprefetch.ContentPrefetchRepository
 import com.prof18.feedflow.shared.domain.feed.httpcache.FeedHttpCacheStore
 import com.prof18.feedflow.shared.domain.feed.httpcache.FeedHttpValidators
@@ -55,8 +54,6 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
-import kotlin.time.Clock
-import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.minutes
 import com.prof18.feedflow.core.model.DatabaseError as DatabaseErrorCode
@@ -68,7 +65,8 @@ class FeedFetcherRepository internal constructor(
     private val feedbinRepository: FeedbinRepository,
     private val databaseHelper: DatabaseHelper,
     private val feedSyncRepository: FeedSyncRepository,
-    private val settingsRepository: SettingsRepository,
+    private val autoDeleteCleaner: AutoDeleteCleaner,
+    private val readerBacklogDownloader: ReaderBacklogDownloader,
     private val contentPrefetchRepository: ContentPrefetchRepository,
     private val logger: Logger,
     private val rssChannelMapper: RssChannelMapper,
@@ -83,12 +81,18 @@ class FeedFetcherRepository internal constructor(
     private val feedToUpdate = hashSetOf<String>()
     private var isFeedSyncDone = true
 
+    /**
+     * A FreshRSS, Miniflux or BazQux account gets its newest articles here. With [downloadsWholeBacklog]
+     * the older ones keep arriving after this returns; background work with a time limit turns it off.
+     */
     suspend fun fetchFeeds(
         isFirstLaunch: Boolean = false,
         forceRefresh: Boolean = false,
         publishToFeedList: Boolean = true,
         feedFilter: FeedFilter = FeedFilter.Timeline,
+        downloadsWholeBacklog: Boolean = true,
     ) {
+        var readerFirstBatch: GReaderSyncOutcome? = null
         val storedLogoChecks = fetchMutex.withLock {
             withContext(dispatcherProvider.io) {
                 feedSourceLogoRetriever.invalidateLookupCaches()
@@ -106,7 +110,7 @@ class FeedFetcherRepository internal constructor(
                 try {
                     when {
                         gReaderRepository.isAccountSet() -> {
-                            fetchFeedsWithGReader(publishToFeedList)
+                            readerFirstBatch = fetchFeedsWithGReader(publishToFeedList)
                             emptyList()
                         }
                         feedbinRepository.isAccountSet() -> {
@@ -133,6 +137,10 @@ class FeedFetcherRepository internal constructor(
                 }
             }
         }
+        // After the lock, so the next refresh doesn't wait for the whole backlog.
+        readerFirstBatch?.takeIf { downloadsWholeBacklog }?.let {
+            readerBacklogDownloader.start(firstBatch = it, publishToFeedList = publishToFeedList)
+        }
         // Checking a logo waits on its host, up to the request timeout when that never answers, so it
         // runs once the refresh is over and neither the articles nor the next refresh wait for it.
         withContext(dispatcherProvider.io) {
@@ -148,22 +156,16 @@ class FeedFetcherRepository internal constructor(
     suspend fun markItemsAsNotified() =
         databaseHelper.markFeedItemsAsNotified()
 
-    private suspend fun fetchFeedsWithGReader(publishToFeedList: Boolean) {
+    private suspend fun fetchFeedsWithGReader(publishToFeedList: Boolean): GReaderSyncOutcome? {
+        var outcome: GReaderSyncOutcome? = null
         val feedSourceUrls = databaseHelper.getFeedSources()
         if (feedSourceUrls.isEmpty()) {
             feedStateRepository.emitUpdateStatus(NoFeedSourcesStatus)
         } else {
-            gReaderRepository.sync()
-                .onErrorSuspend { failure ->
-                    feedStateRepository.emitErrorState(
-                        SyncError(
-                            errorCode = failure.toGReaderSyncErrorCode(),
-                            // Rejected credentials need the user, not another refresh.
-                            canRetryRefresh = failure != NetworkFailure.BadToken &&
-                                failure != NetworkFailure.Unauthorised,
-                        ),
-                    )
-                }
+            gReaderRepository.sync().fold(
+                onSuccess = { outcome = it },
+                onFailure = { feedStateRepository.emitErrorState(it.toGReaderSyncError()) },
+            )
         }
         // If the sync is skipped quickly, sometimes the loading spinner stays out
         delay(50.milliseconds)
@@ -171,10 +173,11 @@ class FeedFetcherRepository internal constructor(
         isFeedSyncDone = true
         updateRefreshCount()
         // After fetching new feeds, delete old ones based on user settings
-        cleanOldFeeds(publishToFeedList)
+        autoDeleteCleaner.cleanOldFeeds(publishToFeedList)
         if (publishToFeedList) {
             feedStateRepository.publishFetchedFeeds()
         }
+        return outcome
     }
 
     private suspend fun fetchFeedsWithFeedbin(publishToFeedList: Boolean) {
@@ -197,7 +200,7 @@ class FeedFetcherRepository internal constructor(
         isFeedSyncDone = true
         updateRefreshCount()
         // After fetching new feeds, delete old ones based on user settings
-        cleanOldFeeds(publishToFeedList)
+        autoDeleteCleaner.cleanOldFeeds(publishToFeedList)
         if (publishToFeedList) {
             feedStateRepository.publishFetchedFeeds()
         }
@@ -243,7 +246,7 @@ class FeedFetcherRepository internal constructor(
         contentPrefetchRepository.prefetchContent()
         isFeedSyncDone = true
         // After fetching new feeds, delete old ones based on user settings
-        cleanOldFeeds(publishToFeedList)
+        autoDeleteCleaner.cleanOldFeeds(publishToFeedList)
         updateRefreshCount()
         if (publishToFeedList) {
             feedStateRepository.publishFetchedFeeds()
@@ -267,30 +270,6 @@ class FeedFetcherRepository internal constructor(
                     totalFeedCount = totalFeedCount,
                 ),
             )
-        }
-    }
-
-    private suspend fun cleanOldFeeds(publishToFeedList: Boolean) {
-        val deletePeriod = settingsRepository.getAutoDeletePeriod()
-        if (deletePeriod == AutoDeletePeriod.DISABLED) {
-            return
-        }
-
-        val threshold = when (deletePeriod) {
-            AutoDeletePeriod.DISABLED -> return
-            AutoDeletePeriod.ONE_DAY -> Clock.System.now().minus(1.days).toEpochMilliseconds()
-            AutoDeletePeriod.ONE_WEEK -> Clock.System.now().minus(7.days).toEpochMilliseconds()
-            AutoDeletePeriod.TWO_WEEKS -> Clock.System.now().minus(14.days).toEpochMilliseconds()
-            AutoDeletePeriod.ONE_MONTH -> Clock.System.now().minus(30.days).toEpochMilliseconds()
-        }
-
-        val currentFilter = feedStateRepository.currentFeedFilter.value
-        val oldFeedIds = databaseHelper.getOldFeedItem(timeThreshold = threshold, feedFilter = currentFilter)
-        databaseHelper.deleteOldFeedItems(timeThreshold = threshold, feedFilter = currentFilter)
-        feedSyncRepository.deleteFeedItems(oldFeedIds)
-        databaseHelper.cleanupOldDeletedItems()
-        if (publishToFeedList) {
-            feedStateRepository.publishFetchedFeeds()
         }
     }
 
@@ -700,12 +679,6 @@ private data class StoredLogoCheck(
     val storedLogoUrl: String,
     val rssChannel: RssChannel?,
 )
-
-private fun Failure.toGReaderSyncErrorCode(): FeedSyncError =
-    when (this) {
-        NetworkFailure.BadToken -> FeedSyncError.GReaderBadToken
-        else -> FeedSyncError.SyncFeedsFailed
-    }
 
 private fun List<FeedSource>.scopedTo(feedFilter: FeedFilter): List<FeedSource> =
     when (feedFilter) {

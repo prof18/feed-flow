@@ -1,6 +1,7 @@
 package com.prof18.feedflow.shared.domain
 
 import co.touchlab.kermit.Logger
+import com.prof18.feedflow.core.model.DownloadingOlderArticlesStatus
 import com.prof18.feedflow.core.utils.DispatcherProvider
 import com.prof18.feedflow.shared.data.SettingsRepository
 import com.prof18.feedflow.shared.domain.feed.FeedFetcherRepository
@@ -83,7 +84,8 @@ class DesktopAutoRefreshScheduler internal constructor(
             if (refreshAction != null) {
                 refreshAction()
             } else {
-                if (feedStateRepository.updateState.value.isLoading()) {
+                val status = feedStateRepository.updateState.value
+                if (status.isLoading() || status is DownloadingOlderArticlesStatus) {
                     return
                 }
                 feedFetcherRepository.fetchFeeds(publishToFeedList = false)

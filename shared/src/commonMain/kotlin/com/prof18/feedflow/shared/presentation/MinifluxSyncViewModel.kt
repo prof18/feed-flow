@@ -9,6 +9,7 @@ import com.prof18.feedflow.core.model.SyncAccounts
 import com.prof18.feedflow.core.model.fold
 import com.prof18.feedflow.feedsync.greader.domain.GReaderRepository
 import com.prof18.feedflow.shared.domain.feed.FeedStateRepository
+import com.prof18.feedflow.shared.domain.feed.ReaderBacklogDownloader
 import com.prof18.feedflow.shared.domain.feedsync.AccountsRepository
 import com.prof18.feedflow.shared.presentation.model.ServerAccountError
 import com.prof18.feedflow.shared.presentation.model.loginField
@@ -24,6 +25,7 @@ class MinifluxSyncViewModel internal constructor(
     private val accountsRepository: AccountsRepository,
     private val dateFormatter: DateFormatter,
     private val feedStateRepository: FeedStateRepository,
+    private val readerBacklogDownloader: ReaderBacklogDownloader,
 ) : ViewModel() {
 
     private val uiMutableState: MutableStateFlow<AccountConnectionUiState> = MutableStateFlow(
@@ -82,7 +84,7 @@ class MinifluxSyncViewModel internal constructor(
                                 loginLoadingMutableState.update { false }
                                 errorMutableState.emit(ServerAccountError.Sync(it))
                             },
-                            onSuccess = {
+                            onSuccess = { firstBatch ->
                                 feedStateRepository.getFeeds()
                                 uiMutableState.update {
                                     AccountConnectionUiState.Linked(
@@ -91,6 +93,8 @@ class MinifluxSyncViewModel internal constructor(
                                     )
                                 }
                                 loginLoadingMutableState.update { false }
+                                // The first batch is in: the rest arrives while the user reads.
+                                readerBacklogDownloader.start(firstBatch)
                             },
                         )
                 },

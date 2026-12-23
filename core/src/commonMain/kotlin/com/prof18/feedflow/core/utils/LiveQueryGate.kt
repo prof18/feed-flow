@@ -4,7 +4,9 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.update
 
 /**
  * Stops the database's live queries while the iOS app is in the background.
@@ -14,11 +16,24 @@ import kotlinx.coroutines.flow.flatMapLatest
  * the app holds a lock on the app-group database, and the system kills the process (0xdead10cc).
  * While paused, the observers are unsubscribed so no query runs; resuming subscribes them again,
  * and each one emits the current data.
+ *
+ * The download of older articles also waits here, because iOS drops the requests of a suspended app.
  */
 class LiveQueryGate {
     private val isOpen = MutableStateFlow(true)
+    private val pauses = MutableStateFlow(0)
+
+    val isPaused: Boolean get() = !isOpen.value
+
+    /** Compare two readings to know whether the app was in the background in between. */
+    val pauseCount: Int get() = pauses.value
+
+    suspend fun awaitOpen() {
+        isOpen.first { it }
+    }
 
     fun pause() {
+        pauses.update { it + 1 }
         isOpen.value = false
     }
 

@@ -1,14 +1,20 @@
 package com.prof18.feedflow.shared.domain.feed
 
+import app.cash.turbine.Event
 import app.cash.turbine.test
 import com.prof18.feedflow.core.model.ArticleOpenMode
+import com.prof18.feedflow.core.model.AutoDeletePeriod
+import com.prof18.feedflow.core.model.DownloadingOlderArticlesStatus
 import com.prof18.feedflow.core.model.FeedFilter
 import com.prof18.feedflow.core.model.FeedItem
 import com.prof18.feedflow.core.model.FeedItemId
 import com.prof18.feedflow.core.model.FeedOrder
 import com.prof18.feedflow.core.model.FeedSource
 import com.prof18.feedflow.core.model.FeedSyncError
+import com.prof18.feedflow.core.model.FeedUpdateStatus
+import com.prof18.feedflow.core.model.FinishedFeedUpdateStatus
 import com.prof18.feedflow.core.model.SyncAccounts
+import com.prof18.feedflow.core.utils.LiveQueryGate
 import com.prof18.feedflow.database.DatabaseHelper
 import com.prof18.feedflow.feedsync.greader.di.getGReaderTestModule
 import com.prof18.feedflow.feedsync.greader.domain.GReaderRepository
@@ -16,10 +22,12 @@ import com.prof18.feedflow.feedsync.networkcore.NetworkSettings
 import com.prof18.feedflow.feedsync.test.greader.FakeGReaderServer
 import com.prof18.feedflow.feedsync.test.greader.FakeGReaderServer.Article
 import com.prof18.feedflow.feedsync.test.greader.createFakeGReaderHttpClient
+import com.prof18.feedflow.shared.data.SettingsRepository
 import com.prof18.feedflow.shared.presentation.model.SyncError
 import com.prof18.feedflow.shared.test.toParsedFeedSource
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceUntilIdle
@@ -30,10 +38,12 @@ import org.koin.core.module.Module
 import org.koin.test.inject
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertIs
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Clock
+import kotlin.time.Duration.Companion.milliseconds
 
 class FeedFetcherRepositoryGReaderSyncTest : FeedFetcherRepositoryTestBase() {
 
@@ -43,6 +53,8 @@ class FeedFetcherRepositoryGReaderSyncTest : FeedFetcherRepositoryTestBase() {
     private val gReaderRepository: GReaderRepository by inject()
     private val databaseHelper: DatabaseHelper by inject()
     private val settings: NetworkSettings by inject()
+    private val settingsRepository: SettingsRepository by inject()
+    private val liveQueryGate: LiveQueryGate by inject()
 
     private lateinit var server: FakeGReaderServer
 
@@ -222,16 +234,177 @@ class FeedFetcherRepositoryGReaderSyncTest : FeedFetcherRepositoryTestBase() {
     }
 
     @Test
-    fun `a large backlog arrives over several syncs with the newest articles first`() = runTest(testDispatcher) {
+    fun `a large backlog arrives in one refresh with the newest articles first`() = runTest(testDispatcher) {
+        setupAccount()
+        server.articles = (1L..2_500L).map { Article(id = it) }
+
+        sync()
+
+        assertEquals(2_500, states().size)
+        assertEquals(
+            server.articles.takeLast(1_000).map { it.hexId }.toSet(),
+            server.requestedContentIds().take(1_000).toSet(),
+        )
+    }
+
+    @Test
+    fun `the progress counts up while the list is usable`() = runTest(testDispatcher) {
+        setupAccount()
+        server.articles = (1L..2_500L).map { Article(id = it) }
+        // Switching to another feed and back loads the list again.
+        onContentRequest(number = 13) { feedStateRepository.getFeeds() }
+
+        feedStateRepository.updateState.test {
+            sync()
+
+            val statuses = cancelAndConsumeRemainingEvents().filterIsInstance<Event.Item<FeedUpdateStatus>>()
+                .map { it.value }
+            assertEquals(
+                listOf(
+                    DownloadingOlderArticlesStatus(downloadedCount = 1_000, totalCount = 2_500),
+                    DownloadingOlderArticlesStatus(downloadedCount = 2_000, totalCount = 2_500),
+                    FinishedFeedUpdateStatus,
+                ),
+                statuses.takeLast(3),
+            )
+            assertFalse(statuses[statuses.size - 2].isLoading())
+        }
+    }
+
+    @Test
+    fun `a refresh limited to one batch leaves the older articles for later`() = runTest(testDispatcher) {
         setupAccount()
         server.articles = (1L..1_500L).map { Article(id = it) }
 
-        sync()
+        syncOneBatch()
+
         assertEquals(server.articles.takeLast(1_000).map { it.hexId }.toSet(), states().keys)
+        assertEquals(FinishedFeedUpdateStatus, feedStateRepository.updateState.value)
+    }
+
+    @Test
+    fun `marking everything as read stops the download of older articles`() = runTest(testDispatcher) {
+        setupAccount()
+        server.articles = (1L..3_500L).map { Article(id = it) }
+        onContentRequest(number = 15) { feedActionsRepository.markAllFeedAsRead(FeedFilter.Timeline) }
 
         sync()
-        assertEquals(1_500, states().size)
+
+        assertEquals(2_000, states().size)
+        assertEquals(emptyList(), server.articles.filterNot { it.isRead })
     }
+
+    @Test
+    fun `a failure among the older articles is reported and the next refresh fetches the rest`() =
+        runTest(testDispatcher) {
+            setupAccount()
+            server.articles = (1L..2_500L).map { Article(id = it) }
+            server.isFailing = { it.path == ITEM_CONTENTS && server.requestedContentIds().size > 1_200 }
+
+            feedStateRepository.errorState.test {
+                sync()
+
+                assertEquals(FeedSyncError.SyncFeedsFailed, assertIs<SyncError>(awaitItem()).errorCode)
+                expectNoEvents()
+            }
+            assertEquals(1_200, states().size)
+            assertEquals(FinishedFeedUpdateStatus, feedStateRepository.updateState.value)
+
+            server.isFailing = { false }
+            val requestedBefore = server.requestedContentIds().size
+            sync()
+
+            assertEquals(1_300, server.requestedContentIds().size - requestedBefore)
+            assertEquals(2_500, states().size)
+        }
+
+    @Test
+    fun `leaving the app pauses the older articles until it is active again`() = runTest(testDispatcher) {
+        setupAccount()
+        server.articles = (1L..2_500L).map { Article(id = it) }
+        // iOS suspends the app while a request is running, which makes that request fail.
+        server.isFailing = { it.path == ITEM_CONTENTS && liveQueryGate.isPaused }
+        onContentRequest(number = 13) { liveQueryGate.pause() }
+
+        feedStateRepository.errorState.test {
+            sync()
+            assertEquals(1_200, states().size)
+            val requestsWhilePaused = server.requests.size
+
+            advanceUntilIdle()
+            assertEquals(requestsWhilePaused, server.requests.size)
+
+            liveQueryGate.resume()
+            advanceUntilIdle()
+            assertEquals(2_500, states().size)
+            expectNoEvents()
+        }
+    }
+
+    @Test
+    fun `auto-delete ends the download at its period but not for bookmarks`() = runTest(testDispatcher) {
+        setupAccount()
+        settingsRepository.setAutoDeletePeriod(AutoDeletePeriod.ONE_WEEK)
+        val bookmarked = (1L..1_500L).map { Article(id = it, isRead = true, isStarred = true) }
+        val unread = (1_501L..5_500L).map { Article(id = it) }
+        server.articles = bookmarked + unread
+
+        sync()
+
+        assertEquals(bookmarked.map { it.hexId }.toSet(), states().keys)
+        val requested = server.requestedContentIds().toSet()
+        assertEquals(unread.takeLast(2_000).map { it.hexId }.toSet(), requested - states().keys)
+    }
+
+    @Test
+    fun `a second refresh during the download still brings every article`() = runTest(testDispatcher) {
+        setupAccount()
+        server.articles = (1L..3_500L).map { Article(id = it) }
+        val otherScreen: FeedFetcherRepository = getKoin().get()
+        // Slow enough for the second refresh to replace a download that is still waiting for an answer.
+        server.beforeDelivery = { if (it.path == ITEM_CONTENTS) delay(20.milliseconds) }
+        onContentRequest(number = 13) { launch { otherScreen.fetchFeeds() } }
+
+        feedStateRepository.errorState.test {
+            sync()
+
+            assertEquals(3_500, states().size)
+            assertEquals(FinishedFeedUpdateStatus, feedStateRepository.updateState.value)
+            expectNoEvents()
+        }
+    }
+
+    @Test
+    fun `empty answers end the download of older articles`() = runTest(testDispatcher) {
+        setupAccount()
+        server.articles = (1L..3_500L).map { Article(id = it) }
+        server.isAnsweredEmpty = { server.requestedContentIds().size > 1_000 }
+
+        sync()
+
+        assertEquals(1_000, states().size)
+        assertEquals(FinishedFeedUpdateStatus, feedStateRepository.updateState.value)
+    }
+
+    @Test
+    fun `disconnecting during the download of older articles leaves nothing and reports nothing`() =
+        runTest(testDispatcher) {
+            setupAccount()
+            server.articles = (1L..2_500L).map { Article(id = it) }
+            server.isFailing = { !gReaderRepository.isAccountSet() }
+            onContentRequest(number = 13) {
+                launch { gReaderRepository.disconnect() }
+                yield()
+            }
+
+            feedStateRepository.errorState.test {
+                sync()
+
+                assertEquals(emptyMap(), states())
+                assertNull(settings.getLastSyncDate())
+                expectNoEvents()
+            }
+        }
 
     @Test
     fun `an article without a link or text is requested once`() = runTest(testDispatcher) {
@@ -400,7 +573,7 @@ class FeedFetcherRepositoryGReaderSyncTest : FeedFetcherRepositoryTestBase() {
     fun `marking the timeline as read clears a backlog that is only partly downloaded`() = runTest(testDispatcher) {
         setupAccount()
         server.articles = (1L..1_500L).map { Article(id = it) }
-        sync()
+        syncOneBatch()
         assertEquals(1_000, states().size)
 
         feedActionsRepository.markAllFeedAsRead(FeedFilter.Timeline)
@@ -465,6 +638,19 @@ class FeedFetcherRepositoryGReaderSyncTest : FeedFetcherRepositoryTestBase() {
     private suspend fun TestScope.sync() {
         feedFetcherRepository.fetchFeeds()
         advanceUntilIdle()
+    }
+
+    private suspend fun TestScope.syncOneBatch() {
+        feedFetcherRepository.fetchFeeds(downloadsWholeBacklog = false)
+        advanceUntilIdle()
+    }
+
+    /** Runs [action] when content request [number] arrives. A batch of 1,000 articles takes ten of them. */
+    private fun onContentRequest(number: Int, action: suspend () -> Unit) {
+        server.beforeAnswer = { request ->
+            val isDue = request.path == ITEM_CONTENTS && server.requests.count { it.path == ITEM_CONTENTS } == number
+            if (isDue) action()
+        }
     }
 
     private suspend fun setupAccount(

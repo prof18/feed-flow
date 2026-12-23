@@ -10,7 +10,18 @@ FreshRSS, Miniflux and BazQux share one sync, `GReaderRepository.sync()`. It com
 4. `stream/items/contents`: the listed articles that are not stored, newest first, up to `MAX_DOWNLOADS_PER_LIST` (1,000) per list and 100 per request. Each answer is saved at once with its own read and bookmark state.
 5. The start time of the sync becomes the last sync date. This happens only when everything above succeeded.
 
-A sync without changes needs only the first three requests. A larger backlog fills in over the next syncs. Syncs never overlap: sign-in, adding a feed and the iOS refresh wait for a running one.
+A sync without changes needs only the first three requests. Syncs never overlap: sign-in, adding a feed and the iOS refresh wait for a running one.
+
+## Large backlogs
+
+One sync downloads one batch. After a refresh or a sign-in, `ReaderBacklogDownloader` repeats the sync until nothing is missing. The list is usable after the first batch, and the status is `DownloadingOlderArticlesStatus` meanwhile, which does not count as loading.
+
+- Every batch reads the lists again, so articles read or marked as read in the meantime are not downloaded.
+- One download runs at a time for the whole app. A new refresh or sign-in replaces it.
+- It ends on an error, when a batch makes no progress, when the account is disconnected, and, with auto-delete on, when a batch has only unread articles older than that period and no bookmarked article is left.
+- On iOS it waits while the app is in the background (`LiveQueryGate`) and continues when the app is active.
+- It does not survive the end of the app process. The next refresh continues from there.
+- Background work with a time limit does one batch per run: the Android worker, the widget refresh and both iOS background tasks. The desktop auto-refresh downloads everything.
 
 ## Rules
 
@@ -25,7 +36,7 @@ A sync without changes needs only the first three requests. A larger backlog fil
 
 ## Known limits
 
-- More than 10,000 unread or bookmarked articles: the oldest ones are neither downloaded nor updated.
+- Only the 10,000 newest unread articles are synced, on all three services. This is a chosen cap without a setting. The same limit applies to the list of bookmarked articles. Older ones are neither downloaded nor updated.
 - FreshRSS leaves feeds whose visibility is "show in its feed" only out of the unread list, so their articles don't arrive.
 - Text changed on the server after the download is not updated.
 - After an app restart and until the next sync, mark all as read covers only stored articles.

@@ -34,6 +34,7 @@ import com.prof18.feedflow.shared.domain.contentprefetch.ContentPrefetchReposito
 import com.prof18.feedflow.shared.domain.contentprefetch.ContentPrefetchRepositoryImpl
 import com.prof18.feedflow.shared.domain.contentprefetch.ContentPrefetcher
 import com.prof18.feedflow.shared.domain.feed.ArticleNavigationRepository
+import com.prof18.feedflow.shared.domain.feed.AutoDeleteCleaner
 import com.prof18.feedflow.shared.domain.feed.FeedActionsRepository
 import com.prof18.feedflow.shared.domain.feed.FeedFetcherRepository
 import com.prof18.feedflow.shared.domain.feed.FeedFontSizeRepository
@@ -44,6 +45,7 @@ import com.prof18.feedflow.shared.domain.feed.FeedStateRepository
 import com.prof18.feedflow.shared.domain.feed.FeedUrlRetriever
 import com.prof18.feedflow.shared.domain.feed.FeedWidgetRepository
 import com.prof18.feedflow.shared.domain.feed.PendingReadStatusActionRetrier
+import com.prof18.feedflow.shared.domain.feed.ReaderBacklogDownloader
 import com.prof18.feedflow.shared.domain.feed.httpcache.FeedHttpCacheStore
 import com.prof18.feedflow.shared.domain.feedcategories.FeedCategoryRepository
 import com.prof18.feedflow.shared.domain.feeditem.ArticleContentParser
@@ -620,6 +622,7 @@ private fun getCoreModule(appConfig: AppConfig) = module {
             accountsRepository = get(),
             dateFormatter = get(),
             feedStateRepository = get(),
+            readerBacklogDownloader = get(),
         )
     }
 
@@ -629,6 +632,7 @@ private fun getCoreModule(appConfig: AppConfig) = module {
             accountsRepository = get(),
             dateFormatter = get(),
             feedStateRepository = get(),
+            readerBacklogDownloader = get(),
         )
     }
 
@@ -638,6 +642,7 @@ private fun getCoreModule(appConfig: AppConfig) = module {
             accountsRepository = get(),
             dateFormatter = get(),
             feedStateRepository = get(),
+            readerBacklogDownloader = get(),
         )
     }
 
@@ -754,6 +759,31 @@ private fun getCoreModule(appConfig: AppConfig) = module {
     }
 
     factory {
+        AutoDeleteCleaner(
+            databaseHelper = get(),
+            feedStateRepository = get(),
+            feedSyncRepository = get(),
+            settingsRepository = get(),
+        )
+    }
+
+    single(named(READER_BACKLOG_SCOPE)) {
+        CoroutineScope(SupervisorJob() + get<DispatcherProvider>().io)
+    } onClose { it?.cancel() }
+
+    // One for the whole app: every FeedFetcherRepository and sign-in screen shares the running download.
+    single {
+        ReaderBacklogDownloader(
+            gReaderRepository = get(),
+            feedStateRepository = get(),
+            autoDeleteCleaner = get(),
+            liveQueryGate = get(),
+            scope = get(named(READER_BACKLOG_SCOPE)),
+            logger = getWith("ReaderBacklogDownloader"),
+        )
+    }
+
+    factory {
         FeedFetcherRepository(
             dispatcherProvider = get(),
             feedStateRepository = get(),
@@ -761,7 +791,8 @@ private fun getCoreModule(appConfig: AppConfig) = module {
             feedbinRepository = get(),
             databaseHelper = get(),
             feedSyncRepository = get(),
-            settingsRepository = get(),
+            autoDeleteCleaner = get(),
+            readerBacklogDownloader = get(),
             logger = getWith("FeedFetcherRepository"),
             rssChannelMapper = get(),
             dateFormatter = get(),
@@ -859,3 +890,4 @@ inline fun <reified T> Scope.getWith(vararg params: Any?): T {
 }
 
 private const val FEED_SUGGESTIONS_SCOPE = "feedSuggestionsScope"
+private const val READER_BACKLOG_SCOPE = "readerBacklogScope"

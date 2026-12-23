@@ -2,6 +2,7 @@ package com.prof18.feedflow.shared.domain.feed
 
 import co.touchlab.kermit.Logger
 import com.prof18.feedflow.core.domain.DateFormatter
+import com.prof18.feedflow.core.model.DownloadingOlderArticlesStatus
 import com.prof18.feedflow.core.model.FeedFilter
 import com.prof18.feedflow.core.model.FeedItem
 import com.prof18.feedflow.core.model.FeedItemId
@@ -121,7 +122,9 @@ internal class FeedStateRepository(
                 newestPageAtReload.update { newestPage }
                 updateCursor(feeds)
                 if (feeds.isNotEmpty()) {
-                    updateMutableState.update { FinishedFeedUpdateStatus }
+                    updateMutableState.update {
+                        it as? DownloadingOlderArticlesStatus ?: FinishedFeedUpdateStatus
+                    }
                 }
                 feedListMutableState.update { it.copy(items = items, isSwitchingFeed = false) }
                 mutableFeedListVersion.update { it + 1 }
@@ -491,6 +494,15 @@ internal class FeedStateRepository(
         updateMutableState.update {
             status
         }
+    }
+
+    // A refresh can run meanwhile, and its own progress matters more.
+    fun emitBacklogStatus(status: DownloadingOlderArticlesStatus) {
+        updateMutableState.update { if (it.isLoading()) it else status }
+    }
+
+    fun finishBacklogStatus() {
+        updateMutableState.update { if (it is DownloadingOlderArticlesStatus) FinishedFeedUpdateStatus else it }
     }
 
     suspend fun emitErrorState(errorState: ErrorState) {

@@ -39,7 +39,11 @@ class FeedDownloadWorker internal constructor(
                 widgetRefreshState.setRefreshing(true)
                 widgetUpdater.update()
             }
-            feedFetcherRepository.fetchFeeds(forceRefresh = isManualRefresh)
+            feedFetcherRepository.fetchFeeds(
+                forceRefresh = isManualRefresh,
+                // WorkManager stops a worker after ten minutes, and notifications come after the fetch.
+                downloadsWholeBacklog = false,
+            )
             if (!isManualRefresh) {
                 sendNotifications()
                 widgetUpdater.update()

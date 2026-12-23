@@ -18,6 +18,7 @@ import com.prof18.feedflow.db.Feed_source_preferences
 import com.prof18.feedflow.i18n.EnFeedFlowStrings
 import com.prof18.feedflow.i18n.feedFlowStrings
 import com.prof18.feedflow.shared.domain.FeedDateFormatter
+import com.prof18.feedflow.shared.domain.feed.widgetItemText
 import com.prof18.feedflow.shared.domain.widget.WidgetDateSettingsStore
 import kotlin.time.Clock
 
@@ -92,7 +93,8 @@ fun getFeedItems(
             .map { item ->
                 FeedItemWidget(
                     id = item.url_hash,
-                    title = item.title,
+                    title = widgetItemText(title = item.title, subtitle = item.subtitle),
+                    hasOwnTitle = !item.title.isNullOrBlank(),
                     subtitle = item.subtitle,
                     imageUrl = item.image_url,
                     feedSourceTitle = item.feed_source_title,
@@ -166,6 +168,7 @@ fun getWidgetStrings(
 data class FeedItemWidget(
     val id: String,
     val title: String?,
+    val hasOwnTitle: Boolean,
     val subtitle: String?,
     val imageUrl: String?,
     val feedSourceTitle: String,

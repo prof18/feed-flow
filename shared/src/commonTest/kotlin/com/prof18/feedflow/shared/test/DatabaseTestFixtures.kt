@@ -21,7 +21,7 @@ suspend fun DatabaseHelper.insertFeedSourceWithCategory(feedSource: FeedSource) 
 
 fun buildFeedItem(
     id: String,
-    title: String,
+    title: String?,
     pubDateMillis: Long,
     source: FeedSource,
     subtitle: String? = null,

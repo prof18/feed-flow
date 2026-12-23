@@ -112,7 +112,7 @@ struct WidgetEntryView: View {
                 if let title = feedItem.title {
                     Text(title)
                         .font(.subheadline)
-                        .lineLimit(3)
+                        .lineLimit(feedItem.hasOwnTitle ? 3 : 2)
                         .multilineTextAlignment(.leading)
                         .fixedSize(horizontal: false, vertical: true)
                         .foregroundColor(.primary)

@@ -67,6 +67,28 @@ class FeedWidgetRepositoryTest : KoinTestBase() {
     }
 
     @Test
+    fun `getFeeds shows the post text for items without a title`() = runTest(testDispatcher) {
+        val feedSource = createFeedSource(id = "source-1", title = "Mastodon Feed")
+        databaseHelper.insertFeedSource(listOf(feedSource.toParsedFeedSource()))
+        databaseHelper.insertFeedItems(
+            listOf(
+                buildFeedItem(id = "titled", title = "Title", pubDateMillis = 3, source = feedSource),
+                buildFeedItem(id = "no-title", title = null, pubDateMillis = 2, source = feedSource),
+                buildFeedItem(id = "blank-title", title = " ", pubDateMillis = 1, source = feedSource),
+            ).map { it.copy(subtitle = "Post text of ${it.id}") },
+            lastSyncTimestamp = 0,
+        )
+
+        createRepository().getFeeds().test {
+            assertEquals(
+                listOf("Title", "Post text of no-title", "Post text of blank-title"),
+                awaitItem().map { it.title },
+            )
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
+
+    @Test
     fun `getFeeds hides date when setting is enabled`() = runTest(testDispatcher) {
         feedAppearanceSettingsRepository.setHideDate(true)
 

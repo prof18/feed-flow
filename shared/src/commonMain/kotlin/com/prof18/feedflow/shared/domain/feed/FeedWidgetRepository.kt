@@ -34,6 +34,7 @@ class FeedWidgetRepository internal constructor(
             .map { items ->
                 items.map { item ->
                     item.toFeedItem(dateFormatter, settings = settings)
+                        .copy(title = widgetItemText(title = item.title, subtitle = item.subtitle))
                 }.toImmutableList()
             }
     }
@@ -105,6 +106,10 @@ class FeedWidgetRepository internal constructor(
         return databaseHelper.getFeedItemUrlInfo(id.id)
     }
 }
+
+/** Some feeds, such as Mastodon ones, have no titles: their widget rows show the post text instead. */
+internal fun widgetItemText(title: String?, subtitle: String?): String? =
+    title?.takeIf { it.isNotBlank() } ?: subtitle?.takeIf { it.isNotBlank() }
 
 data class WidgetRenderState(
     val feedItems: ImmutableList<FeedItem>,

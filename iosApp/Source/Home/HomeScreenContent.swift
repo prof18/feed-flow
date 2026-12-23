@@ -103,6 +103,11 @@ struct HomeContent: View {
         pendingNewArticlesCount > 0 && loadingState?.isLoading() != true
     }
 
+    /// Older articles can take minutes, so they leave the place to the new articles pill.
+    private var showsLoadingHeader: Bool {
+        showLoading && !(loadingState is DownloadingOlderArticlesStatus && showNewArticlesPill)
+    }
+
     var shouldUseSystemNavigationTitle: Bool {
         isiOS26OrLater() && !isCompactPhone
     }
@@ -125,7 +130,7 @@ struct HomeContent: View {
         }
         // Removing the loading header while scrolled away would shift the whole list,
         // so keep its space until the user is back at the top.
-        .onChange(of: showLoading && indexHolder.isAwayFromTop) { _, isLoadingAwayFromTop in
+        .onChange(of: showsLoadingHeader && indexHolder.isAwayFromTop) { _, isLoadingAwayFromTop in
             if isLoadingAwayFromTop {
                 keepsLoadingHeaderSpace = true
             }
@@ -184,7 +189,7 @@ private extension HomeContent {
             isSwitchingFeed: isSwitchingFeed,
             switchId: switchId,
             showsSwitchSpinner: switchLoadingPhase == .spinner,
-            showLoading: showLoading,
+            showLoading: showsLoadingHeader,
             keepsLoadingHeaderSpace: keepsLoadingHeaderSpace,
             currentFeedFilter: currentFeedFilter,
             columnVisibility: columnVisibility,

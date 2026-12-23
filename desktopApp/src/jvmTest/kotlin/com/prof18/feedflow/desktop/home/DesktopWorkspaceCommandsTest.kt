@@ -1,5 +1,6 @@
 package com.prof18.feedflow.desktop.home
 
+import com.prof18.feedflow.core.model.DownloadingOlderArticlesStatus
 import com.prof18.feedflow.core.model.FeedOperation
 import com.prof18.feedflow.core.model.FinishedFeedUpdateStatus
 import com.prof18.feedflow.core.model.InProgressFeedUpdateStatus
@@ -25,9 +26,11 @@ class DesktopWorkspaceCommandsTest {
             assertFalse(availability.refreshEnabled, "$status / $operation refresh")
             assertFalse(availability.bulkActionsEnabled, "$status / $operation bulk")
         }
-        val idle = desktopWorkspaceCommandAvailability(FinishedFeedUpdateStatus, FeedOperation.None)
-        assertTrue(idle.refreshEnabled)
-        assertTrue(idle.bulkActionsEnabled)
+        for (status in listOf(FinishedFeedUpdateStatus, DownloadingOlderArticlesStatus(1_000, 8_000))) {
+            val availability = desktopWorkspaceCommandAvailability(status, FeedOperation.None)
+            assertTrue(availability.refreshEnabled, "$status refresh")
+            assertTrue(availability.bulkActionsEnabled, "$status bulk")
+        }
     }
 
     @Test

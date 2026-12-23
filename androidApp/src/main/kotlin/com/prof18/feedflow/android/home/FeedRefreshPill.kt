@@ -17,6 +17,11 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
@@ -24,16 +29,32 @@ import androidx.compose.ui.unit.dp
 import com.prof18.feedflow.android.ui.style.Spacing
 import com.prof18.feedflow.android.ui.utils.ConditionalAnimatedVisibility
 import com.prof18.feedflow.android.ui.utils.LocalFeedFlowStrings
+import com.prof18.feedflow.core.model.DownloadingOlderArticlesStatus
 import com.prof18.feedflow.core.model.FeedUpdateStatus
+import com.prof18.feedflow.core.model.FinishedFeedUpdateStatus
+import com.prof18.feedflow.core.model.InProgressFeedUpdateStatus
+import com.prof18.feedflow.core.model.NoFeedSourcesStatus
+import com.prof18.feedflow.core.model.StartedFeedUpdateStatus
+import java.text.NumberFormat
 
 @Composable
 internal fun FeedRefreshPill(
     loadingState: FeedUpdateStatus,
+    pendingNewArticlesCount: Int,
     modifier: Modifier = Modifier,
 ) {
+    // Keep the last text on screen while the pill fades out.
+    val currentText = loadingState.refreshMessage()
+    var shownText by remember { mutableStateOf(currentText.orEmpty()) }
+    if (currentText != null && currentText != shownText) {
+        shownText = currentText
+    }
+
     ConditionalAnimatedVisibility(
         modifier = modifier,
-        visible = loadingState.isLoading(),
+        // Older articles can take minutes, so they leave the place to the new articles pill.
+        visible = loadingState.isLoading() ||
+            (loadingState is DownloadingOlderArticlesStatus && pendingNewArticlesCount == 0),
         enter = fadeIn(animationSpec = tween(durationMillis = ANIMATION_DURATION)) +
             slideInVertically(
                 animationSpec = tween(durationMillis = ANIMATION_DURATION, easing = FastOutSlowInEasing),
@@ -49,13 +70,6 @@ internal fun FeedRefreshPill(
         // transition has settled.
         val isTransitionSettled = transition.currentState == transition.targetState &&
             transition.currentState == EnterExitState.Visible
-
-        val hasProgress = loadingState.refreshedFeedCount > 0 && loadingState.totalFeedCount > 0
-        val feedRefreshCounter = if (hasProgress) {
-            "${loadingState.refreshedFeedCount}/${loadingState.totalFeedCount}"
-        } else {
-            "..."
-        }
 
         Surface(
             shape = CircleShape,
@@ -80,13 +94,29 @@ internal fun FeedRefreshPill(
                 )
 
                 Text(
-                    text = LocalFeedFlowStrings.current.loadingFeedMessage(feedRefreshCounter),
+                    text = shownText,
                     style = MaterialTheme.typography.labelLarge,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
             }
         }
+    }
+}
+
+@Composable
+@ReadOnlyComposable
+private fun FeedUpdateStatus.refreshMessage(): String? {
+    val strings = LocalFeedFlowStrings.current
+    return when (this) {
+        is DownloadingOlderArticlesStatus -> {
+            val numberFormat = NumberFormat.getIntegerInstance()
+            strings.loadingOlderArticlesMessage(numberFormat.format(downloadedCount), numberFormat.format(totalCount))
+        }
+        is InProgressFeedUpdateStatus if refreshedFeedCount > 0 && totalFeedCount > 0 ->
+            strings.loadingFeedMessage("$refreshedFeedCount/$totalFeedCount")
+        is InProgressFeedUpdateStatus, StartedFeedUpdateStatus -> strings.loadingFeedMessage("...")
+        FinishedFeedUpdateStatus, NoFeedSourcesStatus -> null
     }
 }
 

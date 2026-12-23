@@ -71,6 +71,7 @@ import com.prof18.feedflow.android.ui.utils.LocalFeedFlowStrings
 import com.prof18.feedflow.android.ui.utils.LocalReduceMotion
 import com.prof18.feedflow.android.ui.utils.easedVerticalGradient
 import com.prof18.feedflow.android.ui.utils.scrollToItemConditionally
+import com.prof18.feedflow.core.model.DownloadingOlderArticlesStatus
 import com.prof18.feedflow.core.model.FeedFilter
 import com.prof18.feedflow.core.model.FeedItemId
 import com.prof18.feedflow.core.model.FeedLayout
@@ -240,7 +241,8 @@ fun AndroidHomeScreenContent(
                     val pullToRefreshState = rememberPullToRefreshState()
                     val isRefreshing = displayState.feedUpdateStatus.isLoading()
                     val reserveLoaderSpace = rememberReserveLoaderSpace(
-                        isRefreshing = isRefreshing,
+                        isPillVisible = isRefreshing ||
+                            displayState.feedUpdateStatus is DownloadingOlderArticlesStatus,
                         isAwayFromTop = showScrollToTopButton,
                     )
                     PullToRefreshBox(
@@ -361,7 +363,10 @@ fun AndroidHomeScreenContent(
                     .padding(top = topInset + Spacing.small),
                 contentAlignment = Alignment.TopCenter,
             ) {
-                FeedRefreshPill(loadingState = displayState.feedUpdateStatus)
+                FeedRefreshPill(
+                    loadingState = displayState.feedUpdateStatus,
+                    pendingNewArticlesCount = displayState.pendingNewArticlesCount,
+                )
                 NewArticlesPill(
                     count = displayState.pendingNewArticlesCount,
                     loadingState = displayState.feedUpdateStatus,
@@ -450,11 +455,11 @@ internal fun rememberMarkAllReadWithConfirmation(
 // so keep it until the user is back at the top.
 @Composable
 private fun rememberReserveLoaderSpace(
-    isRefreshing: Boolean,
+    isPillVisible: Boolean,
     isAwayFromTop: Boolean,
 ): Boolean {
     var isLoaderSpaceKept by remember { mutableStateOf(false) }
-    val reserveLoaderSpace = isRefreshing || (isLoaderSpaceKept && isAwayFromTop)
+    val reserveLoaderSpace = isPillVisible || (isLoaderSpaceKept && isAwayFromTop)
     SideEffect(reserveLoaderSpace) {
         isLoaderSpaceKept = reserveLoaderSpace
     }

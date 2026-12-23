@@ -34,6 +34,7 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.prof18.feedflow.core.model.ArticleOpenMode
+import com.prof18.feedflow.core.model.DownloadingOlderArticlesStatus
 import com.prof18.feedflow.core.model.FeedFilter
 import com.prof18.feedflow.core.model.FeedFontSizes
 import com.prof18.feedflow.core.model.FeedItem
@@ -58,6 +59,7 @@ import com.prof18.feedflow.shared.presentation.model.NextFeedDisplayState
 import kotlinx.collections.immutable.toImmutableList
 import org.junit.Rule
 import org.junit.Test
+import java.text.NumberFormat
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
@@ -116,6 +118,40 @@ class DesktopHomeActionLayoutTest {
 
         rule.onNodeWithText(label).performClick()
         rule.runOnIdle { assertEquals(1, callbackCount) }
+    }
+
+    @Test
+    fun `the download of older articles shows its progress above the list`() {
+        rule.setContent {
+            CompositionLocalProvider(LocalFeedFlowStrings provides EnFeedFlowStrings) {
+                FeedFlowTheme(darkTheme = false, useOledTheme = false) {
+                    Box(Modifier.requiredSize(width = 520.dp, height = 440.dp)) {
+                        DesktopHomeScreenContent(
+                            displayState = populatedDisplayState().copy(
+                                feedUpdateStatus = DownloadingOlderArticlesStatus(
+                                    downloadedCount = 3_000,
+                                    totalCount = 8_000,
+                                ),
+                            ),
+                            feedListActions = feedListActions(),
+                            feedManagementActions = feedManagementActions(),
+                            shareBehavior = shareBehavior(),
+                            listState = remember { LazyListState() },
+                            snackbarHostState = remember { DesktopFeedbackState() },
+                            onSearchClick = {},
+                            pendingNewArticlesCount = 0,
+                            onShowNewArticlesClicked = {},
+                            onImportFeedsClick = {},
+                            onAccountsClick = {},
+                        )
+                    }
+                }
+            }
+        }
+
+        val numbers = NumberFormat.getIntegerInstance()
+        rule.onNodeWithText("Downloading older articles… ${numbers.format(3_000)} of ${numbers.format(8_000)}")
+            .assertIsDisplayed()
     }
 
     @Test

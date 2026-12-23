@@ -84,6 +84,7 @@ The app reads these properties only in debug builds. A passing test deletes its 
 - REG-134, REG-162, REG-167: the article list scrolls with Spectre's scroll wheel; rows are tall, so a flow scrolls in steps of 30 notches.
 - DSK-001: while a query is active the Settings sidebar lists results instead of panes, and the row highlight is a timed tint with no semantics, so the flow checks the About pane heading and the row.
 - DSK-002: the menu-bar shortcuts do not reach the app (see above); the flow checks the reader's Next button, which backs the same Article menu action.
+- The seed profiles have no reader server, so no desktop flow shows "Downloading older articles… 3,000 of 8,000". `FeedFetcherRepositoryGReaderSyncTest` covers the download and its progress, `FreshRssSignInBacklogTest` covers sign-in, and `DesktopHomeActionLayoutTest` covers the desktop line.
 - Help → About FeedFlow has no flow: it exists only on Windows and Linux, and the suite runs on macOS, where About lives in the native application menu that Spectre cannot reach. DSK-005 and REG-125 cover the About & help page it opens.
 - Help → Keyboard shortcuts has no flow because Spectre cannot reach the native menu bar. DesktopMenuBarStructureTest covers the menu item and KeyboardShortcutSectionsTest the per-OS list.
 - Settings has no in-window button; flows answer the file picker with a cancel, open Settings through the sidebar's add menu ("Import feed from OPML"), then pick the pane.

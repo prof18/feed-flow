@@ -21,6 +21,7 @@
     <string name="feed_suggestions_link">Feed suggestions</string>
     <string name="import_from_opml_button">Import from OPML</string>
     <string name="loading_feed_message">Loading feeds %s</string>
+    <string name="loading_older_articles_message">Downloading older articles… %s of %s</string>
     <string name="app_name" translatable="false">FeedFlow</string>
     <string name="mark_all_read_button">Mark all as read</string>
     <string name="clear_old_articles_button">Delete week-old articles</string>

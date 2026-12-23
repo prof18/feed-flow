@@ -8,7 +8,12 @@ struct LoadingHeaderView: View {
     var keepsSpace = false
 
     var body: some View {
-        if showLoading,
+        if showLoading, let olderArticles = loadingState as? DownloadingOlderArticlesStatus {
+            LoadingHeaderChip(text: feedFlowStrings.loadingOlderArticlesMessage(
+                olderArticles.downloadedCount.formatted(),
+                olderArticles.totalCount.formatted()
+            ))
+        } else if showLoading,
            let feedCount = loadingState?.refreshedFeedCount,
            let totalFeedCount = loadingState?.totalFeedCount {
             if feedCount > 0 && totalFeedCount > 0 {

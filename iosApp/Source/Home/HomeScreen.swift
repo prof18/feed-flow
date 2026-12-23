@@ -169,7 +169,7 @@ struct HomeScreen: View {
         }
         .task {
             for await state in homeViewModel.loadingState {
-                let isLoading = state.isLoading()
+                let isLoading = state.isLoading() || state is DownloadingOlderArticlesStatus
                 withAnimation {
                     self.showLoading = isLoading
                 }

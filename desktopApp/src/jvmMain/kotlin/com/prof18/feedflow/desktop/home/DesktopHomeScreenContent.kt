@@ -46,6 +46,7 @@ import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.prof18.feedflow.core.model.DownloadingOlderArticlesStatus
 import com.prof18.feedflow.core.model.FeedFilter
 import com.prof18.feedflow.core.model.FeedItemId
 import com.prof18.feedflow.core.model.FeedItemUrlInfo
@@ -76,6 +77,7 @@ import org.jetbrains.jewel.ui.component.DefaultButton
 import org.jetbrains.jewel.ui.component.OutlinedButton
 import org.jetbrains.jewel.ui.component.Text
 import org.jetbrains.jewel.ui.theme.linkStyle
+import java.text.NumberFormat
 
 @Composable
 internal fun DesktopHomeScreenContent(
@@ -353,7 +355,8 @@ private fun HomeArticleList(
             Modifier.widthIn(max = listPaneMaxContentWidth).fillMaxWidth()
         }
         Column(modifier = listModifier.fillMaxHeight()) {
-            if (displayState.feedUpdateStatus.isLoading()) {
+            val status = displayState.feedUpdateStatus
+            if (status.isLoading() || status is DownloadingOlderArticlesStatus) {
                 FeedLoadingProgress(displayState)
             }
             DesktopArticleList(
@@ -405,11 +408,19 @@ private fun HomeArticleList(
 
 @Composable
 private fun FeedLoadingProgress(displayState: HomeDisplayState) {
+    val strings = LocalFeedFlowStrings.current
     val status = displayState.feedUpdateStatus
-    val counter = if (status.refreshedFeedCount > 0 && status.totalFeedCount > 0) {
-        "${status.refreshedFeedCount}/${status.totalFeedCount}"
-    } else {
-        "..."
+    val message = when {
+        status is DownloadingOlderArticlesStatus -> {
+            val numberFormat = NumberFormat.getIntegerInstance()
+            strings.loadingOlderArticlesMessage(
+                numberFormat.format(status.downloadedCount),
+                numberFormat.format(status.totalCount),
+            )
+        }
+        status.refreshedFeedCount > 0 && status.totalFeedCount > 0 ->
+            strings.loadingFeedMessage("${status.refreshedFeedCount}/${status.totalFeedCount}")
+        else -> strings.loadingFeedMessage("...")
     }
     Row(
         modifier = Modifier.fillMaxWidth().padding(8.dp),
@@ -419,7 +430,7 @@ private fun FeedLoadingProgress(displayState: HomeDisplayState) {
         CircularProgressIndicator(
             modifier = Modifier.semantics { progressBarRangeInfo = ProgressBarRangeInfo.Indeterminate },
         )
-        Text(LocalFeedFlowStrings.current.loadingFeedMessage(counter))
+        Text(message)
     }
 }
 

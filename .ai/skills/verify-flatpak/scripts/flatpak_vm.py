@@ -42,6 +42,7 @@ PARITY_FAMILIES = (
     ("org/jetbrains/skiko", "skiko-awt-runtime-linux"),
 )
 ARCHES = ("x64", "arm64")
+FETCH_ATTEMPTS = 20
 SSH_OPTS = ["-o", "BatchMode=yes", "-o", "ConnectTimeout=5", "-o", "ServerAliveInterval=30"]
 
 
@@ -229,8 +230,17 @@ def family_inventory(entries: list[tuple[str, dict]]) -> dict:
 
 
 def fetch(url: str) -> bytes:
-    with urllib.request.urlopen(url, timeout=60) as resp:
-        return resp.read()
+    """Download `url`, waiting as told while the repository rate-limits (HTTP 429)."""
+    for attempts_left in reversed(range(FETCH_ATTEMPTS)):
+        try:
+            with urllib.request.urlopen(url, timeout=60) as resp:
+                return resp.read()
+        except urllib.error.HTTPError as e:
+            if e.code != 429 or not attempts_left:
+                raise
+            retry_after = e.headers.get("Retry-After", "")
+            time.sleep(int(retry_after) if retry_after.isdigit() else 15)
+    raise AssertionError("unreachable")
 
 
 def cmd_parity(args) -> int:
@@ -369,6 +379,7 @@ def complete_jars(entries: list[dict]) -> list[dict]:
     component once; when a configuration that needs only POM/module metadata reaches a component
     first, the jar is silently dropped (seen with compose desktop-jvm and navigation3-ui-desktop).
     BOMs and parent POMs have no jar, so a 404 just means there is nothing to add.
+    Any other error stops the generation: skipping the file would only fail later, in the offline build.
     """
     files_by_dest: dict[str, set[str]] = defaultdict(set)
     sample_url: dict[str, str] = {}
@@ -387,7 +398,9 @@ def complete_jars(entries: list[dict]) -> list[dict]:
         dest, jar, url = candidate
         try:
             data = fetch(url)
-        except urllib.error.HTTPError:
+        except urllib.error.HTTPError as e:
+            if e.code != 404:
+                raise
             return None
         return {"type": "file", "url": url, "sha512": hashlib.sha512(data).hexdigest(),
                 "dest": dest, "dest-filename": jar}
@@ -418,7 +431,9 @@ def add_x64_natives(entries: list[dict]) -> list[dict]:
     def hashed(entry):
         try:
             data = fetch(entry["url"])
-        except urllib.error.HTTPError:
+        except urllib.error.HTTPError as e:
+            if e.code != 404:
+                raise
             return None
         entry.pop("sha256", None)
         entry["sha512"] = hashlib.sha512(data).hexdigest()

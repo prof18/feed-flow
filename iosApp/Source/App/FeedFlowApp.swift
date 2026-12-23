@@ -323,8 +323,11 @@ private func readDevelopmentOPMLFile() -> String? {
 
 func setupTelemetry() {
     #if !DEBUG
-        let config = TelemetryDeck.Config(appID: "0334762E-7A84-4A80-A1BA-879165ED0333")
-        TelemetryDeck.initialize(config: config)
+        let config = TelemetryDeck.Config(
+            appID: "0334762E-7A84-4A80-A1BA-879165ED0333",
+            namespace: "com.prof18"
+        )
+        Task { try? await TelemetryDeck.initialize(configuration: config) }
     #endif
 }
 

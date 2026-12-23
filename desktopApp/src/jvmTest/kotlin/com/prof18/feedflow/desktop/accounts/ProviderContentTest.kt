@@ -2,6 +2,7 @@ package com.prof18.feedflow.desktop.accounts
 
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
@@ -9,6 +10,7 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.text.font.FontWeight
 import com.prof18.feedflow.core.model.AccountConnectionUiState
 import com.prof18.feedflow.core.model.AccountSyncUIState
 import com.prof18.feedflow.core.model.SyncAccounts
@@ -77,8 +79,14 @@ class ProviderContentTest(private val account: SyncAccounts) {
         }
         compose.onNodeWithTag(AccountE2eIds.CONNECTED_MESSAGE).assertExists()
         if (fake.isServer) {
-            compose.onNodeWithText("Signed in as ${FakeDesktopAccount.USERNAME}").assertExists()
-            compose.onNodeWithText("Server: ${FakeDesktopAccount.SERVER_HOST}").assertExists()
+            assertEquals(
+                listOf(FakeDesktopAccount.USERNAME),
+                boldPartsOf("Signed in as ${FakeDesktopAccount.USERNAME}"),
+            )
+            assertEquals(
+                listOf(FakeDesktopAccount.SERVER_HOST),
+                boldPartsOf("Server: ${FakeDesktopAccount.SERVER_HOST}"),
+            )
         }
         // The failed attempt's error must not resurface as a sync error once the retry links.
         compose.onNodeWithTag(AccountE2eIds.SYNC_ERROR_MESSAGE).assertDoesNotExist()
@@ -118,6 +126,11 @@ class ProviderContentTest(private val account: SyncAccounts) {
         if (!fake.isServer) compose.onNodeWithTag("account_backup_button").assertIsNotEnabled()
         compose.runOnIdle { assertEquals(0, fake.disconnects.get()) }
     }
+
+    private fun boldPartsOf(text: String): List<String> =
+        compose.onNodeWithText(text).fetchSemanticsNode().config[SemanticsProperties.Text].single().run {
+            spanStyles.filter { it.item.fontWeight == FontWeight.Bold }.map { this.text.substring(it.start, it.end) }
+        }
 
     private fun setContent() {
         compose.setContent {

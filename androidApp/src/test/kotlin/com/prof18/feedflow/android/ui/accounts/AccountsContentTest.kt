@@ -1,6 +1,7 @@
 package com.prof18.feedflow.android.ui.accounts
 
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasAnyAncestor
@@ -9,6 +10,7 @@ import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.text.font.FontWeight
 import com.prof18.feedflow.android.ui.accounts.freshrss.FreshRssSyncContent
 import com.prof18.feedflow.android.ui.theme.FeedFlowTheme
 import com.prof18.feedflow.android.ui.utils.ProvideFeedFlowStrings
@@ -25,6 +27,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import kotlin.test.assertEquals
 
 @RunWith(RobolectricTestRunner::class)
 @Config(qualifiers = "h1200dp")
@@ -66,12 +69,12 @@ class AccountsContentTest {
     }
 
     @Test
-    fun `a connected server page names the user and the server`() {
+    fun `a connected server page shows the user and the server in bold`() {
         setContent {
             FreshRssSyncContent(
                 uiState = AccountConnectionUiState.Linked(
                     syncState = AccountSyncUIState.None,
-                    signedInAccount = SignedInAccount("reader", serverHost = "rss.example.com"),
+                    signedInAccount = SignedInAccount("in", serverHost = "rss.example.com"),
                 ),
                 isLoginLoading = false,
                 hasLocalSubscriptions = false,
@@ -83,9 +86,15 @@ class AccountsContentTest {
             )
         }
 
-        compose.onNodeWithText("Signed in as reader").assertExists()
-        compose.onNodeWithText("Server: rss.example.com").assertExists()
+        assertEquals(listOf("Signed in as ".length to "in"), boldPartsOf("Signed in as in"))
+        assertEquals(listOf("Server: ".length to "rss.example.com"), boldPartsOf("Server: rss.example.com"))
     }
+
+    private fun boldPartsOf(text: String): List<Pair<Int, String>> =
+        compose.onNodeWithText(text).fetchSemanticsNode().config[SemanticsProperties.Text].single().run {
+            spanStyles.filter { it.item.fontWeight == FontWeight.Bold }
+                .map { it.start to this.text.substring(it.start, it.end) }
+        }
 
     private fun setAccounts(
         connected: SyncAccounts,

@@ -25,9 +25,14 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.prof18.feedflow.core.model.AccountConnectionUiState
 import com.prof18.feedflow.core.model.AccountSyncUIState
+import com.prof18.feedflow.core.utils.valueStartIn
 import com.prof18.feedflow.desktop.settings.SettingsActionRow
 import com.prof18.feedflow.desktop.settings.SettingsRow
 import com.prof18.feedflow.desktop.settings.SettingsSection
@@ -178,10 +183,12 @@ private fun LinkedAccountDetails(
             )
             uiState.signedInAccount?.let { account ->
                 SettingsRow(
-                    title = strings.accountSignedInAs(account.username),
+                    title = sentenceWithBoldValue(account.username, strings.accountSignedInAs),
                     modifier = Modifier.testTag(AccountE2eIds.SIGNED_IN_LABEL),
                 )
-                account.serverHost?.let { host -> SettingsRow(title = strings.accountServerHost(host)) }
+                account.serverHost?.let { host ->
+                    SettingsRow(title = sentenceWithBoldValue(host, strings.accountServerHost))
+                }
             }
             SyncStatus(uiState.syncState, noSyncMessage, lastUploadMessage, lastDownloadMessage)
             if (errorMessage != null && idle) {
@@ -220,6 +227,14 @@ private fun LinkedAccountDetails(
         }
     }
 }
+
+private fun sentenceWithBoldValue(value: String, sentence: (String) -> String): AnnotatedString =
+    buildAnnotatedString {
+        append(sentence(value))
+        valueStartIn(sentence)?.let { start ->
+            addStyle(SpanStyle(fontWeight = FontWeight.Bold), start, start + value.length)
+        }
+    }
 
 @Composable
 private fun SyncStatus(

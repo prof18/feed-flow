@@ -75,6 +75,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
@@ -470,10 +471,32 @@ internal fun SettingsRow(
     leading: (@Composable () -> Unit)? = null,
     trailing: (@Composable () -> Unit)? = null,
 ) {
+    SettingsRow(
+        title = AnnotatedString(title),
+        modifier = modifier,
+        supportingText = supportingText,
+        enabled = enabled,
+        titleColor = titleColor,
+        leading = leading,
+        trailing = trailing,
+    )
+}
+
+/** A [SettingsRow] whose title has styled parts. */
+@Composable
+internal fun SettingsRow(
+    title: AnnotatedString,
+    modifier: Modifier = Modifier,
+    supportingText: String? = null,
+    enabled: Boolean = true,
+    titleColor: Color = Color.Unspecified,
+    leading: (@Composable () -> Unit)? = null,
+    trailing: (@Composable () -> Unit)? = null,
+) {
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .settingsSearchHighlight(title)
+            .settingsSearchHighlight(title.text)
             .settingsRowSeparator()
             .heightIn(min = SETTINGS_ROW_MIN_HEIGHT)
             .padding(horizontal = 14.dp, vertical = 10.dp),

@@ -554,6 +554,7 @@ targets:
       - path: Source/Home/HomeListIndexHolder.swift
       - path: Source/Home/VisibleFeedItemSnapshot.swift
       - path: Source/Settings/Components/BrowserURLBuilder.swift
+      - path: Source/Utils/AttributedString+BoldValue.swift
       - path: Source/Utils/FeedConditionalGetURLProtocol.swift
       - path: Source/Utils/ShareableURL.swift
       - path: Source/Utils/SizeClassUtils.swift

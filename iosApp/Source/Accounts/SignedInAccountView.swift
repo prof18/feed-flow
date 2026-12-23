@@ -11,10 +11,10 @@ struct SignedInAccountView: View {
 
     var body: some View {
         VStack(alignment: .leading) {
-            Text(feedFlowStrings.accountSignedInAs(account.username))
+            Text(AttributedString(boldValue: account.username, in: feedFlowStrings.accountSignedInAs))
                 .accessibilityIdentifier(AccountAccessibilityIdentifiers.signedInLabel)
             if let serverHost = account.serverHost {
-                Text(feedFlowStrings.accountServerHost(serverHost))
+                Text(AttributedString(boldValue: serverHost, in: feedFlowStrings.accountServerHost))
             }
         }
         .font(.body)

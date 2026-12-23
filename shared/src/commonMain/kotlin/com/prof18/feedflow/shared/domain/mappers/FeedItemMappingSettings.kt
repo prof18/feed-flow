@@ -11,3 +11,14 @@ data class FeedItemMappingSettings(
     val dateFormat: DateFormat = DateFormat.NORMAL,
     val timeFormat: TimeFormat = TimeFormat.HOURS_24,
 )
+
+internal fun FeedItemMappingSettings.resolveSubtitle(title: String?, subtitle: String?): String? {
+    // Rows without a title show the subtitle in its place, so hiding it would leave them empty
+    if (hideDescription && title != null) return null
+    val text = if (removeTitleFromDescription && title != null) {
+        subtitle?.replace(title, "")?.replace("  ", "")?.trim()
+    } else {
+        subtitle
+    }
+    return text?.takeIf { it.isNotBlank() }
+}

@@ -62,6 +62,27 @@ class SelectedFeedsMapperTest {
     }
 
     @Test
+    fun `toFeedItem treats a blank title as missing`() {
+        val result = createSelectFeeds(title = " ", subtitle = "Post text").toFeedItem(
+            dateFormatter = dateFormatter,
+            settings = FeedItemMappingSettings(),
+        )
+
+        assertNull(result.title)
+        assertEquals("Post text", result.subtitle)
+    }
+
+    @Test
+    fun `toFeedItem keeps the post text of an item without a title when descriptions are hidden`() {
+        val result = createSelectFeeds(title = null, subtitle = "Post text").toFeedItem(
+            dateFormatter = dateFormatter,
+            settings = FeedItemMappingSettings(hideDescription = true),
+        )
+
+        assertEquals("Post text", result.subtitle)
+    }
+
+    @Test
     fun `toFeedItem hides images when requested`() {
         val selectFeeds = createSelectFeeds(imageUrl = "https://example.com/image.jpg")
 
@@ -154,7 +175,7 @@ class SelectedFeedsMapperTest {
     }
 
     private fun createSelectFeeds(
-        title: String = "Title",
+        title: String? = "Title",
         subtitle: String? = "Subtitle",
         imageUrl: String? = null,
         pubDate: Long? = 1000L,

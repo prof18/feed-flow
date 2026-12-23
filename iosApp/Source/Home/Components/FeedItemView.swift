@@ -121,8 +121,9 @@ struct FeedItemView: View {
             VStack(alignment: .leading, spacing: 0) {
                 imageCardSourceRow
 
-                if let title = feedItem.title {
+                if let title = feedItem.title ?? feedItem.subtitle {
                     Text(title)
+                        .lineLimit(feedItem.title == nil ? descriptionLineLimit : nil)
                         .font(.system(size: CGFloat(feedFontSizes.feedTitleFontSize)))
                         .bold()
                         .foregroundStyle(.primary)
@@ -130,16 +131,13 @@ struct FeedItemView: View {
                         .padding(.top, hasImageCardSourceRow ? Spacing.small : 0)
                 }
 
-                if let subtitle = feedItem.subtitle {
-                    let lineLimit = feedItemDisplaySettings.descriptionLineLimit == .noLimit
-                        ? nil
-                        : Int(feedItemDisplaySettings.descriptionLineLimit.lines)
+                if feedItem.title != nil, let subtitle = feedItem.subtitle {
                     Text(subtitle)
-                        .lineLimit(lineLimit)
+                        .lineLimit(descriptionLineLimit)
                         .font(.system(size: CGFloat(feedFontSizes.feedDescFontSize)))
                         .foregroundStyle(.secondary)
                         .opacity(readTextOpacity)
-                        .padding(.top, feedItem.title == nil ? 0 : Spacing.small)
+                        .padding(.top, Spacing.small)
                 }
 
                 if let dateString = feedItem.dateString {
@@ -279,6 +277,12 @@ struct FeedItemView: View {
         }
     }
 
+    private var descriptionLineLimit: Int? {
+        feedItemDisplaySettings.descriptionLineLimit == .noLimit
+            ? nil
+            : Int(feedItemDisplaySettings.descriptionLineLimit.lines)
+    }
+
     private var readTextOpacity: Double {
         feedItem.isRead &&
             !(currentFeedFilter is FeedFilter.Read) &&
@@ -295,21 +299,19 @@ struct FeedItemView: View {
 
     @ViewBuilder private var titleAndSubtitleCell: some View {
         VStack(alignment: .leading) {
-            if let title = feedItem.title {
+            if let title = feedItem.title ?? feedItem.subtitle {
                 Text(title)
+                    .lineLimit(feedItem.title == nil ? descriptionLineLimit : nil)
                     .font(.system(size: CGFloat(feedFontSizes.feedTitleFontSize)))
                     .bold()
                     .opacity(readTextOpacity)
             }
 
-            if let subtitle = feedItem.subtitle {
-                let lineLimit = feedItemDisplaySettings.descriptionLineLimit == .noLimit
-                    ? nil
-                    : Int(feedItemDisplaySettings.descriptionLineLimit.lines)
+            if feedItem.title != nil, let subtitle = feedItem.subtitle {
                 Text(subtitle)
-                    .lineLimit(lineLimit)
+                    .lineLimit(descriptionLineLimit)
                     .font(.system(size: CGFloat(feedFontSizes.feedDescFontSize)))
-                    .padding(.top, getPaddingTop(feedItem: feedItem))
+                    .padding(.top, Spacing.xxsmall)
                     .opacity(readTextOpacity)
             }
         }
@@ -343,14 +345,6 @@ struct FeedItemView: View {
             .accessibilityIdentifier(FeedItemAccessibilityIdentifiers.image(feedItem.id))
         } else {
             Spacer()
-        }
-    }
-
-    private func getPaddingTop(feedItem: FeedItem) -> CGFloat {
-        if feedItem.title != nil {
-            return Spacing.xxsmall
-        } else {
-            return CGFloat(0)
         }
     }
 }

@@ -472,16 +472,22 @@ private fun ArticleTitleAndDescription(
 ) {
     val alpha = feedItem.articleReadAlpha(currentFeedFilter)
     Column {
-        feedItem.title?.let { title ->
+        (feedItem.title ?: feedItem.subtitle)?.let { title ->
             Text(
                 text = title,
+                maxLines = if (feedItem.title == null) {
+                    feedItemDisplaySettings.descriptionLineLimit.lines
+                } else {
+                    Int.MAX_VALUE
+                },
+                overflow = TextOverflow.Ellipsis,
                 fontSize = feedFontSize.feedTitleFontSize.sp,
                 fontWeight = if (feedItem.isRead) FontWeight.Normal else FontWeight.SemiBold,
                 lineHeight = (feedFontSize.feedTitleFontSize + 4).sp,
                 color = JewelTheme.globalColors.text.normal.copy(alpha = alpha),
             )
         }
-        feedItem.subtitle?.let { subtitle ->
+        feedItem.subtitle?.takeIf { feedItem.title != null }?.let { subtitle ->
             Text(
                 text = subtitle,
                 modifier = Modifier.padding(top = 4.dp),

@@ -14,21 +14,15 @@ internal fun SelectFeeds.toFeedItem(
     dateFormatter: DateFormatter,
     settings: FeedItemMappingSettings,
 ): FeedItem {
-    val resolvedSubtitle = subtitle?.let { desc ->
-        val title = title
-        if (settings.removeTitleFromDescription && title != null) {
-            desc.replace(title, "").replace("  ", "").trim()
-        } else {
-            desc
-        }
-    }.takeIf { !settings.hideDescription }
+    val resolvedTitle = title?.takeIf { it.isNotBlank() }
+    val resolvedSubtitle = settings.resolveSubtitle(title = resolvedTitle, subtitle = subtitle)
 
     return FeedItem(
         id = url_hash,
         url = sanitizeUrl(url),
-        title = title,
+        title = resolvedTitle,
         subtitle = resolvedSubtitle,
-        contentDirection = ContentDirectionDetector.detect(listOfNotNull(title, resolvedSubtitle)),
+        contentDirection = ContentDirectionDetector.detect(listOfNotNull(resolvedTitle, resolvedSubtitle)),
         content = null,
         imageUrl = image_url.takeIf { !settings.hideImages && feed_source_hide_images != true },
         feedSource = FeedSource(

@@ -116,9 +116,11 @@ internal fun TitleSubtitleAndImageRow(
             modifier = Modifier
                 .weight(1f),
         ) {
-            feedItem.title?.let { title ->
+            (feedItem.title ?: feedItem.subtitle)?.let { title ->
                 Text(
                     text = title,
+                    maxLines = if (feedItem.title == null) descriptionLineLimit.lines else Int.MAX_VALUE,
+                    overflow = TextOverflow.Ellipsis,
                     fontSize = feedFontSize.feedTitleFontSize.sp,
                     fontWeight = FontWeight.Bold,
                     style = MaterialTheme.typography.titleSmall,
@@ -127,15 +129,9 @@ internal fun TitleSubtitleAndImageRow(
                 )
             }
 
-            val paddingTop = when {
-                feedItem.title != null -> Spacing.small
-                else -> 0.dp
-            }
-
-            feedItem.subtitle?.let { subtitle ->
+            feedItem.subtitle?.takeIf { feedItem.title != null }?.let { subtitle ->
                 Text(
-                    modifier = Modifier
-                        .padding(top = paddingTop),
+                    modifier = Modifier.padding(top = Spacing.small),
                     text = subtitle,
                     maxLines = descriptionLineLimit.lines,
                     overflow = TextOverflow.Ellipsis,
@@ -203,10 +199,16 @@ internal fun FeedItemImageCardContent(
                 isHideFeedSourceEnabled = feedItemDisplaySettings.isHideFeedSourceEnabled,
             )
 
-            feedItem.title?.let { title ->
+            (feedItem.title ?: feedItem.subtitle)?.let { title ->
                 Text(
                     modifier = Modifier.padding(top = if (hasSourceRow) Spacing.small else 0.dp),
                     text = title,
+                    maxLines = if (feedItem.title == null) {
+                        feedItemDisplaySettings.descriptionLineLimit.lines
+                    } else {
+                        Int.MAX_VALUE
+                    },
+                    overflow = TextOverflow.Ellipsis,
                     fontSize = feedFontSize.feedTitleFontSize.sp,
                     fontWeight = FontWeight.Bold,
                     style = MaterialTheme.typography.titleSmall,
@@ -215,7 +217,7 @@ internal fun FeedItemImageCardContent(
                 )
             }
 
-            feedItem.subtitle?.let { subtitle ->
+            feedItem.subtitle?.takeIf { feedItem.title != null }?.let { subtitle ->
                 Text(
                     modifier = Modifier.padding(top = Spacing.small),
                     text = subtitle,

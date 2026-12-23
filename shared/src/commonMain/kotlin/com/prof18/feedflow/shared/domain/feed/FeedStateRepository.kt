@@ -71,7 +71,7 @@ internal class FeedStateRepository(
 
     // Newest page at the last reload: with oldest-first order the loaded list doesn't contain it,
     // and without this baseline every existing article past the loaded pages would count as new.
-    private val newestPageIdsAtReload = MutableStateFlow<Set<String>>(emptySet())
+    private val newestPageAtReload = MutableStateFlow<List<SelectFeeds>>(emptyList())
 
     // Fetchers publish from background threads while feeds are selected on the main one. Holding this makes
     // "is this result still for the selected feed" and the write that follows one step. Never query under it.
@@ -107,10 +107,10 @@ internal class FeedStateRepository(
                 refreshPendingNewArticlesCount()
                 return true
             }
-            val newestPageIds = if (feedOrder == FeedOrder.NEWEST_FIRST) {
-                feeds.mapTo(hashSetOf()) { it.url_hash }
+            val newestPage = if (feedOrder == FeedOrder.NEWEST_FIRST) {
+                feeds
             } else {
-                getNewestPage(listAtStart.feedFilter).mapTo(hashSetOf()) { it.url_hash }
+                getNewestPage(listAtStart.feedFilter)
             }
             val items = feeds.toFeedItems()
 
@@ -118,7 +118,7 @@ internal class FeedStateRepository(
                 if (!listAtStart.isStillSelected()) return true
                 hasDeferredFeedUpdate.update { false }
                 pendingNewArticlesMutableState.update { 0 }
-                newestPageIdsAtReload.update { newestPageIds }
+                newestPageAtReload.update { newestPage }
                 updateCursor(feeds)
                 if (feeds.isNotEmpty()) {
                     updateMutableState.update { FinishedFeedUpdateStatus }
@@ -185,20 +185,22 @@ internal class FeedStateRepository(
         try {
             val list: FeedListState
             val listVersion: Long
-            val knownIds: Set<String>
+            val knownPage: List<SelectFeeds>
             publishMutex.withLock {
                 list = feedListState.value
                 // Every article would count as new against a list that is still empty.
                 if (list.isSwitchingFeed) return
                 listVersion = mutableFeedListVersion.value
-                knownIds = newestPageIdsAtReload.value
+                knownPage = newestPageAtReload.value
             }
-            val visibleIds = list.items.map { it.id }.toHashSet()
+            val knownIds = list.items.mapTo(hashSetOf()) { it.id } + knownPage.map { it.url_hash }
+            // Reading articles moves older ones up into the newest page: those are not new.
+            val oldestKnownDate = knownPage.lastOrNull()?.pub_date ?: Long.MIN_VALUE
             val feeds = getNewestPage(list.feedFilter)
             publishMutex.withLock {
                 if (!list.isStillSelected() || mutableFeedListVersion.value != listVersion) return
                 pendingNewArticlesMutableState.update {
-                    feeds.count { it.url_hash !in visibleIds && it.url_hash !in knownIds }
+                    feeds.count { it.url_hash !in knownIds && (it.pub_date ?: oldestKnownDate) > oldestKnownDate }
                 }
             }
         } catch (_: Throwable) {
@@ -307,7 +309,7 @@ internal class FeedStateRepository(
         isLoadingMore = false
         // The new list opens at the top; the old position must not hold back a sync.
         isFeedListAwayFromTop.value = false
-        newestPageIdsAtReload.update { emptySet() }
+        newestPageAtReload.update { emptyList() }
         pendingNewArticlesMutableState.update { 0 }
         feedListMutableState.update {
             FeedListState(switchId = it.switchId + 1, feedFilter = newFilter, isSwitchingFeed = true)

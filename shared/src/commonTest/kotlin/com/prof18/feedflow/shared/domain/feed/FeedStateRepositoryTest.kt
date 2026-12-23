@@ -1,5 +1,6 @@
 package com.prof18.feedflow.shared.domain.feed
 
+import com.prof18.feedflow.core.model.FeedItemId
 import com.prof18.feedflow.core.model.FeedOrder
 import com.prof18.feedflow.core.model.FeedSource
 import com.prof18.feedflow.database.DatabaseHelper
@@ -84,6 +85,24 @@ class FeedStateRepositoryTest : KoinTestBase() {
             insertItem("existing-$index", index.toLong() + 1, source)
         }
         repository.getFeeds()
+
+        repository.refreshPendingNewArticlesCount()
+        assertEquals(0, repository.pendingNewArticlesState.value)
+
+        insertItem("new-item", 1_000, source)
+        repository.refreshPendingNewArticlesCount()
+        assertEquals(1, repository.pendingNewArticlesState.value)
+    }
+
+    @Test
+    fun `pending count ignores older articles that move up when the newest are read`() = runTest(testDispatcher) {
+        val source = createSource("source-1")
+        insertSources(source)
+        repeat(FeedStateRepository.FEED_DB_PAGE_SIZE.toInt() + 5) { index ->
+            insertItem("existing-$index", index.toLong() + 1, source)
+        }
+        repository.getFeeds()
+        databaseHelper.markAsRead(repository.feedState.value.take(5).map { FeedItemId(it.id) })
 
         repository.refreshPendingNewArticlesCount()
         assertEquals(0, repository.pendingNewArticlesState.value)

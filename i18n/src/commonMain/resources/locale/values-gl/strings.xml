@@ -382,7 +382,6 @@
     <string name="feed_already_exists_message">%s xa é unha das túas canles.</string>
     <string name="settings_force_english">Fozar o inglés</string>
     <string name="settings_force_english_description">Usar o idioma inglés para a interface da app e non o idioma do dispositivo.</string>
-    <string name="server_account_subscriptions_warning">Esta conta utiliza as subscricións gardadas no seu servidor.</string>
     <string name="server_account_replace_local_title">Substituír as subscricións locais?</string>
     <string name="server_account_replace_local_message">Ao conectarte substitúes as canles que actualmente tes no dispositivo coas subscricións obtidas desde o servidor. Se posteriormente te desconectas non restablecerás as canles locais. Primeiro expórtaas como OPML para manter unha copia.</string>
     <string name="server_account_replace_and_connect_button">Substituír e conectar</string>

@@ -382,7 +382,6 @@
     <string name="support_paywall_title">Продължавайте да растете с FeedFlow 💙</string>
     <string name="support_purchase_thank_you_title">Страхотни сте! 🎉</string>
     <string name="support_purchase_thank_you_message">Вашето дарение помага на FeedFlow да продължи да расте 💙 Благодарим ви, че подкрепяте непрекъснатото развитие, обмислените подобрения и корекциите на грешки. 🙏</string>
-    <string name="server_account_subscriptions_warning">Този профил използва абонаментите, съхранени на неговия сървър.</string>
     <string name="server_account_replace_local_title">Замяна на локални емисии?</string>
     <string name="server_account_replace_local_message">При свързване емисиите, съхранени на това устройство, ще бъдат заменени с емисиите от сървъра. Прекъсването на връзката по-късно няма да възстанови местните емисии. Първо ги изнесете в OPML, ако искате да запазите копие.</string>
     <string name="server_account_replace_and_connect_button">Сменете и свържете</string>

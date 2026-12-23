@@ -363,7 +363,6 @@
     <string name="mark_all_above_as_read_confirmation_message">Все статьи выше этой будут помечены как прочитанные.</string>
     <string name="mark_all_below_as_read_confirmation_title">Пометить всё ниже как прочитанное?</string>
     <string name="mark_all_below_as_read_confirmation_message">Все статьи ниже этой будут помечены как прочитанные.</string>
-    <string name="server_account_subscriptions_warning">Эта учётная запись использует ленты, хранящиеся на её сервере.</string>
     <string name="server_account_replace_local_title">Заменить локальные ленты?</string>
     <string name="server_account_replace_local_message">Подключение заменит ленты, хранящиеся сейчас на этом устройстве, лентами с сервера. Последующее отключение не восстановит локальные ленты. Сначала экспортируйте их в OPML, если хотите сохранить копию.</string>
     <string name="server_account_replace_and_connect_button">Заменить и подключиться</string>

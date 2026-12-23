@@ -365,7 +365,6 @@
     <string name="mark_all_above_as_read_confirmation_message">Wszystkie artykuły znajdujące się powyżej tego artykułu zostaną oznaczone jako przeczytane.</string>
     <string name="mark_all_below_as_read_confirmation_title">Oznaczyć wszystkie poniższe jako przeczytane?</string>
     <string name="mark_all_below_as_read_confirmation_message">Wszystkie artykuły poniżej tego zostaną oznaczone jako przeczytane.</string>
-    <string name="server_account_subscriptions_warning">To konto korzysta z subskrypcji zapisanych na swoim serwerze.</string>
     <string name="server_account_replace_local_title">Czy zastąpić lokalne subskrypcje?</string>
     <string name="server_account_replace_local_message">Po nawiązaniu połączenia kanały przechowywane obecnie na tym urządzeniu zostaną zastąpione subskrypcjami z serwera. Późniejsze rozłączenie nie spowoduje przywrócenia lokalnych kanałów. Jeśli chcesz zachować ich kopię, najpierw wyeksportuj je do formatu OPML.</string>
     <string name="server_account_replace_and_connect_button">Wymień i podłącz</string>

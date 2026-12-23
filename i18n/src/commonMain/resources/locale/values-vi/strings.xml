@@ -379,7 +379,6 @@
     <string name="mark_all_above_as_read_confirmation_message">Tất cả bài viết phía trên bài viết này sẽ được đánh dấu là đã đọc.</string>
     <string name="mark_all_below_as_read_confirmation_message">Tất cả bài viết phía dưới bài viết này sẽ được đánh dấu là đã đọc.</string>
     <string name="mark_all_below_as_read_confirmation_title">Đánh tất cả dưới là đã đọc?</string>
-    <string name="server_account_subscriptions_warning">Tài khoản này sử dụng các nguồn tin được lưu trữ trên máy chủ của nó.</string>
     <string name="server_account_replace_local_title">Thay thế nguồn tin trên thiết bị?</string>
     <string name="server_account_replace_local_message">Việc kết nối sẽ thay thế các nguồn tin hiện được lưu trữ trên thiết bị này bằng các nguồn tin từ máy chủ. Ngắt kết nối sau sẽ không khôi phục nguồn tin trên thiết bị. Trước tiên hãy xuất chúng sang OPML nếu bạn muốn giữ một bản sao.</string>
     <string name="server_account_replace_and_connect_button">Thay thế và kết nối</string>

@@ -64,7 +64,6 @@ struct ServerLoginForm: View {
             ServerAccountConnectSection(
                 showConfirmation: $showReplaceWarning,
                 isLoginLoading: isLoginLoading,
-                hasLocalSubscriptions: hasLocalSubscriptions,
                 onConnectClick: requestConnect,
                 onConfirm: submit
             )

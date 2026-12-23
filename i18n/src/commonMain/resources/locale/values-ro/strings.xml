@@ -147,7 +147,6 @@
     <string name="settings_help_title">Ajutor</string>
     <string name="settings_crash_reporting">Trimite rapoarte anonime privind erorile</string>
     <string name="account_connect_button">Conectare</string>
-    <string name="server_account_subscriptions_warning">Acest cont utilizează fluxurile stocate pe serverul său.</string>
     <string name="server_account_replace_local_title">Înlocuiești fluxurile locale?</string>
     <string name="server_account_replace_local_message">Conectarea înlocuiește fluxurile stocate în prezent pe acest dispozitiv cu fluxurile de pe server. Deconectarea ulterioară nu va restabili fluxurile locale. Exportă-le mai întâi în format OPML dacă dorești să păstrezi o copie.</string>
     <string name="server_account_replace_and_connect_button">Înlocuire și conectare</string>

@@ -142,10 +142,9 @@ fun ServerLoginForm(
             )
         }
 
-        ServerAccountConnectButton(
-            isLoginLoading = isLoginLoading,
-            hasLocalSubscriptions = hasLocalSubscriptions,
-            onConnectClick = ::requestConnect,
+        AccountConnectButton(
+            onClick = ::requestConnect,
+            isLoading = isLoginLoading,
         )
     }
 

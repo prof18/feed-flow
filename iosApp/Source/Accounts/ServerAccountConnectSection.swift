@@ -4,18 +4,11 @@ struct ServerAccountConnectSection: View {
     @Binding var showConfirmation: Bool
 
     let isLoginLoading: Bool
-    let hasLocalSubscriptions: Bool
     let onConnectClick: () -> Void
     let onConfirm: () -> Void
 
     var body: some View {
         Section {
-            if hasLocalSubscriptions {
-                Text(feedFlowStrings.serverAccountSubscriptionsWarning)
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
-            }
-
             Button(
                 action: onConnectClick,
                 label: {

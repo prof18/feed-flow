@@ -360,7 +360,6 @@
     <string name="mark_all_above_as_read_confirmation_message">Semua artikel di atas ini akan ditandai sebagai sudah dibaca.</string>
     <string name="mark_all_below_as_read_confirmation_title">Tandai semua di bawah sebagai sudah dibaca?</string>
     <string name="mark_all_below_as_read_confirmation_message">Semua artikel di bawah ini akan ditandai sebagai sudah dibaca.</string>
-    <string name="server_account_subscriptions_warning">Akun ini menggunakan umpan yang tersimpan di servernya.</string>
     <string name="server_account_replace_local_title">Ganti umpan lokal?</string>
     <string name="server_account_replace_local_message">Menghubungkan akun akan mengganti umpan yang saat ini tersimpan di perangkat ini dengan umpan dari server. Memutuskan koneksi nantinya tidak akan memulihkan umpan lokal. Ekspor umpan lokal ke OPML terlebih dahulu jika Anda ingin menyimpan salinannya.</string>
     <string name="server_account_replace_and_connect_button">Ganti dan hubungkan</string>

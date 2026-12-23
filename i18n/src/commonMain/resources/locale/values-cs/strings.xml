@@ -447,7 +447,6 @@
     <string name="account_disconnect_title">Odpojit účet?</string>
     <string name="account_disconnect_server_message">Zdroje, články, záložky a stav čtení budou odstraněny z tohoto zařízení. Váš účet na serveru se nemění a připojením dojde k opětovnému stažení. Nahrazované zdroje nebudou obnoveny po opětovném připojení.</string>
     <string name="account_disconnect_backup_message">FeedFlow zastaví zálohování na tento účet. Vaše zdroje a články zůstanou v tomto zařízení a stávající záloha nebude odstraněna.</string>
-    <string name="server_account_subscriptions_warning">Tento účet používá zdroje uložené na svém serveru.</string>
     <string name="server_account_replace_local_title">Nahradit místní zdroje?</string>
     <string name="server_account_replace_local_message">Připojení nahradí zdroje v současné době uložené na tomto zařízení zdroji ze serveru. Pozdější odpojení neobnoví místní zdroje. Pokud chcete zachovat kopii, nejprve zdroje exportujte do OPML.</string>
     <string name="server_account_replace_and_connect_button">Nahradit a připojit</string>

@@ -370,7 +370,6 @@
     <string name="widget_content_bookmarks_description">Kaydedilen makaleleriniz</string>
     <string name="reader_mode_tts_error">Bu makale sesli okunamadı. Tekrar deneyin.</string>
     <string name="support_the_project">Projeyi destekle</string>
-    <string name="server_account_subscriptions_warning">Bu hesap sunucusunda depolanan abonelikleri kullanır.</string>
     <string name="widget_background_sync_disabled_warning">Arka planda eşitleme şu anda devre dışı, bu nedenle widget otomatik olarak yenilenmeyecek.</string>
     <string name="widget_font_size_title">Yazı tipi boyutu</string>
     <string name="settings_prefetch_article_content">Çevrimdışı okuma için makale içeriğini önceden indir</string>

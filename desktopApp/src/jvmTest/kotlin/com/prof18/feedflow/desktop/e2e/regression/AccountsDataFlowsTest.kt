@@ -185,9 +185,6 @@ class AccountsDataFlowsTest {
      *
      * The flow never connects: it presses Connect on an empty form, with a server that refuses the
      * connection, and with local feeds, where it cancels the replace warning.
-     *
-     * Not on desktop: the server subscriptions warning (serverAccountSubscriptionsWarning has no desktop
-     * caller).
      */
     @Test
     fun `REG-117 greader provider form validation`() {

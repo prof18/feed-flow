@@ -380,7 +380,6 @@
     <string name="reader_content_source_feed">Contenu issu du flux</string>
     <string name="reader_content_source_feed_subtitle">Utiliser le texte inclus dans le flux RSS</string>
     <string name="feed_already_exists_message">%s est déjà dans vos flux.</string>
-    <string name="server_account_subscriptions_warning">Ce compte utilise les flux enregistrés sur le serveur.</string>
     <string name="server_account_replace_local_title">Remplacer les flux locaux ?</string>
     <string name="server_account_replace_local_message">Se connecter remplace les flux stockés sur cet appareil par les flux du serveur. Se déconnecter plus tard ne restaurera pas les flux locaux. Exportez-les d\'abord en OPML si vous souhaitez en garder une copie.</string>
     <string name="server_account_replace_and_connect_button">Remplacer et se connecter</string>

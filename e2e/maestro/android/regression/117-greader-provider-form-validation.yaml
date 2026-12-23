@@ -32,7 +32,6 @@ appId: com.prof18.feedflow.debug
 - tapOn:
     id: accounts_provider_fresh_rss
 - assertVisible: "FreshRSS"
-- assertNotVisible: "This account uses the feeds stored on its server."
 - tapOn:
     id: account_connect_button
 - assertVisible: "Enter the server URL."
@@ -83,7 +82,6 @@ appId: com.prof18.feedflow.debug
     id: settings_accounts
 - tapOn:
     id: accounts_provider_fresh_rss
-- assertVisible: "This account uses the feeds stored on its server."
 - tapOn:
     id: account_server_url_input
 - inputText: "https://e2e.example.com"

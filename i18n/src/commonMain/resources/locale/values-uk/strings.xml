@@ -360,7 +360,6 @@
     <string name="mark_all_above_as_read_confirmation_message">Усі статті вище буде позначено як прочитані.</string>
     <string name="mark_all_below_as_read_confirmation_title">Позначити всі статті нижче як прочитані?</string>
     <string name="mark_all_below_as_read_confirmation_message">Усі статті нижче буде позначено як прочитані.</string>
-    <string name="server_account_subscriptions_warning">Цей обліковий запис використовує стрічки, збережені на сервері.</string>
     <string name="server_account_replace_local_title">Замінити локальні стрічки?</string>
     <string name="server_account_replace_local_message">Після підключення стрічки, збережені на цьому пристрої, буде замінено стрічками із сервера. Від’єднання облікового запису не відновить попередні локальні стрічки. Якщо хочете зберегти їх копію, спочатку експортуйте їх у форматі OPML.</string>
     <string name="server_account_replace_and_connect_button">Замінити й підключити</string>

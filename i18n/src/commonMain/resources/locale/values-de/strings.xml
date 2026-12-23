@@ -380,7 +380,6 @@
     <string name="reader_mode_no_content_title">Kein Inhalt verfügbar</string>
     <string name="reader_mode_no_content_message">Dieser Artikel enthält keinerlei Inhalt und es gibt keinen Link, um ihn im Internet zu öffnen.</string>
     <string name="server_account_replace_and_connect_button">Ersetzen und verbinden</string>
-    <string name="server_account_subscriptions_warning">Dieses Konto verwendet die Feeds, die auf dessen Server gespeichert sind.</string>
     <string name="server_account_replace_local_title">Lokale Feeds ersetzen?</string>
     <string name="server_account_replace_local_message">Beim Verbinden werden die aktuell am Gerät gespeicherten Feeds durch die Feeds vom Server ersetzt. Späteres Trennen wird die lokalen Feeds nicht wieder herstellen. Exportieren sie diese in eine OPML-Datei, wenn sie eine Kopie erhalten wollen.</string>
     <string name="support_paywall_title">Lass FeedFlow weiter wachsen 💙</string>

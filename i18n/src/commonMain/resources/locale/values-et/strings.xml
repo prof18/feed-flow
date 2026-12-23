@@ -382,7 +382,6 @@
     <string name="support_paywall_title">Aita FeedFlow\'l kasvada 💙</string>
     <string name="support_purchase_thank_you_title">Sa oled suurepärane! 🎉</string>
     <string name="support_purchase_thank_you_message">Sinu toetus aitab FeedFlow\'l kasvada 💙 Tänud, et toetad järjepidevat arendust, mõtestatud täiendusi ning vigade parandamist. 🙏</string>
-    <string name="server_account_subscriptions_warning">See kasutajakonto pruugib serverisse salvestatud tellimusi.</string>
     <string name="server_account_replace_local_title">Kas asendad kohalikus seadmes olevad tellimused?</string>
     <string name="server_account_replace_local_message">Ühendamisel asendatakse kohalikus seadmed salvestatud uudisvood serveris leiduvatega. Ühenduse katkestamine neid hiljem ei taasta. Kui vajad varukoopiat, siis ekspordi kohalikud uudisvood esmalt OPML-faili.</string>
     <string name="server_account_replace_and_connect_button">Asenda ja ühenda</string>

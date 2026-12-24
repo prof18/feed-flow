@@ -10,7 +10,7 @@ import tempfile
 import unittest
 from datetime import datetime, timedelta
 
-SCRIPT = Path(__file__).resolve().parents[1] / "release-apple.sh"
+SCRIPT = Path(__file__).resolve().parents[1] / "release-macos.sh"
 CERTIFICATE = b"mac app store certificate"
 TEAM = "Q7CUB3RNAK"
 PROPS = (
@@ -76,7 +76,7 @@ elif tool == "productbuild":
     Path(args[-1]).write_text("package")
 elif tool == "pkgutil":
     if args[0] == "--check-signature":
-        print("   1. 3rd Party Mac Developer Installer: Marco Gomiero (Q7CUB3RNAK)")
+        print("   1. 3rd Party Mac Developer Installer: Jane Doe (Q7CUB3RNAK)")
     else:
         out = Path(args[-1])
         out.mkdir()
@@ -87,7 +87,7 @@ elif tool == "spctl":
     sys.exit(3)
 elif tool == "codesign" and "-dvv" in args:
     name = "3rd Party Mac Developer Application" if "Payload" in args[-1] else "Developer ID Application"
-    print(f"Authority={name}: Marco Gomiero (Q7CUB3RNAK)", file=sys.stderr)
+    print(f"Authority={name}: Jane Doe (Q7CUB3RNAK)", file=sys.stderr)
 '''
 TOOLS = [
     "asc", "atc", "codesign", "hdiutil", "pkgutil", "productbuild", "security", "spctl",
@@ -95,7 +95,7 @@ TOOLS = [
 ]
 
 
-class ReleaseAppleTests(unittest.TestCase):
+class ReleaseMacosTests(unittest.TestCase):
     def setUp(self):
         temp = tempfile.TemporaryDirectory()
         self.addCleanup(temp.cleanup)
@@ -111,6 +111,8 @@ class ReleaseAppleTests(unittest.TestCase):
 
         (self.root / ".scripts").mkdir(parents=True)
         shutil.copy(SCRIPT, self.root / ".scripts")
+        (self.root / ".scripts/lib").mkdir()
+        shutil.copy(SCRIPT.parent / "lib/release-apple.sh", self.root / ".scripts/lib")
         (self.root / "version.properties").write_text("MAJOR=1\nMINOR=23\nPATCH=0\n")
         (self.root / ".gitignore").write_text("build/\ndesktopApp/\n")
         self.props = self.root / "desktopApp/src/jvmMain/resources/props.properties"
@@ -122,7 +124,7 @@ class ReleaseAppleTests(unittest.TestCase):
 
         sha = hashlib.sha1(CERTIFICATE).hexdigest().upper()
         (self.state / "identities").write_text("\n".join(
-            f'  1) {sha} "{name}: Marco Gomiero ({TEAM})"' for name in [
+            f'  1) {sha} "{name}: Jane Doe ({TEAM})"' for name in [
                 "Developer ID Application",
                 "3rd Party Mac Developer Application",
                 "3rd Party Mac Developer Installer",
@@ -149,7 +151,7 @@ class ReleaseAppleTests(unittest.TestCase):
             "FAKE_STATE": str(self.state),
         }
         return subprocess.run(
-            ["/bin/bash", ".scripts/release-apple.sh", *args],
+            ["/bin/bash", ".scripts/release-macos.sh", *args],
             cwd=self.root, env=env, capture_output=True, text=True,
         )
 
@@ -159,7 +161,7 @@ class ReleaseAppleTests(unittest.TestCase):
         self.write_profile("runtime", expires_in_days=-1)
         self.props.write_text(PROPS.replace("sentry_dns=sentry", "sentry_dns="))
 
-        result = self.run_script("--preflight", "macos-dmg", "macos-testflight")
+        result = self.run_script("--preflight", "dmg", "testflight")
 
         self.assertEqual(1, result.returncode, result.stdout + result.stderr)
         missing = [line for line in result.stdout.splitlines() if "MISSING" in line]
@@ -176,7 +178,7 @@ class ReleaseAppleTests(unittest.TestCase):
                 if failing:
                     (self.state / "fail").write_text(failing)
 
-                result = self.run_script("macos-testflight")
+                result = self.run_script("testflight")
 
                 self.assertEqual(1 if failing else 0, result.returncode, result.stdout + result.stderr)
                 self.assertEqual(
@@ -190,9 +192,9 @@ class ReleaseAppleTests(unittest.TestCase):
 
     def test_only_a_complete_upload_run_sends_anything(self):
         for args, failing, sent in [
-            (["macos-dmg", "macos-testflight"], None, []),
-            (["--upload", "macos-dmg", "macos-testflight"], "packageReleasePkg", []),
-            (["--upload", "macos-dmg", "macos-testflight"], None, ["asc upload", "notarytool submit"]),
+            (["dmg", "testflight"], None, []),
+            (["--upload", "dmg", "testflight"], "packageReleasePkg", []),
+            (["--upload", "dmg", "testflight"], None, ["asc upload", "notarytool submit"]),
         ]:
             with self.subTest(args=args, failing=failing):
                 (self.state / "fail").write_text(failing or "no such task")

@@ -16,13 +16,18 @@ To read the live Google Play listing locally, run `gplay metadata pull --package
 
 ## Local Apple release
 
-`.scripts/release-apple.sh` repeats `ios-release.yml`, `macos-release.yml` and `macos-testflight-release.yml` on a Mac, for when the GitHub runners are not available. Targets: `ios`, `macos-dmg`, `macos-testflight`, or `all` (default).
+Two scripts repeat the GitHub release workflows on a Mac, for when the GitHub runners are not available:
 
-- `.scripts/release-apple.sh --preflight` checks what a real release needs (tools, signing identities, provisioning profiles, config files, notarization login, App Store version) and lists everything missing.
-- `.scripts/release-apple.sh [target ...]` is a dry run: it builds, signs and verifies the packages and uploads nothing. They end up in `build/release-apple/<version>-<build>/`.
-- `.scripts/release-apple.sh --upload [target ...]` builds and verifies every target first. Then it notarizes and staples the DMG, uploads the dSYMs to Crashlytics, and uploads the ipa and the pkg to TestFlight.
+- `.scripts/release-ios.sh` for `ios-release.yml`.
+- `.scripts/release-macos.sh [dmg] [testflight]` for `macos-release.yml` (`dmg`) and `macos-testflight-release.yml` (`testflight`). Without a target it does both.
 
-It needs the config files from [SETUP.md](SETUP.md) with their production values, plus `desktopApp/src/jvmMain/resources/credentials.json`, `desktopApp/embedded.provisionprofile` and `desktopApp/runtime.provisionprofile`. Both desktop profiles must include the Mac App Distribution certificate of the local keychain. The iOS profiles are downloaded with `asc` on every run. During a desktop build, `props.properties` is replaced by a copy with `is_release=true` and the current version, then restored.
+Both have the same modes:
+
+- `--preflight` checks what a real release needs (tools, signing identities, provisioning profiles, config files, notarization login, App Store version) and lists everything missing.
+- No mode is a dry run: it builds, signs and verifies the packages and uploads nothing. They end up in `build/release-apple/<version>-<build>/`.
+- `--upload` builds and verifies everything first. Then iOS uploads the dSYMs to Crashlytics and the ipa to TestFlight; macOS notarizes and staples the DMG and uploads the pkg to TestFlight.
+
+They need the config files from [SETUP.md](SETUP.md) with their production values. macOS also needs `desktopApp/src/jvmMain/resources/credentials.json`, `desktopApp/embedded.provisionprofile` and `desktopApp/runtime.provisionprofile`. Both desktop profiles must include the Mac App Distribution certificate of the local keychain. The iOS profiles are downloaded with `asc` on every run. During a desktop build, `props.properties` is replaced by a copy with `is_release=true` and the current version, then restored.
 
 Notarization uses a keychain profile, created once in a terminal (it asks for an app-specific password from account.apple.com):
 
@@ -30,9 +35,9 @@ Notarization uses a keychain profile, created once in a terminal (it asks for an
 xcrun notarytool store-credentials feedflow-notary --apple-id <Apple ID> --team-id Q7CUB3RNAK
 ```
 
-The version comes from `version.properties`. The build number is one above the newest build in App Store Connect; `--build-number N` overrides it. CI uses its run number plus 6000, so the next CI release can land on a number already used here: if Apple rejects it, start the CI release again. If one target of a release fails to upload, rerun only that target with the same `--build-number`.
+The version comes from `version.properties`. The build number is one above the newest build in App Store Connect, on either platform; to give iOS and macOS the same number, pass the first script's number to the second with `--build-number N`. CI uses its run number plus 6000, so the next CI release can land on a number already used here: if Apple rejects it, start the CI release again. If one macOS target fails to upload, rerun only that target with the same `--build-number`.
 
-The script never changes the version, tags, or creates a GitHub release: attach the DMG to the release by hand.
+The scripts never change the version, tag, or create a GitHub release: attach the DMG to the release by hand.
 
 ## macOS desktop code signing
 

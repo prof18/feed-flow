@@ -241,7 +241,7 @@ For Miniflux/GReader sync failures, compare FeedFlow's exact requests and header
 Signing, Flatpak, the Play listing and the Microsoft Store are described in [docs/DISTRIBUTION.md](docs/DISTRIBUTION.md); CI jobs and their constraints in [docs/CI.md](docs/CI.md). The limits:
 
 - Never keep signing values in `keystore.properties` or a keystore in the repo; the local file holds only the debug keys. Signed local builds go through `tools/signing/build-release.sh`.
-- Never run `.scripts/release-apple.sh --upload` unless the user asks: it uploads to TestFlight and Apple's notary service. Its default is a dry run.
+- Never run `.scripts/release-ios.sh` or `.scripts/release-macos.sh` with `--upload` unless the user asks: it uploads to TestFlight and Apple's notary service. Their default is a dry run.
 - Never run `pcenter listing push --yes` or `pcenter submission commit` unless the user asks; `--dry-run` first. Never commit pcenter credentials or the `.pcenter/` snapshot.
 - `:androidApp:bootstrapGooglePlayReleaseListing` resets `androidApp/src/googlePlay/play/` from the live store, tracked graphics included: run it only when asked.
 - A new Swift test target goes in the `iOSTests` scheme in `iosApp/project.yml`, or CI won't run it.

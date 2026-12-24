@@ -1,1 +1,1 @@
-Minimālistisks RSS lasītājs ar bezsaisti un elastīgu sinhronizāciju.
+RSS lasītājs ar bezsaistes režīmu, ērtu lasīšanu un elastīgu sinhronizāciju.

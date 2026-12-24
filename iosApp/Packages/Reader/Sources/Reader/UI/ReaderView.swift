@@ -117,8 +117,8 @@ public struct ReaderView<BottomAccessory: View, TextSettingsModifier: ViewModifi
                 .overlay(content)
                 // Measured against the safe-area-sized ZStack in one layout pass: how far the surface
                 // reaches above it is the height of the bars it now runs beneath.
-                .onGeometryChange(for: CGFloat.self) { proxy in
-                    max(0, -proxy.frame(in: .named(Self.readerSpace)).minY)
+                .onGeometryChange(for: CGFloat.self) { [readerSpace = Self.readerSpace] proxy in
+                    max(0, -proxy.frame(in: .named(readerSpace)).minY)
                 } action: { inset in
                     topContentInset = inset
                 }

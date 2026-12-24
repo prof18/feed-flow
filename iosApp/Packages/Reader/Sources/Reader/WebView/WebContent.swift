@@ -49,27 +49,37 @@ class WebContent: NSObject, WKNavigationDelegate, WKUIDelegate, ObservableObject
 
         observers.append(
             webview.observe(\.url) { [weak self] _, _ in
-                self?.needsMetadataRefresh()
+                MainActor.assumeIsolated {
+                    self?.needsMetadataRefresh()
+                }
             }
         )
 
         observers.append(
             webview.observe(\.canGoBack) { [weak self] _, val in
-                self?.info.canGoBack = val.newValue ?? false
+                let canGoBack = val.newValue ?? false
+                MainActor.assumeIsolated {
+                    self?.info.canGoBack = canGoBack
+                }
             }
         )
 
         observers.append(
             webview.observe(\.canGoForward) { [weak self] _, val in
-                self?.info.canGoForward = val.newValue ?? false
+                let canGoForward = val.newValue ?? false
+                MainActor.assumeIsolated {
+                    self?.info.canGoForward = canGoForward
+                }
             }
         )
 
         observers.append(
             webview.observe(\.isLoading) { [weak self] _, val in
                 let isLoading = val.newValue ?? false
-                self?.info.isLoading = isLoading
-                self?.onLoadingStateChanged?(isLoading)
+                MainActor.assumeIsolated {
+                    self?.info.isLoading = isLoading
+                    self?.onLoadingStateChanged?(isLoading)
+                }
             }
         )
 
@@ -175,7 +185,7 @@ class WebContent: NSObject, WKNavigationDelegate, WKUIDelegate, ObservableObject
     func webView(
         _: WKWebView,
         decidePolicyFor navigationAction: WKNavigationAction,
-        decisionHandler: @escaping (WKNavigationActionPolicy) -> Void
+        decisionHandler: @escaping @MainActor @Sendable (WKNavigationActionPolicy) -> Void
     ) {
         if navigationAction.targetFrame?.isMainFrame ?? true,
            let block = shouldBlockNavigation,
@@ -248,7 +258,7 @@ class WebContent: NSObject, WKNavigationDelegate, WKUIDelegate, ObservableObject
         _: WKWebView,
         runOpenPanelWith _: WKOpenPanelParameters,
         initiatedByFrame _: WKFrameInfo,
-        completionHandler: @escaping ([URL]?) -> Void
+        completionHandler: @escaping @MainActor @Sendable ([URL]?) -> Void
     ) {
         // Block all file upload attempts to prevent unwanted photo library access
         // RSS reader app should not need to upload files

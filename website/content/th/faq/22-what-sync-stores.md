@@ -13,3 +13,8 @@ storage account.
 
 With a reader service (FreshRSS, Miniflux, BazQux, Feedbin), what's synced is
 decided by the service.
+
+With FreshRSS, Miniflux and BazQux, FeedFlow downloads your unread and
+bookmarked articles, up to the 10,000 newest of each. The newest arrive first,
+and older ones keep downloading while the app is open. Articles you already read
+somewhere else aren't downloaded.

@@ -10,7 +10,7 @@ Tap **Add feed** and paste one of these:
 - a YouTube channel link: FeedFlow converts it to the channel's feed, and **Hide
   Shorts** leaves out Shorts and live streams
 
-You can also browse **Feed Suggestions** for ready-made feeds, or import your
+You can also browse **Feed suggestions** for ready-made feeds, or import your
 subscriptions from another reader with an OPML file.
 
 Some content needs a workaround:

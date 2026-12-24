@@ -53,7 +53,9 @@ struct ReaderWebView: View {
             // The reader appears again when a pushed screen (the in-app browser) is popped, while
             // the web view still shows the document: loading it again sends the article back to the top.
             // A load that finished while hidden had its handlers detached, so that one loads again.
-            if model == loadedModel, paintedContentId == model.contentId { return }
+            if model == loadedModel, paintedContentId == model.contentId {
+                return
+            }
             loadedModel = model
             loadingContentId = model.contentId
             content.populate { content in
@@ -104,10 +106,10 @@ struct ReaderWebView: View {
         var html: String
         var contentId: String
 
-        // A change here reloads the web view and sends the reader back to the top, so the
-        // document identity is what counts. `html` is deliberately left out: theme, font size
-        // and line height rewrite it while pointing at the same document, and they are applied
-        // to the live page with JS instead.
+        /// A change here reloads the web view and sends the reader back to the top, so the
+        /// document identity is what counts. `html` is deliberately left out: theme, font size
+        /// and line height rewrite it while pointing at the same document, and they are applied
+        /// to the live page with JS instead.
         static func == (lhs: Model, rhs: Model) -> Bool {
             lhs.baseURL == rhs.baseURL && lhs.contentId == rhs.contentId
         }
@@ -120,9 +122,9 @@ private func isValidImageUrl(_ url: URL) -> Bool {
 
     let host = url.host?.lowercased() ?? ""
     let isLocalhost = host.contains("localhost") ||
-                     host.contains("127.0.0.1") ||
-                     host.contains("0.0.0.0") ||
-                     host.contains("::1")
+        host.contains("127.0.0.1") ||
+        host.contains("0.0.0.0") ||
+        host.contains("::1")
 
     let pathExtension = url.pathExtension.lowercased()
     let isUnsupportedFullscreenFormat = ["pdf", "svg", "svgz"].contains(pathExtension)

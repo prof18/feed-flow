@@ -101,7 +101,7 @@ class GoogleDrivePlatformClient: GoogleDrivePlatformClientIos {
     func uploadFile(
         data: Data,
         fileName: String,
-        existingFileId: String?,
+        existingFileId _: String?,
         completionHandler: @escaping @Sendable (String?, KotlinThrowable?) -> Void
     ) {
         guard let service = service else {
@@ -120,7 +120,7 @@ class GoogleDrivePlatformClient: GoogleDrivePlatformClientIos {
 
     func downloadFile(
         fileName: String,
-        existingFileId: String?,
+        existingFileId _: String?,
         completionHandler: @escaping @Sendable (Data?, String?, KotlinThrowable?) -> Void
     ) {
         guard let service = service else {

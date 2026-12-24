@@ -46,7 +46,7 @@ final class ReadNotificationWatcher {
         guard !posted.isEmpty else { return }
         let stale: Set<String>
         do {
-            stale = Set(try await staleTags(posted.map(\.tag)))
+            stale = try Set(await staleTags(posted.map(\.tag)))
         } catch {
             // Skip this check; the next change tries again.
             return

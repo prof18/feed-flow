@@ -1,6 +1,6 @@
 import FeedFlowKit
-import UserNotifications
 import UIKit
+import UserNotifications
 import XCTest
 
 final class IOSArticleNotifierTests: XCTestCase {
@@ -35,7 +35,9 @@ final class IOSArticleNotifierTests: XCTestCase {
 
     func testPostFailuresLeavePendingAndFirstSuccessOwnsSound() async throws {
         let sender = makeSender(add: { request in
-            if request.identifier == "article-a" { throw TestError.failed }
+            if request.identifier == "article-a" {
+                throw TestError.failed
+            }
             self.requests.append(request)
         })
         try await sender.showArticleNotifications(articles: articles("a", "b", "c")) { self.acknowledged.append($0) }
@@ -104,7 +106,9 @@ final class IOSArticleNotifierTests: XCTestCase {
         for cancellation in [false, true] {
             let url = try temporaryJPEG()
             let sender = makeSender(load: { _, _ in url }, add: { _ in
-                if cancellation { throw CancellationError() }
+                if cancellation {
+                    throw CancellationError()
+                }
                 throw TestError.failed
             })
             do {

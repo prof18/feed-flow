@@ -123,7 +123,7 @@ struct SearchScreen: View {
                             showBanner: true
                         )
                     )
-                    
+
                 case let .syncError(errorState):
                     self.appState.snackbarQueue.append(
                         SnackbarData(
@@ -132,7 +132,7 @@ struct SearchScreen: View {
                             showBanner: true
                         )
                     )
-                    
+
                 case .deleteFeedSourceError:
                     self.appState.snackbarQueue.append(
                         SnackbarData(

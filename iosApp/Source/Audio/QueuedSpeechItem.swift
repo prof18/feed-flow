@@ -27,8 +27,12 @@ final class QueuedSpeechItem {
         statusObserver = item.observe(\.status, options: [.initial, .new]) { item, _ in
             let status = item.status
             Task { @MainActor in
-                if status == .readyToPlay { send(.ready) }
-                if status == .failed { send(.failed) }
+                if status == .readyToPlay {
+                    send(.ready)
+                }
+                if status == .failed {
+                    send(.failed)
+                }
             }
         }
         let events: [(Notification.Name, Event)] = [

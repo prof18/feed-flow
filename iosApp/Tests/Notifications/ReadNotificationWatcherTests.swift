@@ -52,7 +52,9 @@ final class ReadNotificationWatcherTests: XCTestCase {
         XCTAssertTrue(removed.isEmpty)
     }
 
-    private var tags: NotificationTag { NotificationTag.shared }
+    private var tags: NotificationTag {
+        NotificationTag.shared
+    }
 
     private func delivered(_ identifier: String, _ tag: String) -> DeliveredNotification {
         DeliveredNotification(identifier: identifier, tag: tag)

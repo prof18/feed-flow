@@ -36,7 +36,6 @@ struct GoogleDriveSyncScreenContent: View {
         }
     }
 
-    @ViewBuilder
     private func makeLinkedScreen(state: AccountConnectionUiState.Linked) -> some View {
         VStack {
             Form {
@@ -82,7 +81,6 @@ struct GoogleDriveSyncScreenContent: View {
         }
     }
 
-    @ViewBuilder
     private func makeSyncInfoView(state: AccountConnectionUiState.Linked) -> some View {
         Section {
             VStack(alignment: .leading) {
@@ -111,7 +109,7 @@ struct GoogleDriveSyncScreenContent: View {
         }
     }
 
-    @ViewBuilder private var disconnectedView: some View {
+    private var disconnectedView: some View {
         VStack {
             Form {
                 Section {

@@ -1,5 +1,5 @@
 //
-//  EditCategorySheet.swift
+//  EditCategorySheetContainers.swift
 //  FeedFlow
 //
 //  Created by Marco Gomiero on 20/01/25.
@@ -10,6 +10,7 @@ import FeedFlowKit
 import SwiftUI
 
 // MARK: - Container for AddFeedViewModel
+
 struct EditCategorySheetContainer: View {
     let viewModel: AddFeedViewModel
     let categorySelectorObserver: CategorySelectorObserver
@@ -60,6 +61,7 @@ struct EditCategorySheetContainer: View {
 }
 
 // MARK: - Container for EditFeedViewModel
+
 struct EditCategorySheetContainerForEdit: View {
     let viewModel: EditFeedViewModel
     let categorySelectorObserver: CategorySelectorObserver
@@ -110,6 +112,7 @@ struct EditCategorySheetContainerForEdit: View {
 }
 
 // MARK: - Container for ChangeFeedCategoryViewModel
+
 struct EditCategorySheetForChangeCategory: View {
     let viewModel: ChangeFeedCategoryViewModel
     let onSave: () -> Void

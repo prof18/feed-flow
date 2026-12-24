@@ -60,7 +60,6 @@ struct BazquxSyncContent: View {
         )
     }
 
-    @ViewBuilder
     private func makeLinkedScreen(state: AccountConnectionUiState.Linked) -> some View {
         VStack {
             Form {
@@ -96,7 +95,6 @@ struct BazquxSyncContent: View {
         }
     }
 
-    @ViewBuilder
     private func makeSyncInfoView(state: AccountConnectionUiState.Linked) -> some View {
         Section {
             VStack(alignment: .leading) {

@@ -19,7 +19,7 @@ struct HomeScreen: View {
 
     @State private var loadingState: FeedUpdateStatus?
 
-    // Converted once per update instead of on every render.
+    /// Converted once per update instead of on every render.
     @State private var feedState: [FeedItem] = []
 
     @State private var feedListState = FeedListState(

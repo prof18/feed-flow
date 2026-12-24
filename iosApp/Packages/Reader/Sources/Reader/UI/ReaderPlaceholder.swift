@@ -2,7 +2,7 @@ import Foundation
 import SwiftUI
 
 struct ReaderPlaceholder: View {
-    public var body: some View {
+    var body: some View {
         GeometryReader { _ in
             VStack(alignment: .leading, spacing: baseFontSize) {
                 Color(ReaderTheme.foreground2)
@@ -24,7 +24,8 @@ struct ReaderPlaceholder: View {
                     Pellentesque eu convallis quam, id accumsan felis. Nunc ornare condimentum lectus,
                     non tristique massa sodales eu. Vivamus tincidunt eget ex et dignissim.
                     In consectetur turpis sit amet pretium volutpat.
-                    """)
+                    """
+                )
 
                 Text(
                     """
@@ -47,7 +48,9 @@ struct ReaderPlaceholder: View {
         .background(Color(ReaderTheme.background))
     }
 
-    private var baseFontSize: CGFloat { 19 }
+    private var baseFontSize: CGFloat {
+        19
+    }
 }
 
 private struct ShimmerMask: ViewModifier {

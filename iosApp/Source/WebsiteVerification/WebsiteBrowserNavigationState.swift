@@ -20,7 +20,9 @@ struct WebsiteBrowserNavigationState {
     mutating func failed(_ navigation: AnyObject?, error: Error) -> Bool {
         guard owns(navigation) else { return false }
         let error = error as NSError
-        if error.domain == NSURLErrorDomain, error.code == NSURLErrorCancelled { return false }
+        if error.domain == NSURLErrorDomain, error.code == NSURLErrorCancelled {
+            return false
+        }
         // WebKit reports a policy cancellation as a load error, even when the current page remains usable.
         if error.domain == "WebKitErrorDomain", error.code == 102 {
             ready = true

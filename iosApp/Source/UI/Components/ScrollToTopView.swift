@@ -37,10 +37,10 @@ private struct IOS26ScrollToTopView: View {
                         feedFlowStrings.scrollToTopButtonContentDescription,
                         systemImage: "arrow.up.circle.fill"
                     )
-                        .foregroundStyle(.primary)
-                        .labelStyle(.iconOnly)
-                        .fontWeight(.medium)
-                        .imageScale(.large)
+                    .foregroundStyle(.primary)
+                    .labelStyle(.iconOnly)
+                    .fontWeight(.medium)
+                    .imageScale(.large)
                 }
                 .buttonStyle(.glass)
                 .glassEffectID("scrolltotop", in: namespace)
@@ -61,10 +61,10 @@ private struct LegacyScrollToTopView: View {
                 feedFlowStrings.scrollToTopButtonContentDescription,
                 systemImage: "arrow.up.circle.fill"
             )
-                .foregroundStyle(.primary)
-                .labelStyle(.iconOnly)
-                .fontWeight(.medium)
-                .imageScale(.large)
+            .foregroundStyle(.primary)
+            .labelStyle(.iconOnly)
+            .fontWeight(.medium)
+            .imageScale(.large)
         }
         .frame(width: 50, height: 50)
         .background(.regularMaterial)

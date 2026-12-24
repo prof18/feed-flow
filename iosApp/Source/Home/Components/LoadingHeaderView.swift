@@ -14,8 +14,8 @@ struct LoadingHeaderView: View {
                 olderArticles.totalCount.formatted()
             ))
         } else if showLoading,
-           let feedCount = loadingState?.refreshedFeedCount,
-           let totalFeedCount = loadingState?.totalFeedCount {
+                  let feedCount = loadingState?.refreshedFeedCount,
+                  let totalFeedCount = loadingState?.totalFeedCount {
             if feedCount > 0 && totalFeedCount > 0 {
                 let feedRefreshCounter = "\(feedCount)/\(totalFeedCount)"
 

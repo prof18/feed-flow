@@ -43,7 +43,6 @@ struct FeedSourceDrawerItem: View {
         }
     }
 
-    @ViewBuilder
     private func makeFeedFailureIcon() -> some View {
         Image(systemName: "exclamationmark.triangle.fill")
             .foregroundColor(Color(red: 1.0, green: 0.56, blue: 0.0)) // #FF8F00
@@ -73,7 +72,6 @@ struct FeedSourceDrawerItem: View {
         }
     }
 
-    @ViewBuilder
     private func makeFeedSourceTitle(title: String) -> some View {
         Text(title)
             .lineLimit(2)

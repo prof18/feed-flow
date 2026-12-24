@@ -34,7 +34,9 @@ struct FallbackWebView: View {
         .onAppearOrChange(url) { url in
             // Coming back from a pushed screen must keep the page and its scroll position. A load
             // that finished while hidden had its handlers detached, so that one loads again.
-            if url == loadedUrl, !isPageLoading { return }
+            if url == loadedUrl, !isPageLoading {
+                return
+            }
             loadedUrl = url
             isPageLoading = true
             setupContentReadyHandler()

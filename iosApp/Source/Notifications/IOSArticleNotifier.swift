@@ -51,12 +51,20 @@ final class IOSArticleNotifier {
                     staged = try await loadAttachment(article.imageUrl, allowance)
                 } catch {
                     try Task.checkCancellation()
-                    if error is CancellationError { throw error }
+                    if error is CancellationError {
+                        throw error
+                    }
                     staged = nil
                 }
                 imageElapsed += max(0, monotonicSeconds() - start)
-            } else { staged = nil }
-            defer { if let staged { try? FileManager.default.removeItem(at: staged) } }
+            } else {
+                staged = nil
+            }
+            defer {
+                if let staged {
+                    try? FileManager.default.removeItem(at: staged)
+                }
+            }
             try Task.checkCancellation()
             let content = articleContent(article, silent: submitted)
             if let staged, let attachment = try? UNNotificationAttachment(identifier: article.id, url: staged) {
@@ -85,7 +93,9 @@ final class IOSArticleNotifier {
         allowed.remove(charactersIn: "/%")
         if let segment = article.id.addingPercentEncoding(withAllowedCharacters: allowed) {
             components.percentEncodedPath = "/" + segment
-            if let url = components.url { userInfo["url"] = url.absoluteString }
+            if let url = components.url {
+                userInfo["url"] = url.absoluteString
+            }
         }
         content.userInfo = userInfo
         return content
@@ -98,7 +108,9 @@ final class IOSArticleNotifier {
             return true
         } catch {
             try Task.checkCancellation()
-            if error is CancellationError { throw error }
+            if error is CancellationError {
+                throw error
+            }
             guard !content.attachments.isEmpty else { return false }
         }
         content.attachments = []
@@ -108,7 +120,9 @@ final class IOSArticleNotifier {
             return true
         } catch {
             try Task.checkCancellation()
-            if error is CancellationError { throw error }
+            if error is CancellationError {
+                throw error
+            }
             return false
         }
     }

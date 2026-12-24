@@ -12,9 +12,9 @@ final class AudioPlaybackControllerTests: XCTestCase {
         try await Self.warmUpAudioStack()
     }
 
-    // On a cold CI simulator the first audio session activation, now-playing session, media load and seek can
-    // block the main thread for tens of seconds, eating whichever test runs first's wait deadline. Pay that cost
-    // once, untimed, through the same controller path the tests wait on: a bare AVPlayer load is not enough.
+    /// On a cold CI simulator the first audio session activation, now-playing session, media load and seek can
+    /// block the main thread for tens of seconds, eating whichever test runs first's wait deadline. Pay that cost
+    /// once, untimed, through the same controller path the tests wait on: a bare AVPlayer load is not enough.
     @MainActor
     private static func warmUpAudioStack() async throws {
         guard !isAudioStackWarm else { return }
@@ -721,7 +721,11 @@ final class AudioPlaybackControllerTests: XCTestCase {
             try await waitUntil { controller.position >= 1 }
             XCTAssertTrue(controller.isPlaying)
 
-            if succeeds { generator.complete() } else { generator.fail() }
+            if succeeds {
+                generator.complete()
+            } else {
+                generator.fail()
+            }
             try await waitUntil { !controller.isPlaying }
 
             XCTAssertFalse(controller.isPlaying)
@@ -1019,7 +1023,7 @@ final class AudioPlaybackControllerTests: XCTestCase {
         }
     }
 
-    // Simulator media loading is much slower on loaded CI runners, so wait on a deadline rather than a fixed count.
+    /// Simulator media loading is much slower on loaded CI runners, so wait on a deadline rather than a fixed count.
     @MainActor
     private func waitUntil(timeout: Duration = .seconds(20), _ condition: () -> Bool) async throws {
         let deadline = ContinuousClock.now + timeout

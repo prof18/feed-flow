@@ -47,7 +47,9 @@ private struct WebsiteVerificationExplanationModifier: ViewModifier {
                     return
                 }
                 guard lastPresentedIdentity != newExplanation.id else {
-                    if activeExplanation != nil { activeExplanation = newExplanation }
+                    if activeExplanation != nil {
+                        activeExplanation = newExplanation
+                    }
                     return
                 }
                 lastPresentedIdentity = newExplanation.id

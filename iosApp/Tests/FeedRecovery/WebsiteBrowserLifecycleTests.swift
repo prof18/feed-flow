@@ -46,7 +46,9 @@ final class WebsiteBrowserLifecycleTests: XCTestCase {
             return lifecycle.canContinue(taskIsCancelled: Task.isCancelled)
         }
 
-        while resumeAttach == nil { await Task.yield() }
+        while resumeAttach == nil {
+            await Task.yield()
+        }
         lifecycle.close()
         resumeAttach?.resume()
 
@@ -70,7 +72,9 @@ final class WebsiteBrowserLifecycleTests: XCTestCase {
             loadedURLs.append("https://fixture.test/queued-feed.xml")
         }
 
-        while resumeRead == nil { await Task.yield() }
+        while resumeRead == nil {
+            await Task.yield()
+        }
         lifecycle.close()
         queuedRequest.cancel()
         previousRead.cancel()
@@ -94,7 +98,9 @@ final class WebsiteBrowserLifecycleTests: XCTestCase {
             return lifecycle.canContinue(taskIsCancelled: Task.isCancelled)
         }
 
-        while resumeRead == nil { await Task.yield() }
+        while resumeRead == nil {
+            await Task.yield()
+        }
         queuedRequest.cancel()
         resumeRead?.resume()
 

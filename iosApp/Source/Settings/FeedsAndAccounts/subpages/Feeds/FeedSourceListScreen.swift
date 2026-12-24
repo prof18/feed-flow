@@ -11,7 +11,8 @@ import SwiftUI
 
 struct FeedSourceListScreen: View {
     @StateObject private var vmStoreOwner = VMStoreOwner<FeedSourceListViewModel>(
-        Deps.shared.getFeedSourceListViewModel())
+        Deps.shared.getFeedSourceListViewModel()
+    )
 
     @StateObject private var categoryVMStoreOwner = VMStoreOwner<ChangeFeedCategoryViewModel>(
         Deps.shared.getChangeFeedCategoryViewModel()

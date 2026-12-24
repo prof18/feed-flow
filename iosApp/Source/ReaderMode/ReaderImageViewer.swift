@@ -100,7 +100,7 @@ private struct ZoomableImageView: UIViewRepresentable {
         return scrollView
     }
 
-    func updateUIView(_ uiView: UIScrollView, context: Context) {
+    func updateUIView(_: UIScrollView, context: Context) {
         context.coordinator.onImageLoaded = onImageLoaded
         context.coordinator.loadImage(from: url)
     }
@@ -126,7 +126,7 @@ private struct ZoomableImageView: UIViewRepresentable {
             return URLSession(configuration: config)
         }()
 
-        func viewForZooming(in scrollView: UIScrollView) -> UIView? {
+        func viewForZooming(in _: UIScrollView) -> UIView? {
             imageView
         }
 
@@ -253,10 +253,9 @@ private enum ReaderImageDecoder {
 struct ShareSheet: UIViewControllerRepresentable {
     let items: [Any]
 
-    func makeUIViewController(context: Context) -> UIActivityViewController {
-        let controller = UIActivityViewController(activityItems: items, applicationActivities: nil)
-        return controller
+    func makeUIViewController(context _: Context) -> UIActivityViewController {
+        return UIActivityViewController(activityItems: items, applicationActivities: nil)
     }
 
-    func updateUIViewController(_ uiViewController: UIActivityViewController, context: Context) {}
+    func updateUIViewController(_: UIActivityViewController, context _: Context) {}
 }

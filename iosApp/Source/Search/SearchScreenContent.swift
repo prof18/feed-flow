@@ -95,11 +95,11 @@ struct SearchScreenContent: View {
             NavigationStack {
                 EditFeedScreen(feedSource: item.feedSource)
             }
-                .environment(appState)
-                .environment(browserSelector)
-                .toggleStyle(BlueToggleStyle())
-                .showsMenuScreen(.feedSettings, in: appState)
-                .snackbarPresentationSurface()
+            .environment(appState)
+            .environment(browserSelector)
+            .toggleStyle(BlueToggleStyle())
+            .showsMenuScreen(.feedSettings, in: appState)
+            .snackbarPresentationSurface()
         }
     }
 
@@ -114,7 +114,9 @@ struct SearchScreenContent: View {
             .onChange(of: articleRevealKey, initial: true) {
                 guard isOnScreen, let request = articleReveal, request.source == .search else { return }
                 // No search has produced results yet: keep the request pending.
-                if case .emptyState = onEnum(of: searchState) { return }
+                if case .emptyState = onEnum(of: searchState) {
+                    return
+                }
                 if case let .dataFound(state) = onEnum(of: searchState),
                    state.items.contains(where: { $0.id == request.articleId }) {
                     // Anchored to the top: the list runs under the keyboard, so a minimal scroll
@@ -176,7 +178,6 @@ struct SearchScreenContent: View {
         .listStyle(PlainListStyle())
     }
 
-    @ViewBuilder
     private func makeSearchResultRow(feedItem: FeedItem, index: Int) -> some View {
         Button {
             handleSearchItemTap(feedItem: feedItem)

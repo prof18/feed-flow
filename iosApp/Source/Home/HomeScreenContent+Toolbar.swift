@@ -234,7 +234,7 @@ extension HomeContent {
     }
 
     @ViewBuilder
-    func makeMenuActions(proxy: ScrollViewProxy, includesSearch: Bool = false) -> some View {
+    func makeMenuActions(proxy _: ScrollViewProxy, includesSearch: Bool = false) -> some View {
         if includesSearch {
             makeSearchToolbarButton()
         }
@@ -302,8 +302,8 @@ extension HomeContent {
         let baseName = getNavBarName(feedFilter: feedFilter)
 
         if let unreadCount, !isUnreadCountHidden,
-            !(feedFilter is FeedFilter.Read) &&
-            !(feedFilter is FeedFilter.Bookmarks) {
+           !(feedFilter is FeedFilter.Read) &&
+           !(feedFilter is FeedFilter.Bookmarks) {
             return "\(baseName) (\(unreadCount))"
         } else {
             return baseName

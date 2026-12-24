@@ -13,10 +13,15 @@ class WebContent: NSObject, WKNavigationDelegate, WKUIDelegate, ObservableObject
     var shouldBlockNavigation: ((WKNavigationAction) -> Bool)?
     var onLoadingStateChanged: ((Bool) -> Void)?
     var onContentReady: (() -> Void)?
-    var view: UIView { webview }
+    var view: UIView {
+        webview
+    }
+
     var transparent: Bool = false {
         didSet(old) {
-            if transparent != old { updateTransparency() }
+            if transparent != old {
+                updateTransparency()
+            }
         }
     }
 
@@ -217,7 +222,7 @@ class WebContent: NSObject, WKNavigationDelegate, WKUIDelegate, ObservableObject
             isLoading: webview.isLoading
         )
     }
-    
+
     func evaluateJavaScript(_ script: String) {
         webview.evaluateJavaScript(script, completionHandler: nil)
     }

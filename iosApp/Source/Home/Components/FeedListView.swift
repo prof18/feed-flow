@@ -416,15 +416,35 @@ private struct MarkAllReadConfirmations: ViewModifier {
 
     private var isAbovePresented: Binding<Bool> {
         Binding(
-            get: { if case .above = pendingAction { return true } else { return false } },
-            set: { if !$0 { pendingAction = nil } }
+            get: {
+                if case .above = pendingAction {
+                    return true
+                } else {
+                    return false
+                }
+            },
+            set: {
+                if !$0 {
+                    pendingAction = nil
+                }
+            }
         )
     }
 
     private var isBelowPresented: Binding<Bool> {
         Binding(
-            get: { if case .below = pendingAction { return true } else { return false } },
-            set: { if !$0 { pendingAction = nil } }
+            get: {
+                if case .below = pendingAction {
+                    return true
+                } else {
+                    return false
+                }
+            },
+            set: {
+                if !$0 {
+                    pendingAction = nil
+                }
+            }
         )
     }
 

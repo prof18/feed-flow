@@ -20,7 +20,7 @@ struct ConfirmationDialogModifier: ViewModifier {
     func body(content: Content) -> some View {
         content
             .alert(title, isPresented: $isPresented) {
-                Button(feedFlowStrings.cancelButton, role: .cancel) { }
+                Button(feedFlowStrings.cancelButton, role: .cancel) {}
                 Button(
                     confirmLabel,
                     role: isDestructive ? .destructive : nil

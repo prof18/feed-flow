@@ -56,9 +56,15 @@ final class WebsiteSessionBridge: IosWebsiteSessionBridge {
     }
 
     static func failureReason(_ response: WebsiteHTTPResponse) -> String? {
-        if response.challenge { return nil }
-        if response.tooLarge { return "too-large" }
-        if (300 ... 399).contains(response.statusCode), response.statusCode != 304 { return "redirect" }
+        if response.challenge {
+            return nil
+        }
+        if response.tooLarge {
+            return "too-large"
+        }
+        if (300 ... 399).contains(response.statusCode), response.statusCode != 304 {
+            return "redirect"
+        }
         return nil
     }
 

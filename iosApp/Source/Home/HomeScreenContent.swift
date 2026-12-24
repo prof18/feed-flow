@@ -181,6 +181,7 @@ struct HomeContent: View {
 }
 
 // MARK: - HomeContent Toolbar Extension
+
 private extension HomeContent {
     var feedListBaseView: some View {
         FeedListView(
@@ -348,23 +349,23 @@ private extension HomeContent {
             NavigationStack {
                 AddFeedScreen(showCloseButton: true)
             }
-                .environment(appState)
-                .environment(browserSelector)
-                .toggleStyle(BlueToggleStyle())
+            .environment(appState)
+            .environment(browserSelector)
+            .toggleStyle(BlueToggleStyle())
 
         case .importExport:
             NavigationStack {
                 ImportExportScreen(showCloseButton: true, fetchFeeds: onRefresh)
             }
-                .environment(appState)
+            .environment(appState)
 
         case let .editFeed(source):
             NavigationStack {
                 EditFeedScreen(feedSource: source)
             }
-                .environment(appState)
-                .environment(browserSelector)
-                .toggleStyle(BlueToggleStyle())
+            .environment(appState)
+            .environment(browserSelector)
+            .toggleStyle(BlueToggleStyle())
 
         case .feedSuggestions:
             FeedSuggestionsScreen()

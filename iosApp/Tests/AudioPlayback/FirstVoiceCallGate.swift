@@ -8,9 +8,13 @@ final class FirstVoiceCallGate {
 
     func check() async -> Bool {
         calls += 1
-        if calls == 1 { return await gate.wait() }
+        if calls == 1 {
+            return await gate.wait()
+        }
         return true
     }
 
-    func resumeFirstCall(_ value: Bool) { gate.resume(value) }
+    func resumeFirstCall(_ value: Bool) {
+        gate.resume(value)
+    }
 }

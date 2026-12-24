@@ -18,14 +18,18 @@ struct SettingsScreen: View {
 
             Form {
                 Section {
-                    NavigationLink(destination: FeedSourceListScreen()
-                        .environment(browserSelector)) {
+                    NavigationLink {
+                        FeedSourceListScreen()
+                            .environment(browserSelector)
+                    } label: {
                         Label(feedFlowStrings.feedsTitle, systemImage: "dot.radiowaves.up.forward")
                     }
                     .accessibilityIdentifier(FeedSourceListAccessibilityIdentifiers.settingsRow)
 
-                    NavigationLink(destination: AddFeedScreen()
-                        .environment(browserSelector)) {
+                    NavigationLink {
+                        AddFeedScreen()
+                            .environment(browserSelector)
+                    } label: {
                         Label(feedFlowStrings.addFeed, systemImage: "plus.circle")
                     }
 

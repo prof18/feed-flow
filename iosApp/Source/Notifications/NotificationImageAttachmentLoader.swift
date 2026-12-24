@@ -24,7 +24,7 @@ final class NotificationImageAttachmentLoader {
 
         return try await withThrowingTaskGroup(of: Result<URL?, Error>.self) { group in
             group.addTask {
-                do { return .success(try await self.stage(url: url)) } catch { return .failure(error) }
+                do { return try .success(await self.stage(url: url)) } catch { return .failure(error) }
             }
             group.addTask {
                 do {
@@ -37,14 +37,18 @@ final class NotificationImageAttachmentLoader {
             // A decoder/file write can finish just as the timer wins. Await and clean
             // its result too, so a timed-out image cannot leave a staged file behind.
             for try await result in group {
-                if case let .success(url?) = result { try? FileManager.default.removeItem(at: url) }
+                if case let .success(url?) = result {
+                    try? FileManager.default.removeItem(at: url)
+                }
             }
             let staged: URL?
             switch first {
             case let .success(url): staged = url
             case let .failure(error):
                 try Task.checkCancellation()
-                if error is CancellationError { throw error }
+                if error is CancellationError {
+                    throw error
+                }
                 return nil
             }
             do {

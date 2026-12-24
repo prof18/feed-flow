@@ -91,7 +91,7 @@ struct Snackbar: View {
 
     private var hiddenOffset: CGSize {
         switch dismissDirection {
-        case .horizontal(let direction):
+        case let .horizontal(direction):
             return CGSize(width: direction * (snackbarSize.width + Spacing.medium), height: 0)
         case .vertical:
             return CGSize(width: 0, height: snackbarSize.height + Spacing.regular)

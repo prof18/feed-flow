@@ -26,7 +26,7 @@ final class NotificationImageAttachmentLoaderTests: XCTestCase {
     func testSmallImagesAreNotUpscaledAndInvalidInputsFallBack() async throws {
         let directory = uniqueDirectory()
         defer { try? FileManager.default.removeItem(at: directory) }
-        let loader = NotificationImageAttachmentLoader(pipeline: pipeline(data: try imageData(width: 16, height: 8)), directory: directory)
+        let loader = try NotificationImageAttachmentLoader(pipeline: pipeline(data: imageData(width: 16, height: 8)), directory: directory)
         for invalid in [nil, "", "relative.png", "file:///tmp/a", "https:///missing"] {
             let result = try await loader.load(urlString: invalid, allowanceMillis: 1000)
             XCTAssertNil(result)

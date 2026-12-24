@@ -24,13 +24,16 @@ final class WebsiteBrowserSession: NSObject {
     private var attachLifecycle = WebsiteBrowserAttachLifecycle()
     private var captureOutcome = WebsiteBrowserCaptureOutcome()
     private var submittingCapture = false
-    private var closed: Bool { attachLifecycle.isClosed }
+    private var closed: Bool {
+        attachLifecycle.isClosed
+    }
 
     /// A failure that stayed on this screen can be checked again; one the coordinator recorded cannot.
     var canRetry: Bool {
         pageState == .failed && request?.failure == nil && request?.validating == false
             && captureTask == nil && !closed
     }
+
     private var approvedURL: URL?
     private var approvedOrigin: String?
 
@@ -151,7 +154,7 @@ final class WebsiteBrowserSession: NSObject {
         }
     }
 
-    // A data store with a live web view cannot be removed, so detach the profile-bound view first.
+    /// A data store with a live web view cannot be removed, so detach the profile-bound view first.
     private func releaseWebView(_ released: WKWebView) {
         released.removeFromSuperview()
         let configuration = WKWebViewConfiguration()
@@ -405,7 +408,9 @@ extension WebsiteBrowserSession: WKNavigationDelegate, WKUIDelegate {
     func webView(_ webView: WKWebView, didStartProvisionalNavigation navigation: WKNavigation!) {
         guard !closed, webView === activeWebView else { return }
         navigationState.started(navigation)
-        if !submittingCapture { captureTask?.cancel() }
+        if !submittingCapture {
+            captureTask?.cancel()
+        }
         pageState = isBrowserVisible ? .interactive : .checking
     }
 
@@ -439,7 +444,9 @@ extension WebsiteBrowserSession: WKNavigationDelegate, WKUIDelegate {
         let failed = navigationState.failed(navigation, error: error)
         guard !submittingCapture else { return }
         guard failed else {
-            if navigationState.ready { resumeCaptureAfterNavigation() }
+            if navigationState.ready {
+                resumeCaptureAfterNavigation()
+            }
             return
         }
         // The request is still open, so a page that did not load stays here and can be loaded again

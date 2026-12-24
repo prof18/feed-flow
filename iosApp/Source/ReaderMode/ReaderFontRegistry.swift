@@ -13,7 +13,7 @@ enum ReaderFontRegistry {
         return postScriptNames[fileName]
     }
 
-    // iosApp/project.yml copies shared/src/commonMain into the app bundle as the `commonMain` folder.
+    /// iosApp/project.yml copies shared/src/commonMain into the app bundle as the `commonMain` folder.
     private static func registerBundledFonts() -> [String: String] {
         guard let fontsUrl = Bundle.main.resourceURL?
             .appendingPathComponent("commonMain/resources/reader-fonts") else { return [:] }

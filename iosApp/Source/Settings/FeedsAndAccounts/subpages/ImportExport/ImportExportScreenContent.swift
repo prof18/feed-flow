@@ -73,7 +73,7 @@ extension ImportExportContent {
 }
 
 private extension ImportExportContent {
-    @ViewBuilder private var idleView: some View {
+    private var idleView: some View {
         VStack {
             Form {
                 Section {
@@ -164,7 +164,6 @@ private extension ImportExportContent {
         }
     }
 
-    @ViewBuilder
     private func makeErrorView(operation: ImportExportOperation) -> some View {
         VStack {
             Spacer()
@@ -187,7 +186,7 @@ private extension ImportExportContent {
         }.frame(maxWidth: .infinity)
     }
 
-    @ViewBuilder private var invalidOpmlView: some View {
+    private var invalidOpmlView: some View {
         VStack {
             Spacer()
 
@@ -216,7 +215,6 @@ private extension ImportExportContent {
         }.frame(maxWidth: .infinity)
     }
 
-    @ViewBuilder
     private func makeLoadingView(message: String) -> some View {
         VStack {
             Spacer()
@@ -232,7 +230,7 @@ private extension ImportExportContent {
 }
 
 private extension ImportExportContent {
-    @ViewBuilder private var exportDoneView: some View {
+    private var exportDoneView: some View {
         VStack {
             Spacer()
 
@@ -260,7 +258,7 @@ private extension ImportExportContent {
         }
     }
 
-    @ViewBuilder private var articleExportDoneView: some View {
+    private var articleExportDoneView: some View {
         VStack {
             Spacer()
 
@@ -288,7 +286,6 @@ private extension ImportExportContent {
         }
     }
 
-    @ViewBuilder
     private func makeImportDoneView(state: FeedImportExportState.ImportSuccess) -> some View {
         VStack {
             if !state.feedSourceWithError.isEmpty {
@@ -299,7 +296,6 @@ private extension ImportExportContent {
         }
     }
 
-    @ViewBuilder
     private func articleImportDoneView() -> some View {
         VStack {
             Spacer()

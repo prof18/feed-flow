@@ -15,7 +15,7 @@ struct NoFeedsBottomSheet: View {
     @Environment(AppState.self)
     private var appState
 
-    // Just tall enough for the three rows; scales with the text size so larger text still fits.
+    /// Just tall enough for the three rows; scales with the text size so larger text still fits.
     @ScaledMetric
     private var sheetHeight: CGFloat = 300
 

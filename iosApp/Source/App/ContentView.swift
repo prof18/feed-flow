@@ -179,22 +179,22 @@ struct ContentView: View {
             consumePendingDeepLinksIfActive()
         }
         #if DEBUG
-            .overlay(alignment: .bottom) {
-                if let e2eSeedMessage = appState.e2eSeedMessage {
-                    Text(e2eSeedMessage)
-                        .font(.headline)
-                        .padding(.horizontal, 16)
-                        .padding(.vertical, 10)
-                        .background(.regularMaterial, in: Capsule())
-                        .padding(.bottom, 18)
-                        .onTapGesture {
-                            appState.e2eSeedMessage = nil
-                        }
-                        .accessibilityIdentifier(
-                            e2eSeedMessage == "E2E seed complete" ? "e2e_seed_complete" : "e2e_seed_error"
-                        )
-                }
+        .overlay(alignment: .bottom) {
+            if let e2eSeedMessage = appState.e2eSeedMessage {
+                Text(e2eSeedMessage)
+                    .font(.headline)
+                    .padding(.horizontal, 16)
+                    .padding(.vertical, 10)
+                    .background(.regularMaterial, in: Capsule())
+                    .padding(.bottom, 18)
+                    .onTapGesture {
+                        appState.e2eSeedMessage = nil
+                    }
+                    .accessibilityIdentifier(
+                        e2eSeedMessage == "E2E seed complete" ? "e2e_seed_complete" : "e2e_seed_error"
+                    )
             }
+        }
         #endif
     }
 }

@@ -12,7 +12,8 @@ struct DeepLinkFeedScreen: View {
     private var appState
 
     @StateObject private var vmStoreOwner = VMStoreOwner<DeeplinkFeedViewModel>(
-        Deps.shared.getDeeplinkFeedViewModel())
+        Deps.shared.getDeeplinkFeedViewModel()
+    )
 
     @State private var state: DeeplinkFeedState = .Loading()
     @State private var shouldShowReaderMode = false

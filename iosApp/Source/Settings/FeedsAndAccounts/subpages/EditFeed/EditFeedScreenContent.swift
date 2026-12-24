@@ -188,7 +188,7 @@ struct EditFeedScreenContent: View {
 
                                 Text(
                                     categorySelectorObserver.selectedCategory?.name ??
-                                    feedFlowStrings.noCategorySelectedHeader
+                                        feedFlowStrings.noCategorySelectedHeader
                                 )
                                 .font(.body)
                                 .foregroundColor(.primary)
@@ -233,7 +233,7 @@ struct EditFeedScreenContent: View {
             .snackbarPresentationSurface()
         }
         .alert(feedFlowStrings.deleteNamedTitle(savedFeedName), isPresented: $showDeleteFeedDialog) {
-            Button(feedFlowStrings.cancelButton, role: .cancel) { }
+            Button(feedFlowStrings.cancelButton, role: .cancel) {}
             Button(feedFlowStrings.deleteFeed, role: .destructive) {
                 onDeleteFeed()
             }

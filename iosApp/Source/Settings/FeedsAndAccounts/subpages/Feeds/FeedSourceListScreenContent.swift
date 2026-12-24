@@ -70,27 +70,31 @@ struct FeedSourceListScreenContent: View {
         .navigationTitle(Text(feedFlowStrings.feedsTitle))
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
-                NavigationLink(destination: AddFeedScreen()
-                    .environment(appState)
-                    .environment(browserSelector)) {
-                        Image(systemName: "plus")
-                            .foregroundStyle(.primary)
+                NavigationLink {
+                    AddFeedScreen()
+                        .environment(appState)
+                        .environment(browserSelector)
+                } label: {
+                    Image(systemName: "plus")
+                        .foregroundStyle(.primary)
                 }
                 .accessibilityLabel(feedFlowStrings.addFeed)
             }
         }
     }
 
-    @ViewBuilder private var emptyView: some View {
+    private var emptyView: some View {
         VStack {
             Spacer()
 
             Text(feedFlowStrings.noFeedsFoundMessage)
                 .font(.body)
 
-            NavigationLink(destination: AddFeedScreen()
-                .environment(appState)
-                .environment(browserSelector)) {
+            NavigationLink {
+                AddFeedScreen()
+                    .environment(appState)
+                    .environment(browserSelector)
+            } label: {
                 Text(feedFlowStrings.addFeed)
                     .frame(maxWidth: .infinity)
             }
@@ -208,7 +212,6 @@ struct FeedSourceListScreenContent: View {
         }
     }
 
-    @ViewBuilder
     private func feedSourceCategoryDisclosure(_ feedSourceState: FeedSourceState) -> some View {
         DisclosureGroup(
             content: {
@@ -231,9 +234,8 @@ struct FeedSourceListScreenContent: View {
         )
     }
 
-    @ViewBuilder
     private func categoryFeedSourceRows(_ feedSourceState: FeedSourceState) -> some View {
-        ForEach(feedSourceState.feedSources, id: \.self.id) { feedSource in
+        ForEach(feedSourceState.feedSources, id: \.id) { feedSource in
             feedSourceListItem(feedSource)
         }
         .onMove(

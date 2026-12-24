@@ -218,6 +218,7 @@ struct FeedListSettingsScreenContent: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(Color.secondaryBackgroundColor.ignoresSafeArea())
     }
+
     private var textScaleControl: some View {
         VStack(alignment: .leading) {
             HStack {

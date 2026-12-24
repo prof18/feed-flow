@@ -31,7 +31,7 @@ enum FeedSourceListAccessibilityIdentifiers {
 private extension Optional where Wrapped == String {
     var e2eIdSuffix: String {
         switch self {
-        case .some(let value):
+        case let .some(value):
             value.e2eIdSuffix
         case .none:
             "no_category"

@@ -21,7 +21,7 @@ struct EditFeedScreen: View {
     var feedSource: FeedSource
 
     @State private var categorySelectorObserver = CategorySelectorObserver()
-    // Owned here: environment values are not re-injected into every navigation destination.
+    /// Owned here: environment values are not re-injected into every navigation destination.
     @State private var browserSelector = BrowserSelector()
 
     @State private var showError = false

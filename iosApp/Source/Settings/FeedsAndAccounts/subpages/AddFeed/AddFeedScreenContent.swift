@@ -49,7 +49,7 @@ struct AddFeedScreenContent: View {
                         .focused($isTextFieldFocused)
                         .submitLabel(.done)
                         .onSubmit {
-                            if canAddFeed && !showForceAdd {
+                            if canAddFeed, !showForceAdd {
                                 submit()
                             }
                         }

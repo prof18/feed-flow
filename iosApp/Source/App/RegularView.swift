@@ -208,118 +208,117 @@ struct RegularView: View {
 
     var body: some View {
         splitView
-        .task {
-            for await state in homeViewModel.feedOperationState {
-                switch onEnum(of: state) {
-                case .none:
-                    self.feedOperationLoadingMessage = nil
-                    self.showFeedOperationDialog = false
-                case .deleting:
-                    self.feedOperationLoadingMessage = feedFlowStrings.deletingFeedDialogTitle
-                    self.showFeedOperationDialog = true
-                case .markingAllRead:
-                    self.feedOperationLoadingMessage = feedFlowStrings.markingAllReadDialogTitle
-                    self.showFeedOperationDialog = true
+            .task {
+                for await state in homeViewModel.feedOperationState {
+                    switch onEnum(of: state) {
+                    case .none:
+                        self.feedOperationLoadingMessage = nil
+                        self.showFeedOperationDialog = false
+                    case .deleting:
+                        self.feedOperationLoadingMessage = feedFlowStrings.deletingFeedDialogTitle
+                        self.showFeedOperationDialog = true
+                    case .markingAllRead:
+                        self.feedOperationLoadingMessage = feedFlowStrings.markingAllReadDialogTitle
+                        self.showFeedOperationDialog = true
+                    }
                 }
             }
-        }
-        .sheet(item: $addFeedSheet) { request in
-            NavigationStack {
-                AddFeedScreen(showCloseButton: true, initialUrl: request.initialUrl)
-            }
+            .sheet(item: $addFeedSheet) { request in
+                NavigationStack {
+                    AddFeedScreen(showCloseButton: true, initialUrl: request.initialUrl)
+                }
                 .environment(appState)
                 .environment(browserSelector)
                 .toggleStyle(BlueToggleStyle())
                 .showsMenuScreen(.addFeed, in: appState)
                 .snackbarPresentationSurface()
-        }
-        .modifier(AddFeedLinkPresenter(addFeedSheet: $addFeedSheet, closeOtherSheets: closeSheetsForAddFeedLink))
-        .sheet(isPresented: $showSidebarSettingsSheet) {
-            SettingsScreen(
-                fetchFeeds: { homeViewModel.getNewFeeds(isFirstLaunch: false, forceRefresh: false) }
-            )
+            }
+            .modifier(AddFeedLinkPresenter(addFeedSheet: $addFeedSheet, closeOtherSheets: closeSheetsForAddFeedLink))
+            .sheet(isPresented: $showSidebarSettingsSheet) {
+                SettingsScreen(
+                    fetchFeeds: { homeViewModel.getNewFeeds(isFirstLaunch: false, forceRefresh: false) }
+                )
                 .environment(appState)
                 .environment(browserSelector)
                 .preferredColorScheme(appState.colorScheme)
                 .showsMenuScreen(.settings, in: appState)
                 .snackbarPresentationSurface()
-        }
-        .sheet(isPresented: $showImportExportSheet) {
-            NavigationStack {
-                ImportExportScreen(
-                    showCloseButton: true,
-                    fetchFeeds: { homeViewModel.getNewFeeds(isFirstLaunch: false, forceRefresh: false) }
-                )
             }
+            .sheet(isPresented: $showImportExportSheet) {
+                NavigationStack {
+                    ImportExportScreen(
+                        showCloseButton: true,
+                        fetchFeeds: { homeViewModel.getNewFeeds(isFirstLaunch: false, forceRefresh: false) }
+                    )
+                }
                 .environment(appState)
                 .showsMenuScreen(.importExport, in: appState)
                 .snackbarPresentationSurface()
-        }
-        .sheet(item: $feedSourceToEdit) { item in
-            NavigationStack {
-                EditFeedScreen(feedSource: item.feedSource)
             }
+            .sheet(item: $feedSourceToEdit) { item in
+                NavigationStack {
+                    EditFeedScreen(feedSource: item.feedSource)
+                }
                 .environment(appState)
                 .environment(browserSelector)
                 .toggleStyle(BlueToggleStyle())
                 .showsMenuScreen(.feedSettings, in: appState)
                 .snackbarPresentationSurface()
-        }
-        .modifier(bulkActionDialogs)
-        .onChange(of: appState.menuRequest) { _, request in
-            if let request {
-                perform(request.action)
             }
-        }
-        .onChange(of: appState.pendingBrowserURL) { _, newURL in
-            if let url = newURL {
-                appState.pendingBrowserURL = nil
-                // The browser is pushed on the main stack, so a settings sheet would cover it.
+            .modifier(bulkActionDialogs)
+            .onChange(of: appState.menuRequest) { _, request in
+                if let request {
+                    perform(request.action)
+                }
+            }
+            .onChange(of: appState.pendingBrowserURL) { _, newURL in
+                if let url = newURL {
+                    appState.pendingBrowserURL = nil
+                    // The browser is pushed on the main stack, so a settings sheet would cover it.
+                    showSettings = false
+                    showSidebarSettingsSheet = false
+                    appState.regularNavigationPath.append(CommonViewRoute.inAppBrowser(url: url))
+                }
+            }
+            .onChange(of: appState.pendingExternalURL) { _, newURL in
+                if let url = newURL {
+                    appState.pendingExternalURL = nil
+                    openURL(url)
+                }
+            }
+            .onChange(of: appState.regularNavigationPath.count) { _, newCount in
+                if newCount > 0 {
+                    preferredCompactColumn = .detail
+                }
+            }
+            .task {
+                for await filter in homeViewModel.currentFeedFilter {
+                    currentFeedFilter = filter
+                    appState.selectedFeedSource = (filter as? FeedFilter.Source)?.feedSource
+                }
+            }
+            .task {
+                for await state in homeViewModel.navDrawerState {
+                    self.navDrawerState = state
+                }
+            }
+            .task {
+                for await categoryIds in homeViewModel.expandedDrawerCategoryIds {
+                    self.expandedCategoryIds = categoryIds
+                }
+            }
+            .onReceive(NotificationCenter.default.publisher(
+                for: .didReceiveNotificationDeepLink,
+                object: appState.widgetLinks.dismissalSender
+            )) { _ in
+                addFeedSheet = nil
+                feedSourceToEdit = nil
                 showSettings = false
                 showSidebarSettingsSheet = false
-                appState.regularNavigationPath.append(CommonViewRoute.inAppBrowser(url: url))
-            }
-        }
-        .onChange(of: appState.pendingExternalURL) { _, newURL in
-            if let url = newURL {
-                appState.pendingExternalURL = nil
-                openURL(url)
-            }
-        }
-        .onChange(of: appState.regularNavigationPath.count) { _, newCount in
-            if newCount > 0 {
                 preferredCompactColumn = .detail
             }
-        }
-        .task {
-            for await filter in homeViewModel.currentFeedFilter {
-                currentFeedFilter = filter
-                appState.selectedFeedSource = (filter as? FeedFilter.Source)?.feedSource
-            }
-        }
-        .task {
-            for await state in homeViewModel.navDrawerState {
-                self.navDrawerState = state
-            }
-        }
-        .task {
-            for await categoryIds in homeViewModel.expandedDrawerCategoryIds {
-                self.expandedCategoryIds = categoryIds
-            }
-        }
-        .onReceive(NotificationCenter.default.publisher(
-            for: .didReceiveNotificationDeepLink,
-            object: appState.widgetLinks.dismissalSender
-        )) { _ in
-            addFeedSheet = nil
-            feedSourceToEdit = nil
-            showSettings = false
-            showSidebarSettingsSheet = false
-            preferredCompactColumn = .detail
-        }
     }
 
-    @ViewBuilder
     private func commonDestination(_ route: CommonViewRoute) -> some View {
         Group {
             switch route {

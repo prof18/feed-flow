@@ -154,7 +154,11 @@ struct EditCategorySheet: View {
             feedFlowStrings.deleteNamedTitle(categoryToDelete?.name ?? ""),
             isPresented: Binding(
                 get: { categoryToDelete != nil },
-                set: { if !$0 { categoryToDelete = nil } }
+                set: {
+                    if !$0 {
+                        categoryToDelete = nil
+                    }
+                }
             ),
             titleVisibility: .visible
         ) {
@@ -173,7 +177,11 @@ struct EditCategorySheet: View {
         .sheet(
             isPresented: Binding(
                 get: { categoryToEdit != nil },
-                set: { if !$0 { categoryToEdit = nil } }
+                set: {
+                    if !$0 {
+                        categoryToEdit = nil
+                    }
+                }
             )
         ) {
             Group {
@@ -349,15 +357,16 @@ private struct EditCategoryNameSheet: View {
 }
 
 // MARK: - Flow Layout
+
 struct FlowLayout: Layout {
     var spacing: CGFloat
 
-    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache _: inout ()) -> CGSize {
         let result = computeLayout(proposal: proposal, subviews: subviews)
         return result.size
     }
 
-    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache _: inout ()) {
         let result = computeLayout(proposal: proposal, subviews: subviews)
         for (index, subview) in subviews.enumerated() {
             subview.place(
@@ -379,7 +388,7 @@ struct FlowLayout: Layout {
         for subview in subviews {
             let size = subview.sizeThatFits(.unspecified)
 
-            if currentX + size.width > proposedWidth && currentX > 0 {
+            if currentX + size.width > proposedWidth, currentX > 0 {
                 currentX = 0
                 currentY += lineHeight + spacing
                 lineHeight = 0
@@ -396,6 +405,7 @@ struct FlowLayout: Layout {
 }
 
 // MARK: - Category Chip Component
+
 struct CategoryChip: View {
     let label: String
     let isSelected: Bool

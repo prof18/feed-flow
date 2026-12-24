@@ -65,7 +65,7 @@ final class NotificationDeepLinkStoreTests: XCTestCase {
         store.enqueue(first)
         store.enqueue(latest)
         for invalid in ["https://feed/a", "feedflow://unknown/a", "feedflow://feed/", "feedflow://feed", "feedflow://feed/a/b"] {
-            store.enqueue(try XCTUnwrap(URL(string: invalid)))
+            try store.enqueue(XCTUnwrap(URL(string: invalid)))
         }
         XCTAssertEqual(store.consume(), latest)
         XCTAssertNil(store.pendingURL)

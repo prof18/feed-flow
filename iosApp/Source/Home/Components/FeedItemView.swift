@@ -297,7 +297,7 @@ struct FeedItemView: View {
             ? 0.76 : 1.0
     }
 
-    @ViewBuilder private var titleAndSubtitleCell: some View {
+    private var titleAndSubtitleCell: some View {
         VStack(alignment: .leading) {
             if let title = feedItem.title ?? feedItem.subtitle {
                 Text(title)

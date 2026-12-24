@@ -25,12 +25,16 @@ struct DisconnectAccountButton: View {
         .accessibilityIdentifier(AccountAccessibilityIdentifiers.disconnectButton)
         .onChange(of: isDisabled) { _, disabled in
             // A sync starting while the alert is open closes it.
-            if disabled { showConfirmation = false }
+            if disabled {
+                showConfirmation = false
+            }
         }
         .alert(feedFlowStrings.accountDisconnectTitle, isPresented: $showConfirmation) {
             Button(feedFlowStrings.cancelButton, role: .cancel) {}
             Button(feedFlowStrings.accountDisconnectButton, role: .destructive) {
-                if !isDisabled { onConfirm() }
+                if !isDisabled {
+                    onConfirm()
+                }
             }
             .accessibilityIdentifier(AccountAccessibilityIdentifiers.disconnectConfirmButton)
         } message: {

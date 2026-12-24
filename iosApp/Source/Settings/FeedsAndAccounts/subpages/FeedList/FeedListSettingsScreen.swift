@@ -2,9 +2,9 @@ import FeedFlowKit
 import SwiftUI
 
 struct FeedListSettingsScreen: View {
-    @Environment(AppState.self) 
+    @Environment(AppState.self)
     private var appState
-    
+
     @StateObject private var vmStoreOwner = VMStoreOwner<FeedListSettingsViewModel>(
         Deps.shared.getFeedListSettingsViewModel()
     )

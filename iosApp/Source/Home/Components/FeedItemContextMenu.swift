@@ -52,7 +52,6 @@ struct FeedItemContextMenu: View {
         }
     }
 
-    @ViewBuilder
     private func makeReadUnreadButton(feedItem: FeedItem) -> some View {
         Button {
             onReadStatusClick(FeedItemId(id: feedItem.id), !feedItem.isRead)
@@ -65,7 +64,6 @@ struct FeedItemContextMenu: View {
         }
     }
 
-    @ViewBuilder
     private func makeMarkAllAboveAsReadButton(feedItem: FeedItem) -> some View {
         Button {
             onMarkAllAboveAsRead(feedItem.id)
@@ -74,7 +72,6 @@ struct FeedItemContextMenu: View {
         }
     }
 
-    @ViewBuilder
     private func makeMarkAllBelowAsReadButton(feedItem: FeedItem) -> some View {
         Button {
             onMarkAllBelowAsRead(feedItem.id)
@@ -83,7 +80,6 @@ struct FeedItemContextMenu: View {
         }
     }
 
-    @ViewBuilder
     private func makeBookmarkButton(feedItem: FeedItem) -> some View {
         Button {
             onBookmarkClick(FeedItemId(id: feedItem.id), !feedItem.isBookmarked)
@@ -115,7 +111,6 @@ struct FeedItemContextMenu: View {
         }
     }
 
-    @ViewBuilder
     private func makeShareButton(url: URL, title: String?) -> some View {
         ShareLink(
             item: url,
@@ -125,14 +120,12 @@ struct FeedItemContextMenu: View {
         }
     }
 
-    @ViewBuilder
     private func makeShareCommentsButton(commentsUrl: URL) -> some View {
         ShareLink(item: commentsUrl) {
             Label(feedFlowStrings.menuShareComments, systemImage: "square.and.arrow.up.on.square")
         }
     }
 
-    @ViewBuilder
     private func makeFeedSettingsButton(feedItem: FeedItem) -> some View {
         Button {
             onOpenFeedSettings(feedItem.feedSource)
@@ -141,7 +134,6 @@ struct FeedItemContextMenu: View {
         }
     }
 
-    @ViewBuilder
     private func makeOpenWebsiteButton(websiteUrl: String) -> some View {
         Button {
             openWebsite(websiteUrl)

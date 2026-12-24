@@ -51,8 +51,8 @@ struct FeedFlowApp: App {
         }
     }
 
-    // A background launch never reports a .background scene phase, so the live queries are
-    // paused here; becoming active resumes them.
+    /// A background launch never reports a .background scene phase, so the live queries are
+    /// paused here; becoming active resumes them.
     @MainActor
     private func pauseLiveQueriesUnlessActive() {
         if UIApplication.shared.applicationState != .active {
@@ -150,74 +150,74 @@ struct FeedFlowApp: App {
         WindowGroup {
             FeedFlowScene(appearance: appearance) { appState in
                 ContentView()
-                .environment(browserSelector)
-                .environment(audioPlayback)
-                .toggleStyle(BlueToggleStyle())
-                .onOpenURL { url in
-                    if let feedUrl = AddFeedLinkParser.shared.parse(link: url.absoluteString) {
-                        appState.pendingAddFeedUrl = feedUrl
-                        appState.addFeedLinkRevision += 1
-                        return
-                    }
-                    let scheme = url.scheme?.lowercased()
-                    let isAddFeedShaped = (scheme == "feedflow" && url.host?.lowercased() == "add") ||
-                        scheme == "feed" || scheme == "feeds"
-                    if isAddFeedShaped {
-                        return
-                    }
-                    if url.scheme == "feedflow" {
-                        handleFeedFlowURL(url, appState: appState)
-                    } else {
-                        Deps.shared.getDropboxDataSource().handleOAuthResponse {
-                            DropboxDataSourceIos.handleOAuthResponse(
-                                url: url,
-                                onSuccess: {
-                                    print("Success! User is logged into DropboxClientsManager.")
-                                    NotificationCenter.default.post(
-                                        name: .didDropboxSuccess, object: nil
-                                    )
-                                },
-                                onCancel: {
-                                    print("Authorization flow was manually canceled by user!")
-                                    NotificationCenter.default.post(
-                                        name: .didDropboxCancel, object: nil
-                                    )
-                                },
-                                onError: {
-                                    print("Error")
-                                    NotificationCenter.default.post(
-                                        name: .didDropboxError, object: nil
-                                    )
-                                }
-                            )
+                    .environment(browserSelector)
+                    .environment(audioPlayback)
+                    .toggleStyle(BlueToggleStyle())
+                    .onOpenURL { url in
+                        if let feedUrl = AddFeedLinkParser.shared.parse(link: url.absoluteString) {
+                            appState.pendingAddFeedUrl = feedUrl
+                            appState.addFeedLinkRevision += 1
+                            return
+                        }
+                        let scheme = url.scheme?.lowercased()
+                        let isAddFeedShaped = (scheme == "feedflow" && url.host?.lowercased() == "add") ||
+                            scheme == "feed" || scheme == "feeds"
+                        if isAddFeedShaped {
+                            return
+                        }
+                        if url.scheme == "feedflow" {
+                            handleFeedFlowURL(url, appState: appState)
+                        } else {
+                            Deps.shared.getDropboxDataSource().handleOAuthResponse {
+                                DropboxDataSourceIos.handleOAuthResponse(
+                                    url: url,
+                                    onSuccess: {
+                                        print("Success! User is logged into DropboxClientsManager.")
+                                        NotificationCenter.default.post(
+                                            name: .didDropboxSuccess, object: nil
+                                        )
+                                    },
+                                    onCancel: {
+                                        print("Authorization flow was manually canceled by user!")
+                                        NotificationCenter.default.post(
+                                            name: .didDropboxCancel, object: nil
+                                        )
+                                    },
+                                    onError: {
+                                        print("Error")
+                                        NotificationCenter.default.post(
+                                            name: .didDropboxError, object: nil
+                                        )
+                                    }
+                                )
+                            }
                         }
                     }
-                }
-                .onAppear {
-                    readNotificationWatcher.start()
-                }
-                .onChange(of: scenePhase) {
-                    switch scenePhase {
-                    case .active:
-                        Deps.shared.getLiveQueryGate().resume()
-                        feedSyncTimer.scheduleTimer()
-                        Deps.shared.getContentPrefetchManager().startBackgroundFetching()
-                    case .background:
-                        // Live queries re-run after every write, outside any suspension guard: one
-                        // still reading the app-group database when iOS suspends the app gets it
-                        // killed (0xdead10cc). They resume, with fresh data, when the app is active.
-                        Deps.shared.getLiveQueryGate().pause()
-                        audioPlayback.savePosition()
-                        feedSyncTimer.invalidate()
-                        // Stop prefetch DB writes before suspension: a SQLite lock held on the
-                        // app-group container while suspended gets the app killed (0xdead10cc).
-                        Deps.shared.getContentPrefetchManager().pauseFetching()
-                        BackgroundRefreshScheduler.schedule()
-                        WidgetCenter.shared.reloadAllTimelines()
-                    default:
-                        break
+                    .onAppear {
+                        readNotificationWatcher.start()
                     }
-                }
+                    .onChange(of: scenePhase) {
+                        switch scenePhase {
+                        case .active:
+                            Deps.shared.getLiveQueryGate().resume()
+                            feedSyncTimer.scheduleTimer()
+                            Deps.shared.getContentPrefetchManager().startBackgroundFetching()
+                        case .background:
+                            // Live queries re-run after every write, outside any suspension guard: one
+                            // still reading the app-group database when iOS suspends the app gets it
+                            // killed (0xdead10cc). They resume, with fresh data, when the app is active.
+                            Deps.shared.getLiveQueryGate().pause()
+                            audioPlayback.savePosition()
+                            feedSyncTimer.invalidate()
+                            // Stop prefetch DB writes before suspension: a SQLite lock held on the
+                            // app-group container while suspended gets the app killed (0xdead10cc).
+                            Deps.shared.getContentPrefetchManager().pauseFetching()
+                            BackgroundRefreshScheduler.schedule()
+                            WidgetCenter.shared.reloadAllTimelines()
+                        default:
+                            break
+                        }
+                    }
             }
         }
         .commands {
@@ -353,7 +353,9 @@ class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCenterDele
         let userInfo = response.notification.request.content.userInfo
         let url = (userInfo["url"] as? String).flatMap(URL.init(string:))
         Task { @MainActor in
-            if let url { NotificationDeepLinkStore.shared.enqueue(url) }
+            if let url {
+                NotificationDeepLinkStore.shared.enqueue(url)
+            }
             completionHandler()
         }
     }

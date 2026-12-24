@@ -56,11 +56,10 @@ struct DropboxSyncScreenContent: View {
         }
     }
 
-    @ViewBuilder private var loadingView: some View {
+    private var loadingView: some View {
         ProgressView()
     }
 
-    @ViewBuilder
     private func makeLinkedScreen(state: AccountConnectionUiState.Linked) -> some View {
         VStack {
             Form {
@@ -106,7 +105,6 @@ struct DropboxSyncScreenContent: View {
         }
     }
 
-    @ViewBuilder
     private func makeSyncInfoView(state: AccountConnectionUiState.Linked) -> some View {
         Section {
             VStack(alignment: .leading) {
@@ -135,7 +133,7 @@ struct DropboxSyncScreenContent: View {
         }
     }
 
-    @ViewBuilder private var disconnectedView: some View {
+    private var disconnectedView: some View {
         VStack {
             Form {
                 Section {

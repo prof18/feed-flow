@@ -15,5 +15,7 @@ final class TestSpeechAudioWriter: SpeechAudioWriting {
         appendCount += 1
     }
 
-    func finish() throws { try writer.finish() }
+    func finish() throws {
+        try writer.finish()
+    }
 }

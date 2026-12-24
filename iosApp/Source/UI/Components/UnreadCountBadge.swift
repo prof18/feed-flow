@@ -17,11 +17,11 @@ struct UnreadCountBadge: View {
     @ScaledMetric(relativeTo: .caption2) private var minWidth: CGFloat = 22
 
     init(count: Int) {
-        self.value = count.formatted()
+        value = count.formatted()
     }
 
     init(count: Int64) {
-        self.value = count.formatted()
+        value = count.formatted()
     }
 
     var body: some View {

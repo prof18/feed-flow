@@ -7,11 +7,11 @@
 
 func isiOS26OrLater() -> Bool {
     #if os(iOS)
-    if #available(iOS 26.0, *) {
-        return true
-    }
-    return false
+        if #available(iOS 26.0, *) {
+            return true
+        }
+        return false
     #else
-    return false
+        return false
     #endif
 }

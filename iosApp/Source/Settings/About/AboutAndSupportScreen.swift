@@ -6,12 +6,12 @@ import SwiftUI
 #endif
 
 struct AboutAndSupportScreen: View {
-    @Environment(AppState.self) 
+    @Environment(AppState.self)
     private var appState
-    
-    @Environment(\.openURL) 
+
+    @Environment(\.openURL)
     private var openURL
-    
+
     @StateObject private var vmStoreOwner = VMStoreOwner<AboutAndSupportSettingsViewModel>(
         Deps.shared.getAboutAndSupportSettingsViewModel()
     )

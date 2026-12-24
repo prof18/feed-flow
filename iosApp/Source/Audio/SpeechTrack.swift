@@ -8,10 +8,14 @@ struct SpeechTrack {
     var segments: [SpeechAudioSegment] = []
     var isComplete = false
 
-    var duration: Double { start(of: segments.count) }
+    var duration: Double {
+        start(of: segments.count)
+    }
 
     /// The first text that still needs audio.
-    var nextIndex: Int { segments.last.map { $0.index + 1 } ?? 0 }
+    var nextIndex: Int {
+        segments.last.map { $0.index + 1 } ?? 0
+    }
 
     /// How much of the text has audio, from 0 to 1.
     var preparedFraction: Double {

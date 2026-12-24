@@ -72,7 +72,11 @@ struct BlockedWordsScreenContent: View {
             feedFlowStrings.removeBlockedWordConfirmationTitle,
             isPresented: Binding(
                 get: { wordToRemove != nil },
-                set: { if !$0 { wordToRemove = nil } }
+                set: {
+                    if !$0 {
+                        wordToRemove = nil
+                    }
+                }
             ),
             presenting: wordToRemove
         ) { word in

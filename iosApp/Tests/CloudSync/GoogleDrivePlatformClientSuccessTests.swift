@@ -231,7 +231,7 @@ final class GoogleDrivePlatformClientSuccessTests: XCTestCase {
         let completion = expectation(description: "Drive download reports missing backup")
         var actualError: KotlinThrowable?
 
-        client.downloadFile(fileName: "FeedFlow.sqlite", existingFileId: nil) { data, fileId, error in
+        client.downloadFile(fileName: "FeedFlow.sqlite", existingFileId: nil) { data, _, error in
             XCTAssertNil(data)
             actualError = error
             completion.fulfill()
@@ -252,7 +252,7 @@ final class GoogleDrivePlatformClientSuccessTests: XCTestCase {
         let completion = expectation(description: "Drive download reports missing backup")
         var actualError: KotlinThrowable?
 
-        client.downloadFile(fileName: "FeedFlow.sqlite", existingFileId: "stale-id") { data, fileId, error in
+        client.downloadFile(fileName: "FeedFlow.sqlite", existingFileId: "stale-id") { data, _, error in
             XCTAssertNil(data)
             actualError = error
             completion.fulfill()

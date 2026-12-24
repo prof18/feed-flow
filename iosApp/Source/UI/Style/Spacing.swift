@@ -7,7 +7,6 @@
 //
 
 import Foundation
-
 import SwiftUI
 
 enum Spacing {

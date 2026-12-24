@@ -31,10 +31,12 @@ public struct ReaderView<BottomAccessory: View, TextSettingsModifier: ViewModifi
     @State private var allowsPlaceholder = true
     @State private var placeholderDelay: Task<Void, Never>?
     @State private var fontScriptTask: Task<Void, Never>?
-    // Opens tall so the preview, both font rows and the sliders fit without scrolling.
+    /// Opens tall so the preview, both font rows and the sliders fit without scrolling.
     @State private var textSettingsDetent: PresentationDetent = .large
 
-    private static var readerSpace: String { "readerBody" }
+    private static var readerSpace: String {
+        "readerBody"
+    }
 
     private var isFetching: Bool {
         readerStatus == .fetching
@@ -365,8 +367,7 @@ public struct ReaderView<BottomAccessory: View, TextSettingsModifier: ViewModifi
                 }
 
                 if case .extractedContent = readerStatus,
-                   let onComments = actions.onComments
-                {
+                   let onComments = actions.onComments {
                     Button {
                         onComments()
                     } label: {
@@ -396,8 +397,7 @@ public struct ReaderView<BottomAccessory: View, TextSettingsModifier: ViewModifi
                 }
 
                 if case .extractedContent = readerStatus,
-                   let onToggleContentSource = actions.onToggleContentSource
-                {
+                   let onToggleContentSource = actions.onToggleContentSource {
                     contentSourceMenuToggle(onToggle: onToggleContentSource)
                 }
 
@@ -456,8 +456,7 @@ public struct ReaderView<BottomAccessory: View, TextSettingsModifier: ViewModifi
                 }
 
                 if case .extractedContent = readerStatus,
-                   let onComments = actions.onComments
-                {
+                   let onComments = actions.onComments {
                     Button {
                         onComments()
                     } label: {
@@ -487,8 +486,7 @@ public struct ReaderView<BottomAccessory: View, TextSettingsModifier: ViewModifi
                 }
 
                 if case .extractedContent = readerStatus,
-                   let onToggleContentSource = actions.onToggleContentSource
-                {
+                   let onToggleContentSource = actions.onToggleContentSource {
                     contentSourceMenuToggle(onToggle: onToggleContentSource)
                 }
 
@@ -545,8 +543,7 @@ public struct ReaderView<BottomAccessory: View, TextSettingsModifier: ViewModifi
     @ViewBuilder
     private var contentSourceMenuIcon: some View {
         if let image = UIImage(systemName: "dot.radiowaves.up.forward")?
-            .withTintColor(.label, renderingMode: .alwaysOriginal)
-        {
+            .withTintColor(.label, renderingMode: .alwaysOriginal) {
             Image(uiImage: image)
         } else {
             Image(systemName: "dot.radiowaves.up.forward")
@@ -554,7 +551,7 @@ public struct ReaderView<BottomAccessory: View, TextSettingsModifier: ViewModifi
         }
     }
 
-    // A popover beside the More button in regular width, so the article stays visible; a sheet in compact width.
+    /// A popover beside the More button in regular width, so the article stays visible; a sheet in compact width.
     private var textSettingsPopoverContent: some View {
         fontSizeSheet
             .modifier(textSettingsModifier)
@@ -664,7 +661,7 @@ public struct ReaderView<BottomAccessory: View, TextSettingsModifier: ViewModifi
         fontOption(id: id)?.font(size: size, weight: weight) ?? .system(size: size)
     }
 
-    // Fixed height, so dragging a size slider never moves the slider under the finger.
+    /// Fixed height, so dragging a size slider never moves the slider under the finger.
     private var textSettingsPreview: some View {
         VStack(alignment: .leading, spacing: titleFontSize * 0.35) {
             Text(actions.strings.previewTitle)
@@ -799,7 +796,7 @@ public struct ReaderView<BottomAccessory: View, TextSettingsModifier: ViewModifi
         webContent.evaluateJavaScript(scripts.titleFontSize(Int(titleFontSize)))
     }
 
-    // A slow script for an uncached font must not land after a newer selection.
+    /// A slow script for an uncached font must not land after a newer selection.
     private func updateFontFamilyWithJS(bodyFontId: String, headlineFontId: String) {
         fontScriptTask?.cancel()
         fontScriptTask = Task {

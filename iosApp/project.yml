@@ -20,6 +20,7 @@ configFiles:
 settings:
   base:
     SWIFT_VERSION: "5.0"
+    SWIFT_STRICT_CONCURRENCY: complete
     DEVELOPMENT_TEAM: Q7CUB3RNAK
     CODE_SIGN_IDENTITY: "Apple Development"
     IPHONEOS_DEPLOYMENT_TARGET: "17.0"
@@ -453,6 +454,9 @@ targets:
       - path: Source/WebsiteVerification/WebsiteBrowserTransferReader.swift
       - path: Source/WebsiteVerification/WebsiteBrowserTransferError.swift
       - path: Source/WebsiteVerification/WebsiteBrowserCapturedResponse.swift
+      - path: Source/WebsiteVerification/WebsiteBrowserSession.swift
+      - path: Source/WebsiteVerification/WebsiteBrowserPageState.swift
+      - path: Source/WebsiteVerification/WebsiteBrowserTransfer.swift
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.prof18.feedflow.dev.FeedRecoveryTests

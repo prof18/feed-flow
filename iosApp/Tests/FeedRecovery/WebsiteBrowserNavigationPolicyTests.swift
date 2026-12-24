@@ -1,4 +1,5 @@
 import Foundation
+import WebKit
 import XCTest
 
 final class WebsiteBrowserNavigationPolicyTests: XCTestCase {
@@ -31,6 +32,16 @@ final class WebsiteBrowserNavigationPolicyTests: XCTestCase {
         let url = try XCTUnwrap(URL(string: "https://fixture.test/feed"))
         XCTAssertFalse(WebsiteBrowserNavigationPolicy.allows(
             url: url, isMainFrame: true, approvedOrigin: nil, origin: origin
+        ))
+    }
+
+    @MainActor
+    func testWebKitCanAskTheSessionForItsNavigationPolicy() throws {
+        let session = WebsiteBrowserSession(sessionId: "session")
+        let delegate = try XCTUnwrap(session.webView.navigationDelegate)
+
+        XCTAssertTrue(delegate.responds(
+            to: NSSelectorFromString("webView:decidePolicyForNavigationAction:decisionHandler:")
         ))
     }
 

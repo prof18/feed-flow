@@ -6,7 +6,8 @@
 //  Copyright © 2026 FeedFlow. All rights reserved.
 //
 
-import FeedFlowKit
+// Safe: FeedHttpCacheStore is shared Kotlin code already called from background threads.
+@preconcurrency import FeedFlowKit
 import Foundation
 
 /// Intercepts the RSS parser's feed requests to perform HTTP conditional GETs.
@@ -14,13 +15,16 @@ import Foundation
 /// Validators (`If-None-Match`/`If-Modified-Since`) are read from the shared
 /// `FeedHttpCacheStore`, and response caching headers are recorded back into it so
 /// the shared refresh pipeline can schedule the next fetch and handle real 304s.
-final class FeedConditionalGetURLProtocol: URLProtocol {
+final class FeedConditionalGetURLProtocol: URLProtocol, @unchecked Sendable {
     private static let handledKey = "FeedConditionalGetHandled"
+    // Safe for @unchecked Sendable: only startLoading and stopLoading use it, and the loading system serializes them.
     private var sessionTask: URLSessionDataTask?
 
+    // Safe: only tests reassign it, while no request is running.
     /// Replaced in tests; the system creates protocol instances, so they can't be injected per request.
-    static var cacheStore: () -> FeedHttpCacheStore = { Deps.shared.getFeedHttpCacheStore() }
-    static var session: URLSession = {
+    nonisolated(unsafe) static var cacheStore: () -> FeedHttpCacheStore = { Deps.shared.getFeedHttpCacheStore() }
+    // Safe: only tests reassign it, while no request is running.
+    nonisolated(unsafe) static var session: URLSession = {
         let configuration = URLSessionConfiguration.default
         configuration.urlCache = nil
         configuration.requestCachePolicy = .reloadIgnoringLocalCacheData

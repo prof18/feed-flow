@@ -132,7 +132,7 @@ struct AddFeedScreenContent: View {
                         feedFlowStrings.hideYoutubeShorts,
                         isOn: Binding(
                             get: { options.hideShorts },
-                            set: onHideShortsToggled
+                            set: { onHideShortsToggled($0) }
                         )
                     )
                     .disabled(isAddingFeed)

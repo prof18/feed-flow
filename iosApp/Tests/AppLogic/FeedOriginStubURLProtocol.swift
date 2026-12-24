@@ -3,8 +3,10 @@ import Foundation
 /// Stands in for the feed server behind `FeedConditionalGetURLProtocol`'s own session.
 final class FeedOriginStubURLProtocol: URLProtocol {
     private static let lock = NSLock()
-    private static var stubbedResponse = FeedOriginStubResponse(status: 200, headers: [:], body: Data())
-    private static var capturedRequests: [URLRequest] = []
+    // Safe: only read and written under lock.
+    private nonisolated(unsafe) static var stubbedResponse = FeedOriginStubResponse(status: 200, headers: [:], body: Data())
+    // Safe: only read and written under lock.
+    private nonisolated(unsafe) static var capturedRequests: [URLRequest] = []
 
     static var response: FeedOriginStubResponse {
         get { lock.lock(); defer { lock.unlock() }; return stubbedResponse }

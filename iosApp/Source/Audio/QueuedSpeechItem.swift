@@ -13,13 +13,14 @@ final class QueuedSpeechItem {
     let item: AVPlayerItem
     let segment: Int
     private var statusObserver: NSKeyValueObservation?
-    private var observers: [NSObjectProtocol] = []
+    // Safe: only changed on the main actor, and deinit has exclusive access.
+    private nonisolated(unsafe) var observers: [NSObjectProtocol] = []
 
-    init(url: URL, segment: Int, onEvent: @escaping @MainActor (QueuedSpeechItem, Event) -> Void) {
+    init(url: URL, segment: Int, onEvent: @escaping @MainActor @Sendable (QueuedSpeechItem, Event) -> Void) {
         item = AVPlayerItem(url: url)
         item.audioTimePitchAlgorithm = .spectral
         self.segment = segment
-        let send: @MainActor (Event) -> Void = { [weak self] event in
+        let send: @MainActor @Sendable (Event) -> Void = { [weak self] event in
             guard let self else { return }
             onEvent(self, event)
         }

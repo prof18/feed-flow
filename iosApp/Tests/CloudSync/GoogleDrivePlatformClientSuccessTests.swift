@@ -1,4 +1,5 @@
-import FeedFlowKit
+// Safe: the errors are immutable Kotlin exceptions.
+@preconcurrency import FeedFlowKit
 import Foundation
 import GoogleAPIClientForREST_Drive
 import XCTest
@@ -10,8 +11,10 @@ final class GoogleDrivePlatformClientSuccessTests: XCTestCase {
         let client = GoogleDrivePlatformClient(service: service)
 
         let uploadExpectation = expectation(description: "Drive upload completes")
-        var uploadedFileId: String?
-        var uploadError: KotlinThrowable?
+        // Safe: written by the callback before the expectation is fulfilled, read after waiting for it.
+        nonisolated(unsafe) var uploadedFileId: String?
+        // Safe: written by the callback before the expectation is fulfilled, read after waiting for it.
+        nonisolated(unsafe) var uploadError: KotlinThrowable?
         client.uploadFile(
             data: expectedBytes,
             fileName: "FeedFlow.sqlite",
@@ -162,8 +165,10 @@ final class GoogleDrivePlatformClientSuccessTests: XCTestCase {
         ])
         let client = GoogleDrivePlatformClient(service: service)
         let completion = expectation(description: "Drive download completes")
-        var actualData: Data?
-        var actualError: KotlinThrowable?
+        // Safe: written by the callback before the expectation is fulfilled, read after waiting for it.
+        nonisolated(unsafe) var actualData: Data?
+        // Safe: written by the callback before the expectation is fulfilled, read after waiting for it.
+        nonisolated(unsafe) var actualError: KotlinThrowable?
 
         client.downloadFile(fileName: "FeedFlow.sqlite", existingFileId: "stale-id") { data, fileId, error in
             XCTAssertEqual(fileId, "current-id")
@@ -188,9 +193,12 @@ final class GoogleDrivePlatformClientSuccessTests: XCTestCase {
         ])
         let client = GoogleDrivePlatformClient(service: service)
         let completion = expectation(description: "Drive download completes")
-        var actualData: Data?
-        var actualFileId: String?
-        var actualError: KotlinThrowable?
+        // Safe: written by the callback before the expectation is fulfilled, read after waiting for it.
+        nonisolated(unsafe) var actualData: Data?
+        // Safe: written by the callback before the expectation is fulfilled, read after waiting for it.
+        nonisolated(unsafe) var actualFileId: String?
+        // Safe: written by the callback before the expectation is fulfilled, read after waiting for it.
+        nonisolated(unsafe) var actualError: KotlinThrowable?
 
         client.downloadFile(fileName: "FeedFlow.sqlite", existingFileId: nil) { data, fileId, error in
             actualData = data
@@ -229,7 +237,8 @@ final class GoogleDrivePlatformClientSuccessTests: XCTestCase {
         let service = ScriptedGoogleDriveServiceClient(steps: [.files([])])
         let client = GoogleDrivePlatformClient(service: service)
         let completion = expectation(description: "Drive download reports missing backup")
-        var actualError: KotlinThrowable?
+        // Safe: written by the callback before the expectation is fulfilled, read after waiting for it.
+        nonisolated(unsafe) var actualError: KotlinThrowable?
 
         client.downloadFile(fileName: "FeedFlow.sqlite", existingFileId: nil) { data, _, error in
             XCTAssertNil(data)
@@ -250,7 +259,8 @@ final class GoogleDrivePlatformClientSuccessTests: XCTestCase {
         ])
         let client = GoogleDrivePlatformClient(service: service)
         let completion = expectation(description: "Drive download reports missing backup")
-        var actualError: KotlinThrowable?
+        // Safe: written by the callback before the expectation is fulfilled, read after waiting for it.
+        nonisolated(unsafe) var actualError: KotlinThrowable?
 
         client.downloadFile(fileName: "FeedFlow.sqlite", existingFileId: "stale-id") { data, _, error in
             XCTAssertNil(data)
@@ -292,8 +302,10 @@ final class GoogleDrivePlatformClientSuccessTests: XCTestCase {
     ) -> (fileId: String?, error: KotlinThrowable?) {
         let client = GoogleDrivePlatformClient(service: service)
         let completion = expectation(description: "Drive upload completes")
-        var actualFileId: String?
-        var actualError: KotlinThrowable?
+        // Safe: written by the callback before the expectation is fulfilled, read after waiting for it.
+        nonisolated(unsafe) var actualFileId: String?
+        // Safe: written by the callback before the expectation is fulfilled, read after waiting for it.
+        nonisolated(unsafe) var actualError: KotlinThrowable?
 
         client.uploadFile(
             data: Data("updated-drive-data".utf8),

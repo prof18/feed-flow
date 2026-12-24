@@ -1,9 +1,12 @@
 import Foundation
 
 final class NotificationImageURLProtocol: URLProtocol {
-    static var bytes: Data?
-    static var started: (() -> Void)?
-    static var stopped: (() -> Void)?
+    // Safe: tests set it before they start a request and clear it after the request stopped.
+    nonisolated(unsafe) static var bytes: Data?
+    // Safe: tests set it before they start a request and clear it after the request stopped.
+    nonisolated(unsafe) static var started: (() -> Void)?
+    // Safe: tests set it before they start a request and clear it after the request stopped.
+    nonisolated(unsafe) static var stopped: (() -> Void)?
 
     override class func canInit(with _: URLRequest) -> Bool {
         true

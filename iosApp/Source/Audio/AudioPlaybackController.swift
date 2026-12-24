@@ -32,15 +32,19 @@ final class AudioPlaybackController {
     @ObservationIgnored let positionStore: AudioPlaybackPositionStore
     @ObservationIgnored var wantsPlayback = false
     @ObservationIgnored var resumeAfterInterruption = false
-    @ObservationIgnored var systemObservers: [NSObjectProtocol] = []
-    @ObservationIgnored var remoteTargets: [(MPRemoteCommand, Any)] = []
+    // Safe: only changed on the main actor, and deinit has exclusive access.
+    @ObservationIgnored nonisolated(unsafe) var systemObservers: [NSObjectProtocol] = []
+    // Safe: only changed on the main actor, and deinit has exclusive access.
+    @ObservationIgnored nonisolated(unsafe) var remoteTargets: [(MPRemoteCommand, Any)] = []
     @ObservationIgnored var artwork: MPMediaItemArtwork?
     @ObservationIgnored var artworkTask: Task<Void, Never>?
     @ObservationIgnored private var statusObserver: NSKeyValueObservation?
     @ObservationIgnored private var durationObserver: NSKeyValueObservation?
     @ObservationIgnored private var playbackObserver: NSKeyValueObservation?
-    @ObservationIgnored private var timeObserver: Any?
-    @ObservationIgnored private var itemObservers: [NSObjectProtocol] = []
+    // Safe: only changed on the main actor, and deinit has exclusive access.
+    @ObservationIgnored private nonisolated(unsafe) var timeObserver: Any?
+    // Safe: only changed on the main actor, and deinit has exclusive access.
+    @ObservationIgnored private nonisolated(unsafe) var itemObservers: [NSObjectProtocol] = []
     @ObservationIgnored private var lastSavedAt = 0.0
     @ObservationIgnored private var isSeeking = false
     @ObservationIgnored private var seekID = UUID()

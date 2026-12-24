@@ -3,7 +3,8 @@ import XCTest
 
 final class BackgroundTaskCompletionTests: XCTestCase {
     func testCompletesOnlyOnce() {
-        var results: [Bool] = []
+        // Safe: finish calls the completion on the test's own thread, and expiry finds it already completed.
+        nonisolated(unsafe) var results: [Bool] = []
         let completion = BackgroundTaskCompletion { results.append($0) }
 
         completion.finish(success: true)
@@ -13,7 +14,8 @@ final class BackgroundTaskCompletionTests: XCTestCase {
     }
 
     func testExpiryWaitsForTheWorkToUnwindBeforeCompleting() {
-        var results: [Bool] = []
+        // Safe: finish calls the completion on the test's own thread, and expiry finds it already completed.
+        nonisolated(unsafe) var results: [Bool] = []
         let completion = BackgroundTaskCompletion { results.append($0) }
         let queue = DispatchQueue(label: "expiry")
 

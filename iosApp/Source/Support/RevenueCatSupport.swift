@@ -1,6 +1,7 @@
 import Foundation
 import RevenueCat
 
+@MainActor
 struct RevenueCatSupport {
     private(set) static var isAvailable = false
 

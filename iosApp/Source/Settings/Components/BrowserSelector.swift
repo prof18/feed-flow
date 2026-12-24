@@ -10,6 +10,7 @@ import FeedFlowKit
 import Foundation
 import UIKit
 
+@MainActor
 @Observable
 class BrowserSelector {
     private let supportedBrowsers = [

@@ -3,7 +3,7 @@ import Foundation
 import Nuke
 import UIKit
 
-final class NotificationImageAttachmentLoader {
+final class NotificationImageAttachmentLoader: Sendable {
     private let pipeline: ImagePipeline
     private let directory: URL
 

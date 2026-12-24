@@ -8,7 +8,8 @@
 
 import FeedFlowKit
 import Foundation
-import SwiftyDropbox
+// Not proven safe: the SDK's static clients are unsynchronized, and sign-out can overlap a sync on another thread.
+@preconcurrency import SwiftyDropbox
 import UIKit
 
 class DropboxDataSourceIos: DropboxDataSource {
@@ -190,6 +191,7 @@ class DropboxDataSourceIos: DropboxDataSource {
         }
     }
 
+    @MainActor
     static func startAuth() {
         let scopeRequest = ScopeRequest(
             scopeType: .user,

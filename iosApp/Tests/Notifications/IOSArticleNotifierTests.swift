@@ -3,7 +3,8 @@ import UIKit
 import UserNotifications
 import XCTest
 
-final class IOSArticleNotifierTests: XCTestCase {
+// Safe: each test awaits the notifier that calls its closures before reading what they recorded.
+final class IOSArticleNotifierTests: XCTestCase, @unchecked Sendable {
     private var requests: [UNNotificationRequest] = []
     private var acknowledged: [[String]] = []
 

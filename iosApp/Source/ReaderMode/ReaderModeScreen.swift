@@ -249,7 +249,7 @@ struct ReaderModeScreen: View {
             bottomAccessory: {
                 AudioPlayerAccessory(
                     openExternal: openAudioExternally,
-                    onOpenEpisode: audioPlayback.episode?.itemId != feedItemId ? returnToAudioEpisode : nil
+                    onOpenEpisode: audioPlayback.episode?.itemId != feedItemId ? { returnToAudioEpisode($0) } : nil
                 )
                 .environment(audioPlayback)
             }

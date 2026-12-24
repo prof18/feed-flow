@@ -41,10 +41,14 @@ struct SFSafariView: UIViewControllerRepresentable {
         }
 
         func safariViewControllerDidFinish(_: SFSafariViewController) {
-            if let onDismiss = parent.onDismiss {
-                onDismiss()
-            } else {
-                parent.dismiss()
+            let parent = parent
+            // Safe: SafariServices calls its delegate on the main thread.
+            MainActor.assumeIsolated {
+                if let onDismiss = parent.onDismiss {
+                    onDismiss()
+                } else {
+                    parent.dismiss()
+                }
             }
         }
     }

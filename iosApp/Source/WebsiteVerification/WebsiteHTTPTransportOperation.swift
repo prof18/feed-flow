@@ -1,6 +1,8 @@
 import Foundation
 
-final class WebsiteHTTPTransportOperation: NSObject, URLSessionDataDelegate, URLSessionTaskDelegate {
+// Safe: all mutable state is read and written under lock.
+final class WebsiteHTTPTransportOperation: NSObject, URLSessionDataDelegate, URLSessionTaskDelegate,
+    @unchecked Sendable {
     private let maxBytes: Int
     private let protocolClasses: [AnyClass]?
     private let lock = NSLock()

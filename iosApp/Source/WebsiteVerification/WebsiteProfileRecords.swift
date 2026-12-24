@@ -1,7 +1,7 @@
 import Foundation
 
 /// The recovery-profile rows the profile store reads and updates, behind a seam so tests run without Koin.
-protocol WebsiteProfileRecords {
+protocol WebsiteProfileRecords: Sendable {
     @MainActor
     func hasProfiles() async throws -> Bool
     @MainActor

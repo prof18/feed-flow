@@ -171,7 +171,7 @@ final class SpeechAudioGenerator: SpeechAudioGenerating {
     }
 
     /// Voice discovery can synchronously wait on system services; keep it off the main actor.
-    private func withTimeout<T: Sendable>(_ operation: @escaping @MainActor () async throws -> T) async throws -> T {
+    private func withTimeout<T: Sendable>(_ operation: @escaping @MainActor @Sendable () async throws -> T) async throws -> T {
         try await withThrowingTaskGroup(of: T.self) { group in
             group.addTask { try await operation() }
             group.addTask {

@@ -3,10 +3,14 @@ import XCTest
 
 final class WebsiteHTTPURLProtocol: URLProtocol {
     private static let lock = NSLock()
-    private static var routeTable: [URL: WebsiteHTTPURLProtocolRoute] = [:]
-    private static var capturedRequests: [URLRequest] = []
-    private static var bodyBytes = 0
-    private static var startedExpectation: XCTestExpectation?
+    // Safe: only read and written under lock.
+    private nonisolated(unsafe) static var routeTable: [URL: WebsiteHTTPURLProtocolRoute] = [:]
+    // Safe: only read and written under lock.
+    private nonisolated(unsafe) static var capturedRequests: [URLRequest] = []
+    // Safe: only read and written under lock.
+    private nonisolated(unsafe) static var bodyBytes = 0
+    // Safe: only read and written under lock.
+    private nonisolated(unsafe) static var startedExpectation: XCTestExpectation?
 
     static var routes: [URL: WebsiteHTTPURLProtocolRoute] {
         get { lock.lock(); defer { lock.unlock() }; return routeTable }

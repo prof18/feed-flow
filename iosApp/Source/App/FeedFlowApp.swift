@@ -1,5 +1,6 @@
 import BackgroundTasks
-import FeedFlowKit
+// Safe: the Kotlin objects captured by Sendable closures here are only used on the main actor.
+@preconcurrency import FeedFlowKit
 import FirebaseCore
 import FirebaseCrashlytics
 import Foundation
@@ -64,19 +65,22 @@ struct FeedFlowApp: App {
         BGTaskScheduler.shared.register(
             forTaskWithIdentifier: identifier,
             using: nil
-        ) { task in
+        ) { @Sendable task in
+            // Safe: setTaskCompleted runs at most once, behind BackgroundTaskCompletion's lock; BGTask accepts calls from any thread.
+            nonisolated(unsafe) let task = task
             BackgroundRefreshScheduler.schedule()
 
             let completion = BackgroundTaskCompletion { success in
                 task.setTaskCompleted(success: success)
             }
 
+            @Sendable
             func finish(success: Bool) {
                 completion.finish(success: success)
             }
 
-            let backgroundTask = Task {
-                await pauseLiveQueriesUnlessActive()
+            let backgroundTask = Task { @MainActor in
+                pauseLiveQueriesUnlessActive()
                 let repo = Deps.shared.getSerialFeedFetcherRepository()
                 var fetchSucceeded = false
 
@@ -112,7 +116,7 @@ struct FeedFlowApp: App {
                                 let notifications = Deps.shared.getArticleNotificationRepository()
                                 let pending = try await notifications.pendingArticles()
                                 let notifier = IOSArticleNotifier(strings: feedFlowStrings)
-                                try await notifier.showArticleNotifications(articles: pending) { ids in
+                                try await notifier.showArticleNotifications(articles: pending) { @MainActor ids in
                                     try await notifications.acknowledge(ids: ids)
                                 }
                             } catch {
@@ -139,7 +143,7 @@ struct FeedFlowApp: App {
                 finish(success: fetchSucceeded)
             }
 
-            task.expirationHandler = {
+            task.expirationHandler = { @Sendable in
                 backgroundTask.cancel()
                 completion.finishAfterGracePeriod()
             }
@@ -345,13 +349,15 @@ class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCenterDele
         return true
     }
 
-    func userNotificationCenter(
+    nonisolated func userNotificationCenter(
         _: UNUserNotificationCenter,
         didReceive response: UNNotificationResponse,
         withCompletionHandler completionHandler: @escaping () -> Void
     ) {
         let userInfo = response.notification.request.content.userInfo
         let url = (userInfo["url"] as? String).flatMap(URL.init(string:))
+        // Safe: only the main-actor task below uses the handler, once.
+        nonisolated(unsafe) let completionHandler = completionHandler
         Task { @MainActor in
             if let url {
                 NotificationDeepLinkStore.shared.enqueue(url)
@@ -360,7 +366,7 @@ class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCenterDele
         }
     }
 
-    func userNotificationCenter(
+    nonisolated func userNotificationCenter(
         _: UNUserNotificationCenter,
         willPresent _: UNNotification,
         withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void

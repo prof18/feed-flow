@@ -9,9 +9,9 @@ final class BackgroundTaskCompletion: @unchecked Sendable {
 
     private let lock = NSLock()
     private var didComplete = false
-    private let complete: (Bool) -> Void
+    private let complete: @Sendable (Bool) -> Void
 
-    init(complete: @escaping (Bool) -> Void) {
+    init(complete: @escaping @Sendable (Bool) -> Void) {
         self.complete = complete
     }
 

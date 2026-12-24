@@ -1,10 +1,11 @@
 import Foundation
 
-final class WebsiteRequestTasks {
+// Safe: tasks is only read and written under lock.
+final class WebsiteRequestTasks: @unchecked Sendable {
     private let lock = NSLock()
     private var tasks: [String: Task<Void, Never>] = [:]
 
-    func start(id: String, operation: @escaping () async -> Void) {
+    func start(id: String, operation: @escaping @Sendable () async -> Void) {
         lock.lock()
         tasks[id] = Task {
             await operation()

@@ -4,7 +4,7 @@ import WebKit
 
 /// Deletes the WebKit data of retired recovery profiles. Creating it does no work, and users who
 /// never verified a website have no profiles, so it never touches WebKit for them.
-final class WebsiteProfileStore: WebsiteProfileCleaner {
+final class WebsiteProfileStore: WebsiteProfileCleaner, Sendable {
     static let shared = WebsiteProfileStore(
         provider: WebKitWebsiteDataStoreProvider(),
         records: FeedRecoveryRepositoryRecords()
@@ -20,7 +20,7 @@ final class WebsiteProfileStore: WebsiteProfileCleaner {
         self.records = records
     }
 
-    func clean(completionHandler: @escaping (Error?) -> Void) {
+    func clean(completionHandler: @escaping @Sendable (Error?) -> Void) {
         Task { @MainActor in
             do {
                 try await removeRetiredProfiles()

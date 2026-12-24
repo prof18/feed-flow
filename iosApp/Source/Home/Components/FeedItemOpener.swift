@@ -2,6 +2,7 @@ import FeedFlowKit
 import SwiftUI
 
 /// Opens an article the way its feed and the settings ask for, from a tap on its row or from the keyboard.
+@MainActor
 struct FeedItemOpener {
     let openURL: OpenURLAction
     let browserSelector: BrowserSelector

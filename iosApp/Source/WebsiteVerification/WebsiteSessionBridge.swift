@@ -16,7 +16,7 @@ final class WebsiteSessionBridge: IosWebsiteSessionBridge {
         accept: String,
         etag: String?,
         lastModified: String?,
-        completionHandler: @escaping (IosWebsiteSessionResult?, Error?) -> Void
+        completionHandler: @escaping @Sendable (IosWebsiteSessionResult?, Error?) -> Void
     ) {
         tasks.start(id: requestId) {
             do {

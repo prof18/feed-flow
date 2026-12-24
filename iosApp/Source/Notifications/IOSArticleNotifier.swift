@@ -32,7 +32,7 @@ final class IOSArticleNotifier {
 
     func showArticleNotifications(
         articles: [ArticleToNotify],
-        acknowledge: ([String]) async throws -> Void
+        acknowledge: @Sendable ([String]) async throws -> Void
     ) async throws {
         try Task.checkCancellation()
         let status = await authorization()

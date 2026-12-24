@@ -58,7 +58,8 @@ func startKoin(notifier: (any Notifier)? = nil, websiteRecovery: Bool = false) {
     _feedFlowStrings = Deps.shared.getFeedFlowStrings()
 }
 
-private var _feedFlowStrings: FeedFlowStrings?
+// Safe: written once, on the main thread, by startKoin before anything reads it.
+private nonisolated(unsafe) var _feedFlowStrings: FeedFlowStrings?
 var feedFlowStrings: FeedFlowStrings {
     guard let strings = _feedFlowStrings else {
         fatalError("FeedFlowStrings not initialized. Make sure to call startKoin first.")

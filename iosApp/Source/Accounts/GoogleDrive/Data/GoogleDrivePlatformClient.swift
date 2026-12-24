@@ -6,13 +6,22 @@
 //  Copyright © 2025 FeedFlow. All rights reserved.
 //
 
-import FeedFlowKit
+// Safe: Kotlin callbacks can run on any thread; their imported types only lack @Sendable.
+@preconcurrency import FeedFlowKit
 import Foundation
 import GoogleAPIClientForREST_Drive
 import GoogleSignIn
 
-class GoogleDrivePlatformClient: GoogleDrivePlatformClientIos {
-    private var service: GoogleDriveServiceClient?
+// Safe: all mutable state is read and written under interactiveSignInLock.
+class GoogleDrivePlatformClient: GoogleDrivePlatformClientIos, @unchecked Sendable {
+    private var lockedService: GoogleDriveServiceClient?
+    private var service: GoogleDriveServiceClient? {
+        get { interactiveSignInLock.withLock { lockedService } }
+        set {
+            var previous = newValue
+            interactiveSignInLock.withLock { swap(&previous, &lockedService) }
+        }
+    }
 
     /// GoogleSignIn keeps one set of in-flight options, so a silent restore started by a background
     /// sync while the consent screen is open would replace them and drop the sign-in result.
@@ -20,24 +29,26 @@ class GoogleDrivePlatformClient: GoogleDrivePlatformClientIos {
     private var isInteractiveSignInActive = false
 
     init(service: GoogleDriveServiceClient? = nil) {
-        self.service = service
+        lockedService = service
     }
 
-    func authenticate(onResult: @escaping (KotlinBoolean) -> Void) {
+    func authenticate(onResult: @escaping @Sendable (KotlinBoolean) -> Void) {
         #if APP_EXTENSION
             print("Google Drive authorization is not supported in app extensions")
             onResult(KotlinBoolean(value: false))
         #else
-            guard let rootVC = UIApplication.shared.connectedScenes
-                .compactMap({ ($0 as? UIWindowScene)?.keyWindow?.rootViewController })
-                .first
-            else {
+            // Safe: only the connect button of the sync screen calls this, on the main thread.
+            guard let rootVC = MainActor.assumeIsolated({
+                UIApplication.shared.connectedScenes
+                    .compactMap { ($0 as? UIWindowScene)?.keyWindow?.rootViewController }
+                    .first
+            }) else {
                 onResult(KotlinBoolean(value: false))
                 return
             }
 
             setInteractiveSignInActive(true)
-            let onResult: (KotlinBoolean) -> Void = { [weak self] success in
+            let onResult: @Sendable (KotlinBoolean) -> Void = { [weak self] success in
                 self?.setInteractiveSignInActive(false)
                 onResult(success)
             }
@@ -66,7 +77,7 @@ class GoogleDrivePlatformClient: GoogleDrivePlatformClientIos {
         #endif
     }
 
-    func restorePreviousSignIn(onResult: @escaping (KotlinBoolean) -> Void) {
+    func restorePreviousSignIn(onResult: @escaping @Sendable (KotlinBoolean) -> Void) {
         if interactiveSignInLock.withLock({ isInteractiveSignInActive }) {
             onResult(KotlinBoolean(value: false))
             return
@@ -452,7 +463,7 @@ private extension GoogleDrivePlatformClient {
         func requestDriveScope(
             for user: GIDGoogleUser,
             presenting rootVC: UIViewController,
-            onResult: @escaping (KotlinBoolean) -> Void
+            onResult: @escaping @Sendable (KotlinBoolean) -> Void
         ) {
             user.addScopes(GoogleDriveScope.required, presenting: rootVC) { [weak self] result, error in
                 guard let self else {

@@ -138,7 +138,8 @@ final class WebsiteHTTPTransportTests: XCTestCase {
         WebsiteHTTPURLProtocol.routes[url] = .wait
         let started = WebsiteHTTPURLProtocol.makeRequestStartedExpectation()
         let task = Task {
-            try await transport().fetch(request: URLRequest(url: url), maxBytes: 100)
+            try await WebsiteHTTPTransport(protocolClasses: [WebsiteHTTPURLProtocol.self])
+                .fetch(request: URLRequest(url: url), maxBytes: 100)
         }
         await fulfillment(of: [started], timeout: 2)
         task.cancel()

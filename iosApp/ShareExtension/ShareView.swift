@@ -170,20 +170,21 @@ struct ShareView: View {
             return
         }
         let errorMessage = feedFlowStrings.errorFeedAdd
-        let viewModel = vmStoreOwner.instance
         let extractionId = UUID()
         self.extractionId = extractionId
 
         extractionProgress = attachment.loadObject(ofClass: NSURL.self) { item, error in
+            let url = (item as? NSURL) as URL?
+            let failed = error != nil
             DispatchQueue.main.async {
                 guard self.extractionId == extractionId else { return }
                 self.extractionProgress = nil
-                guard error == nil, let sharedURL = item as? NSURL else {
+                guard !failed, let url else {
                     self.uiState = .error(message: errorMessage)
                     return
                 }
-                let url = sharedURL as URL
 
+                let viewModel = self.vmStoreOwner.instance
                 viewModel.updateFeedUrlTextFieldValue(feedUrlTextFieldValue: url.absoluteString)
                 viewModel.addFeed()
             }

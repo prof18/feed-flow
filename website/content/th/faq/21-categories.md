@@ -8,6 +8,8 @@ weight: 210
   **Settings → Feeds** on Android and iOS, to rename or delete it. Deleting a
   category moves its feeds to Uncategorized; **Delete all feeds** removes the
   feeds too.
+- Long press a category, Uncategorized included, in the sidebar (right click on
+  desktop) and choose **Mark all as read** to mark all its articles as read.
 - To **edit a feed** on Android or iOS, go to **Settings → Feeds** and tap the
   feed to open **Feed settings**. You can also find **Feed settings** by long
   pressing the feed in the sidebar (right click on desktop). Use it to rename

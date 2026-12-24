@@ -247,6 +247,10 @@ targets:
           - $(TARGET_BUILD_DIR)/$(EXECUTABLE_PATH)
         script: |
           # Upload dSYMs to Firebase Crashlytics
+          if [ "${FEEDFLOW_SKIP_SYMBOL_UPLOAD:-}" = "YES" ]; then
+            echo "Skipping the dSYM upload (FEEDFLOW_SKIP_SYMBOL_UPLOAD=YES)"
+            exit 0
+          fi
           if [ "${CONFIGURATION}" = "Release" ]; then
             SCRIPT_PATH="${BUILD_DIR%/Build/*}/SourcePackages/checkouts/firebase-ios-sdk/Crashlytics/run"
 

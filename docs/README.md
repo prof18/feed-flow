@@ -19,7 +19,7 @@ Architecture, implementation, and testing guides for FeedFlow:
 - [Sync error codes](error-codes-sync.md): synchronization error-code reference.
 - [Local setup](SETUP.md): the gitignored config files a fresh clone or worktree needs, and the dummies to create them from.
 - [Continuous integration](CI.md): the CI jobs, runner constraints, and how the Swift tests are split between `allTests` and `ios-tests.sh`.
-- [Distribution](DISTRIBUTION.md): local Android release signing, the Play listing, macOS code signing, Flatpak, and the Microsoft Store with its MSIX package.
+- [Distribution](DISTRIBUTION.md): local Android and Apple releases, the Play listing, macOS code signing, Flatpak, and the Microsoft Store with its MSIX package.
 - [Glossary](GLOSSARY.md): user-facing terms, where they live on Weblate and in `i18n/glossary/`, and how to change them.
 
 Agent workflows remain in [`.ai/skills`](../.ai/skills). Build and contribution instructions are in [AGENTS.md](../AGENTS.md).

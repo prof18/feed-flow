@@ -17,8 +17,9 @@ checks:
 
 Automatic checks skip a feed that was checked recently, to avoid flooding
 websites with requests. The wait is at least an hour, and it can grow up to a
-day for feeds that rarely change. A manual refresh always checks again. If one
-feed fails, the others are still updated.
+day for feeds that rarely change. A manual refresh always checks again. A feed
+that failed to update is checked again at the next automatic check, unless the
+website asked FeedFlow to wait. If one feed fails, the others are still updated.
 
 **Android**: choose how often in **Background refresh** (Settings → Sync &
 refresh), from every 15 minutes to once a day, and optionally only on Wi-Fi or

@@ -8,7 +8,7 @@ refreshes feeds.
 
 **Android**: the widget follows **Background refresh** (Settings → Sync &
 refresh). If it's set to **Never**, the widget only changes when you open the
-app. In **Settings → Widget Configuration** you can choose what each widget
+app. In **Settings → Widget configuration** you can choose what each widget
 shows (Timeline, Bookmarks, a category or a single feed) and change its
 background colour, opacity, text colour, font size, header and refresh button.
 

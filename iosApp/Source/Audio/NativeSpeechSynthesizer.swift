@@ -53,10 +53,11 @@ final class NativeSpeechSynthesizer: NSObject, SpeechSynthesizerDriving {
                 finished = false
                 utterance = AVSpeechUtterance(string: text)
                 utterance.voice = selectedVoice
-                synthesizer.write(utterance) { [weak self] audioBuffer in
+                synthesizer.write(utterance) { @Sendable [weak self] audioBuffer in
                     guard let pcmBuffer = audioBuffer as? AVAudioPCMBuffer else { return }
                     let isEnd = pcmBuffer.frameLength == 0
-                    let ownedBuffer: AVAudioPCMBuffer?
+                    // Safe: a fresh copy that only the main-queue block below uses.
+                    nonisolated(unsafe) let ownedBuffer: AVAudioPCMBuffer?
                     if isEnd {
                         ownedBuffer = nil
                     } else {

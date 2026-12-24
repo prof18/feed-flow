@@ -34,24 +34,24 @@ extension AudioPlaybackController {
 
     private func configureRemoteCommands() {
         let commands = nowPlayingSession.remoteCommandCenter
-        remoteTargets.append((commands.playCommand, commands.playCommand.addTarget { [weak self] _ in
+        remoteTargets.append((commands.playCommand, commands.playCommand.addTarget { @Sendable [weak self] _ in
             Task { @MainActor in self?.play() }
             return .success
         }))
-        remoteTargets.append((commands.pauseCommand, commands.pauseCommand.addTarget { [weak self] _ in
+        remoteTargets.append((commands.pauseCommand, commands.pauseCommand.addTarget { @Sendable [weak self] _ in
             Task { @MainActor in self?.pause() }
             return .success
         }))
         remoteTargets.append((
             commands.togglePlayPauseCommand,
-            commands.togglePlayPauseCommand.addTarget { [weak self] _ in
+            commands.togglePlayPauseCommand.addTarget { @Sendable [weak self] _ in
                 Task { @MainActor in self?.togglePlayback() }
                 return .success
             }
         ))
         remoteTargets.append((
             commands.changePlaybackPositionCommand,
-            commands.changePlaybackPositionCommand.addTarget { [weak self] event in
+            commands.changePlaybackPositionCommand.addTarget { @Sendable [weak self] event in
                 guard let event = event as? MPChangePlaybackPositionCommandEvent else { return .commandFailed }
                 let position = event.positionTime
                 Task { @MainActor in self?.seek(to: position) }
@@ -124,7 +124,7 @@ extension AudioPlaybackController {
                   !Task.isCancelled,
                   let image = UIImage(data: data),
                   let self, self.episode == episode else { return }
-            self.artwork = MPMediaItemArtwork(boundsSize: image.size) { _ in image }
+            self.artwork = MPMediaItemArtwork(boundsSize: image.size) { @Sendable _ in image }
             self.updateNowPlaying()
         }
     }

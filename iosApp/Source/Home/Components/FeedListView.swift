@@ -165,7 +165,8 @@ struct FeedListView: View {
                     }
                     // Another feed is another list, so it opens at the top.
                     .id(switchId)
-                    .transaction { transaction in
+                    // @Sendable keeps this off the main actor: SwiftUI doesn't promise which thread calls it.
+                    .transaction { @Sendable transaction in
                         transaction.animation = nil
                     }
                     .task(id: layoutWidthBucket(for: currentWidth)) {

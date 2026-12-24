@@ -59,7 +59,9 @@ struct NotificationsSettingsScreen: View {
             }
         }
         .onReceive(
+            // UIKit doesn't document which thread posts this, and the closure must run on main.
             NotificationCenter.default.publisher(for: UIApplication.backgroundRefreshStatusDidChangeNotification)
+                .receive(on: DispatchQueue.main)
         ) { _ in
             backgroundRefreshStatus = UIApplication.shared.backgroundRefreshStatus
         }

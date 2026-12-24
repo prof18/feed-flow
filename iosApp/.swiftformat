@@ -1,0 +1,8 @@
+# SwiftLint owns these rules: its --fix step reverts what SwiftFormat does by default
+--disable trailingCommas
+--disable wrapMultilineStatementBraces
+--disable numberFormatting
+
+# Merging conditions produces lines over the SwiftLint line length
+--disable nestedIf
+--disable repeatedGuard

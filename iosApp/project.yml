@@ -90,7 +90,7 @@ packages:
     path: Packages/Reader
   RevenueCat:
     url: https://github.com/RevenueCat/purchases-ios-spm.git
-    exactVersion: 5.114.0
+    exactVersion: 5.115.1
 
 aggregateTargets:
   FeedFlowKitBuilder:

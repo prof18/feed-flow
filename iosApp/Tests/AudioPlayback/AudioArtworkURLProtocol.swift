@@ -6,8 +6,13 @@ final class AudioArtworkURLProtocol: URLProtocol {
     // Safe: the test sets it before it starts a request.
     nonisolated(unsafe) static var bytes = Data()
 
-    override class func canInit(with request: URLRequest) -> Bool { request.url?.host == host }
-    override class func canonicalRequest(for request: URLRequest) -> URLRequest { request }
+    override class func canInit(with request: URLRequest) -> Bool {
+        request.url?.host == host
+    }
+
+    override class func canonicalRequest(for request: URLRequest) -> URLRequest {
+        request
+    }
 
     override func startLoading() {
         guard let url = request.url,

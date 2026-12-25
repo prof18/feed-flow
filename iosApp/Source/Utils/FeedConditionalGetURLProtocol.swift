@@ -17,7 +17,7 @@ import Foundation
 /// the shared refresh pipeline can schedule the next fetch and handle real 304s.
 final class FeedConditionalGetURLProtocol: URLProtocol, @unchecked Sendable {
     private static let handledKey = "FeedConditionalGetHandled"
-    // Safe for @unchecked Sendable: only startLoading and stopLoading use it, and the loading system serializes them.
+    /// Safe for @unchecked Sendable: only startLoading and stopLoading use it, and the loading system serializes them.
     private var sessionTask: URLSessionDataTask?
 
     // Safe: only tests reassign it, while no request is running.

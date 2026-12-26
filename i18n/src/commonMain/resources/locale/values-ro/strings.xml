@@ -701,4 +701,14 @@
     <string name="offline_refresh_message">Ești offline. Se afișează articolele salvate.</string>
     <string name="shortcuts_sidebar_move">Navighează printre fluxuri și categorii</string>
     <string name="shortcuts_settings_results">Navighează printre rezultatele căutării în setări și deschide unul</string>
+    <string name="shortcuts_section_general">Generale</string>
+    <string name="shortcuts_section_reader">Cititor</string>
+    <string name="shortcuts_expand_reader">Extinde vizualizarea de citire sau restabilește lista de articole</string>
+    <string name="shortcuts_list_open">Deschide articolul selectat în modul de citire</string>
+    <string name="shortcuts_sidebar_open">Deschide fluxul sau categoria selectată</string>
+    <string name="shortcuts_sidebar_add_to_selection">Adaugă fluxul selectat la selecție sau elimină-l</string>
+    <string name="shortcuts_sidebar_select_range">Selectează toate fluxurile până la fluxul selectat</string>
+    <string name="shortcuts_sidebar_clear">Deselectează fluxurile sau anulează tragerea</string>
+    <string name="shortcuts_resize_panes">Redimensionează panoul de lângă separatorul selectat</string>
+    <string name="shortcuts_settings_escape">Șterge textul din căutarea setărilor sau revino la pagina anterioară</string>
 </resources>

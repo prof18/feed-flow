@@ -2,8 +2,8 @@
 <resources>
     <string name="add_feed">Добавяне на емисия</string>
     <string name="feeds_title">Емисии</string>
-    <string name="no_feeds_add_one_message">Няма емисии. Добавете поне една</string>
-    <string name="empty_feed_message">Няма какво друго да се чете тук!</string>
+    <string name="no_feeds_add_one_message">Няма емисии. Добавете поне една.</string>
+    <string name="empty_feed_message">Няма какво друго да се чете тук.</string>
     <string name="loading_feed_message">Зареждане на емисии %s</string>
     <string name="app_name" translatable="false">FeedFlow</string>
     <string name="mark_all_read_button">Маркиране на всичко като прочетено</string>
@@ -56,7 +56,7 @@
     <string name="feed_url">Връзка към емисията</string>
     <string name="delete_feed">Изтриване</string>
     <string name="refresh_feeds">Обновяване на емисии</string>
-    <string name="no_feeds_found_message">Няма намерени емисии. Моля, добавете нова емисия!</string>
+    <string name="no_feeds_found_message">Няма намерени емисии. Моля, добавете нова емисия.</string>
     <string name="settings_button">Настройки</string>
     <string name="import_feed_button">Внасяне на емисия от OPML</string>
     <string name="feeds_importing_message">Внасяне на емисия</string>
@@ -653,4 +653,5 @@
     <string name="feed_verification_feed">Емисия: %s</string>
     <string name="feed_verification_feeds">Емисии: %s</string>
     <string name="feed_verification_too_early">Уебсайтът изисква да изчакате, преди да опитате отново. Опитайте по-късно.</string>
+    <string name="other_ways_to_start_button">Други начини за започване</string>
 </resources>

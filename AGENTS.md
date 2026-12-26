@@ -57,7 +57,7 @@ The committed profiles in `androidApp/src/main/generated/baselineProfiles/` (`ba
 
 ### Running & validating the Android app
 
-Deploy and check Android changes with the `android` CLI, following the `android-device-validation` skill: it covers the device lease, the resizable emulator, layout comparison and selector taps. For FeedFlow:
+Deploy and check Android changes with the `android` CLI, following the `android-device-validation` skill: it says when to use apksim, the Pixel or an emulator, and covers the device lease, the resizable emulator, layout comparison and selector taps. For FeedFlow:
 
 - APK: `./gradlew --quiet --console=plain :androidApp:assembleGooglePlayDebug`, then `android run --apks=androidApp/build/outputs/apk/googlePlay/debug/androidApp-googlePlay-debug.apk --device=<serial>`. `.scripts/run-android.sh` covers the routine install and launch.
 - Every debug build installs over the same app on a shared device. A build whose database schema is older than the installed one crashes on launch with `Can't downgrade database from version N to M`. If the user says a device is in use, pick another one. Before clearing the app's data to install an older-schema build, ask, then restore the development feeds afterwards. iOS simulators are shared the same way and can also hold preference values an older checkout can't parse; validate an older checkout in a dedicated simulator instead of wiping a shared one.
@@ -81,6 +81,8 @@ Klead resolves from Maven Central by default. Its composite-build substitution i
 When writing or running Maestro E2E tests, follow `e2e/maestro/maestro-e2e-guide.md`.
 The full catalog of existing flows lives in `e2e/maestro/maestro-e2e-tests.md`; do not mark a test done until the required Maestro flow passes.
 When changing a user-visible feature, add or update Maestro coverage if the behavior can be exercised with existing app UI, debug seed deep links, fixtures, or test tooling without adding production-only code paths. If Maestro coverage is not feasible, document the limitation in `e2e/maestro/maestro-e2e-tests.md`.
+
+While developing, run the Android flow you touched on apksim, without a device: `apksim maestro androidApp/build/outputs/apk/googlePlay/debug/androidApp-googlePlay-debug.apk e2e/maestro/android/smoke/006-search-core.yaml`. Use a device for flows that open the file picker (011), press a fixed screen position (007) or read text inside the reader. A run on apksim doesn't count for the release gate.
 
 Smoke checks: `e2e/scripts/run-android-smoke.sh`, `e2e/scripts/run-ios-smoke.sh`. Full runs before release: `e2e/scripts/run-android.sh`, `e2e/scripts/run-ios.sh`.
 

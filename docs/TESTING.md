@@ -330,7 +330,7 @@ fun buildFeedItemsForSource(source: FeedSource, count: Int): List<FeedItem>
 ### Test Files
 - Pattern: `*Test.kt`
 - Examples: `HomeViewModelTest.kt`, `FeedActionsRepositoryFeedbinTest.kt`
-- Platform-specific: `OpmlBOMParsingAndroidTest.kt`, `OpmlBOMParsingJvmTest.kt`
+- Platform-specific: `OpmlBOMParsingAndroidTest.kt`, `OpmlBOMParsingIosTest.kt`
 
 ### Test Classes
 - Naming: `<ClassName>Test`

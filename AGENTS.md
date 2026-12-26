@@ -113,6 +113,7 @@ It needs XcodeGen (`brew install xcodegen`, or `mint bootstrap` with the pinned 
 - If using XcodeBuildMCP, use the installed XcodeBuildMCP skill before calling XcodeBuildMCP tools.
 - The xcodeproj must exist locally and match the checkout. Run `cd iosApp && ./.scripts/generate-project.sh` before building after a pull or branch switch: a project generated from an older checkout misses newly added Swift files and fails to compile.
 - Under Xcode 27.1 and 27.2, XcodeBuildMCP `snapshot_ui` and `axe` HID taps fail silently (SimulatorKit moved to `Contents/SharedFrameworks`). `axe describe-ui` still reads the UI tree; drive input through Maestro instead.
+- ATC's `xcode build` and `build-for-testing` ignore `--test-destination simulator` and build for a device, which fails on the provisioning profile or leaves only a `Debug-iphoneos` app. The simulator app build is the `xcodebuild` command in "Handing off". ATC's `xcode test` does honour the simulator, but the `FeedFlow` scheme has no test action: use `--scheme iOSTests` or a test target's own scheme.
 - XcodeBuildMCP has repo-local defaults in `.xcodebuildmcp/config.yaml`: use `xcodebuildmcp simulator build` or `simulator build-and-run` (or the matching MCP tools), not the old `build_sim_name_proj`. Leave `derivedDataPath` unset there, so concurrent worktrees don't share mutable build products.
 
 ### Running Specific Tests
@@ -218,7 +219,7 @@ For Miniflux/GReader sync failures, compare FeedFlow's exact requests and header
 
 ### Internationalization
 - Translations come from Weblate (project `feedflow`). Weblate tracks `main` through its GitHub App and delivers translations as one pull request it keeps updated and auto-merges with rebase; there is no `localization` branch. Every component is linked to `app-strings`, which owns the repository settings.
-- Don't resolve a conflicting Weblate pull request by hand in Git: Weblate's own repository keeps the original commits, so its next rebase conflicts again and it opens a duplicate PR. Tell the user; the fix is a reset in Weblate.
+- Don't resolve a conflicting Weblate pull request by hand in Git: Weblate's own repository keeps the original commits, so its next rebase conflicts again and it opens a duplicate PR. That includes rebuilding or squashing its branch. Tell the user, who recovers it in Weblate. Don't suggest "Reset and reapply translations" there: it writes Weblate's old text back over strings `main` has changed since.
 - Each website FAQ entry is its own Weblate component, created by the Component discovery add-on on `app-strings` from `website/content/en/faq/NN-*.md`. Renaming an English FAQ file replaces its component. A language only gets a published FAQ if it is listed in `website/config.toml`.
 - String resources are located in `i18n/src/commonMain/resources/locale/values-[language]/`
 - Gradle regenerates the Lyricist string code whenever a file under `locale/` changes (`i18n/build.gradle.kts` declares the folder as a KSP input), so no manual refresh step is needed
@@ -228,7 +229,8 @@ For Miniflux/GReader sync failures, compare FeedFlow's exact requests and header
 - Don't hardcode user-visible strings; put them in the i18n resources.
 - Use the terms in `docs/GLOSSARY.md` (feeds, offline copy, Back up now, Uncategorized…). The term list itself is the Weblate glossary, mirrored in `i18n/glossary/*.tbx`.
 - Add only the English strings and don't translate other languages yourself: professional translators handle them later.
-- Write English UI copy without a first-person "we": address the user or describe the state ("Couldn't connect to iCloud", not "We are unable to connect"). Match the tone of the existing strings.
+- Write English UI copy without a first-person "we": address the user or describe the state ("Couldn't connect to iCloud", not "We are unable to connect"). Use sentence case, with capitals only for names. An error says what failed and then what to do, without "Sorry" or "Please". Match the tone of the existing strings.
+- Mark strings that are only a service name (Google Drive, FreshRSS) `translatable="false"`: every language shows the same name.
 
 ### Website FAQ
 - The FAQ lives in `website/content/en/faq/`, one Markdown file per question, ordered by `weight` (filename number × 10); `featured: true` puts a question in the homepage "Common questions" section. The apps' FAQ entry opens it through `Websites.faqUrl`.

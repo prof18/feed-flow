@@ -3,7 +3,7 @@ import Darwin
 import Foundation
 
 @MainActor
-final class NativeSpeechSynthesizer: SpeechSynthesizerDriving {
+final class NativeSpeechSynthesizer: NSObject, SpeechSynthesizerDriving {
     private let synthesizer = AVSpeechSynthesizer()
     private var continuation: CheckedContinuation<Bool, Error>?
     private var receiveBuffer: (@MainActor (AVAudioPCMBuffer) throws -> Void)?
@@ -11,6 +11,11 @@ final class NativeSpeechSynthesizer: SpeechSynthesizerDriving {
     private var utterance = AVSpeechUtterance(string: "")
     private var finished = false
     private var selectedVoice: AVSpeechSynthesisVoice?
+
+    override init() {
+        super.init()
+        synthesizer.delegate = self
+    }
 
     func prepare(languageTag: String?) async throws {
         selectedVoice = nil
@@ -61,10 +66,7 @@ final class NativeSpeechSynthesizer: SpeechSynthesizerDriving {
                     DispatchQueue.main.async { [weak self] in
                         guard let self, self.activeUtteranceID == utteranceID, !self.finished else { return }
                         if isEnd {
-                            self.finished = true
-                            self.receiveBuffer = nil
-                            self.continuation?.resume(returning: true)
-                            self.continuation = nil
+                            self.finishUtterance()
                         } else {
                             guard let ownedBuffer else { return }
                             do { try self.receiveBuffer?(ownedBuffer) } catch {
@@ -84,6 +86,13 @@ final class NativeSpeechSynthesizer: SpeechSynthesizerDriving {
                 self.stop()
             }
         }
+    }
+
+    private func finishUtterance() {
+        finished = true
+        receiveBuffer = nil
+        continuation?.resume(returning: true)
+        continuation = nil
     }
 
     func stop() {
@@ -109,5 +118,17 @@ final class NativeSpeechSynthesizer: SpeechSynthesizerDriving {
             memcpy(destinationData, sourceData, Int(sourceBuffers[index].mDataByteSize))
         }
         return copy
+    }
+}
+
+extension NativeSpeechSynthesizer: AVSpeechSynthesizerDelegate {
+    /// Some releases, iOS 27.3 among them, never end `write` with an empty buffer.
+    nonisolated func speechSynthesizer(_: AVSpeechSynthesizer, didFinish utterance: AVSpeechUtterance) {
+        let finishedUtterance = ObjectIdentifier(utterance)
+        // Queued like the buffers, so it can't overtake the last one.
+        DispatchQueue.main.async { [weak self] in
+            guard let self, ObjectIdentifier(self.utterance) == finishedUtterance, !finished else { return }
+            finishUtterance()
+        }
     }
 }

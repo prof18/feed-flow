@@ -1,6 +1,5 @@
-• Notifications are removed once you read the article
-• Settings are reorganized with clearer sections and descriptions
-• Improvements in the user experience
-• Videos stop playing when you leave an article
-• Reader Mode now opens some sites that used to refuse it.
-• Very large refreshes no longer run out of memory.
+• FreshRSS, Miniflux and BazQux now also download your older unread and bookmarked articles.
+• Listening to an article starts much sooner, and you can close the player.
+• Search has a new Unread filter and swipe actions.
+• When you're offline, refreshing says so and keeps your saved articles, with a Retry button.
+• Rename or delete a category from the Feeds screen.

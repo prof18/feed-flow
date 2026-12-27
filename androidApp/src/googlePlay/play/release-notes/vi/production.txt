@@ -1,6 +1,5 @@
-• Thông báo được gỡ khi bạn đã đọc bài viết
-• Phần thiết lập được sắp xếp lại với các mục và mô tả rõ ràng hơn
-• Cải thiện trải nghiệm người dùng
-• Video ngừng phát khi bạn rời khỏi bài viết
-• Chế độ đọc giờ mở được một số trang trước đây từ chối nó.
-• Các lần làm mới rất lớn không còn bị hết bộ nhớ.
+• FreshRSS, Miniflux và BazQux giờ cũng tải về các bài viết chưa đọc và đã lưu cũ hơn.
+• Nghe bài viết bắt đầu nhanh hơn nhiều, và bạn có thể đóng trình phát.
+• Tìm kiếm có bộ lọc Chưa đọc mới và thao tác vuốt.
+• Khi bạn offline, việc làm mới sẽ báo cho bạn và giữ lại các bài viết đã lưu, kèm nút Thử lại.
+• Đổi tên hoặc xóa danh mục ngay từ màn hình Nguồn tin.

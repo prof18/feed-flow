@@ -1,6 +1,5 @@
-• Benachrichtigungen verschwinden, sobald du den Artikel gelesen hast
-• Die Einstellungen sind neu geordnet, mit klareren Abschnitten und Beschreibungen
-• Verbesserungen bei der Bedienung
-• Videos stoppen, wenn du einen Artikel verlässt
-• Der Lesemodus öffnet jetzt einige Websites, die ihn bisher verweigert haben.
-• Sehr große Aktualisierungen führen nicht mehr zu Speichermangel.
+• FreshRSS, Miniflux und BazQux laden jetzt auch deine älteren ungelesenen Artikel und Lesezeichen.
+• Das Vorlesen eines Artikels startet viel schneller, und du kannst den Player schließen.
+• Die Suche hat einen neuen Filter Ungelesen und Wischaktionen.
+• Ohne Verbindung weist dich das Aktualisieren darauf hin und behält deine gespeicherten Artikel, mit der Schaltfläche Erneut versuchen.
+• Kategorien lassen sich im Bildschirm Feeds umbenennen oder löschen.

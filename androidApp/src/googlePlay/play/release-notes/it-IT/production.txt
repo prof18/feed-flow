@@ -1,6 +1,5 @@
-• Le notifiche vengono rimosse quando leggi l'articolo
-• Le impostazioni sono riorganizzate con sezioni e descrizioni più chiare
-• Miglioramenti all'esperienza d'uso
-• I video smettono di riprodursi quando esci da un articolo
-• La modalità lettura ora apre alcuni siti che prima la rifiutavano.
-• Gli aggiornamenti molto grandi non esauriscono più la memoria.
+• FreshRSS, Miniflux e BazQux ora scaricano anche i tuoi articoli non letti e preferiti più vecchi.
+• L'ascolto di un articolo parte molto prima e puoi chiudere il player.
+• La ricerca ha un nuovo filtro Non letti e le azioni di scorrimento.
+• Quando sei offline, l'aggiornamento te lo segnala e mantiene gli articoli salvati, con un pulsante Riprova.
+• Rinomina o elimina una categoria dalla schermata dei feed.

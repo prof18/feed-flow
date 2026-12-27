@@ -1,6 +1,5 @@
-• Las notificaciones se eliminan cuando lees el artículo
-• Los ajustes están reorganizados con secciones y descripciones más claras
-• Mejoras en la experiencia de uso
-• Los vídeos dejan de reproducirse al salir de un artículo
-• El modo lectura ahora abre algunos sitios que antes lo rechazaban.
-• Las actualizaciones muy grandes ya no se quedan sin memoria.
+• FreshRSS, Miniflux y BazQux ahora también descargan tus artículos no leídos y marcadores más antiguos.
+• Escuchar un artículo empieza mucho antes, y puedes cerrar el reproductor.
+• La búsqueda tiene un nuevo filtro No leídos y acciones al deslizar.
+• Sin conexión, al actualizar se te avisa y se conservan tus artículos guardados, con un botón Reintentar.
+• Cambia el nombre de una categoría o elimínala desde la pantalla Feeds.

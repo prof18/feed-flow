@@ -1,6 +1,5 @@
-• Az értesítések eltűnnek, miután elolvastad a cikket
-• A beállítások új elrendezést kaptak, világosabb szakaszokkal és leírásokkal
-• Felhasználói élmény fejlesztések
-• A videók leállnak, amikor elhagysz egy cikket
-• Az Olvasó mód most már olyan oldalakat is megnyit, amelyek korábban elutasították.
-• A nagyon nagy frissítések már nem fogynak ki a memóriából.
+• A FreshRSS, a Miniflux és a BazQux mostantól a régebbi olvasatlan és könyvjelzőzött cikkeidet is letölti.
+• A cikkek felolvasása sokkal hamarabb indul, és a lejátszó bezárható.
+• A keresésben új Olvasatlan szűrő és húzási műveletek vannak.
+• Kapcsolat nélkül a frissítés jelzi ezt, és megtartja a mentett cikkeket, egy Újra gombbal.
+• Kategóriát a Hírforrások képernyőn is átnevezhetsz vagy törölhetsz.

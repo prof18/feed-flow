@@ -1,6 +1,5 @@
-• Notificările sunt eliminate după ce citești articolul
-• Setările sunt reorganizate, cu secțiuni și descrieri mai clare
-• Îmbunătățiri ale experienței de utilizare
-• Videoclipurile se opresc când părăsești un articol
-• Modul cititor deschide acum unele site-uri care înainte îl refuzau.
-• Actualizările foarte mari nu mai rămân fără memorie.
+• FreshRSS, Miniflux și BazQux descarcă acum și articolele tale mai vechi necitite și marcate.
+• Ascultarea unui articol pornește mult mai repede și poți închide playerul.
+• Căutarea are un nou filtru Necitite și acțiuni prin glisare.
+• Când ești offline, actualizarea te anunță și păstrează articolele salvate, cu un buton Încearcă din nou.
+• Redenumește sau șterge o categorie din ecranul Fluxuri.

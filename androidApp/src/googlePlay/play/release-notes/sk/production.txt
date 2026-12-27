@@ -1,6 +1,5 @@
-• Upozornenia zmiznú, keď si článok prečítate
-• Nastavenia sú preusporiadané s prehľadnejšími sekciami a popismi
-• Vylepšenia používateľského zážitku
-• Videá sa zastavia, keď článok opustíte
-• Režim čítania teraz otvorí aj niektoré weby, ktoré ho predtým odmietali.
-• Veľmi veľké obnovenia už nevyčerpajú pamäť.
+• FreshRSS, Miniflux a BazQux teraz sťahujú aj vaše staršie neprečítané články a záložky.
+• Počúvanie článku sa spustí oveľa skôr a prehrávač môžete zavrieť.
+• Vyhľadávanie má nový filter Neprečítané a akcie potiahnutím.
+• Keď ste offline, obnovenie vás na to upozorní a ponechá uložené články s tlačidlom Skúsiť znova.
+• Premenujte alebo odstráňte kategóriu na obrazovke Feedy.

@@ -1,6 +1,5 @@
-• Les notifications disparaissent une fois l'article lu
-• Les paramètres sont réorganisés, avec des sections et des descriptions plus claires
-• Améliorations de l'expérience utilisateur
-• Les vidéos s'arrêtent quand vous quittez un article
-• Le mode lecture ouvre désormais certains sites qui le refusaient.
-• Les très grosses actualisations ne manquent plus de mémoire.
+• FreshRSS, Miniflux et BazQux téléchargent désormais aussi vos anciens articles non lus et favoris.
+• L'écoute d'un article démarre bien plus vite, et vous pouvez fermer le lecteur.
+• La recherche propose un nouveau filtre Non lu et des actions de balayage.
+• Hors ligne, l'actualisation vous le signale et garde vos articles enregistrés, avec un bouton Réessayer.
+• Renommez ou supprimez une catégorie depuis l'écran Flux.

@@ -87,6 +87,29 @@
   </content_rating>
 
   <releases>
+  <release version="1.23.0" date="2026-12-27">
+      <description>
+            <p>FreshRSS, Miniflux and BazQux now also download your older unread and bookmarked articles.</p>
+            <p>Use the article list and the reader entirely from the keyboard. Help › Keyboard shortcuts lists every shortcut.</p>
+            <p>Menus and shortcuts now follow the conventions of your operating system.</p>
+            <p>Settings and Feed suggestions no longer block the main window.</p>
+            <p>Mark an article as unread from the reader, and expand or restore the reader with one button.</p>
+            <p>Search has a new Unread filter.</p>
+            <p>Accounts show who is signed in, and sign-in errors show next to the field that needs fixing.</p>
+            <p>FeedFlow tells you when Dropbox needs to be connected again.</p>
+            <p>Refreshing no longer waits for slow websites to send their logos.</p>
+            <p>Uncategorized has its own Mark all as read.</p>
+            <p>Marking a feed or category as read now asks first, and confirmations name what you're about to delete.</p>
+            <p>Google News links open the full article in Reader Mode.</p>
+            <p>Reader Mode gives cleaner articles on many sites, and collapsible sections now work.</p>
+            <p>Posts without a title show their text in the article list.</p>
+            <p>Import and export errors say what failed and let you try again.</p>
+            <p>If the backup takes long when you close FeedFlow, you can choose Quit now.</p>
+            <p>Clearer wording across the app.</p>
+            <p>Fixed several crashes.</p>
+            <p>FeedFlow no longer keeps running in the background after you quit.</p>
+      </description>
+  </release>
   <release version="1.22.0" date="2026-11-25">
       <description>
             <p>Settings are reorganized with clearer sections and descriptions</p>

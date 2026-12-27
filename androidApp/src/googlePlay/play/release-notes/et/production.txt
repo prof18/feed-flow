@@ -1,6 +1,5 @@
-• Teavitused eemaldatakse, kui oled artikli läbi lugenud
-• Seadistused on ümber korraldatud selgemate jaotiste ja kirjeldustega
-• Kasutuskogemuse täiustused
-• Videod peatuvad, kui artiklist lahkud
-• Lugemisvaade avab nüüd ka mõned saidid, mis seda varem ei lubanud.
-• Väga suured värskendused ei jookse enam mälust tühjaks.
+• FreshRSS, Miniflux ja BazQux laadivad nüüd alla ka sinu vanemad lugemata ja järjehoidjatega artiklid.
+• Artikli kuulamine algab palju kiiremini ja pleieri saab sulgeda.
+• Otsingus on uus lugemata artiklite filter ja viipamistoimingud.
+• Kui võrguühendust pole, annab värskendamine sellest teada ja jätab salvestatud artiklid alles, koos nupuga Proovi uuesti.
+• Muuda kategooria nime või kustuta kategooria uudisvoogude vaates.

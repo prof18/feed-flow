@@ -1,6 +1,5 @@
-• Paziņojumi tiek noņemti, tiklīdz izlasi rakstu
-• Iestatījumi ir pārkārtoti ar skaidrākām sadaļām un aprakstiem
-• Lietošanas pieredzes uzlabojumi
-• Video pārstāj atskaņoties, kad pamet rakstu
-• Lasīšanas režīms tagad atver dažas vietnes, kas to agrāk atteica.
-• Ļoti lieli atjauninājumi vairs nepaliek bez atmiņas.
+• FreshRSS, Miniflux un BazQux tagad lejupielādē arī vecākus nelasītos un saglabātos rakstus.
+• Raksta klausīšanās sākas daudz ātrāk, un atskaņotāju var aizvērt.
+• Meklēšanā ir jauns nelasīto rakstu filtrs un vilkšanas darbības.
+• Bezsaistē atjaunināšana par to paziņo un patur saglabātos rakstus, ar pogu Mēģināt vēlreiz.
+• Pārdēvē vai izdzēs kategoriju ekrānā Ziņu plūsmas.

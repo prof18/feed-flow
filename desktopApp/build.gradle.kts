@@ -484,6 +484,55 @@ val macExtraPlistKeys: String
         </array>
     """.trimIndent()
 
+// The App Store build buys through RevenueCat's Swift SDK, built from store-macos. No other build has it.
+val storeBundleDir = layout.buildDirectory.dir("store-bundle")
+if (isAppStoreRelease) {
+    val buildStoreLibrary = tasks.register("buildStoreLibrary") {
+        val packageDir = project.file("store-macos")
+        val scratchDir = layout.buildDirectory.dir("store-macos")
+        val library = project.file("resources-sandbox/macos-arm64/libfeedflowstore.dylib")
+        val bundleDir = storeBundleDir
+        inputs.file(packageDir.resolve("Package.swift"))
+        inputs.dir(packageDir.resolve("Sources"))
+        outputs.file(library)
+        outputs.dir(bundleDir)
+        doLast {
+            fun run(vararg command: String): String {
+                val process = ProcessBuilder(*command).redirectErrorStream(true).start()
+                val output = process.inputStream.bufferedReader().readText()
+                val result = process.waitFor()
+                if (result != 0) throw GradleException("${command.first()} failed with exit code $result:\n$output")
+                return output
+            }
+
+            val scratch = scratchDir.get().asFile
+            run(
+                "swift", "build", "-c", "release",
+                "--package-path", packageDir.absolutePath,
+                "--scratch-path", scratch.absolutePath,
+            )
+            val products = scratch.resolve("release")
+            products.resolve(library.name).copyTo(library, overwrite = true)
+            run("strip", "-x", library.absolutePath)
+            // Swift adds the path of the local Xcode, which does not exist on other Macs.
+            run("otool", "-l", library.absolutePath).lines()
+                .mapNotNull { Regex("""^\s*path (.*\.xctoolchain.*) \(offset \d+\)$""").find(it)?.groupValues?.get(1) }
+                .forEach { run("install_name_tool", "-delete_rpath", it, library.absolutePath) }
+            // The edits above break the signature. Compose signs again with the store certificate.
+            run("codesign", "--force", "--sign", "-", library.absolutePath)
+
+            // The SDK stops the app when this bundle is missing from Contents/Resources.
+            val bundle = products.resolve("RevenueCat_RevenueCat.bundle")
+            if (!bundle.isDirectory) throw GradleException("$bundle is missing")
+            val target = bundleDir.get().asFile
+            target.deleteRecursively()
+            bundle.copyRecursively(target.resolve(bundle.name))
+        }
+    }
+    tasks.matching { it.name == "prepareAppResources" }
+        .configureEach { dependsOn(buildStoreLibrary) }
+}
+
 // Copy the Liquid Glass asset catalog (Assets.car) into Contents/Resources/ of the
 // packaged .app. macOS 26's CFBundleIconName lookup requires Assets.car at that
 // bundle-level path. jpackage / Compose don't know about this file, so we copy it
@@ -504,11 +553,13 @@ val copyAssetsCarDebug = tasks.register("copyAssetsCarDebug") {
     val assetsCarFile = assetsCarSource
     val identity = macCodesignIdentity
     val entitlements = macEntitlementsFile
+    val storeBundle = if (isAppStoreRelease) storeBundleDir.map { it.dir("RevenueCat_RevenueCat.bundle") } else null
     doLast {
         val appDir = appDirProvider.get().asFile
         val target = appDir.resolve("Contents/Resources/Assets.car")
         target.parentFile.mkdirs()
         assetsCarFile.copyTo(target, overwrite = true)
+        storeBundle?.get()?.asFile?.let { it.copyRecursively(target.resolveSibling(it.name), overwrite = true) }
         // Re-sign only if the bundle was signed in the first place (local dev
         // builds may skip signing when no identity is available).
         if (appDir.resolve("Contents/_CodeSignature").exists()) {
@@ -533,11 +584,13 @@ val copyAssetsCarRelease = tasks.register("copyAssetsCarRelease") {
     val assetsCarFile = assetsCarSource
     val identity = macCodesignIdentity
     val entitlements = macEntitlementsFile
+    val storeBundle = if (isAppStoreRelease) storeBundleDir.map { it.dir("RevenueCat_RevenueCat.bundle") } else null
     doLast {
         val appDir = appDirProvider.get().asFile
         val target = appDir.resolve("Contents/Resources/Assets.car")
         target.parentFile.mkdirs()
         assetsCarFile.copyTo(target, overwrite = true)
+        storeBundle?.get()?.asFile?.let { it.copyRecursively(target.resolveSibling(it.name), overwrite = true) }
         // Re-sign only if the bundle was signed in the first place (local dev
         // builds may skip signing when no identity is available).
         if (appDir.resolve("Contents/_CodeSignature").exists()) {

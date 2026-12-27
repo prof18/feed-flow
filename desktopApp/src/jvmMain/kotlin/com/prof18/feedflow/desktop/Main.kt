@@ -533,6 +533,7 @@ internal fun createAppConfig(properties: Properties, isIcloudEnabled: Boolean): 
         isIcloudEnabled = isIcloudEnabled,
         isDropboxEnabled = dropboxKey != null,
         isGoogleDriveEnabled = !isFlatpak,
+        revenueCatKey = properties["revenuecat_key"]?.toString()?.takeIf { it.isNotBlank() },
     )
 }
 
@@ -597,6 +598,7 @@ data class DesktopConfig(
     val isIcloudEnabled: Boolean,
     val isDropboxEnabled: Boolean,
     val isGoogleDriveEnabled: Boolean,
+    val revenueCatKey: String?,
 )
 
 private fun installMacOpenUriHandler() {

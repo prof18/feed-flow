@@ -117,6 +117,8 @@ bin/
 /desktopApp/src/jvmMain/resources/credentials.json
 /desktopApp/embedded.provisionprofile
 /desktopApp/runtime.provisionprofile
+/desktopApp/resources-sandbox/macos-arm64/libfeedflowstore.dylib
+/desktopApp/store-macos/.build/
 /website/public/
 /.kotlin/
 /play_config.json

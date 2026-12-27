@@ -95,6 +95,11 @@ class SettingsSearchIndexTest {
     }
 
     @Test
+    fun `support is not indexed by default`() {
+        assertTrue(index().none { it.category == DesktopSettingsCategory.SUPPORT })
+    }
+
+    @Test
     fun `author row is searchable`() {
         val author = index().search("Gomiero").single()
 
@@ -111,9 +116,10 @@ class SettingsSearchIndexTest {
             DesktopSettingsCategory.STORAGE to EnFeedFlowStrings.settingsStorage,
             DesktopSettingsCategory.FEED_LIST to EnFeedFlowStrings.settingsFeedListTitle,
             DesktopSettingsCategory.READING to EnFeedFlowStrings.settingsReadingTitle,
+            DesktopSettingsCategory.SUPPORT to EnFeedFlowStrings.supportTheProject,
             DesktopSettingsCategory.ABOUT to EnFeedFlowStrings.settingsAboutAndHelp,
         )
-        val entries = index()
+        val entries = index(support = true)
 
         DesktopSettingsCategory.entries.forEach { category ->
             val page = entries.single { it.category == category && it.title == pageTitles.getValue(category) }
@@ -125,5 +131,6 @@ class SettingsSearchIndexTest {
         supported: List<SyncAccounts> = SyncAccounts.entries,
         crash: Boolean = true,
         grid: Boolean = true,
-    ) = settingsSearchIndex(EnFeedFlowStrings, supported, crash, grid)
+        support: Boolean = false,
+    ) = settingsSearchIndex(EnFeedFlowStrings, supported, crash, grid, support)
 }

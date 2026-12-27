@@ -19,6 +19,7 @@ internal fun settingsSearchIndex(
     supportedAccounts: List<SyncAccounts>,
     isCrashReportingAvailable: Boolean,
     isGridToggleVisible: Boolean,
+    isSupportVisible: Boolean = false,
 ): List<SettingsSearchEntry> = buildList {
     fun page(category: DesktopSettingsCategory, pageTitle: String, title: String = pageTitle) =
         add(SettingsSearchEntry(category, title, pageTitle))
@@ -185,6 +186,8 @@ internal fun settingsSearchIndex(
         strings.settingsClearDownloadedArticles,
         strings.settingsClearImageCache,
     )
+
+    if (isSupportVisible) page(DesktopSettingsCategory.SUPPORT, strings.supportTheProject)
 
     val about = strings.settingsAboutAndHelp
     page(DesktopSettingsCategory.ABOUT, about)

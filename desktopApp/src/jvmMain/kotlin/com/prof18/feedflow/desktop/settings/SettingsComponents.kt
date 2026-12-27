@@ -39,6 +39,7 @@ import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.outlined.Feed
 import androidx.compose.material.icons.automirrored.outlined.ViewList
 import androidx.compose.material.icons.outlined.AutoStories
+import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.Storage
 import androidx.compose.material.icons.outlined.Sync
@@ -115,16 +116,18 @@ internal fun SettingsContent(
     searchEntries: List<SettingsSearchEntry> = emptyList(),
     searchState: TextFieldState = rememberTextFieldState(),
     searchFocusRequester: FocusRequester = remember { FocusRequester() },
+    isSupportVisible: Boolean = false,
     content: @Composable (DesktopSettingsCategory) -> Unit,
 ) {
     val strings = LocalFeedFlowStrings.current
-    val categories = listOf(
+    val categories = listOfNotNull(
         DesktopSettingsCategory.GENERAL to strings.settingsAppTitle,
         DesktopSettingsCategory.FEEDS to strings.feedsTitle,
         DesktopSettingsCategory.SYNC to strings.settingsSyncAndRefresh,
         DesktopSettingsCategory.STORAGE to strings.settingsStorage,
         DesktopSettingsCategory.FEED_LIST to strings.settingsFeedListTitle,
         DesktopSettingsCategory.READING to strings.settingsReadingTitle,
+        (DesktopSettingsCategory.SUPPORT to strings.supportTheProject).takeIf { isSupportVisible },
         DesktopSettingsCategory.ABOUT to strings.settingsAboutAndHelp,
     )
     val categoryListState = rememberSingleSelectionLazyListState(initialSelectedKey = initialCategory)
@@ -288,6 +291,7 @@ private fun DesktopSettingsCategory.icon(): ImageVector = when (this) {
     DesktopSettingsCategory.STORAGE -> Icons.Outlined.Storage
     DesktopSettingsCategory.FEED_LIST -> Icons.AutoMirrored.Outlined.ViewList
     DesktopSettingsCategory.READING -> Icons.Outlined.AutoStories
+    DesktopSettingsCategory.SUPPORT -> Icons.Outlined.FavoriteBorder
     DesktopSettingsCategory.ABOUT -> Icons.Outlined.Info
 }
 

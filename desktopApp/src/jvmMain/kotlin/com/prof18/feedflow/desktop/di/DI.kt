@@ -6,6 +6,7 @@ import com.prof18.feedflow.desktop.DesktopConfig
 import com.prof18.feedflow.desktop.purchases.PurchaseStore
 import com.prof18.feedflow.desktop.purchases.RevenueCatPurchaseStore
 import com.prof18.feedflow.desktop.telemetry.TelemetryDeckClient
+import com.prof18.feedflow.desktop.tips.TipsViewModel
 import com.prof18.feedflow.desktop.ui.coilImageLoader
 import com.prof18.feedflow.desktop.ui.imageCacheDirectory
 import com.prof18.feedflow.desktop.utils.isMacAppStoreBuild
@@ -14,6 +15,7 @@ import com.prof18.feedflow.shared.di.initKoinDesktop
 import com.prof18.feedflow.shared.domain.notification.Notifier
 import io.ktor.client.HttpClient
 import org.koin.core.Koin
+import org.koin.core.module.dsl.viewModel
 import org.koin.dsl.module
 import java.io.File
 
@@ -80,6 +82,7 @@ object DI {
                     dispatcherProvider = get(),
                 )
             }
+            viewModel { TipsViewModel(store = get()) }
         }
     }
 }

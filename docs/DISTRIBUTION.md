@@ -48,6 +48,14 @@ codesign --force --timestamp --options runtime --sign "3rd Party Mac Developer A
 codesign -dvvv <path>   # verify
 ```
 
+## Mac App Store purchases
+
+`desktopApp/store-macos` is a Swift package that wraps RevenueCat. The `buildStoreLibrary` Gradle task builds it only with `-PmacOsAppStoreRelease=true`, so the DMG has neither the library nor RevenueCat's resource bundle. The bundle must be in `Contents/Resources`: the SDK stops the app at start without it. Compose signs the library again while packaging. Keep the RevenueCat version in `Package.swift` the same as in `iosApp/project.yml`.
+
+Settings shows Support the project only when the app runs as a Mac App Store build, the library is there and `revenuecat_key` is set in `desktopApp/src/jvmMain/resources/props.properties`. That is the public App Store key the iOS app uses. The page sells the packages of the RevenueCat offering `support`.
+
+TestFlight builds buy in Apple's sandbox, so nothing is charged.
+
 ## Flatpak / Linux
 
 - `.scripts/flatpak-build-setup.sh` prepares the project for Flatpak builds: it sets release props, disables the JetBrains JDK vendor and toolchain auto-provisioning, and comments out Android-only Gradle plugins.

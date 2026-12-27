@@ -586,6 +586,8 @@
     <string name="support_tips_unavailable_message">The tip options couldn\'t be loaded from the App Store. Check your connection and try again later.</string>
     <string name="support_purchase_thank_you_title">You’re amazing! 🎉</string>
     <string name="support_purchase_thank_you_message">Your tip helps keep FeedFlow growing 💙 Thank you for supporting ongoing development, thoughtful improvements, and bug fixes. 🙏</string>
+    <string name="support_purchase_pending">Your tip is waiting for approval. You can close this page.</string>
+    <string name="support_purchase_failed">FeedFlow couldn\'t confirm your tip. Check your App Store purchase history before you try again.</string>
     <string name="settings_blocked_words">Blocked words</string>
     <string name="add_word_placeholder">Add word</string>
     <string name="blocked_words_empty_state">No blocked words yet</string>

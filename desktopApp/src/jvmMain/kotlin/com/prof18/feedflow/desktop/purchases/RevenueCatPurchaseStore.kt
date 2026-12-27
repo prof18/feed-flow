@@ -43,6 +43,7 @@ internal class RevenueCatPurchaseStore(
             "purchased" -> PurchaseResult.PURCHASED
             "pending" -> PurchaseResult.PENDING
             "cancelled" -> PurchaseResult.CANCELLED
+            "unavailable" -> PurchaseResult.UNAVAILABLE
             else -> PurchaseResult.FAILED
         }
 

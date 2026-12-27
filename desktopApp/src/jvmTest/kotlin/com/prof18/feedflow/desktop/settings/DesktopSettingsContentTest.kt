@@ -95,6 +95,20 @@ class DesktopSettingsContentTest {
     }
 
     @Test
+    fun `support has a page only when tips are available`() {
+        val isSupportVisible = mutableStateOf(false)
+        compose.setContent {
+            SettingsContent(DesktopSettingsCategory.GENERAL, isSupportVisible = isSupportVisible.value)
+        }
+        compose.onNodeWithText(EnFeedFlowStrings.supportTheProject).assertDoesNotExist()
+
+        compose.runOnIdle { isSupportVisible.value = true }
+        compose.onNodeWithText(EnFeedFlowStrings.supportTheProject).performClick()
+
+        compose.onNodeWithTag(DETAIL_TAG).assertTextEquals(DesktopSettingsCategory.SUPPORT.name)
+    }
+
+    @Test
     fun `category selection remains selected as focus leaves and returns to navigation`() {
         compose.setContent {
             SettingsContent(DesktopSettingsCategory.GENERAL)
@@ -333,6 +347,7 @@ class DesktopSettingsContentTest {
             isCrashReportingAvailable = false,
             isGridToggleVisible = true,
         ),
+        isSupportVisible: Boolean = false,
         paneContent: @Composable (DesktopSettingsCategory) -> Unit = { category ->
             Column {
                 Text(category.name, modifier = Modifier.testTag(DETAIL_TAG))
@@ -351,6 +366,7 @@ class DesktopSettingsContentTest {
                     initialCategory = initialCategory,
                     modifier = Modifier.fillMaxSize(),
                     searchEntries = searchEntries,
+                    isSupportVisible = isSupportVisible,
                     onSectionSelected = onSectionSelected,
                     content = paneContent,
                 )

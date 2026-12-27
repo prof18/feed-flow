@@ -36,6 +36,8 @@ import com.prof18.feedflow.desktop.settings.blocked.BlockedWordsScreen
 import com.prof18.feedflow.desktop.settings.blocked.rememberBlockedWordDraft
 import com.prof18.feedflow.desktop.settings.search.isSettingsSearchShortcut
 import com.prof18.feedflow.desktop.settings.search.settingsSearchIndex
+import com.prof18.feedflow.desktop.tips.SupportPane
+import com.prof18.feedflow.desktop.tips.TipsViewModel
 import com.prof18.feedflow.desktop.ui.LocalFeedFlowStrings
 import com.prof18.feedflow.desktop.ui.components.DesktopDialogWindow
 import com.prof18.feedflow.shared.data.DesktopHomeSettingsRepository
@@ -79,6 +81,7 @@ internal fun SettingsWindow(
     triggerFeedFetch: () -> Unit,
     onClearOldArticles: () -> Unit,
     canClearOldArticles: Boolean,
+    tipsViewModel: TipsViewModel?,
 ) {
     val searchFocusRequester = remember { FocusRequester() }
     val searchState = rememberTextFieldState()
@@ -135,6 +138,7 @@ internal fun SettingsWindow(
                 supportedAccounts = supportedAccounts,
                 isCrashReportingAvailable = appConfig.appEnvironment.isRelease(),
                 isGridToggleVisible = isGridToggleVisible,
+                isSupportVisible = tipsViewModel != null,
             )
         }
         CompositionLocalProvider(LocalSettingsBackDispatcher provides backDispatcher) {
@@ -147,6 +151,7 @@ internal fun SettingsWindow(
                 searchEntries = searchEntries,
                 searchState = searchState,
                 searchFocusRequester = searchFocusRequester,
+                isSupportVisible = tipsViewModel != null,
             ) { category ->
                 when (category) {
                     DesktopSettingsCategory.GENERAL -> GeneralPane(
@@ -234,6 +239,7 @@ internal fun SettingsWindow(
                         onClearOldArticles = onClearOldArticles,
                         canClearOldArticles = canClearOldArticles,
                     )
+                    DesktopSettingsCategory.SUPPORT -> tipsViewModel?.let { SupportPane(it) }
                     DesktopSettingsCategory.ABOUT -> AboutPane(
                         isCrashReportingEnabled = settingsState.isCrashReportingEnabled,
                         onCrashReportingToggled = { enabled ->

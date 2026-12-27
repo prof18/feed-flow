@@ -7,6 +7,7 @@ internal enum class DesktopSettingsCategory {
     STORAGE,
     FEED_LIST,
     READING,
+    SUPPORT,
     ABOUT,
 }
 

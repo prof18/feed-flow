@@ -65,11 +65,12 @@ public func buyPackage(
     let reply = Reply(callback)
     guard Purchases.isConfigured else { return reply.send(status: "unavailable") }
     Task { @MainActor in
+        // Kept apart from the purchase: when this fails, nothing was charged.
+        let packages = try? await loadOffering(offeringId)?.availablePackages
+        guard let package = packages?.first(where: { $0.identifier == packageId }) else {
+            return reply.send(status: "unavailable")
+        }
         do {
-            let packages = try await loadOffering(offeringId)?.availablePackages
-            guard let package = packages?.first(where: { $0.identifier == packageId }) else {
-                return reply.send(status: "unavailable")
-            }
             let result = try await Purchases.shared.purchase(package: package)
             reply.send(status: result.userCancelled ? "cancelled" : "purchased")
         } catch ErrorCode.purchaseCancelledError {

@@ -9,4 +9,14 @@ internal interface PurchaseStore {
 
 internal data class StorePackage(val id: String, val title: String, val price: String)
 
-internal enum class PurchaseResult { PURCHASED, PENDING, CANCELLED, FAILED }
+internal enum class PurchaseResult {
+    PURCHASED,
+    PENDING,
+    CANCELLED,
+
+    /** The purchase never started, so nothing was charged. */
+    UNAVAILABLE,
+
+    /** Something went wrong, possibly after the App Store took the payment. */
+    FAILED,
+}

@@ -62,6 +62,7 @@ import com.prof18.feedflow.desktop.home.menubar.FeedFlowMenuBar
 import com.prof18.feedflow.desktop.home.menubar.MenuBarActions
 import com.prof18.feedflow.desktop.home.menubar.MenuBarState
 import com.prof18.feedflow.desktop.home.rememberDesktopHomeListStateStore
+import com.prof18.feedflow.desktop.purchases.PurchaseStore
 import com.prof18.feedflow.desktop.reaadermode.ReaderModeScreen
 import com.prof18.feedflow.desktop.requestMainWindowActivation
 import com.prof18.feedflow.desktop.settings.DesktopSettingsCategory
@@ -70,6 +71,7 @@ import com.prof18.feedflow.desktop.settings.SettingsWindow
 import com.prof18.feedflow.desktop.shortcuts.KeyboardShortcutsWindow
 import com.prof18.feedflow.desktop.startup.addFeedLinkInbox
 import com.prof18.feedflow.desktop.testing.MainWindowE2eIds
+import com.prof18.feedflow.desktop.tips.TipsViewModel
 import com.prof18.feedflow.desktop.toReaderMode
 import com.prof18.feedflow.desktop.ui.DesktopFeedbackDuration
 import com.prof18.feedflow.desktop.ui.DesktopFeedbackResult
@@ -278,6 +280,9 @@ private fun FrameWindowScope.MainWindowContent(
     isMainWindowShowing: Boolean,
 ) {
     val homeViewModel = koinViewModel<HomeViewModel>()
+    // Lives here, not in the Settings window, so closing Settings doesn't drop the result of a running purchase.
+    val canSellTips = remember { DI.koin.getOrNull<PurchaseStore>() != null }
+    val tipsViewModel = if (canSellTips) koinViewModel<TipsViewModel>() else null
     val homeListStateStore = rememberDesktopHomeListStateStore()
 
     SideEffect(Unit) {
@@ -350,6 +355,7 @@ private fun FrameWindowScope.MainWindowContent(
                     homeViewModel::deleteOldFeedItemsFromAllFeeds,
                 ),
                 canClearOldArticles = commands.bulkActionsEnabled,
+                tipsViewModel = tipsViewModel,
             )
         }
 

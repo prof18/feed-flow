@@ -2,8 +2,7 @@ package com.prof18.feedflow.desktop.review
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import com.prof18.feedflow.core.utils.getDesktopOS
-import com.prof18.feedflow.core.utils.isMacOs
+import com.prof18.feedflow.desktop.utils.isMacAppStoreBuild
 import com.prof18.feedflow.shared.presentation.ReviewViewModel
 import com.sun.jna.NativeLibrary
 import kotlinx.coroutines.Dispatchers
@@ -28,9 +27,6 @@ internal fun MacAppStoreReviewEffect(isWindowVisible: Boolean) {
         )
     }
 }
-
-private fun isMacAppStoreBuild(): Boolean =
-    getDesktopOS().isMacOs() && System.getenv("APP_SANDBOX_CONTAINER_ID") != null
 
 internal suspend fun requestReviewWhenDue(
     isReviewDue: Flow<Boolean>,

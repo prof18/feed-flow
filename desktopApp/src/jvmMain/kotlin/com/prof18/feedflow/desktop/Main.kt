@@ -48,6 +48,7 @@ import com.prof18.feedflow.desktop.main.applyMainWindowMinimumSize
 import com.prof18.feedflow.desktop.main.installMacOsQuitHandler
 import com.prof18.feedflow.desktop.main.installMacOsReopenHandler
 import com.prof18.feedflow.desktop.main.uninstallMacOsQuitHandler
+import com.prof18.feedflow.desktop.purchases.PurchaseStore
 import com.prof18.feedflow.desktop.resources.Res
 import com.prof18.feedflow.desktop.resources.icon
 import com.prof18.feedflow.desktop.review.MacAppStoreReviewEffect
@@ -379,6 +380,7 @@ private fun ApplicationScope.MainAppWindow(
         LaunchedEffect(Unit) { currentOnComposed() }
 
         MacAppStoreReviewEffect(isWindowVisible = visible)
+        LaunchedEffect(Unit) { DI.koin.getOrNull<PurchaseStore>()?.start() }
 
         AppContent(
             showBackupLoader = showBackupLoader,

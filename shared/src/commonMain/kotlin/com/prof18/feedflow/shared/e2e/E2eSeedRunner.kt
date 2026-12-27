@@ -14,6 +14,7 @@ import com.prof18.feedflow.core.model.FeedLayout
 import com.prof18.feedflow.core.model.FeedOrder
 import com.prof18.feedflow.core.model.FeedSource
 import com.prof18.feedflow.core.model.FeedSourceCategory
+import com.prof18.feedflow.core.model.FinishedFeedUpdateStatus
 import com.prof18.feedflow.core.model.NotificationMode
 import com.prof18.feedflow.core.model.ParsedFeedSource
 import com.prof18.feedflow.core.model.ReaderModeDefaults
@@ -65,6 +66,8 @@ class E2eSeedRunner internal constructor(
         accountsRepository.clearAllAccounts()
         feedItemContentFileHandler.clearAllContent()
         applyBaseSettings()
+        // A fresh install refreshes on launch and finds no feeds; that status would outlive the reset.
+        feedStateRepository.emitUpdateStatus(FinishedFeedUpdateStatus)
         feedStateRepository.updateFeedFilter(FeedFilter.Timeline)
     }
 

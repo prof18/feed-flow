@@ -7,6 +7,9 @@ import com.prof18.feedflow.core.model.DescriptionLineLimit
 import com.prof18.feedflow.core.model.FeedFilter
 import com.prof18.feedflow.core.model.FeedLayout
 import com.prof18.feedflow.core.model.FeedOrder
+import com.prof18.feedflow.core.model.FeedUpdateStatus
+import com.prof18.feedflow.core.model.FinishedFeedUpdateStatus
+import com.prof18.feedflow.core.model.NoFeedSourcesStatus
 import com.prof18.feedflow.core.model.ParsedFeedSource
 import com.prof18.feedflow.core.model.SyncAccounts
 import com.prof18.feedflow.core.utils.ContentDirection
@@ -127,6 +130,16 @@ class E2eSeedRunnerTest : KoinTestBase() {
         seedRunner.resetAndSeed(E2eSeedProfile.CONTENT_RICH)
 
         assertEquals(emptySet(), settingsRepository.expandedDrawerCategoryIdsFlow.value)
+    }
+
+    @Test
+    fun `the empty profile clears the no feeds status that a refresh on launch left`() = runTest {
+        val feedStateRepository: FeedStateRepository by inject()
+        feedStateRepository.emitUpdateStatus(NoFeedSourcesStatus)
+
+        seedRunner.resetAndSeed(E2eSeedProfile.EMPTY)
+
+        assertEquals<FeedUpdateStatus>(FinishedFeedUpdateStatus, feedStateRepository.updateState.value)
     }
 
     @Test

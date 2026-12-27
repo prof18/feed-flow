@@ -50,6 +50,7 @@ import com.prof18.feedflow.desktop.main.installMacOsReopenHandler
 import com.prof18.feedflow.desktop.main.uninstallMacOsQuitHandler
 import com.prof18.feedflow.desktop.resources.Res
 import com.prof18.feedflow.desktop.resources.icon
+import com.prof18.feedflow.desktop.review.MacAppStoreReviewEffect
 import com.prof18.feedflow.desktop.startup.AlreadyRunningWindow
 import com.prof18.feedflow.desktop.startup.DatabaseFailureUncaughtHandler
 import com.prof18.feedflow.desktop.startup.DatabaseStartupErrorWindow
@@ -376,6 +377,8 @@ private fun ApplicationScope.MainAppWindow(
         LaunchedEffect(window) { window.followActivationRequests(windowState, mainWindowVisibility) }
 
         LaunchedEffect(Unit) { currentOnComposed() }
+
+        MacAppStoreReviewEffect(isWindowVisible = visible)
 
         AppContent(
             showBackupLoader = showBackupLoader,

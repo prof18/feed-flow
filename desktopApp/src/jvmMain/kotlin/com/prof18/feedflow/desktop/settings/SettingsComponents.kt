@@ -442,7 +442,7 @@ internal fun SettingsSection(
         if (description != null) {
             Text(
                 text = description,
-                modifier = Modifier.padding(start = 4.dp, end = 4.dp, bottom = 8.dp),
+                modifier = Modifier.padding(start = 4.dp, end = 4.dp, bottom = 16.dp),
                 style = DesktopDesignTokens.metadataText,
                 color = JewelTheme.globalColors.text.info,
             )

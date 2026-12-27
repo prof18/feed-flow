@@ -145,6 +145,19 @@ sign_pkg_for_app_store() {
     --sign "3rd Party Mac Developer Installer: $SIGNER" "$PKG" >/dev/null
 }
 
+# App Store Connect rejects the pkg after the upload when one binary has another certificate (ITMS-90284).
+check_app_store_signatures() {
+  local app="$1" file details count=0
+  while IFS= read -r -d '' file; do
+    [[ "$(file -b "$file")" == *Mach-O* ]] || continue
+    details="$(codesign -dvv "$file" 2>&1)" || fail "$file is not signed"
+    [[ "$details" == *"Authority=3rd Party Mac Developer Application: $SIGNER"* ]] ||
+      fail "$file is not signed by 3rd Party Mac Developer Application"
+    count=$((count + 1))
+  done < <(find "$app" -type f -print0)
+  ok "$count binaries are signed by 3rd Party Mac Developer Application"
+}
+
 verify_pkg() {
   local signature app="$WORK/pkg/$BUNDLE_ID.pkg/Payload/FeedFlow.app"
   signature="$(pkgutil --check-signature "$PKG")" || fail "the signature of $PKG is not valid"
@@ -155,6 +168,7 @@ verify_pkg() {
   grep -q 'min="12.0"' "$WORK/pkg/Distribution" || fail "the minimum macOS of $PKG is not 12.0"
   check_app_version "$app/Contents/Info.plist"
   check_signature "$app" "3rd Party Mac Developer Application"
+  check_app_store_signatures "$app"
 }
 
 if selected dmg; then

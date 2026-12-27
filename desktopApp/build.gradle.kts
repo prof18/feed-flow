@@ -585,6 +585,7 @@ val copyAssetsCarRelease = tasks.register("copyAssetsCarRelease") {
     val identity = macCodesignIdentity
     val entitlements = macEntitlementsFile
     val storeBundle = if (isAppStoreRelease) storeBundleDir.map { it.dir("RevenueCat_RevenueCat.bundle") } else null
+    val signLibraries = isAppStoreRelease
     doLast {
         val appDir = appDirProvider.get().asFile
         val target = appDir.resolve("Contents/Resources/Assets.car")
@@ -594,18 +595,26 @@ val copyAssetsCarRelease = tasks.register("copyAssetsCarRelease") {
         // Re-sign only if the bundle was signed in the first place (local dev
         // builds may skip signing when no identity is available).
         if (appDir.resolve("Contents/_CodeSignature").exists()) {
-            val process = ProcessBuilder(
-                "codesign", "--force", "--timestamp", "--options", "runtime",
-                "--sign", identity,
-                "--entitlements", entitlements.absolutePath,
-                appDir.absolutePath,
-            ).redirectErrorStream(true).start()
-            val output = process.inputStream.bufferedReader().readText()
-            val result = process.waitFor()
-            println("codesign: $output")
-            if (result != 0) {
-                throw GradleException("codesign re-sign of ${appDir.name} failed with exit code $result:\n$output")
+            fun sign(file: File, vararg options: String) {
+                val process = ProcessBuilder(
+                    "codesign", "--force", "--timestamp", "--options", "runtime",
+                    "--sign", identity,
+                    *options,
+                    file.absolutePath,
+                ).redirectErrorStream(true).start()
+                val output = process.inputStream.bufferedReader().readText()
+                val result = process.waitFor()
+                println("codesign: $output")
+                if (result != 0) {
+                    throw GradleException("codesign re-sign of ${file.name} failed with exit code $result:\n$output")
+                }
             }
+            // jpackage looks the certificate up by name only, so on a Mac that also has the Developer ID
+            // one it signs these libraries with it, and App Store Connect rejects the pkg (ITMS-90284).
+            if (signLibraries) {
+                appDir.resolve("Contents/app").walk().filter { it.extension == "dylib" }.forEach { sign(it) }
+            }
+            sign(appDir, "--entitlements", entitlements.absolutePath)
         }
     }
 }

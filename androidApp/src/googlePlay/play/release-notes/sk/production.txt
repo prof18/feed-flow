@@ -1,4 +1,4 @@
-• FreshRSS, Miniflux a BazQux teraz sťahujú aj vaše staršie neprečítané články a záložky.
+• FreshRSS, Miniflux a BazQux teraz sťahujú aj staršie články: neprečítané aj tie v záložkách.
 • Počúvanie článku sa spustí oveľa skôr a prehrávač môžete zavrieť.
 • Vyhľadávanie má nový filter Neprečítané a akcie potiahnutím.
 • Keď ste offline, obnovenie vás na to upozorní a ponechá uložené články s tlačidlom Skúsiť znova.

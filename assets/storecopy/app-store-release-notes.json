@@ -21,7 +21,7 @@
       "• Fixed several crashes."
     ],
     "de-DE": [
-      "• FreshRSS, Miniflux und BazQux laden jetzt auch deine älteren ungelesenen Artikel und Lesezeichen.",
+      "• FreshRSS, Miniflux und BazQux laden jetzt auch ältere Artikel, ungelesen oder mit Lesezeichen.",
       "• Das Vorlesen eines Artikels startet viel schneller, bleibt beim Vorbereiten nicht mehr hängen, und du kannst den Player schließen.",
       "• Die Suche hat einen neuen Filter Ungelesen.",
       "• Auf dem iPad bewegst du dich mit den Pfeiltasten durch die Artikelliste und nutzt neue Menübefehle und Kurzbefehle für die Suche, die Seitenleiste und den geöffneten Artikel.",
@@ -41,7 +41,7 @@
       "• Mehrere Abstürze behoben."
     ],
     "es-ES": [
-      "• FreshRSS, Miniflux y BazQux ahora también descargan tus artículos no leídos y marcadores más antiguos.",
+      "• FreshRSS, Miniflux y BazQux ahora también descargan artículos antiguos sin leer o en marcadores.",
       "• Escuchar un artículo empieza mucho antes, ya no se queda atascado al prepararse, y puedes cerrar el reproductor.",
       "• La búsqueda tiene un nuevo filtro No leídos.",
       "• En el iPad, recorre la lista de artículos con las teclas de flecha y usa nuevos comandos de menú y atajos para la búsqueda, la barra lateral y el artículo abierto.",
@@ -91,7 +91,7 @@
       "• שגיאות התחברות מוצגות כעת ליד השדה שצריך לתקן.",
       "• אפשר לשנות שם של קטגוריה או למחוק אותה ממסך ההזנות.",
       "• סרגל הצד זוכר אילו קטגוריות השארת פתוחות, ולמאמרים ללא קטגוריה יש אפשרות סמן הכל כנקרא משלהם.",
-      "• סימון פיד או קטגוריה כנקראו דורש כעת אישור, והודעות האישור מציינות מה עומד להימחק.",
+      "• לפני סימון כל המאמרים בפיד או בקטגוריה כנקראים מוצגת כעת בקשת אישור, והודעות האישור מציינות מה עומד להימחק.",
       "• בדיקות אתרים מציינות אילו פידים ממתינים, שואלות פעם אחת לכל אתר ומאפשרות לבדוק שוב אם בדיקה נכשלת.",
       "• קישורי Google News פותחים את המאמר המלא במצב קריאה.",
       "• מצב קריאה מציג מאמרים נקיים יותר באתרים רבים, עם פחות תמונות חסרות וצבעים טובים יותר במצב כהה.",
@@ -152,7 +152,7 @@
       "• フィード画面からカテゴリの名前変更や削除ができます。",
       "• サイドバーが開いていたカテゴリを記憶し、「未分類」でも「全て既読にする」が使えるようになりました。",
       "• フィードやカテゴリを既読にする前に確認が表示され、削除の確認には対象の名前が表示されます。",
-      "• サイトの確認画面に待機中のフィード名が表示されます。確認はサイトごとに1回だけで、失敗しても再確認できます。",
+      "• サイトの確認画面に待機中のフィード名が表示されます。確認を求めるのはサイトごとに1回だけで、失敗しても再確認できます。",
       "• Google Newsのリンクから、記事全文をリーダーモードで開けます。",
       "• リーダーモードで多くのサイトの記事がよりきれいに表示され、画像の欠落が減り、ダークモードの色も改善しました。",
       "• タイトルのない投稿は、記事リストとウィジェットに本文が表示されます。",
@@ -181,11 +181,11 @@
       "• Várias falhas corrigidas."
     ],
     "ru": [
-      "• FreshRSS, Miniflux и BazQux теперь загружают и более старые непрочитанные статьи и закладки.",
+      "• FreshRSS, Miniflux и BazQux теперь загружают и старые статьи: непрочитанные и из закладок.",
       "• Озвучивание статьи начинается намного быстрее и больше не зависает при подготовке, а плеер можно закрыть.",
       "• В поиске появился фильтр Непрочитанные.",
       "• На iPad по списку статей можно перемещаться клавишами со стрелками, а для поиска, боковой панели и открытой статьи появились новые команды меню и сочетания клавиш.",
-      "• Без подключения обновление сообщает об этом и сохраняет загруженные статьи, а повторить можно одной кнопкой.",
+      "• При обновлении без подключения вы увидите предупреждение и кнопку «Снова», а сохранённые статьи останутся.",
       "• Обновление больше не ждёт логотипы медленных сайтов.",
       "• Все аккаунты собраны на одном экране, где видно, кто вошёл.",
       "• Ошибки входа теперь показываются рядом с полем, которое нужно исправить.",
@@ -201,7 +201,7 @@
       "• Исправлено несколько сбоев."
     ],
     "sk": [
-      "• FreshRSS, Miniflux a BazQux teraz sťahujú aj vaše staršie neprečítané články a záložky.",
+      "• FreshRSS, Miniflux a BazQux teraz sťahujú aj staršie články: neprečítané aj tie v záložkách.",
       "• Počúvanie článku sa spustí oveľa skôr, už sa nezasekne pri príprave a prehrávač môžete zavrieť.",
       "• Vyhľadávanie má nový filter Neprečítané.",
       "• Na iPade sa v zozname článkov pohybujte šípkami a používajte nové príkazy ponuky a skratky pre vyhľadávanie, bočný panel a otvorený článok.",
@@ -221,11 +221,11 @@
       "• Opravených niekoľko pádov."
     ],
     "uk": [
-      "• FreshRSS, Miniflux і BazQux тепер завантажують і старіші непрочитані статті та закладки.",
+      "• FreshRSS, Miniflux і BazQux тепер завантажують і старіші статті: непрочитані та із закладок.",
       "• Озвучення статті починається значно швидше й більше не зависає під час підготовки, а плеєр можна закрити.",
       "• У пошуку з'явився фільтр Непрочитані.",
       "• На iPad списком статей можна пересуватися клавішами зі стрілками, а для пошуку, бічної панелі та відкритої статті з'явилися нові команди меню й сполучення клавіш.",
-      "• Без з'єднання оновлення повідомляє про це й залишає збережені статті, а спробувати знову можна однією кнопкою.",
+      "• Під час оновлення без з'єднання з'явиться сповіщення й кнопка «Спробувати знову», а збережені статті залишаться.",
       "• Оновлення більше не чекає на логотипи повільних сайтів.",
       "• Усі облікові записи зібрано на одному екрані, де видно, хто ввійшов.",
       "• Помилки входу тепер показуються поруч із полем, яке треба виправити.",
@@ -258,7 +258,7 @@
       "• Bài đăng không có tiêu đề hiển thị nội dung trong danh sách bài viết và widget.",
       "• Khi kết nối Google Drive, FeedFlow giờ kiểm tra xem đã có quyền truy cập cần thiết để sao lưu chưa.",
       "• Câu chữ rõ ràng hơn trong toàn ứng dụng.",
-      "• Đã sửa một số lỗi treo ứng dụng."
+      "• Đã sửa một số lỗi văng ứng dụng."
     ],
     "zh-Hans": [
       "• FreshRSS、Miniflux 和 BazQux 现在也会下载较早的未读文章和书签文章。",
@@ -324,7 +324,7 @@
       "• Closing the window keeps FeedFlow running in the Dock. Quit with ⌘Q."
     ],
     "de-DE": [
-      "• FreshRSS, Miniflux und BazQux laden jetzt auch deine älteren ungelesenen Artikel und Lesezeichen.",
+      "• FreshRSS, Miniflux und BazQux laden jetzt auch ältere Artikel, ungelesen oder mit Lesezeichen.",
       "• Bediene Artikelliste und Reader komplett mit der Tastatur. Alle Kürzel stehen unter Hilfe › Tastaturkürzel.",
       "• Menüs und Tastaturkürzel folgen jetzt den Konventionen deines Betriebssystems.",
       "• Einstellungen und Feed-Vorschläge blockieren das Hauptfenster nicht mehr.",
@@ -345,7 +345,7 @@
       "• Wenn du das Fenster schließt, läuft FeedFlow im Dock weiter. Beenden mit ⌘Q."
     ],
     "es-ES": [
-      "• FreshRSS, Miniflux y BazQux ahora también descargan tus artículos no leídos y marcadores más antiguos.",
+      "• FreshRSS, Miniflux y BazQux ahora también descargan artículos antiguos sin leer o en marcadores.",
       "• Usa la lista de artículos y el lector solo con el teclado. Todos los atajos están en Ayuda › Atajos de teclado.",
       "• Los menús y atajos siguen las convenciones de tu sistema operativo.",
       "• Los ajustes y las sugerencias de feeds ya no bloquean la ventana principal.",
@@ -381,14 +381,14 @@
       "• Le mode lecture affiche des articles plus propres sur de nombreux sites et gère les sections repliables.",
       "• Les publications sans titre affichent leur texte dans la liste.",
       "• Les erreurs d'import et d'export précisent l'échec et permettent de réessayer.",
-      "• Si la sauvegarde tarde à la fermeture, vous pouvez quitter tout de suite.",
+      "• Si la sauvegarde tarde à la fermeture, vous pouvez choisir Quitter.",
       "• Des textes plus clairs dans toute l'app.",
       "• Correction de plusieurs plantages.",
       "• Fermer la fenêtre laisse FeedFlow ouvert dans le Dock. Quittez avec ⌘Q."
     ],
     "he": [
       "• ‏FreshRSS, ‏Miniflux ו־BazQux מורידים כעת גם מאמרים ישנים יותר שלא נקראו או שנוספו לסימניות.",
-      "• אפשר להשתמש ברשימת המאמרים ובקורא כולם מהמקלדת. כל הקיצורים מופיעים תחת עזרה › קיצורי מקלדת.",
+      "• אפשר לשלוט ברשימת המאמרים ובקורא במקלדת בלבד. כל הקיצורים מופיעים תחת עזרה › קיצורי מקלדת.",
       "• התפריטים והקיצורים פועלים כעת לפי המקובל במערכת ההפעלה שלך.",
       "• ההגדרות והצעות הפידים כבר לא חוסמות את החלון הראשי.",
       "• אפשר לסמן מאמר כלא נקרא מתוך הקורא, ולהרחיב או לשחזר את הקורא בלחצן אחד.",
@@ -397,7 +397,7 @@
       "• ‏FeedFlow מודיע כשצריך לחבר מחדש את Dropbox.",
       "• הרענון כבר לא ממתין לאתרים איטיים שישלחו את הלוגו שלהם.",
       "• למאמרים ללא קטגוריה יש אפשרות סמן הכל כנקרא משלהם.",
-      "• סימון פיד או קטגוריה כנקראו דורש כעת אישור, והודעות האישור מציינות מה עומד להימחק.",
+      "• לפני סימון כל המאמרים בפיד או בקטגוריה כנקראים מוצגת כעת בקשת אישור, והודעות האישור מציינות מה עומד להימחק.",
       "• קישורי Google News פותחים את המאמר המלא במצב קריאה.",
       "• מצב קריאה מציג מאמרים נקיים יותר באתרים רבים, ומקטעים מתקפלים פועלים כעת.",
       "• פוסטים ללא כותרת מציגים את הטקסט שלהם ברשימת המאמרים.",
@@ -492,7 +492,7 @@
       "• Ao fechar a janela, o FeedFlow continua aberto no Dock. Saia com ⌘Q."
     ],
     "ru": [
-      "• FreshRSS, Miniflux и BazQux теперь загружают и более старые непрочитанные статьи и закладки.",
+      "• FreshRSS, Miniflux и BazQux теперь загружают и старые статьи: непрочитанные и из закладок.",
       "• Списком статей и режимом чтения можно управлять с клавиатуры. Все сочетания: Помощь › Сочетания клавиш.",
       "• Меню и сочетания клавиш теперь соответствуют правилам вашей операционной системы.",
       "• Настройки и рекомендуемые ленты больше не блокируют главное окно.",
@@ -513,7 +513,7 @@
       "• После закрытия окна FeedFlow продолжает работать в Dock. Для выхода нажмите ⌘Q."
     ],
     "sk": [
-      "• FreshRSS, Miniflux a BazQux teraz sťahujú aj vaše staršie neprečítané články a záložky.",
+      "• FreshRSS, Miniflux a BazQux teraz sťahujú aj staršie články: neprečítané aj tie v záložkách.",
       "• Zoznam článkov aj čítačku môžete ovládať len z klávesnice. Všetky skratky nájdete v ponuke Pomoc › Klávesové skratky.",
       "• Ponuky a skratky sa teraz riadia zvyklosťami vášho operačného systému.",
       "• Nastavenia a návrhy zdrojov už neblokujú hlavné okno.",
@@ -534,7 +534,7 @@
       "• Po zatvorení okna zostane FeedFlow spustený v Docku. Ukončíte ho klávesmi ⌘Q."
     ],
     "uk": [
-      "• FreshRSS, Miniflux і BazQux тепер завантажують і старіші непрочитані статті та закладки.",
+      "• FreshRSS, Miniflux і BazQux тепер завантажують і старіші статті: непрочитані та із закладок.",
       "• Списком статей і режимом читання можна керувати з клавіатури. Усі сполучення: Довідка › Сполучення клавіш.",
       "• Меню та сполучення клавіш тепер відповідають правилам вашої операційної системи.",
       "• Налаштування та рекомендовані стрічки більше не блокують головне вікно.",
@@ -572,7 +572,7 @@
       "• Lỗi nhập và xuất cho biết điều gì thất bại và cho phép bạn thử lại.",
       "• Nếu việc sao lưu mất nhiều thời gian khi đóng FeedFlow, bạn có thể chọn Thoát ngay.",
       "• Câu chữ rõ ràng hơn trong toàn ứng dụng.",
-      "• Đã sửa một số lỗi treo ứng dụng.",
+      "• Đã sửa một số lỗi văng ứng dụng.",
       "• Khi đóng cửa sổ, FeedFlow vẫn chạy trong Dock. Thoát bằng ⌘Q."
     ],
     "zh-Hans": [

@@ -1,4 +1,4 @@
-• FreshRSS, Miniflux und BazQux laden jetzt auch deine älteren ungelesenen Artikel und Lesezeichen.
+• FreshRSS, Miniflux und BazQux laden jetzt auch ältere Artikel, ungelesen oder mit Lesezeichen.
 • Das Vorlesen eines Artikels startet viel schneller, und du kannst den Player schließen.
 • Die Suche hat einen neuen Filter Ungelesen und Wischaktionen.
 • Ohne Verbindung weist dich das Aktualisieren darauf hin und behält deine gespeicherten Artikel, mit der Schaltfläche Erneut versuchen.

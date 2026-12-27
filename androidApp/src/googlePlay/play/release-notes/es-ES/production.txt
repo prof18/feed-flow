@@ -1,4 +1,4 @@
-• FreshRSS, Miniflux y BazQux ahora también descargan tus artículos no leídos y marcadores más antiguos.
+• FreshRSS, Miniflux y BazQux ahora también descargan artículos antiguos sin leer o en marcadores.
 • Escuchar un artículo empieza mucho antes, y puedes cerrar el reproductor.
 • La búsqueda tiene un nuevo filtro No leídos y acciones al deslizar.
 • Sin conexión, al actualizar se te avisa y se conservan tus artículos guardados, con un botón Reintentar.

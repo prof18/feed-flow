@@ -426,6 +426,7 @@ internal fun SettingsScrollPane(
 internal fun SettingsSection(
     modifier: Modifier = Modifier,
     title: String? = null,
+    description: String? = null,
     footer: String? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
@@ -433,9 +434,17 @@ internal fun SettingsSection(
         if (title != null) {
             Text(
                 text = title,
-                modifier = Modifier.padding(start = 4.dp, bottom = 8.dp),
+                modifier = Modifier.padding(start = 4.dp, bottom = if (description == null) 8.dp else 4.dp),
                 fontWeight = FontWeight.SemiBold,
                 color = JewelTheme.globalColors.text.normal,
+            )
+        }
+        if (description != null) {
+            Text(
+                text = description,
+                modifier = Modifier.padding(start = 4.dp, end = 4.dp, bottom = 8.dp),
+                style = DesktopDesignTokens.metadataText,
+                color = JewelTheme.globalColors.text.info,
             )
         }
         val border = settingsSeparatorColor()

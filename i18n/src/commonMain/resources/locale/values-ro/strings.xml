@@ -383,6 +383,7 @@
     <string name="feed_fetch_failed_tooltip_short">Ultima actualizare a eșuat</string>
     <string name="support_the_project">Susține proiectul</string>
     <string name="support_paywall_title">Ajută FeedFlow să se dezvolte în continuare 💙</string>
+    <string name="support_paywall_description">FeedFlow este dezvoltat în mod independent. Donația ta susține dezvoltarea continuă, îmbunătățirile bine gândite și remedierea erorilor.</string>
     <string name="support_purchase_thank_you_title">Ești extraordinar! 🎉</string>
     <string name="support_purchase_thank_you_message">Contribuția ta ajută la dezvoltarea continuă a FeedFlow 💙 Îți mulțumesc că susți dezvoltarea continuă, îmbunătățirile bine gândite și remedierea erorilor. 🙏</string>
     <string name="settings_blocked_words">Cuvinte blocate</string>

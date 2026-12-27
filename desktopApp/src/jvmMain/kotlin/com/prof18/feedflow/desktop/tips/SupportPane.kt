@@ -59,19 +59,22 @@ internal fun SupportPane(
                     supportingText = strings.supportTipsUnavailableMessage,
                     trailing = { OutlinedButton(onClick = onRetry) { Text(strings.retryButton) } },
                 )
-                is TipsState.Ready -> state.packages.forEach { tip ->
-                    SettingsRow(
-                        title = tip.title,
-                        trailing = {
-                            OutlinedButton(
-                                onClick = { onBuy(tip) },
-                                modifier = Modifier.semantics { contentDescription = "${tip.title}, ${tip.price}" },
-                                enabled = state.buyingId == null,
-                            ) {
-                                ProgressButtonLabel(tip.price, busy = state.buyingId == tip.id)
-                            }
-                        },
-                    )
+                is TipsState.Ready -> {
+                    SettingsBlock { Text(strings.supportPaywallDescription) }
+                    state.packages.forEach { tip ->
+                        SettingsRow(
+                            title = tip.title,
+                            trailing = {
+                                OutlinedButton(
+                                    onClick = { onBuy(tip) },
+                                    modifier = Modifier.semantics { contentDescription = "${tip.title}, ${tip.price}" },
+                                    enabled = state.buyingId == null,
+                                ) {
+                                    ProgressButtonLabel(tip.price, busy = state.buyingId == tip.id)
+                                }
+                            },
+                        )
+                    }
                 }
             }
         }

@@ -382,6 +382,7 @@
     <string name="expand_category_button_content_description">Развернуть %s</string>
     <string name="collapse_category_button_content_description">Свернуть %s</string>
     <string name="support_paywall_title">Помогите FeedFlow развиваться 💙</string>
+    <string name="support_paywall_description">FeedFlow разрабатывается независимо. Ваши чаевые помогают продолжать разработку, внедрять продуманные улучшения и исправлять ошибки.</string>
     <string name="support_purchase_thank_you_title">Вы потрясающие! 🎉</string>
     <string name="support_purchase_thank_you_message">Ваши чаевые помогают FeedFlow развиваться 💙 Спасибо за поддержку дальнейшей разработки, продуманных улучшений и исправлений ошибок. 🙏</string>
     <string name="reader_mode_no_content_title">Содержимое недоступно</string>

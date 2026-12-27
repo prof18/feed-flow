@@ -582,6 +582,7 @@
     <string name="offline_refresh_message">You&#39;re offline. Showing saved articles.</string>
     <string name="support_the_project">Support the project</string>
     <string name="support_paywall_title">Keep FeedFlow growing 💙</string>
+    <string name="support_paywall_description">FeedFlow is built independently. Your tip supports ongoing development, thoughtful improvements, and bug fixes.</string>
     <string name="support_tips_unavailable_title">Tips aren\'t available right now</string>
     <string name="support_tips_unavailable_message">The tip options couldn\'t be loaded from the App Store. Check your connection and try again later.</string>
     <string name="support_purchase_thank_you_title">You’re amazing! 🎉</string>

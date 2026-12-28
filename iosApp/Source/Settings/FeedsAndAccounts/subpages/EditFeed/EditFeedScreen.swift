@@ -99,7 +99,8 @@ struct EditFeedScreen: View {
                 vmStoreOwner.instance.updateIsNotificationEnabled(isNotificationEnabled: enabled)
                 if enabled {
                     Task {
-                        notificationPermissionDenied = await NotificationPermissionRequester.requestIfNeeded() == .denied
+                        let permission = await NotificationPermissionRequester.requestIfNeeded()
+                        notificationPermissionDenied = permission == .denied
                     }
                 }
             },

@@ -2,7 +2,8 @@ import FeedFlowKit
 import SwiftUI
 
 struct AutoDeletePeriodSelectionScreen: View {
-    @Environment(\.dismiss) private var dismiss
+    @Environment(\.dismiss)
+    private var dismiss
 
     @Binding var autoDeletePeriod: AutoDeletePeriod
 

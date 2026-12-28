@@ -58,7 +58,8 @@ struct AddFeedScreen: View {
                 vmStoreOwner.instance.updateNotificationStatus(status: enabled)
                 if enabled {
                     Task {
-                        notificationPermissionDenied = await NotificationPermissionRequester.requestIfNeeded() == .denied
+                        let permission = await NotificationPermissionRequester.requestIfNeeded()
+                        notificationPermissionDenied = permission == .denied
                     }
                 }
             },

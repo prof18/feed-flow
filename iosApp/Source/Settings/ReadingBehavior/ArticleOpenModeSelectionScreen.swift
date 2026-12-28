@@ -2,7 +2,8 @@ import FeedFlowKit
 import SwiftUI
 
 struct ArticleOpenModeSelectionScreen: View {
-    @Environment(\.dismiss) private var dismiss
+    @Environment(\.dismiss)
+    private var dismiss
 
     @Binding var articleOpenMode: ArticleOpenMode
     let browsers: [Browser]

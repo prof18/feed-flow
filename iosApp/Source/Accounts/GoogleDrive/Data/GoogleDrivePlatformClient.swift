@@ -116,7 +116,7 @@ class GoogleDrivePlatformClient: GoogleDrivePlatformClientIos, @unchecked Sendab
         completionHandler: @escaping @Sendable (String?, KotlinThrowable?) -> Void
     ) {
         guard let service = service else {
-            completionHandler(nil, GoogleDriveUploadException(errorMessage: "Drive service not initialized", exceptionCause: nil))
+            completionHandler(nil, Self.uploadError("Drive service not initialized"))
             return
         }
 
@@ -135,7 +135,7 @@ class GoogleDrivePlatformClient: GoogleDrivePlatformClientIos, @unchecked Sendab
         completionHandler: @escaping @Sendable (Data?, String?, KotlinThrowable?) -> Void
     ) {
         guard let service = service else {
-            completionHandler(nil, nil, GoogleDriveDownloadException(errorMessage: "Drive service not initialized", exceptionCause: nil))
+            completionHandler(nil, nil, Self.downloadError("Drive service not initialized"))
             return
         }
 
@@ -146,7 +146,9 @@ class GoogleDrivePlatformClient: GoogleDrivePlatformClientIos, @unchecked Sendab
             completionHandler: completionHandler
         )
     }
+}
 
+extension GoogleDrivePlatformClient {
     private func searchAndUpload(
         service: GoogleDriveServiceClient,
         fileName: String,
@@ -157,13 +159,15 @@ class GoogleDrivePlatformClient: GoogleDrivePlatformClientIos, @unchecked Sendab
         discoverFiles(service: service, fileName: fileName) { [weak self] result in
             switch result {
             case let .failure(error):
-                completionHandler(
-                    nil,
-                    GoogleDriveUploadException(errorMessage: error.localizedDescription, exceptionCause: nil)
-                )
+                completionHandler(nil, Self.uploadError(error.localizedDescription))
             case let .success(files):
                 guard let resolution = Self.resolve(files) else {
-                    self?.createNewFile(service: service, fileName: fileName, data: data, completionHandler: completionHandler)
+                    self?.createNewFile(
+                        service: service,
+                        fileName: fileName,
+                        data: data,
+                        completionHandler: completionHandler
+                    )
                     return
                 }
 
@@ -193,7 +197,11 @@ class GoogleDrivePlatformClient: GoogleDrivePlatformClientIos, @unchecked Sendab
         file.name = fileName
 
         let uploadParameters = GTLRUploadParameters(data: data, mimeType: "application/x-sqlite3")
-        let updateQuery = GTLRDriveQuery_FilesUpdate.query(withObject: file, fileId: fileId, uploadParameters: uploadParameters)
+        let updateQuery = GTLRDriveQuery_FilesUpdate.query(
+            withObject: file,
+            fileId: fileId,
+            uploadParameters: uploadParameters
+        )
         updateQuery.fields = "id"
 
         service.executeQuery(updateQuery) { [weak self] _, result, error in
@@ -207,10 +215,7 @@ class GoogleDrivePlatformClient: GoogleDrivePlatformClientIos, @unchecked Sendab
                         completionHandler: completionHandler
                     )
                 } else {
-                    completionHandler(
-                        nil,
-                        GoogleDriveUploadException(errorMessage: error.localizedDescription, exceptionCause: nil)
-                    )
+                    completionHandler(nil, Self.uploadError(error.localizedDescription))
                 }
                 return
             }
@@ -218,10 +223,7 @@ class GoogleDrivePlatformClient: GoogleDrivePlatformClientIos, @unchecked Sendab
             guard let uploadedFile = result as? GTLRDrive_File,
                   let uploadedFileId = uploadedFile.identifier
             else {
-                completionHandler(
-                    nil,
-                    GoogleDriveUploadException(errorMessage: "Invalid file update response", exceptionCause: nil)
-                )
+                completionHandler(nil, Self.uploadError("Invalid file update response"))
                 return
             }
 
@@ -251,24 +253,18 @@ class GoogleDrivePlatformClient: GoogleDrivePlatformClientIos, @unchecked Sendab
 
         service.executeQuery(createQuery) { _, result, error in
             if let error = error {
-                completionHandler(nil, GoogleDriveUploadException(errorMessage: error.localizedDescription, exceptionCause: nil))
+                completionHandler(nil, Self.uploadError(error.localizedDescription))
                 return
             }
 
             if let uploadedFile = result as? GTLRDrive_File {
                 guard let uploadedFileId = uploadedFile.identifier else {
-                    completionHandler(
-                        nil,
-                        GoogleDriveUploadException(errorMessage: "Created file has no identifier", exceptionCause: nil)
-                    )
+                    completionHandler(nil, Self.uploadError("Created file has no identifier"))
                     return
                 }
                 completionHandler(uploadedFileId, nil)
             } else {
-                completionHandler(
-                    nil,
-                    GoogleDriveUploadException(errorMessage: "Invalid file creation response", exceptionCause: nil)
-                )
+                completionHandler(nil, Self.uploadError("Invalid file creation response"))
             }
         }
     }
@@ -282,7 +278,7 @@ class GoogleDrivePlatformClient: GoogleDrivePlatformClientIos, @unchecked Sendab
         discoverFiles(service: service, fileName: fileName) { [weak self] result in
             switch result {
             case let .failure(error):
-                completionHandler(nil, nil, GoogleDriveDownloadException(errorMessage: error.localizedDescription, exceptionCause: nil))
+                completionHandler(nil, nil, Self.downloadError(error.localizedDescription))
             case let .success(files):
                 guard let resolution = Self.resolve(files) else {
                     completionHandler(nil, nil, CloudBackupNotFoundException())
@@ -356,7 +352,7 @@ class GoogleDrivePlatformClient: GoogleDrivePlatformClientIos, @unchecked Sendab
                 completion()
                 return
             }
-            self.renameNext(service: service, fileName: fileName, orphanIds: resolution.orphanIds, completion: completion)
+            renameNext(service: service, fileName: fileName, orphanIds: resolution.orphanIds, completion: completion)
         }
     }
 
@@ -409,17 +405,13 @@ class GoogleDrivePlatformClient: GoogleDrivePlatformClientIos, @unchecked Sendab
                         completionHandler: completionHandler
                     )
                 } else {
-                    completionHandler(
-                        nil,
-                        nil,
-                        GoogleDriveDownloadException(errorMessage: error.localizedDescription, exceptionCause: nil)
-                    )
+                    completionHandler(nil, nil, Self.downloadError(error.localizedDescription))
                 }
                 return
             }
 
             guard let data = (fileData as? GTLRDataObject)?.data else {
-                completionHandler(nil, nil, GoogleDriveDownloadException(errorMessage: "No data received", exceptionCause: nil))
+                completionHandler(nil, nil, Self.downloadError("No data received"))
                 return
             }
 
@@ -444,6 +436,14 @@ class GoogleDrivePlatformClient: GoogleDrivePlatformClientIos, @unchecked Sendab
 
     private static func isNotFound(_ error: Error) -> Bool {
         (error as NSError).code == 404
+    }
+
+    private static func uploadError(_ message: String) -> GoogleDriveUploadException {
+        GoogleDriveUploadException(errorMessage: message, exceptionCause: nil)
+    }
+
+    private static func downloadError(_ message: String) -> GoogleDriveDownloadException {
+        GoogleDriveDownloadException(errorMessage: message, exceptionCause: nil)
     }
 }
 

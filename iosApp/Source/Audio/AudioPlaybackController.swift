@@ -315,7 +315,9 @@ final class AudioPlaybackController {
         installPlayerObservers()
         updateNowPlaying()
     }
+}
 
+extension AudioPlaybackController {
     private func itemStatusChanged(_ item: AVPlayerItem) {
         switch item.status {
         case .readyToPlay:

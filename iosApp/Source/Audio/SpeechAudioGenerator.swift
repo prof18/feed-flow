@@ -72,12 +72,7 @@ final class SpeechAudioGenerator: SpeechAudioGenerating {
                 requestSynthesizer = synthesizer
                 self.activeSynthesizer = synthesizer
                 self.activeGenerationID = requestID
-                let language: String? = if let languageTag = request.languageTag {
-                    languageTag
-                } else {
-                    await self.languageDetector(Self.languageSample(from: request.texts))
-                }
-                try await synthesizer.prepare(languageTag: language)
+                try await synthesizer.prepare(languageTag: self.languageTag(for: request))
             }
             guard let synthesizer = requestSynthesizer else { throw SpeechAudioGenerationError.synthesisFailed }
             var segmentCount = 0
@@ -109,6 +104,13 @@ final class SpeechAudioGenerator: SpeechAudioGenerating {
         }
     }
 
+    private func languageTag(for request: SpeechGenerationRequest) async -> String? {
+        if let languageTag = request.languageTag {
+            return languageTag
+        }
+        return await languageDetector(Self.languageSample(from: request.texts))
+    }
+
     /// Writes one text to `url`. The file is complete when this returns, and removed when it throws.
     private func synthesize(
         _ text: String,
@@ -127,7 +129,8 @@ final class SpeechAudioGenerator: SpeechAudioGenerating {
                     if writer == nil {
                         writer = try self.writerFactory(url, buffer.format)
                     }
-                    let frameBytes = Int64(buffer.frameLength) * Int64(buffer.format.streamDescription.pointee.mBytesPerFrame)
+                    let bytesPerFrame = buffer.format.streamDescription.pointee.mBytesPerFrame
+                    let frameBytes = Int64(buffer.frameLength) * Int64(bytesPerFrame)
                     guard bytes <= byteLimit - frameBytes else { throw SpeechAudioGenerationError.outputTooLarge }
                     try writer?.append(buffer)
                     bytes += frameBytes

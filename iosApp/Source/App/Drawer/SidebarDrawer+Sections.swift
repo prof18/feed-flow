@@ -125,26 +125,7 @@ extension SidebarDrawer {
                     Button {
                         selectUncategorizedCategory(categoryId: categoryId)
                     } label: {
-                        HStack {
-                            Image(systemName: "folder")
-                                .foregroundStyle(.tint)
-                                .accessibilityHidden(true)
-                            Text(feedFlowStrings.noCategory)
-                            Spacer()
-                            if unreadCount > 0 {
-                                Text("\(unreadCount)")
-                                    .font(.caption2)
-                                    .foregroundStyle(.secondary)
-                                    .padding(.horizontal, 6)
-                                    .padding(.vertical, 2)
-                                    .background(Color.secondary.opacity(0.15))
-                                    .clipShape(Capsule())
-                            }
-                        }
-                        // Grows the hit area to 44 pt without making the row taller
-                        .padding(.vertical, Spacing.regular)
-                        .contentShape(Rectangle())
-                        .padding(.vertical, -Spacing.regular)
+                        uncategorizedLabel(unreadCount: unreadCount)
                     }
                     .buttonStyle(.plain)
                     .contextMenu {
@@ -175,6 +156,29 @@ extension SidebarDrawer {
                 }
             }
         }
+    }
+
+    private func uncategorizedLabel(unreadCount: Int64) -> some View {
+        HStack {
+            Image(systemName: "folder")
+                .foregroundStyle(.tint)
+                .accessibilityHidden(true)
+            Text(feedFlowStrings.noCategory)
+            Spacer()
+            if unreadCount > 0 {
+                Text("\(unreadCount)")
+                    .font(.caption2)
+                    .foregroundStyle(.secondary)
+                    .padding(.horizontal, 6)
+                    .padding(.vertical, 2)
+                    .background(Color.secondary.opacity(0.15))
+                    .clipShape(Capsule())
+            }
+        }
+        // Grows the hit area to 44 pt without making the row taller
+        .padding(.vertical, Spacing.regular)
+        .contentShape(Rectangle())
+        .padding(.vertical, -Spacing.regular)
     }
 
     private func selectUncategorizedCategory(categoryId: String) {

@@ -70,21 +70,27 @@ struct NowPlayingIndicator: View {
                     ? AudioPlayerAccessibilityIdentifiers.miniPause : AudioPlayerAccessibilityIdentifiers.miniPlay)
             }
 
-            Button {
-                playback.stop()
-            } label: {
-                Image(systemName: "xmark")
-                    .font(.system(size: 16))
-                    .frame(width: 44, height: 44)
-                    .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel(playback.isPreparingSpeech ? feedFlowStrings.cancelButton : feedFlowStrings.audioClosePlayer)
-            .accessibilityIdentifier(AudioPlayerAccessibilityIdentifiers.miniClose)
+            closeButton
         }
         .padding(.leading, 10)
         .padding(.trailing, 6)
         .padding(.vertical, 6)
+    }
+
+    private var closeButton: some View {
+        Button {
+            playback.stop()
+        } label: {
+            Image(systemName: "xmark")
+                .font(.system(size: 16))
+                .frame(width: 44, height: 44)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(
+            playback.isPreparingSpeech ? feedFlowStrings.cancelButton : feedFlowStrings.audioClosePlayer
+        )
+        .accessibilityIdentifier(AudioPlayerAccessibilityIdentifiers.miniClose)
     }
 
     private var statusText: String {

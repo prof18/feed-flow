@@ -93,7 +93,9 @@ struct FeedSourceListItem: View {
                         if isRenameEnabled {
                             TextField("", text: $feedSourceTitle)
                                 .focused($isTextFieldFocused, equals: true)
-                                .accessibilityIdentifier(FeedSourceListAccessibilityIdentifiers.renameInput(feedSource.id))
+                                .accessibilityIdentifier(
+                                    FeedSourceListAccessibilityIdentifiers.renameInput(feedSource.id)
+                                )
                         } else {
                             Text(feedSource.title)
                         }

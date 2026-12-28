@@ -318,8 +318,10 @@ struct RegularView: View {
                 preferredCompactColumn = .detail
             }
     }
+}
 
-    private func commonDestination(_ route: CommonViewRoute) -> some View {
+private extension RegularView {
+    func commonDestination(_ route: CommonViewRoute) -> some View {
         Group {
             switch route {
             case .readerMode:
@@ -354,7 +356,7 @@ struct RegularView: View {
         .environment(audioPlayback)
     }
 
-    private func sidebarSelection(from filter: FeedFilter) -> SidebarSelection? {
+    func sidebarSelection(from filter: FeedFilter) -> SidebarSelection? {
         if filter is FeedFilter.Timeline {
             return .timeline
         } else if filter is FeedFilter.Read {

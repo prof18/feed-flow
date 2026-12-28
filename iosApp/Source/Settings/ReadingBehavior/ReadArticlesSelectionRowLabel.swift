@@ -1,7 +1,8 @@
 import SwiftUI
 
 struct ReadArticlesSelectionRowLabel: View {
-    @Environment(\.isEnabled) private var isEnabled
+    @Environment(\.isEnabled)
+    private var isEnabled
 
     let title: String
     let subtitle: String?

@@ -106,7 +106,9 @@ final class NativeSpeechSynthesizer: NSObject, SpeechSynthesizerDriving {
     }
 
     private nonisolated static func copyBuffer(_ source: AVAudioPCMBuffer) -> AVAudioPCMBuffer? {
-        guard let copy = AVAudioPCMBuffer(pcmFormat: source.format, frameCapacity: source.frameLength) else { return nil }
+        guard let copy = AVAudioPCMBuffer(pcmFormat: source.format, frameCapacity: source.frameLength) else {
+            return nil
+        }
         copy.frameLength = source.frameLength
         let sourceList = UnsafeMutablePointer(mutating: source.audioBufferList)
         let sourceBuffers = UnsafeMutableAudioBufferListPointer(sourceList)

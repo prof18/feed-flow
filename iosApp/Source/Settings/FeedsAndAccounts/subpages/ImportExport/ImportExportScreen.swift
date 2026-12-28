@@ -211,7 +211,8 @@ struct ImportExportScreen: View {
 
         let formattedDate = vmStoreOwner.instance.getCurrentDateForExport()
         let deviceName = UIDevice.current.name.replacingOccurrences(of: " ", with: "-")
-        let fileName = "feedflow-articles-export_\(formattedDate)_\(deviceName)_\(articleExportFilterSuffix(filter)).csv"
+        let filterSuffix = articleExportFilterSuffix(filter)
+        let fileName = "feedflow-articles-export_\(formattedDate)_\(deviceName)_\(filterSuffix).csv"
 
         return cacheDirectory?.appendingPathComponent(fileName)
     }

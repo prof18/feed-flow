@@ -286,7 +286,12 @@ extension WebsiteBrowserSession {
                 // A completed response belongs to this request even if the page reloads while it is submitted.
                 self.submittingCapture = true
                 guard try await coordinator.startRead(id: active.id).boolValue else { return }
-                try await self.completeCapture(capture, requestID: active.id, profile: profile, coordinator: coordinator)
+                try await self.completeCapture(
+                    capture,
+                    requestID: active.id,
+                    profile: profile,
+                    coordinator: coordinator
+                )
             } catch is CancellationError {
                 return
             } catch {

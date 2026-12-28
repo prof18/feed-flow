@@ -308,20 +308,25 @@ private extension HomeContent {
                 }
             })
             .overlay(alignment: .top) {
-                if showNewArticlesPill {
-                    NewArticlesPillView(count: pendingNewArticlesCount) {
-                        withAnimation(.default, completionCriteria: .logicallyComplete) {
-                            proxy.scrollTo(feedState.first?.id)
-                            indexHolder.clear()
-                        } completion: {
-                            onShowNewArticlesClick()
-                        }
-                    }
-                    .padding(.top, Spacing.small)
-                    .transition(.move(edge: .top).combined(with: .opacity))
-                }
+                newArticlesPill(proxy: proxy)
             }
             .animation(.easeInOut(duration: 0.3), value: showNewArticlesPill)
+    }
+
+    @ViewBuilder
+    private func newArticlesPill(proxy: ScrollViewProxy) -> some View {
+        if showNewArticlesPill {
+            NewArticlesPillView(count: pendingNewArticlesCount) {
+                withAnimation(.default, completionCriteria: .logicallyComplete) {
+                    proxy.scrollTo(feedState.first?.id)
+                    indexHolder.clear()
+                } completion: {
+                    onShowNewArticlesClick()
+                }
+            }
+            .padding(.top, Spacing.small)
+            .transition(.move(edge: .top).combined(with: .opacity))
+        }
     }
 
     @ViewBuilder

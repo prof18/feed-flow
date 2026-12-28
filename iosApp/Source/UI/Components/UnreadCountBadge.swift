@@ -11,10 +11,14 @@ import SwiftUI
 struct UnreadCountBadge: View {
     private let value: String
 
-    @ScaledMetric(relativeTo: .caption2) private var horizontalPadding: CGFloat = 6
-    @ScaledMetric(relativeTo: .caption2) private var verticalPadding: CGFloat = 2
-    @ScaledMetric(relativeTo: .caption2) private var minHeight: CGFloat = 18
-    @ScaledMetric(relativeTo: .caption2) private var minWidth: CGFloat = 22
+    @ScaledMetric(relativeTo: .caption2)
+    private var horizontalPadding: CGFloat = 6
+    @ScaledMetric(relativeTo: .caption2)
+    private var verticalPadding: CGFloat = 2
+    @ScaledMetric(relativeTo: .caption2)
+    private var minHeight: CGFloat = 18
+    @ScaledMetric(relativeTo: .caption2)
+    private var minWidth: CGFloat = 22
 
     init(count: Int) {
         value = count.formatted()

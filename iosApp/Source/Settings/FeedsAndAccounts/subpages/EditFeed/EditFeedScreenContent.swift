@@ -283,8 +283,10 @@ struct EditFeedScreenContent: View {
         .navigationBarBackButtonHidden(hasUnsavedChanges)
         .interactiveDismissDisabled(hasUnsavedChanges)
     }
+}
 
-    private var feedUrlSection: some View {
+private extension EditFeedScreenContent {
+    var feedUrlSection: some View {
         Section(
             content: {
                 TextField(feedFlowStrings.feedUrl, text: $feedURL)
@@ -304,7 +306,7 @@ struct EditFeedScreenContent: View {
         )
     }
 
-    @ViewBuilder private var errorFooter: some View {
+    @ViewBuilder var errorFooter: some View {
         if showError {
             Text(errorMessage)
                 .font(.caption)
@@ -312,7 +314,7 @@ struct EditFeedScreenContent: View {
         }
     }
 
-    @ViewBuilder private var articleOpenModeOptions: some View {
+    @ViewBuilder var articleOpenModeOptions: some View {
         Text(feedFlowStrings.linkOpeningPreferenceDefault)
             .tag(ArticleOpenMode.default)
 
@@ -336,7 +338,7 @@ struct EditFeedScreenContent: View {
         }
     }
 
-    private var saveButton: some View {
+    var saveButton: some View {
         Button {
             isTextFieldFocused = false
             isAddingFeed.toggle()

@@ -2,7 +2,8 @@ import FeedFlowKit
 import SwiftUI
 
 struct ReadArticlesSelectionScreen: View {
-    @Environment(\.dismiss) private var dismiss
+    @Environment(\.dismiss)
+    private var dismiss
 
     @Binding var readArticlesVisibility: ReadArticlesVisibility
     let isMarkReadWhenScrollingEnabled: Bool

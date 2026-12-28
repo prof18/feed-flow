@@ -99,21 +99,7 @@ struct AudioPlayerAccessory: View {
             if playback.isPreparingSpeech {
                 SpeechPreparationIndicator()
             } else {
-                Button { playback.togglePlayback() } label: {
-                    ZStack {
-                        if playback.isLoading {
-                            ProgressView().accessibilityLabel(feedFlowStrings.audioLoading)
-                        } else {
-                            Image(systemName: playback.isPlaying ? "pause.fill" : "play.fill")
-                                .font(.system(size: 19))
-                        }
-                    }.frame(width: 44, height: 44).contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel(playback.isPlaying ? feedFlowStrings.audioPause : feedFlowStrings.audioPlay)
-                .accessibilityValue(playback.isLoading ? feedFlowStrings.audioLoading : "")
-                .accessibilityIdentifier(playback.isPlaying
-                    ? AudioPlayerAccessibilityIdentifiers.pause : AudioPlayerAccessibilityIdentifiers.play)
+                playPauseButton
             }
 
             if episode.kind == .speech, playback.hasFailed {
@@ -122,13 +108,40 @@ struct AudioPlayerAccessory: View {
                     .accessibilityIdentifier(AudioPlayerAccessibilityIdentifiers.retrySpeech)
             }
 
-            Button { playback.stop() } label: {
-                Image(systemName: "xmark").font(.system(size: 16)).frame(width: 44, height: 44).contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel(playback.isPreparingSpeech ? feedFlowStrings.cancelButton : feedFlowStrings.audioClosePlayer)
-            .accessibilityIdentifier(AudioPlayerAccessibilityIdentifiers.close)
+            closeButton
         }
+    }
+
+    private var playPauseButton: some View {
+        Button { playback.togglePlayback() } label: {
+            ZStack {
+                if playback.isLoading {
+                    ProgressView().accessibilityLabel(feedFlowStrings.audioLoading)
+                } else {
+                    Image(systemName: playback.isPlaying ? "pause.fill" : "play.fill")
+                        .font(.system(size: 19))
+                }
+            }.frame(width: 44, height: 44).contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(playback.isPlaying ? feedFlowStrings.audioPause : feedFlowStrings.audioPlay)
+        .accessibilityValue(playback.isLoading ? feedFlowStrings.audioLoading : "")
+        .accessibilityIdentifier(playback.isPlaying
+            ? AudioPlayerAccessibilityIdentifiers.pause : AudioPlayerAccessibilityIdentifiers.play)
+    }
+
+    private var closeButton: some View {
+        Button { playback.stop() } label: {
+            Image(systemName: "xmark")
+                .font(.system(size: 16))
+                .frame(width: 44, height: 44)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(
+            playback.isPreparingSpeech ? feedFlowStrings.cancelButton : feedFlowStrings.audioClosePlayer
+        )
+        .accessibilityIdentifier(AudioPlayerAccessibilityIdentifiers.close)
     }
 
     private func expandedControls(episode: AudioEpisode) -> some View {
@@ -222,7 +235,8 @@ struct AudioPlayerAccessory: View {
 
     /// The length of an article is unknown until all of its speech exists.
     private func hasKnownDuration(_ episode: AudioEpisode) -> Bool {
-        episode.kind != .speech || (!playback.isPreparingSpeech && !playback.isGeneratingSpeech && playback.duration > 0)
+        episode.kind != .speech
+            || (!playback.isPreparingSpeech && !playback.isGeneratingSpeech && playback.duration > 0)
     }
 
     private var progress: Double {

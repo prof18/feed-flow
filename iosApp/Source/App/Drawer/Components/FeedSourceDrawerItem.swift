@@ -53,7 +53,9 @@ struct FeedSourceDrawerItem: View {
     @ViewBuilder
     private func makeFeedSourceIcon(logoUrl: String?) -> some View {
         if let imageUrl = logoUrl {
-            LazyImage(request: ImageRequest.feedSourceLogo(url: URL(string: imageUrl), size: CGSize(width: 24, height: 24))) { state in
+            LazyImage(
+                request: ImageRequest.feedSourceLogo(url: URL(string: imageUrl), size: CGSize(width: 24, height: 24))
+            ) { state in
                 if let image = state.image {
                     image
                         .resizable()

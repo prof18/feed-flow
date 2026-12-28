@@ -62,6 +62,42 @@ struct FeedFlowApp: App {
         }
     }
 
+    /// Returns false when the article notifications failed, so the background task reports a failure.
+    @MainActor
+    private func sendBackgroundNotifications(repo: SerialFeedFetcherRepository) async -> Bool {
+        let authStatus = await UNUserNotificationCenter.current().notificationSettings()
+        guard authStatus.authorizationStatus == .authorized || authStatus.authorizationStatus == .provisional else {
+            return true
+        }
+        let mode = Deps.shared.getSettingsRepository().getNotificationMode()
+        if mode == .article {
+            do {
+                let notifications = Deps.shared.getArticleNotificationRepository()
+                let pending = try await notifications.pendingArticles()
+                let notifier = IOSArticleNotifier(strings: feedFlowStrings)
+                try await notifier.showArticleNotifications(articles: pending) { @MainActor ids in
+                    try await notifications.acknowledge(ids: ids)
+                }
+            } catch {
+                return false
+            }
+        } else {
+            do {
+                let itemsToNotify = try await repo.getFeedSourceToNotify()
+                if !itemsToNotify.isEmpty {
+                    let notifier = Deps.shared.getNotifier()
+                    let hasShown = notifier.showNewArticlesNotification(feedSourcesToNotify: itemsToNotify)
+                    if hasShown {
+                        try await repo.markItemsAsNotified()
+                    }
+                }
+            } catch {
+                // Best effort — items will be picked up next run
+            }
+        }
+        return true
+    }
+
     private func registerBackgroundTask(identifier: String) {
         BGTaskScheduler.shared.register(
             forTaskWithIdentifier: identifier,
@@ -109,35 +145,9 @@ struct FeedFlowApp: App {
 
                 // Phase 2: Send notifications for whatever was fetched
                 if !Task.isCancelled {
-                    let authStatus = await UNUserNotificationCenter.current().notificationSettings()
-                    if authStatus.authorizationStatus == .authorized || authStatus.authorizationStatus == .provisional {
-                        let mode = Deps.shared.getSettingsRepository().getNotificationMode()
-                        if mode == .article {
-                            do {
-                                let notifications = Deps.shared.getArticleNotificationRepository()
-                                let pending = try await notifications.pendingArticles()
-                                let notifier = IOSArticleNotifier(strings: feedFlowStrings)
-                                try await notifier.showArticleNotifications(articles: pending) { @MainActor ids in
-                                    try await notifications.acknowledge(ids: ids)
-                                }
-                            } catch {
-                                finish(success: false)
-                                return
-                            }
-                        } else {
-                            do {
-                                let itemsToNotify = try await repo.getFeedSourceToNotify()
-                                if !itemsToNotify.isEmpty {
-                                    let notifier = Deps.shared.getNotifier()
-                                    let hasShown = notifier.showNewArticlesNotification(feedSourcesToNotify: itemsToNotify)
-                                    if hasShown {
-                                        try await repo.markItemsAsNotified()
-                                    }
-                                }
-                            } catch {
-                                // Best effort — items will be picked up next run
-                            }
-                        }
+                    guard await sendBackgroundNotifications(repo: repo) else {
+                        finish(success: false)
+                        return
                     }
                 }
 

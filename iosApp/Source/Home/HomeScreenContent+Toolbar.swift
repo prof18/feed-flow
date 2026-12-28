@@ -277,6 +277,11 @@ extension HomeContent {
             }
         }
 
+        makeDestructiveMenuActions()
+    }
+
+    @ViewBuilder
+    private func makeDestructiveMenuActions() -> some View {
         if !(currentFeedFilter is FeedFilter.Bookmarks) {
             Divider()
 

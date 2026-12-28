@@ -16,8 +16,7 @@ struct NoFeedsBottomSheet: View {
     private var appState
 
     /// Just tall enough for the three rows; scales with the text size so larger text still fits.
-    @ScaledMetric
-    private var sheetHeight: CGFloat = 300
+    @ScaledMetric private var sheetHeight: CGFloat = 300
 
     let onFeedSuggestionsClick: () -> Void
     let onImportExportClick: () -> Void

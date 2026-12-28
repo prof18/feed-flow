@@ -18,11 +18,11 @@ extension Color {
     static let sidebarSelection = Color(uiColor: UIColor { traits in
         traits.userInterfaceStyle == .dark
             ? .secondarySystemBackground
-            : UIColor(red: 0.906, green: 0.906, blue: 0.914, alpha: 1)
+            : #colorLiteral(red: 0.906, green: 0.906, blue: 0.914, alpha: 1)
     })
     static let sidebarSelectionBorder = Color(uiColor: UIColor { traits in
         traits.userInterfaceStyle == .dark
             ? .tertiarySystemBackground
-            : UIColor(red: 0.859, green: 0.859, blue: 0.871, alpha: 1)
+            : #colorLiteral(red: 0.859, green: 0.859, blue: 0.871, alpha: 1)
     })
 }

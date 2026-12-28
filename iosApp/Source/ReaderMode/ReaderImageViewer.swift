@@ -243,7 +243,8 @@ private enum ReaderImageDecoder {
 
     private static func hasBytes(_ data: Data, at offset: Int, matching signature: [UInt8]) -> Bool {
         guard data.count >= offset + signature.count else { return false }
-        for (index, byte) in signature.enumerated() where data[data.index(data.startIndex, offsetBy: offset + index)] != byte {
+        for (index, byte) in signature.enumerated()
+            where data[data.index(data.startIndex, offsetBy: offset + index)] != byte {
             return false
         }
         return true

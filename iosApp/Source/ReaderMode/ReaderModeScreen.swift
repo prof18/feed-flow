@@ -503,7 +503,9 @@ private extension ReaderModeScreen {
     }
 
     private var isCurrentAudioPlaying: Bool {
-        audioPlayback.episode?.kind == .podcast && audioPlayback.episode?.itemId == feedItemId && audioPlayback.isPlaying
+        audioPlayback.episode?.kind == .podcast
+            && audioPlayback.episode?.itemId == feedItemId
+            && audioPlayback.isPlaying
     }
 
     private func updateReaderHTML() {

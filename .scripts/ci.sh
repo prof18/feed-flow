@@ -56,6 +56,10 @@ run_checks_job() {
   require_command swiftlint
   run_shell 'cd iosApp && swiftlint'
 
+  step "Checks job: check Swift formatting"
+  require_command swiftformat
+  run_shell 'cd iosApp && swiftformat . --swiftversion 5 --lint'
+
   step "Checks job: detekt + allTests"
   prepare_ios_cloud_sync_inputs
   run_cmd ./gradlew --quiet --console=plain detekt allTests

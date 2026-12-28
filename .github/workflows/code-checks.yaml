@@ -52,6 +52,13 @@ jobs:
           /opt/homebrew/bin/swiftlint
           cd ..
 
+      - name: Check Swift formatting
+        run: |
+          brew install swiftformat
+          cd iosApp
+          /opt/homebrew/bin/swiftformat . --swiftversion 5 --lint
+          cd ..
+
       - name: Create dummy Firebase json
         run: |
           cp config/dummy-google-services.json androidApp/src/debug/google-services.json

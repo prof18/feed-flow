@@ -28,7 +28,7 @@ All the business logic is shared via Kotlin Multiplatform.
 
 ### Build Commands
 - `./gradlew --quiet --console=plain detekt allTests` -> Run all checks including tests and linting for Shared code, Android and Desktop
-- `.scripts/ci.sh` -> Run the local equivalent of `.github/workflows/code-checks.yaml` (SwiftLint, Gradle checks, Android/Desktop/iOS builds)
+- `.scripts/ci.sh` -> Run the local equivalent of `.github/workflows/code-checks.yaml` (SwiftLint, SwiftFormat check, Gradle checks, Android/Desktop/iOS builds)
 - `./gradlew --quiet --console=plain detekt` -> Run static analysis with Detekt for Shared code, Android and Desktop
 - `.scripts/ios-format.sh` -> Format iOS code through swiftformat and swiftlint
 - `.scripts/ios-tests.sh` -> Run the Swift unit tests in the `iOSTests` scheme on an iPhone simulator (everything except `CloudSyncTests`, which `allTests` runs)

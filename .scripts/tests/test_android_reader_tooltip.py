@@ -165,11 +165,17 @@ class GestureCleanupTest(unittest.TestCase):
             'bounds="[163,2159][289,2285]" enabled="true" clickable="true" long-clickable="true" />'
         )
         reader = '<node package="com.prof18.feedflow.debug" resource-id="reader_article_e2e_article_reader_success">{}</node>'
+
+        def in_reader(target):
+            return "<hierarchy>" + reader.format(target) + "</hierarchy>"
+
         cases = {
-            "wrong app": f'<hierarchy>{reader.format(valid_target.replace("package=\"com.prof18.feedflow.debug\"", "package=\"other.app\""))}</hierarchy>',
+            "wrong app": in_reader(
+                valid_target.replace('package="com.prof18.feedflow.debug"', 'package="other.app"')
+            ),
             "missing reader": f'<hierarchy>{valid_target}</hierarchy>',
-            "not long-clickable": f'<hierarchy>{reader.format(valid_target.replace("long-clickable=\"true\"", "long-clickable=\"false\""))}</hierarchy>',
-            "disabled": f'<hierarchy>{reader.format(valid_target.replace("enabled=\"true\"", "enabled=\"false\""))}</hierarchy>',
+            "not long-clickable": in_reader(valid_target.replace('long-clickable="true"', 'long-clickable="false"')),
+            "disabled": in_reader(valid_target.replace('enabled="true"', 'enabled="false"')),
             "malformed bounds": f'<hierarchy>{reader.format(valid_target.replace("[163,2159][289,2285]", "bad"))}</hierarchy>',
             "duplicate native targets": f'<hierarchy>{reader.format(valid_target + valid_target)}</hierarchy>',
         }

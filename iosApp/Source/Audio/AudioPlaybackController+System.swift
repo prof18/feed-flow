@@ -32,6 +32,24 @@ extension AudioPlaybackController {
         configureRemoteCommands()
     }
 
+    func makePlayerObserver() -> PlayerStateObserver {
+        PlayerStateObserver(player: player) { [weak self] observedPlayer, event in
+            guard let self, self.player === observedPlayer else { return }
+            switch event {
+            case .timeControlStatusChanged:
+                self.updatePlaybackState()
+            case .timeElapsed:
+                self.updateProgress()
+            }
+        }
+    }
+
+    func activateAudioSession() throws {
+        let session = AVAudioSession.sharedInstance()
+        try session.setCategory(.playback, mode: .spokenAudio)
+        try session.setActive(true)
+    }
+
     private func configureRemoteCommands() {
         let commands = nowPlayingSession.remoteCommandCenter
         remoteTargets.append((commands.playCommand, commands.playCommand.addTarget { @Sendable [weak self] _ in

@@ -498,6 +498,12 @@ targets:
       - path: Source/Audio/AudioPlaybackProgress.swift
       - path: Source/Audio/AudioPlaybackController.swift
       - path: Source/Audio/AudioPlaybackController+System.swift
+      - path: Source/Audio/AudioPlaybackController+Queue.swift
+      - path: Source/Audio/AudioPlaybackController+Toggle.swift
+      - path: Source/Audio/PlayerItemObserver.swift
+      - path: Source/Audio/PlayerStateObserver.swift
+      - path: Source/Audio/SpeechItemQueue.swift
+      - path: Source/Audio/SpeechTrackBuilder.swift
       - path: Source/Audio/AudioSourceKind.swift
       - path: Source/Audio/SpeechPlaybackRequest.swift
       - path: Source/Audio/SpeechAudioGenerating.swift

@@ -173,66 +173,66 @@ extension GoogleDrivePlatformClient {
 
                 self?.updateFile(
                     service: service,
-                    fileId: resolution.keptId,
+                    resolution: resolution,
                     fileName: fileName,
-                    data: data,
-                    rediscoverOnNotFound: rediscoverOnNotFound,
-                    hasOrphans: !resolution.orphanIds.isEmpty,
-                    completionHandler: completionHandler
-                )
+                    data: data
+                ) { result in
+                    switch result {
+                    case let .success(uploadedFileId):
+                        completionHandler(uploadedFileId, nil)
+                    case let .failure(error) where rediscoverOnNotFound && Self.isNotFound(error):
+                        self?.searchAndUpload(
+                            service: service,
+                            fileName: fileName,
+                            data: data,
+                            rediscoverOnNotFound: false,
+                            completionHandler: completionHandler
+                        )
+                    case let .failure(error):
+                        completionHandler(nil, Self.uploadError(error.localizedDescription))
+                    }
+                }
             }
         }
     }
 
     private func updateFile(
         service: GoogleDriveServiceClient,
-        fileId: String,
+        resolution: GoogleDriveBackupResolution,
         fileName: String,
         data: Data,
-        rediscoverOnNotFound: Bool,
-        hasOrphans: Bool = false,
-        completionHandler: @escaping (String?, KotlinThrowable?) -> Void
+        completion: @escaping (Result<String, Error>) -> Void
     ) {
         let file = GTLRDrive_File()
         file.name = fileName
-
         let uploadParameters = GTLRUploadParameters(data: data, mimeType: "application/x-sqlite3")
         let updateQuery = GTLRDriveQuery_FilesUpdate.query(
             withObject: file,
-            fileId: fileId,
+            fileId: resolution.keptId,
             uploadParameters: uploadParameters
         )
         updateQuery.fields = "id"
 
         service.executeQuery(updateQuery) { [weak self] _, result, error in
             if let error {
-                if rediscoverOnNotFound, Self.isNotFound(error) {
-                    self?.searchAndUpload(
-                        service: service,
-                        fileName: fileName,
-                        data: data,
-                        rediscoverOnNotFound: false,
-                        completionHandler: completionHandler
-                    )
-                } else {
-                    completionHandler(nil, Self.uploadError(error.localizedDescription))
-                }
+                completion(.failure(error))
                 return
             }
 
             guard let uploadedFile = result as? GTLRDrive_File,
                   let uploadedFileId = uploadedFile.identifier
             else {
-                completionHandler(nil, Self.uploadError("Invalid file update response"))
+                let message = "Invalid file update response"
+                completion(.failure(NSError(domain: "", code: 0, userInfo: [NSLocalizedDescriptionKey: message])))
                 return
             }
 
-            guard hasOrphans, let self else {
-                completionHandler(uploadedFileId, nil)
+            guard !resolution.orphanIds.isEmpty, let self else {
+                completion(.success(uploadedFileId))
                 return
             }
-            self.renameOrphans(service: service, fileName: fileName, keptId: fileId) {
-                completionHandler(uploadedFileId, nil)
+            self.renameOrphans(service: service, fileName: fileName, keptId: resolution.keptId) {
+                completion(.success(uploadedFileId))
             }
         }
     }

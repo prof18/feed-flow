@@ -158,6 +158,14 @@ check_app_store_signatures() {
   ok "$count binaries are signed by 3rd Party Mac Developer Application"
 }
 
+# A provisioning profile downloaded with a browser brings this attribute along (ITMS-91109).
+check_no_quarantine() {
+  local files
+  files="$(find "$1" -xattrname com.apple.quarantine -print)"
+  [[ -z "$files" ]] || fail "files with the com.apple.quarantine attribute: $files"
+  ok "no file has the com.apple.quarantine attribute"
+}
+
 verify_pkg() {
   local signature app="$WORK/pkg/$BUNDLE_ID.pkg/Payload/FeedFlow.app"
   signature="$(pkgutil --check-signature "$PKG")" || fail "the signature of $PKG is not valid"
@@ -169,6 +177,7 @@ verify_pkg() {
   check_app_version "$app/Contents/Info.plist"
   check_signature "$app" "3rd Party Mac Developer Application"
   check_app_store_signatures "$app"
+  check_no_quarantine "$app"
 }
 
 if selected dmg; then

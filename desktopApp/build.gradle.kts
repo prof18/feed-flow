@@ -609,9 +609,17 @@ val copyAssetsCarRelease = tasks.register("copyAssetsCarRelease") {
                     throw GradleException("codesign re-sign of ${file.name} failed with exit code $result:\n$output")
                 }
             }
-            // jpackage looks the certificate up by name only, so on a Mac that also has the Developer ID
-            // one it signs these libraries with it, and App Store Connect rejects the pkg (ITMS-90284).
             if (signLibraries) {
+                // Provisioning profiles downloaded with a browser are quarantined, and App Store Connect
+                // rejects a pkg with that attribute (ITMS-91109).
+                appDir.walk().filter { it.extension == "provisionprofile" }.forEach { profile ->
+                    // With -r a file without the attribute is not an error.
+                    val result = ProcessBuilder("xattr", "-dr", "com.apple.quarantine", profile.absolutePath)
+                        .inheritIO().start().waitFor()
+                    if (result != 0) throw GradleException("Removing the quarantine of $profile failed with exit code $result")
+                }
+                // jpackage looks the certificate up by name only, so on a Mac that also has the Developer ID
+                // one it signs these libraries with it, and App Store Connect rejects the pkg (ITMS-90284).
                 appDir.resolve("Contents/app").walk().filter { it.extension == "dylib" }.forEach { sign(it) }
             }
             sign(appDir, "--entitlements", entitlements.absolutePath)

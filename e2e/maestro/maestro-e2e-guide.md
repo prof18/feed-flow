@@ -253,7 +253,7 @@ Use `back` only in Android flows. Prefer explicit visible navigation controls on
 Preconditions:
 
 - Maestro is installed and available as `maestro`.
-- For Android, a device or emulator is running. Default local target: `Resizable_Experimental`.
+- For Android runs other than `apksim maestro`, a device or emulator is running. Default local target: `Resizable_Experimental`.
 - For iOS, the `iPhone 18 Pro` simulator is booted and `iosApp/FeedFlow.xcodeproj` exists.
 
 Run the full local automated wrappers before a release. These build, install, push fixtures, and run `smoke` followed by `regression`:

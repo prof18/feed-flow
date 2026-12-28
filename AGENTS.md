@@ -89,7 +89,7 @@ Smoke checks: `e2e/scripts/run-android-smoke.sh`, `e2e/scripts/run-ios-smoke.sh`
 When the user asks for the full E2E release gate (Maestro or desktop) or a failure summary, use the repo-local `run-e2e-release-tests` skill. Its runner builds/installs Android and iOS, runs the desktop suite too, runs smoke + regression flows, continues after failures, and writes `report.html`, `report.md`, and logs under `.tmp/e2e-release-tests/<timestamp>/`.
 Each Maestro flow has a three-minute limit and the runner retries only driver/transport failures (up to three attempts). Treat a timeout or device-server failure as infrastructure first; inspect the archived per-attempt logs before changing app code.
 
-After any local Maestro run, restore the development subscriptions before handoff with `feedflow-restore-dev-feeds --platform android` or `--platform ios`. The all-platform wrapper and release runner do this automatically when the command is installed; run it explicitly after a single flow or a failed run.
+After any local Maestro run on a device or simulator (not apksim, which uses its own instance), restore the development subscriptions before handoff with `feedflow-restore-dev-feeds --platform android` or `--platform ios`. The all-platform wrapper and release runner do this automatically when the command is installed; run it explicitly after a single flow or a failed run.
 
 Use the debug seeding deep links documented in that guide. Do not depend on live feeds, OAuth, or previous app state in smoke or regression flows.
 

@@ -21,7 +21,7 @@ Run the relevant wrapper or single flow before calling an E2E change done:
 - iOS all automated: `e2e/scripts/run-ios.sh`
 - Android smoke only: `e2e/scripts/run-android-smoke.sh`
 - iOS smoke only: `e2e/scripts/run-ios-smoke.sh`
-- Single Android flow while developing: `apksim maestro <apk> e2e/maestro/android/<suite>/<flow>.yaml`, no device needed. Set it up as the `android-device-validation` skill says; the root `AGENTS.md` names the flows that need a device.
+- Single Android flow while developing: `apksim maestro <apk> e2e/maestro/android/<suite>/<flow>.yaml`, no device needed. Set it up as the `android-device-validation` skill says; the root `AGENTS.md` names the flows that need a device, and a flow the guide runs through a script (audio playback, sharing) keeps that script.
 - Single Android flow on a device: `maestro --platform android test e2e/maestro/android/<suite>/<flow>.yaml`
 - Single iOS flow: `maestro --platform ios --device "$SIMULATOR_UDID" test e2e/maestro/ios/<suite>/<flow>.yaml`
 

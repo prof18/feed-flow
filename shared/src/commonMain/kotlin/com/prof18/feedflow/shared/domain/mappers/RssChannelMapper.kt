@@ -17,7 +17,7 @@ internal class RssChannelMapper(
 ) {
 
     fun getFeedTitle(rssChannel: RssChannel): String? = rssChannel.title?.let { title ->
-        (htmlParser.getTextFromHTML(title) ?: title).filterSpecialCharacters()
+        title.cleanTitle() ?: title.filterSpecialCharacters()
     }
 
     fun getFeedItems(rssChannel: RssChannel, feedSource: FeedSource): List<FeedItem> =
@@ -74,7 +74,7 @@ internal class RssChannelMapper(
     }
 
     private fun String?.cleanTitle(): String? = this
-        ?.let { htmlParser.getTextFromHTML(it) }
+        ?.let { htmlParser.getTextFromHTML(it.removeWronglyDecodedPrefix()) }
         ?.filterSpecialCharacters()
 }
 
@@ -113,6 +113,13 @@ private fun RssItem.resolveImageUrl(): String? = when {
     else -> image
 }
 
+// UTF-8 encodes U+0080..U+00BF as the byte 0xC2 plus the character's own byte. Read as Latin-1, 0xC2 shows up
+// as an extra "Â" before the right character. Only that "Â" is removed: anywhere else it is a real letter.
+private val wronglyDecodedPrefix = Regex("(?:Â|&Acirc;)(?=[\\u0080-\\u00BF]|&nbsp;|&#160;)")
+
+// Must run before the HTML parsing, which turns the non-breaking space after the "Â" into a plain space.
+private fun String.removeWronglyDecodedPrefix(): String = replace(wronglyDecodedPrefix, "")
+
 private fun String.filterSpecialCharacters(): String =
     this.replace("â€™", "’")
         .replace("â€™", "’")
@@ -125,7 +132,6 @@ private fun String.filterSpecialCharacters(): String =
         .replace("&acirc;&#128;&#157;", "”")
         .replace("â€”", "—")
         .replace("&acirc;&#128;&#148;", "—")
-        .replace("Â", "")
         .replace("&Acirc;&nbsp;", "")
         .replace(" &amp;hellip;", "…")
         .replace("&amp;hellip;", "…")

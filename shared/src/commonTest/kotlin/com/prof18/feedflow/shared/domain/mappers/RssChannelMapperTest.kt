@@ -5,6 +5,7 @@ import com.prof18.feedflow.core.domain.HtmlParser
 import com.prof18.feedflow.core.domain.ParsedFeedContent
 import com.prof18.feedflow.core.model.DateFormat
 import com.prof18.feedflow.core.model.TimeFormat
+import com.prof18.feedflow.shared.domain.KsoupHtmlParser
 import com.prof18.feedflow.shared.test.generators.FeedSourceGenerator
 import com.prof18.feedflow.shared.test.generators.RssChannelGenerator
 import com.prof18.feedflow.shared.test.generators.RssItemGenerator
@@ -30,6 +31,21 @@ class RssChannelMapperTest {
         val result = mapper.getFeedTitle(rssChannel)
 
         assertEquals("BBC \u202Eفارسی", result)
+    }
+
+    @Test
+    fun `titles keep a real Â`() {
+        assertEquals("Âncora da GloboNews nega", mapTitleWithRealParser("Âncora da GloboNews nega"))
+        assertEquals("CÂMARA: À LA PÂTE", mapTitleWithRealParser("CÂMARA: À LA PÂTE"))
+        assertEquals("Âncora", mapTitleWithRealParser("&Acirc;ncora"))
+    }
+
+    @Test
+    fun `titles drop an Â left by a wrong decoding`() {
+        assertEquals("Price: 10 €", mapTitleWithRealParser("Price:Â\u00A010Â\u00A0€"))
+        assertEquals("Price: 10", mapTitleWithRealParser("Price:&Acirc;&nbsp;10"))
+        assertEquals("Price: 10", mapTitleWithRealParser("Price:Â&#160;10"))
+        assertEquals("Lagazette.fr » Actu", mapTitleWithRealParser("Lagazette.fr Â» Actu"))
     }
 
     @Test
@@ -285,6 +301,21 @@ class RssChannelMapperTest {
         val second = mapper.getFeedItems(channel, FeedSourceGenerator.feedSource(id = "second-feed")).single()
 
         kotlin.test.assertNotEquals(first.id, second.id)
+    }
+
+    private fun mapTitleWithRealParser(title: String): String? {
+        val realParserMapper = RssChannelMapper(
+            dateFormatter = FakeDateFormatter(),
+            htmlParser = KsoupHtmlParser(testLogger),
+            logger = testLogger,
+        )
+        val channel = RssChannelGenerator.rssChannel(
+            title = title,
+            items = listOf(RssItemGenerator.rssItem(title = title)),
+        )
+        val itemTitle = realParserMapper.getFeedItems(channel, FeedSourceGenerator.feedSource()).single().title
+        assertEquals(itemTitle, realParserMapper.getFeedTitle(channel))
+        return itemTitle
     }
 
     private class FakeHtmlParser : HtmlParser {

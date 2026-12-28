@@ -54,7 +54,7 @@ run_checks_job() {
 
   step "Checks job: run SwiftLint"
   require_command swiftlint
-  run_shell 'cd iosApp && swiftlint'
+  run_shell 'cd iosApp && swiftlint --strict'
 
   step "Checks job: check Swift formatting"
   require_command swiftformat

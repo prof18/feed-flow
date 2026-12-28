@@ -49,7 +49,7 @@ jobs:
       - name: Run Swift Lint
         run: |
           cd iosApp
-          /opt/homebrew/bin/swiftlint
+          /opt/homebrew/bin/swiftlint --strict
           cd ..
 
       - name: Check Swift formatting

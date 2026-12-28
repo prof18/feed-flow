@@ -6,7 +6,7 @@ The checks run from `.github/workflows/code-checks.yaml`.
 
 Every job starts in parallel:
 
-- `checks` (macOS) runs swiftlint, `swiftformat --lint`, `allTests` without the JVM/Android suites (Kotlin/Native, cloud sync, Swift `CloudSyncTests`), `.scripts/ios-tests.sh` and the macOS desktop tests.
+- `checks` (macOS) runs `swiftlint --strict` (a warning fails the job), `swiftformat --lint`, `allTests` without the JVM/Android suites (Kotlin/Native, cloud sync, Swift `CloudSyncTests`), `.scripts/ios-tests.sh` and the macOS desktop tests.
 - `jvm-checks` (Linux) runs detekt and the Android host/unit tests.
 - `tests-desktop` runs `jvmTest` on Linux and Windows.
 - `build-android-app`, `build-desktop-app` and `build-ios-app` build the apps.

@@ -55,7 +55,6 @@ struct ReaderModeScreen: View {
     @State private var isDarkMode = false
     @State private var verification: ReaderVerificationState?
     @State private var readState: ArticleReadState?
-    @State private var menuOwnerId = UUID()
 
     let viewModel: ReaderModeViewModel
     let onInAppBrowserClick: ((URL) -> Void)?
@@ -74,116 +73,31 @@ struct ReaderModeScreen: View {
                         return
                     }
 
-                    if browserSelector.openInAppBrowser() {
-                        if let browserClick = onInAppBrowserClick {
-                            browserClick(url)
-                        } else {
-                            appState.openInAppBrowser(url: url)
-                        }
-                    } else {
-                        openURL(
-                            browserSelector.getUrlForDefaultBrowser(
-                                stringUrl: url.absoluteString
-                            )
-                        )
-                    }
+                    linkOpener.openLink(url)
                 },
                 onImageClicked: { url in
                     imageViewerUrl = url
                 }
             ),
             themeColors: themeColors,
-            scripts: ReaderViewScripts(
-                fontSize: { readerFontSizeJs(fontSize: Int32($0)) },
-                lineHeight: { readerLineHeightJs(step: Int32($0)) },
-                lineHeightLabel: { readerLineHeightLabel(step: Int32($0)) },
-                fontFamily: { bodyId, headlineId in
-                    await Task.detached(priority: .userInitiated) {
-                        readerFontFamilyJs(
-                            bodyFont: ReaderFontFamily.companion.fromStorageName(name: bodyId),
-                            headlineFont: ReaderFontFamily.companion.fromStorageName(name: headlineId)
-                        )
-                    }.value
-                },
-                stateUpdate: "window.feedflowUpdateAudioState?.(\(isCurrentAudioPlaying ? "true" : "false"));",
-                titleFontSize: { readerTitleFontSizeJs(titleFontSize: Int32($0)) }
-            ),
+            scripts: ReaderViewScripts.feedFlow(isAudioPlaying: isCurrentAudioPlaying),
             actions: ReaderViewActions(
-                strings: ReaderViewStrings(
-                    share: feedFlowStrings.menuShare,
-                    addBookmark: feedFlowStrings.menuAddToBookmark,
-                    removeBookmark: feedFlowStrings.menuRemoveFromBookmark,
-                    openInArchive: feedFlowStrings.readerModeArchiveButton,
-                    openComments: feedFlowStrings.menuOpenComments,
-                    fontSize: feedFlowStrings.readerModeFontSize,
-                    lineHeight: feedFlowStrings.readerModeLineHeight,
-                    textSettings: feedFlowStrings.readerModeTextSettings,
-                    resetToDefault: feedFlowStrings.readerModeResetToDefault,
-                    done: feedFlowStrings.actionDone,
-                    previousArticle: feedFlowStrings.previousArticle,
-                    nextArticle: feedFlowStrings.nextArticle,
-                    feedContent: feedFlowStrings.readerContentSourceFeed,
-                    contentUnavailableTitle: feedFlowStrings.readerModeNoContentTitle,
-                    contentUnavailableMessage: feedFlowStrings.readerModeNoContentMessage,
-                    ttsListen: feedFlowStrings.readerModeTtsListen,
-                    ttsStop: feedFlowStrings.readerModeTtsStop,
-                    ttsPause: feedFlowStrings.audioPause,
-                    reportArticle: feedFlowStrings.articleReportAction,
-                    openInBrowser: feedFlowStrings.readerModeFallbackOpenBrowserButton,
-                    moreOptions: feedFlowStrings.moreOptionsButtonContentDescription,
-                    font: feedFlowStrings.readerModeFont,
-                    titleFontSize: feedFlowStrings.readerModeTitleFontSize,
-                    previewTitle: feedFlowStrings.readerModePreviewTitle,
-                    previewBody: feedFlowStrings.readerModePreviewBody
-                ),
+                strings: ReaderViewStrings.feedFlow(strings: feedFlowStrings),
                 onBookmarkToggle: setBookmarked,
                 onArchive: {
                     if let url = articleUrl {
-                        let archiveUrlString = getArchiveISUrl(articleUrl: url.absoluteString)
-                        if browserSelector.openInAppBrowser() {
-                            if let archiveUrl = URL(string: archiveUrlString) {
-                                if let browserClick = onInAppBrowserClick {
-                                    browserClick(archiveUrl)
-                                } else {
-                                    appState.navigate(
-                                        route: CommonViewRoute.inAppBrowser(url: archiveUrl)
-                                    )
-                                }
-                            }
-                        } else {
-                            if let archiveUrl = URL(string: archiveUrlString) {
-                                openURL(
-                                    browserSelector.getUrlForDefaultBrowser(
-                                        stringUrl: archiveUrl.absoluteString
-                                    )
-                                )
-                            }
-                        }
+                        linkOpener.openArchive(of: url)
                     }
                 },
                 onOpenInBrowser: {
                     if let url = articleUrl {
-                        openInBrowser(url: url)
+                        linkOpener.openArticle(url)
                     }
                 },
                 onComments: commentsUrl != nil ? {
                     if let commentsUrlString = commentsUrl,
                        let commUrl = URL(string: commentsUrlString) {
-                        if browserSelector.openInAppBrowser() {
-                            if let browserClick = onInAppBrowserClick {
-                                browserClick(commUrl)
-                            } else {
-                                appState.navigate(
-                                    route: CommonViewRoute.inAppBrowser(url: commUrl)
-                                )
-                            }
-                        } else {
-                            openURL(
-                                browserSelector.getUrlForDefaultBrowser(
-                                    stringUrl: commUrl.absoluteString
-                                )
-                            )
-                        }
+                        linkOpener.openPage(commUrl)
                     }
                 } : nil,
                 onFontSizeMenuToggle: {
@@ -242,7 +156,7 @@ struct ReaderModeScreen: View {
             defaultTitleFontSize: Double(ReaderModeDefaults.shared.TITLE_FONT_SIZE),
             showFontSizeMenu: $showFontSizeMenu,
             openInBrowser: { url in
-                openInBrowser(url: url)
+                linkOpener.openArticle(url)
             },
             isBottomAccessoryVisible: audioPlayback.episode != nil,
             textSettingsModifier: SnackbarPresentationSurfaceModifier(),
@@ -256,33 +170,18 @@ struct ReaderModeScreen: View {
         )
         .modifier(ReaderArticleReportHost(viewModel: viewModel, state: $reportState))
         .modifier(ReaderVerificationMessage(state: verification))
-        .modifier(ArticleMenuModifier(state: articleMenuState, perform: perform))
-        .onChange(of: appState.addFeedLinkRevision) {
-            imageViewerUrl = nil
-        }
-        .onScreenMenuRequest(of: appState) {
-            imageViewerUrl = nil
-        }
-        .fullScreenCover(
-            isPresented: Binding(
-                get: { imageViewerUrl != nil },
-                set: {
-                    if !$0 {
-                        imageViewerUrl = nil
-                    }
-                }
-            )
-        ) {
-            Group {
-                if let imageUrl = imageViewerUrl {
-                    ReaderImageViewer(
-                        imageUrl: imageUrl,
-                        onClose: { imageViewerUrl = nil }
-                    )
-                }
-            }
-            .snackbarPresentationSurface()
-        }
+        .modifier(ReaderArticleMenu(
+            viewModel: viewModel,
+            articleId: readerStatus == .fetching ? nil : feedItemId,
+            isBookmarked: isBookmarked,
+            readState: readState,
+            canGoPrevious: canNavigatePrevious,
+            canGoNext: canNavigateNext,
+            url: hasArticleUrl ? readerStatus.getUrl() : nil,
+            setBookmarked: setBookmarked,
+            openInBrowser: { linkOpener.openArticle($0) }
+        ))
+        .modifier(ReaderImageViewerPresenter(imageUrl: $imageViewerUrl))
         .alert(feedFlowStrings.audioOpenFailed, isPresented: $isShowingAudioOpenFailedAlert) {
             Button(feedFlowStrings.actionDone, role: .cancel) {}
         }
@@ -389,46 +288,13 @@ struct ReaderModeScreen: View {
 }
 
 private extension ReaderModeScreen {
-    var articleMenuState: ArticleMenuState {
-        let articleId = readerStatus == .fetching ? nil : feedItemId
-        return ArticleMenuState(
-            ownerId: menuOwnerId,
-            articleId: articleId,
-            isBookmarked: isBookmarked,
-            isRead: articleId != nil && readState?.articleId == articleId ? readState?.isRead : nil,
-            canGoPrevious: canNavigatePrevious,
-            canGoNext: canNavigateNext,
-            url: hasArticleUrl ? readerStatus.getUrl() : nil
+    var linkOpener: ReaderLinkOpener {
+        ReaderLinkOpener(
+            browserSelector: browserSelector,
+            appState: appState,
+            openURL: openURL,
+            onInAppBrowserClick: onInAppBrowserClick
         )
-    }
-
-    func perform(_ action: MenuAction) {
-        let article = articleMenuState
-        switch action {
-        case .previousArticle:
-            viewModel.navigateToPreviousArticle()
-        case .nextArticle:
-            viewModel.navigateToNextArticle()
-        case .toggleBookmark:
-            setBookmarked(!isBookmarked)
-        case .toggleRead:
-            if let articleId = article.articleId, let isRead = article.isRead {
-                viewModel.updateReadStatus(feedItemId: FeedItemId(id: articleId), isRead: !isRead)
-            }
-        case .openInBrowser:
-            if let url = article.url {
-                openInBrowser(url: url)
-            }
-        case .copyLink:
-            if let url = article.url {
-                UIPasteboard.general.url = url
-                appState.snackbarQueue.append(
-                    SnackbarData(title: feedFlowStrings.linkCopiedSuccess, subtitle: nil, showBanner: true)
-                )
-            }
-        default:
-            break
-        }
     }
 
     func setBookmarked(_ bookmarked: Bool) {
@@ -440,18 +306,6 @@ private extension ReaderModeScreen {
 }
 
 private extension ReaderModeScreen {
-    private func openInBrowser(url: URL) {
-        if browserSelector.opensArticleInApp(for: .preferredBrowser) {
-            if let browserClick = onInAppBrowserClick {
-                browserClick(url)
-            } else {
-                appState.openInAppBrowser(url: url)
-            }
-        } else {
-            openURL(browserSelector.getUrlForArticleBrowser(stringUrl: url.absoluteString))
-        }
-    }
-
     private func openCurrentAudio() {
         guard let audioUrl = currentAudioUrl,
               let validatedAudioUrl = AudioEnclosure.shared.validatedUrl(url: audioUrl),
@@ -610,19 +464,8 @@ private extension ReaderModeScreen {
                 case .fullArticle, .feedContent:
                     viewModel.loadReaderContent(urlInfo: info)
                 default:
-                    guard let url = URL(string: info.url) else {
+                    if !linkOpener.openArticle(of: info, mode: openMode) {
                         appState.emitGenericError()
-                        return
-                    }
-                    if browserSelector.opensArticleInApp(for: openMode),
-                       browserSelector.isValidForInAppBrowser(url) {
-                        if let onInAppBrowserClick {
-                            onInAppBrowserClick(url)
-                        } else {
-                            appState.openInAppBrowser(url: url)
-                        }
-                    } else {
-                        openURL(browserSelector.getUrlForArticleBrowser(stringUrl: info.url))
                     }
                 }
             } catch is CancellationError {

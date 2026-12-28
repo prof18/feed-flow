@@ -47,6 +47,19 @@ class WebContent: NSObject, WKNavigationDelegate, WKUIDelegate, ObservableObject
         webview.navigationDelegate = self
         webview.uiDelegate = self
 
+        observeWebView()
+        configureScrollView(allowsZooming: allowsZooming)
+        NotificationCenter.default.addObserver(
+            self,
+            selector: #selector(appDidForeground),
+            name: UIApplication.willEnterForegroundNotification,
+            object: nil
+        )
+
+        updateTransparency()
+    }
+
+    private func observeWebView() {
         observers.append(
             webview.observe(\.url) { [weak self] _, _ in
                 MainActor.assumeIsolated {
@@ -82,7 +95,9 @@ class WebContent: NSObject, WKNavigationDelegate, WKUIDelegate, ObservableObject
                 }
             }
         )
+    }
 
+    private func configureScrollView(allowsZooming: Bool) {
         webview.scrollView.backgroundColor = nil
         webview.scrollView.alwaysBounceHorizontal = false
         webview.scrollView.showsHorizontalScrollIndicator = false
@@ -93,14 +108,6 @@ class WebContent: NSObject, WKNavigationDelegate, WKUIDelegate, ObservableObject
             webview.scrollView.minimumZoomScale = 1.0
             webview.scrollView.maximumZoomScale = 1.0
         }
-        NotificationCenter.default.addObserver(
-            self,
-            selector: #selector(appDidForeground),
-            name: UIApplication.willEnterForegroundNotification,
-            object: nil
-        )
-
-        updateTransparency()
     }
 
     /// The SwiftUI views that own this object install these callbacks, and the callbacks capture

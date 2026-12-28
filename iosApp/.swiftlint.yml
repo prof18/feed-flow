@@ -5,7 +5,7 @@
 excluded:
   - Build/
   - Kotlin/
-  - Packages/
+  - Packages/Reader/.build/
   - Preview Content/
   - FeedFlow.xcodeproj/
   - "*.generated.swift"

@@ -294,7 +294,14 @@ The smoke-only wrappers build, install, and run the current smoke flows sequenti
 - Android: `e2e/maestro/android/smoke`
 - iOS: `e2e/maestro/ios/smoke`
 
-Run one Android flow against an already installed build:
+While developing, run one Android flow on apksim, without a device (see "Maestro E2E tests" in the root `AGENTS.md` for the flows that need one):
+
+```bash
+source ~/.local/share/apksim-maestro/bin/activate
+apksim maestro androidApp/build/outputs/apk/googlePlay/debug/androidApp-googlePlay-debug.apk e2e/maestro/android/smoke/002-seeded-timeline-loads.yaml
+```
+
+Run one Android flow on a device, against an already installed build:
 
 ```bash
 maestro --platform android test e2e/maestro/android/smoke/002-seeded-timeline-loads.yaml

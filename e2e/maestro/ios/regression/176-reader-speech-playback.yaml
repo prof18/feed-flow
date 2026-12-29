@@ -24,10 +24,11 @@ appId: com.prof18.feedflow.dev
     id: reader_tts_button
 - tapOn:
     id: reader_audio_player_expand
+# The whole article takes about 2:40. A shorter track means that parts of its long paragraphs are missing.
 - extendedWaitUntil:
     visible:
       id: audio_duration
-      text: "^(?!0:00$).+$"
+      text: "^[2-9]:.+$"
     timeout: 60000
 - assertVisible:
     id: audio_seek
@@ -38,7 +39,7 @@ appId: com.prof18.feedflow.dev
     id: audio_pause
 - tapOn:
     id: audio_pause
-# Seek only about a quarter in: the speech track is ~80s and the rest of the flow
+# Seek only about a quarter in: the speech track is ~160s and the rest of the flow
 # (episode switch, speech resume, 1.5x) must finish before it plays to the end.
 - swipe:
     start: 10%, 80%

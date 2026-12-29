@@ -712,4 +712,6 @@
     <string name="shortcuts_sidebar_clear">Deselectează fluxurile sau anulează tragerea</string>
     <string name="shortcuts_resize_panes">Redimensionează panoul de lângă separatorul selectat</string>
     <string name="shortcuts_settings_escape">Șterge textul din căutarea setărilor sau revino la pagina anterioară</string>
+    <string name="support_purchase_pending">Donația ta așteaptă aprobarea. Poți închide această pagină.</string>
+    <string name="support_purchase_failed">FeedFlow nu a putut confirma donația ta. Verifică istoricul achizițiilor din App Store înainte să încerci din nou.</string>
 </resources>

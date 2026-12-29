@@ -93,7 +93,7 @@ class HomeViewModelBackgroundHandOffTest : KoinTestBase() {
             uploadCount++
         }
 
-        override suspend fun uploadImmediate() {
+        override suspend fun uploadImmediate(replaceDamagedBackup: Boolean) {
             uploadImmediateCount++
             onUploadImmediate()
         }

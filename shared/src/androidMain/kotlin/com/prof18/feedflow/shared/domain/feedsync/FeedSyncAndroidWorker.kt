@@ -1,6 +1,7 @@
 package com.prof18.feedflow.shared.domain.feedsync
 
 import android.content.Context
+import android.database.sqlite.SQLiteDatabase
 import androidx.work.Constraints
 import androidx.work.NetworkType
 import androidx.work.OneTimeWorkRequestBuilder
@@ -16,6 +17,7 @@ import com.prof18.feedflow.core.model.SyncResult
 import com.prof18.feedflow.core.model.SyncUploadError
 import com.prof18.feedflow.core.utils.DispatcherProvider
 import com.prof18.feedflow.core.utils.FeedSyncMessageQueue
+import com.prof18.feedflow.feedsync.database.data.DamagedSyncDatabaseException
 import com.prof18.feedflow.feedsync.database.data.prepareSyncDatabaseFile
 import com.prof18.feedflow.feedsync.dropbox.DropboxDataSource
 import com.prof18.feedflow.feedsync.dropbox.DropboxDownloadParam
@@ -60,9 +62,9 @@ internal class FeedSyncAndroidWorker(
     private var downloadSession: String? = null
     private var dropboxRevision: String? = null
 
-    override suspend fun uploadImmediate() {
+    override suspend fun uploadImmediate(replaceDamagedBackup: Boolean) {
         logger.d { "Start Immediate upload" }
-        performUpload()
+        performUpload(replaceDamagedBackup)
     }
 
     override fun upload() {
@@ -79,7 +81,9 @@ internal class FeedSyncAndroidWorker(
         WorkManager.getInstance(context).enqueue(uploadWorkRequest)
     }
 
-    internal suspend fun performUpload(): SyncResult = withContext(dispatcherProvider.io) {
+    internal suspend fun performUpload(
+        replaceDamagedBackup: Boolean = false,
+    ): SyncResult = withContext(dispatcherProvider.io) {
         mutex.withLock {
             var snapshot: File? = null
             try {
@@ -94,6 +98,12 @@ internal class FeedSyncAndroidWorker(
                     pendingCloudChanges.checkAccountSession(uploadSession)
                     when {
                         result is SyncResult.BackupNotFound -> feedSyncer.prepareInitialUpload()
+                        result is SyncResult.BackupDamaged &&
+                            replaceDamagedBackup &&
+                            feedSyncer.canReplaceDamagedBackup() -> {
+                            logger.w { "Replacing the damaged cloud backup with the data on this device" }
+                            feedSyncer.prepareDamagedBackupReplacement(::deleteSyncDatabase)
+                        }
                         result.isError() -> {
                             feedSyncMessageQueue.emitResult(result)
                             return@withLock result
@@ -189,6 +199,9 @@ internal class FeedSyncAndroidWorker(
             accountSpecificDownload(stagedFile)
         } catch (_: CloudBackupNotFoundException) {
             SyncResult.BackupNotFound(syncDownloadErrorForAccount(accountsRepository.getCurrentSyncAccount()))
+        } catch (e: DamagedSyncDatabaseException) {
+            logger.e("Download failed", e)
+            SyncResult.BackupDamaged(syncDownloadErrorForAccount(accountsRepository.getCurrentSyncAccount()))
         } catch (e: GoogleDriveNeedsReAuthException) {
             logger.e("Google Drive needs re-authorization", e)
             SyncResult.GoogleDriveNeedReAuth()
@@ -290,6 +303,10 @@ internal class FeedSyncAndroidWorker(
                 )
             }
         }
+    }
+
+    private fun deleteSyncDatabase() {
+        SQLiteDatabase.deleteDatabase(File(databasePath()))
     }
 
     private fun databasePath(): String = syncDatabaseFileProvider.databaseFile.toString()

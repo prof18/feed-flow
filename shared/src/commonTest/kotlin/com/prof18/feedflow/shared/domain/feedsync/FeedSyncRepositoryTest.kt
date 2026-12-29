@@ -277,7 +277,7 @@ private class FakeFeedSyncWorker : FeedSyncWorker {
         uploadCallCount++
     }
 
-    override suspend fun uploadImmediate() {
+    override suspend fun uploadImmediate(replaceDamagedBackup: Boolean) {
         uploadImmediateCallCount++
         calls.add("upload")
         onUploadImmediate()

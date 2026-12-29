@@ -201,7 +201,7 @@ private class DelayedFeedSyncWorker : FeedSyncWorker {
         queuedUploads++
     }
 
-    override suspend fun uploadImmediate() {
+    override suspend fun uploadImmediate(replaceDamagedBackup: Boolean) {
         immediateUploads++
         finishUpload.await()
     }

@@ -13,6 +13,7 @@ import com.prof18.feedflow.core.utils.DispatcherProvider
 import com.prof18.feedflow.core.utils.FeedSyncMessageQueue
 import com.prof18.feedflow.core.utils.getAppGroupDatabasePath
 import com.prof18.feedflow.core.utils.withSuspensionGuard
+import com.prof18.feedflow.feedsync.database.data.DamagedSyncDatabaseException
 import com.prof18.feedflow.feedsync.database.data.SyncedDatabaseHelper.Companion.SYNC_DATABASE_NAME_DEBUG
 import com.prof18.feedflow.feedsync.database.data.SyncedDatabaseHelper.Companion.SYNC_DATABASE_NAME_PROD
 import com.prof18.feedflow.feedsync.database.data.prepareSyncDatabaseFile
@@ -83,18 +84,18 @@ internal class FeedSyncIosWorker(
         }
     }
 
-    override suspend fun uploadImmediate() {
+    override suspend fun uploadImmediate(replaceDamagedBackup: Boolean) {
         logger.d { "Start Immediate upload" }
-        performUpload()
+        performUpload(replaceDamagedBackup)
     }
 
-    private suspend fun performUpload() = withContext(dispatcherProvider.io) {
+    private suspend fun performUpload(replaceDamagedBackup: Boolean = false) = withContext(dispatcherProvider.io) {
         withSuspensionGuard("FeedFlow sync upload") {
-            performUploadInternal()
+            performUploadInternal(replaceDamagedBackup)
         }
     }
 
-    private suspend fun performUploadInternal() {
+    private suspend fun performUploadInternal(replaceDamagedBackup: Boolean) {
         mutex.withLock {
             var snapshot: NSURL? = null
             try {
@@ -110,6 +111,12 @@ internal class FeedSyncIosWorker(
                     pendingCloudChanges.checkAccountSession(uploadSession)
                     when {
                         result is SyncResult.BackupNotFound -> feedSyncer.prepareInitialUpload()
+                        result is SyncResult.BackupDamaged &&
+                            replaceDamagedBackup &&
+                            feedSyncer.canReplaceDamagedBackup() -> {
+                            logger.w { "Replacing the damaged cloud backup with the data on this device" }
+                            feedSyncer.prepareDamagedBackupReplacement(::deleteSyncDatabase)
+                        }
                         result.isError() -> {
                             feedSyncMessageQueue.emitResult(result)
                             return@withLock
@@ -179,6 +186,11 @@ internal class FeedSyncIosWorker(
             accountSpecificDownload(isFirstSync)
         } catch (_: CloudBackupNotFoundException) {
             SyncResult.BackupNotFound(syncDownloadErrorForAccount(accountsRepository.getCurrentSyncAccount()))
+        } catch (e: DamagedSyncDatabaseException) {
+            if (!isFirstSync) {
+                logger.e("Download failed", e)
+            }
+            SyncResult.BackupDamaged(syncDownloadErrorForAccount(accountsRepository.getCurrentSyncAccount()))
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
@@ -318,6 +330,14 @@ internal class FeedSyncIosWorker(
             if (!removed) logger.e { "Failed to remove stale sync database file $suffix" }
             removed
         }
+
+    private fun deleteSyncDatabase() {
+        val path = requireNotNull(getDatabaseUrl()?.path)
+        val fileManager = NSFileManager.defaultManager
+        val removed = removeJournalFiles(path) &&
+            (!fileManager.fileExistsAtPath(path) || fileManager.removeItemAtPath(path, null))
+        check(removed) { "Failed to delete the sync database" }
+    }
 
     private suspend fun accountSpecificUpload(databasePath: NSURL, account: SyncAccounts) =
         when (account) {

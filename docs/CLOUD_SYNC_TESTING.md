@@ -314,7 +314,9 @@ upload; a subsequent refresh reconciles the visible main database through the
 ordinary source/category and item paths.
 
 A provider-confirmed missing backup bootstraps the full local data. Unknown,
-unavailable or invalid cloud state never permits that bootstrap. Pending edits
+unavailable or invalid cloud state never permits that bootstrap, with one exception:
+an explicit Back up now replaces a backup that fails its integrity check
+(`runCloudDamagedBackupRegression`). Pending edits
 and the upload-required setting remain until a successful upload.
 
 Whole-snapshot multi-writer safety on Drive/iCloud and mixed-version guarantees

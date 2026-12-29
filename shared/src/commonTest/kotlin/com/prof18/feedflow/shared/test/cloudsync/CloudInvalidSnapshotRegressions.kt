@@ -2,10 +2,13 @@ package com.prof18.feedflow.shared.test.cloudsync
 
 import com.prof18.feedflow.core.model.SyncResult
 import com.prof18.feedflow.core.utils.FeedSyncMessageQueue
+import com.prof18.feedflow.shared.test.insertFeedSourceWithCategory
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
+import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 internal suspend fun runCloudInvalidSnapshotRegressions(provider: CloudProvider) = coroutineScope {
@@ -57,5 +60,71 @@ internal suspend fun runCloudInvalidSnapshotRegressions(provider: CloudProvider)
     }
 }
 
+internal suspend fun runCloudDamagedBackupRegression(provider: CloudProvider) {
+    val store = CloudStore()
+    val device1 = createCloudDevice(provider, store, "damaged-device1")
+    val device2 = createCloudDevice(provider, store, "damaged-device2")
+    val emptyDevice = createCloudDevice(provider, store, "damaged-empty-device")
+    try {
+        device1.seed()
+        device1.read("article-one", true)
+        device1.backup()
+        store.propagate("damaged-device1")
+        device2.refresh()
+
+        // Only in the app database: neither the last downloaded snapshot nor the pending changes have it.
+        device1.database.insertFeedSourceWithCategory(appOnlySource)
+        val damagedBackup = store.damageBackup()
+        device1.bookmark("article-two", true)
+        device1.refresh()
+        device1.repository.performBackup()
+        store.propagate("damaged-device1")
+        assertContentEquals(damagedBackup, store.snapshot().single().bytes, "Automatic sync replaced the backup")
+        assertTrue(device1.settings.getIsSyncUploadRequired())
+
+        emptyDevice.backup()
+        store.propagate("damaged-empty-device")
+        assertContentEquals(damagedBackup, store.snapshot().single().bytes, "An empty device replaced the backup")
+
+        device1.backup()
+        store.propagate("damaged-device1")
+        assertFalse(device1.settings.getIsSyncUploadRequired(), "Back up now didn't replace the damaged backup")
+        device2.refresh()
+        assertEquals(mapOf("article-one" to (true to false), "article-two" to (false to true)), device2.flags())
+        assertEquals(
+            setOf(CloudDevice.source.id, appOnlySource.id),
+            device2.database.getFeedSources().map { it.id }.toSet(),
+        )
+    } finally {
+        try {
+            device1.close()
+        } finally {
+            try {
+                device2.close()
+            } finally {
+                emptyDevice.close()
+            }
+        }
+    }
+}
+
+private val appOnlySource = CloudDevice.source.copy(
+    id = "app-only-source",
+    url = "https://fixture.invalid/app-only.xml",
+    title = "App only fixture",
+)
+
+/** Leaves a backup that opens but fails `PRAGMA integrity_check`: its second page reports a wrong free space. */
+internal fun CloudStore.damageBackup(): ByteArray {
+    val backup = snapshot().single()
+    val pageSize = backup.bytes[SQLITE_PAGE_SIZE_HIGH_BYTE].toUByte().toInt() * 256
+    val damaged = backup.bytes.copyOf().apply { this[pageSize + SQLITE_PAGE_FRAGMENTED_BYTES] = 1 }
+    upload(backup.provider, backup.account, backup.name, damaged, deviceId = "damaging-device")
+    propagate("damaging-device")
+    return damaged
+}
+
+private const val SQLITE_PAGE_SIZE_HIGH_BYTE = 16
+private const val SQLITE_PAGE_FRAGMENTED_BYTES = 7
 private const val SQLITE_VERSION_LOW_BYTE = 63
 private const val SQLITE_HEADER_SIZE = 100

@@ -35,6 +35,7 @@ class FeedSyncMessageQueue {
                 }
                 is SyncResult.General,
                 is SyncResult.BackupNotFound,
+                is SyncResult.BackupDamaged,
                 -> Unit
             }
         }

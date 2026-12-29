@@ -1,6 +1,7 @@
 package com.prof18.feedflow.desktop.ui.components
 
 import androidx.compose.foundation.background
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -12,9 +13,13 @@ import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.requestFocus
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
+import com.prof18.feedflow.desktop.main.BackupInProgressScreen
+import com.prof18.feedflow.desktop.ui.LocalFeedFlowStrings
+import com.prof18.feedflow.i18n.EnFeedFlowStrings
 import org.jetbrains.jewel.foundation.theme.JewelTheme
 import org.jetbrains.jewel.intui.standalone.theme.IntUiTheme
 import org.jetbrains.jewel.ui.component.OutlinedButton
@@ -24,6 +29,10 @@ import org.jetbrains.jewel.ui.component.styling.SliderStyle
 import org.jetbrains.jewel.ui.theme.sliderStyle
 import org.junit.Rule
 import org.junit.Test
+import java.net.URI
+import java.net.URL
+import java.util.Collections
+import java.util.Enumeration
 import kotlin.test.assertEquals
 import kotlin.test.assertNotEquals
 import kotlin.test.assertNotNull
@@ -114,6 +123,38 @@ class DesktopThemeTest {
     }
 
     @Test
+    fun `theme changes and the backup screen still show after an update removed the app's jars`() {
+        val darkTheme = mutableStateOf(false)
+        val showBackup = mutableStateOf(false)
+        var observedDark: Boolean? = null
+        rule.setContent {
+            FeedFlowTheme(darkTheme = darkTheme.value) {
+                val isDark = JewelTheme.isDark
+                SideEffect { observedDark = isDark }
+                if (showBackup.value) {
+                    CompositionLocalProvider(LocalFeedFlowStrings provides EnFeedFlowStrings) {
+                        BackupInProgressScreen(isDarkTheme = true, useOledTheme = false, onQuitNow = {})
+                    }
+                }
+            }
+        }
+        rule.waitForIdle()
+
+        val uiThread = rule.runOnIdle { Thread.currentThread() }
+        val appClassLoader = uiThread.contextClassLoader
+        uiThread.contextClassLoader = RemovedJarsClassLoader(appClassLoader)
+        try {
+            rule.runOnIdle { darkTheme.value = true }
+            rule.runOnIdle { assertEquals(true, observedDark) }
+
+            rule.runOnIdle { showBackup.value = true }
+            rule.onNodeWithText(EnFeedFlowStrings.feedSyncInProgress).assertExists()
+        } finally {
+            uiThread.contextClassLoader = appClassLoader
+        }
+    }
+
+    @Test
     fun `chrome font and its license are present for offline rendering`() {
         listOf("fonts/IBMPlexSans.ttf", "fonts/OFL.txt").forEach { path ->
             assertNotNull(javaClass.classLoader.getResource(path), "Missing packaged resource $path")
@@ -144,6 +185,12 @@ class DesktopThemeTest {
     private companion object {
         const val MIN_VISIBLE_CHANNEL = 0.2f
     }
+}
+
+/** Finds service files like the packaged app does after an update: in jars that are no longer on disk. */
+private class RemovedJarsClassLoader(parent: ClassLoader) : ClassLoader(parent) {
+    override fun getResources(name: String): Enumeration<URL> =
+        Collections.enumeration(listOf(URI("jar:file:/removed-by-update/app.jar!/$name").toURL()))
 }
 
 private enum class ThemeMode { Light, Dark, Oled }

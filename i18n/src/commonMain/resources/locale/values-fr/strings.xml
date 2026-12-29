@@ -712,4 +712,7 @@
     <string name="feed_verification_failed_title">Impossible de vérifier le site web</string>
     <string name="feed_verification_skipped_add">Vérification ignorée. Le flux n’a pas été ajouté.</string>
     <string name="feed_verification_skipped_edit">Vérification ignorée. Vos modifications n’ont pas été enregistrées.</string>
+    <string name="support_paywall_description">FeedFlow est développé de manière indépendante. Votre pourboire soutient le développement continu, les améliorations réfléchies et les corrections de bugs.</string>
+    <string name="support_purchase_pending">Votre astuce est en attente d’approbation. Vous pouvez fermer cette page.</string>
+    <string name="support_purchase_failed">FeedFlow n’a pas pu confirmer votre pourboire. Vérifiez l’historique de vos achats dans l’App Store avant de réessayer.</string>
 </resources>

@@ -160,6 +160,8 @@ flowchart TD
     Download --> Result{"Download result"}
     Result -->|"Valid backup"| Capture["capturePendingChanges<br/>captureSyncUploadGeneration"]
     Result -->|"Confirmed missing"| Initial["FeedSyncer.prepareInitialUpload<br/>snapshot from app state"]
+    Result -->|"Damaged, user chose Back up now"| Rebuild["FeedSyncer.prepareDamagedBackupReplacement<br/>new sync DB from app state"]
+    Rebuild --> Capture
     Result -->|"Unavailable / invalid / failed"| Stop["Stop attempt<br/>retain pending edits"]
     Initial --> Capture
     Capture --> Apply["applyChangesToSyncDatabase<br/>collections, then article flags"]
@@ -171,7 +173,9 @@ flowchart TD
     Outcome -->|"Other failure / retries exhausted"| Stop
 ```
 
-Every provider follows this fresh-base path, including iCloud. An existing backup supplies the base; only a confirmed-missing result permits `FeedSyncer.prepareInitialUpload` to seed it from current app subscriptions, categories, and all article flags.
+Every provider follows this fresh-base path, including iCloud. An existing backup supplies the base; a confirmed-missing result permits `FeedSyncer.prepareInitialUpload` to seed it from current app subscriptions, categories, and all article flags.
+
+A backup that opens but fails `PRAGMA integrity_check` (`SyncResult.BackupDamaged`) can never be downloaded again, so no device could upload over it either. Automatic sync still leaves it alone. **Back up now** on the account screen (`forceBackup`) replaces it: the worker deletes the local sync database, which may carry the same damage, and builds a new one from the app database. Edits that another device uploaded and this one never downloaded are lost; edits still pending on other devices are replayed as usual. A device without feeds never replaces the backup.
 
 For an existing backup, the upload does **not** copy the entire app state over the cloud. It applies captured field changes to the fresh snapshot once and sends the resulting whole sync database. Unrelated cloud fields survive because they came from that fresh base.
 
@@ -323,6 +327,7 @@ A completed metadata query describes the iCloud view available to that device. I
 | --- | --- | --- |
 | Confirmed missing backup | Build initial snapshot and attempt creation | No error snackbar for normal bootstrap |
 | Download unavailable, authentication/transport failure, corrupt or future snapshot | Stop this cloud attempt before installing invalid data or uploading over it; retain pending work | Recoverable cloud failures remain quiet; authentication can require action |
+| Backup fails its SQLite integrity check | Same as above for automatic sync; an explicit **Back up now** on the account screen replaces it with this device's data | Quiet |
 | Collection merge fails, including duplicate category titles | Roll back failed app merge / stop upload preparation; keep pending intent | No reconciliation dialog; repeated attempts may continue failing until data changes |
 | Upload fails or outcome is unknown | Do not acknowledge pending batch; later backup can try again | Quiet engine failure |
 | Dropbox revision conflict | Fresh download and replay, up to three upload attempts | Internal retry, no conflict-choice UI |

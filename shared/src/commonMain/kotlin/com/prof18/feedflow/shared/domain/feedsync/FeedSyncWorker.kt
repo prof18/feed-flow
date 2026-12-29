@@ -12,8 +12,12 @@ internal interface FeedSyncWorker {
 
     /**
      * It's always immediate, without waiting
+     *
+     * @param replaceDamagedBackup overwrites a cloud backup that fails its integrity check with this device's
+     * data. Edits that other devices uploaded and this one never downloaded are lost, so only an explicit user
+     * request may set it.
      */
-    suspend fun uploadImmediate()
+    suspend fun uploadImmediate(replaceDamagedBackup: Boolean = false)
 
     suspend fun download(isFirstSync: Boolean = false): SyncResult
 

@@ -25,6 +25,15 @@ internal class FeedSyncer(
         )
     }
 
+    // A device without feeds has nothing to rebuild the backup from.
+    suspend fun canReplaceDamagedBackup(): Boolean = appDatabaseHelper.getFeedSources().isNotEmpty()
+
+    /** [deleteSyncDatabase] removes the local file first, as it may carry the same damage as the backup. */
+    suspend fun prepareDamagedBackupReplacement(deleteSyncDatabase: () -> Unit) {
+        syncedDatabaseHelper.withClosedDatabase { deleteSyncDatabase() }
+        prepareInitialUpload()
+    }
+
     suspend fun populateSyncDbIfEmpty() {
         if (syncedDatabaseHelper.isDatabaseEmpty()) {
             val allFeedSources = appDatabaseHelper.getFeedSources()

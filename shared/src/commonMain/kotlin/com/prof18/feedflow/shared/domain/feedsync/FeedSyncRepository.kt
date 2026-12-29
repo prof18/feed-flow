@@ -49,7 +49,7 @@ class FeedSyncRepository internal constructor(
     suspend fun performBackup(forceBackup: Boolean = false) {
         if (feedSyncAccountRepository.isSyncEnabled()) {
             if (forceBackup || hasChangesToUpload()) {
-                feedSyncWorker.uploadImmediate()
+                feedSyncWorker.uploadImmediate(replaceDamagedBackup = forceBackup)
             }
         }
     }

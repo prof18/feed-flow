@@ -11,6 +11,7 @@ import com.prof18.feedflow.core.utils.AppDataPathBuilder
 import com.prof18.feedflow.core.utils.AppEnvironment
 import com.prof18.feedflow.core.utils.DispatcherProvider
 import com.prof18.feedflow.core.utils.FeedSyncMessageQueue
+import com.prof18.feedflow.feedsync.database.data.DamagedSyncDatabaseException
 import com.prof18.feedflow.feedsync.database.data.SyncedDatabaseHelper.Companion.SYNC_DATABASE_NAME_DEBUG
 import com.prof18.feedflow.feedsync.database.data.SyncedDatabaseHelper.Companion.SYNC_DATABASE_NAME_PROD
 import com.prof18.feedflow.feedsync.database.data.prepareSyncDatabaseFile
@@ -75,9 +76,9 @@ internal class FeedSyncJvmWorker(
     }
     private val databaseFile = File(appPath, "/$databaseName.db")
 
-    override suspend fun uploadImmediate() {
+    override suspend fun uploadImmediate(replaceDamagedBackup: Boolean) {
         logger.d { "Start Immediate upload" }
-        performUpload()
+        performUpload(replaceDamagedBackup)
     }
 
     override fun upload() {
@@ -87,7 +88,7 @@ internal class FeedSyncJvmWorker(
         }
     }
 
-    private suspend fun performUpload() = withContext(dispatcherProvider.io) {
+    private suspend fun performUpload(replaceDamagedBackup: Boolean = false) = withContext(dispatcherProvider.io) {
         mutex.withLock {
             var snapshot: File? = null
             try {
@@ -102,6 +103,12 @@ internal class FeedSyncJvmWorker(
                     pendingCloudChanges.checkAccountSession(uploadSession)
                     when {
                         result is SyncResult.BackupNotFound -> feedSyncer.prepareInitialUpload()
+                        result is SyncResult.BackupDamaged &&
+                            replaceDamagedBackup &&
+                            feedSyncer.canReplaceDamagedBackup() -> {
+                            logger.w { "Replacing the damaged cloud backup with the data on this device" }
+                            feedSyncer.prepareDamagedBackupReplacement(::deleteSyncDatabase)
+                        }
                         result.isError() -> {
                             feedSyncMessageQueue.emitResult(result)
                             return@withLock
@@ -241,6 +248,9 @@ internal class FeedSyncJvmWorker(
             accountSpecificDownload(stagedFile)
         } catch (_: CloudBackupNotFoundException) {
             SyncResult.BackupNotFound(syncDownloadErrorForAccount(accountsRepository.getCurrentSyncAccount()))
+        } catch (e: DamagedSyncDatabaseException) {
+            logger.d(e) { "The cloud backup is damaged" }
+            SyncResult.BackupDamaged(syncDownloadErrorForAccount(accountsRepository.getCurrentSyncAccount()))
         } catch (e: GoogleDriveNeedsReAuthException) {
             logger.d("Google Drive needs re-authorization", e)
             SyncResult.GoogleDriveNeedReAuth()
@@ -392,6 +402,12 @@ internal class FeedSyncJvmWorker(
                     StandardCopyOption.REPLACE_EXISTING,
                 )
             }
+        }
+    }
+
+    private fun deleteSyncDatabase() {
+        listOf("-wal", "-shm", "-journal", "").forEach { suffix ->
+            Files.deleteIfExists(File(databaseFile.path + suffix).toPath())
         }
     }
 

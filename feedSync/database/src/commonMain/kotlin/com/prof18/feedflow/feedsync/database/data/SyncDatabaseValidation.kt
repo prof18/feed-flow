@@ -16,7 +16,7 @@ fun validateSyncDatabase(driver: SqlDriver): Long {
         while (cursor.next().value) results.add(cursor.getString(0))
         QueryResult.Value(results)
     }, 0).value
-    check(integrity == listOf("ok")) { "Sync database integrity check failed" }
+    if (integrity != listOf("ok")) throw DamagedSyncDatabaseException(integrity)
 
     requiredQueries.forEach { query ->
         driver.executeQuery(null, query, { cursor ->
@@ -34,6 +34,13 @@ fun prepareSyncDatabaseSnapshot(driver: SqlDriver) {
         driver.execute(null, "PRAGMA user_version = ${FeedFlowFeedSyncDB.Schema.version}", 0)
     }
 }
+
+/** SQLite can open the file, but `PRAGMA integrity_check` reports [problems] in it. */
+class DamagedSyncDatabaseException(problems: List<String?>) : IllegalStateException(
+    "Sync database integrity check failed: ${problems.take(MAX_REPORTED_PROBLEMS).joinToString()}",
+)
+
+private const val MAX_REPORTED_PROBLEMS = 5
 
 private val requiredQueries = listOf(
     "SELECT url_hash, is_read, is_bookmarked FROM synced_feed_item LIMIT 0",

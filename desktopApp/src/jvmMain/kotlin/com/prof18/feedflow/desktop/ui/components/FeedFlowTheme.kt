@@ -1,7 +1,9 @@
 package com.prof18.feedflow.desktop.ui.components
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
+import com.intellij.platform.icons.IconManager
 import com.prof18.feedflow.desktop.ui.rememberDesktopDarkTheme
 import org.jetbrains.jewel.foundation.GlobalColors
 import org.jetbrains.jewel.foundation.TextColors
@@ -19,6 +21,7 @@ internal fun FeedFlowTheme(
     useOledTheme: Boolean = false,
     content: @Composable () -> Unit,
 ) {
+    remember { keepJewelIconManagerLoaded() }
     val effectiveDarkTheme = darkTheme || useOledTheme
     val background = desktopPanelBackground(darkTheme, useOledTheme)
     val sidebarBackground = when {
@@ -54,6 +57,14 @@ internal fun FeedFlowTheme(
             }
         }
     }
+}
+
+/**
+ * Jewel looks its icon manager up in the app's jars every time a theme is composed. An update that replaces the app
+ * while it runs removes those jars, so keep the instance found by the first theme, at startup.
+ */
+private fun keepJewelIconManagerLoaded() {
+    IconManager.activate(IconManager.getInstance())
 }
 
 internal fun desktopPanelBackground(darkTheme: Boolean, useOledTheme: Boolean): Color = when {

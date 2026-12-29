@@ -29,4 +29,14 @@ final class NativeSpeechSynthesizerTests: XCTestCase {
             }
         }
     }
+
+    func testAnEmptyBufferInTheMiddleOfATextDoesNotCutOffTheRest() async throws {
+        let synthesizer = NativeSpeechSynthesizer(synthesizer: PausingSpeechSynthesizer())
+        var frames: AVAudioFrameCount = 0
+
+        let finished = try await synthesizer.synthesize("A long text.") { frames += $0.frameLength }
+
+        XCTAssertTrue(finished)
+        XCTAssertEqual(frames, 2 * PausingSpeechSynthesizer.framesPerPart, "The audio after the empty buffer is missing")
+    }
 }

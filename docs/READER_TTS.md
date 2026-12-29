@@ -16,7 +16,7 @@ Android uses `TextToSpeech.synthesizeToFile` and iOS uses the native synthesizer
 
 Android uses the installed system TTS engine to generate each bounded text segment, one PCM WAV file per segment. `AndroidAudioPlayer` plays those files as one Media3 playlist and adds each new segment to it. A text that produces no audio is skipped. Direct [`TextToSpeech.speak()`](https://developer.android.com/reference/android/speech/tts/TextToSpeech) uses the system speech queue, which exposes no seek or pause/resume API. Generated files let the shared player provide measured duration, seeking, saved progress and the same media controls as podcasts.
 
-iOS writes one CAF file per segment. `AudioPlaybackController` plays the files through an `AVQueuePlayer` that holds up to three segments at a time. Seeking rebuilds that queue at the target segment.
+iOS writes one CAF file per segment. `AudioPlaybackController` plays the files through an `AVQueuePlayer` that holds up to three segments at a time. Seeking rebuilds that queue at the target segment. `NativeSpeechSynthesizer` treats only the `didFinish` delegate call as the end of a segment: iOS 27.2 also sends empty buffers in the middle of a longer text, and iOS 27.3 sends none.
 
 `SpeechTrack` maps the segments to article positions: the UI, saved progress and seeking all use the position in the whole article. On Android, `SpeechSessionPlayer` wraps ExoPlayer for the media session only, so the notification shows one article without next or previous buttons.
 

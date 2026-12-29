@@ -4,7 +4,7 @@ import Foundation
 
 @MainActor
 final class NativeSpeechSynthesizer: NSObject, SpeechSynthesizerDriving {
-    private let synthesizer = AVSpeechSynthesizer()
+    private let synthesizer: AVSpeechSynthesizer
     private var continuation: CheckedContinuation<Bool, Error>?
     private var receiveBuffer: (@MainActor (AVAudioPCMBuffer) throws -> Void)?
     private var activeUtteranceID: UUID?
@@ -12,7 +12,8 @@ final class NativeSpeechSynthesizer: NSObject, SpeechSynthesizerDriving {
     private var finished = false
     private var selectedVoice: AVSpeechSynthesisVoice?
 
-    override init() {
+    init(synthesizer: AVSpeechSynthesizer = AVSpeechSynthesizer()) {
+        self.synthesizer = synthesizer
         super.init()
         synthesizer.delegate = self
     }
@@ -54,29 +55,19 @@ final class NativeSpeechSynthesizer: NSObject, SpeechSynthesizerDriving {
                 utterance = AVSpeechUtterance(string: text)
                 utterance.voice = selectedVoice
                 synthesizer.write(utterance) { @Sendable [weak self] audioBuffer in
-                    guard let pcmBuffer = audioBuffer as? AVAudioPCMBuffer else { return }
-                    let isEnd = pcmBuffer.frameLength == 0
+                    // Not the end: iOS 27.2 also sends empty buffers in the middle of a long text.
+                    guard let pcmBuffer = audioBuffer as? AVAudioPCMBuffer, pcmBuffer.frameLength > 0,
+                          let copy = Self.copyBuffer(pcmBuffer) else { return }
                     // Safe: a fresh copy that only the main-queue block below uses.
-                    nonisolated(unsafe) let ownedBuffer: AVAudioPCMBuffer?
-                    if isEnd {
-                        ownedBuffer = nil
-                    } else {
-                        guard let copy = Self.copyBuffer(pcmBuffer) else { return }
-                        ownedBuffer = copy
-                    }
+                    nonisolated(unsafe) let ownedBuffer = copy
                     DispatchQueue.main.async { [weak self] in
                         guard let self, self.activeUtteranceID == utteranceID, !self.finished else { return }
-                        if isEnd {
-                            self.finishUtterance()
-                        } else {
-                            guard let ownedBuffer else { return }
-                            do { try self.receiveBuffer?(ownedBuffer) } catch {
-                                self.finished = true
-                                self.synthesizer.stopSpeaking(at: .immediate)
-                                self.continuation?.resume(throwing: error)
-                                self.continuation = nil
-                                self.receiveBuffer = nil
-                            }
+                        do { try self.receiveBuffer?(ownedBuffer) } catch {
+                            self.finished = true
+                            self.synthesizer.stopSpeaking(at: .immediate)
+                            self.continuation?.resume(throwing: error)
+                            self.continuation = nil
+                            self.receiveBuffer = nil
                         }
                     }
                 }
@@ -87,13 +78,6 @@ final class NativeSpeechSynthesizer: NSObject, SpeechSynthesizerDriving {
                 self.stop()
             }
         }
-    }
-
-    private func finishUtterance() {
-        finished = true
-        receiveBuffer = nil
-        continuation?.resume(returning: true)
-        continuation = nil
     }
 
     func stop() {
@@ -125,13 +109,16 @@ final class NativeSpeechSynthesizer: NSObject, SpeechSynthesizerDriving {
 }
 
 extension NativeSpeechSynthesizer: AVSpeechSynthesizerDelegate {
-    /// Some releases, iOS 27.3 among them, never end `write` with an empty buffer.
+    /// The only reliable end of `write`: iOS 27.3 never sends an empty buffer.
     nonisolated func speechSynthesizer(_: AVSpeechSynthesizer, didFinish utterance: AVSpeechUtterance) {
         let finishedUtterance = ObjectIdentifier(utterance)
         // Queued like the buffers, so it can't overtake the last one.
         DispatchQueue.main.async { [weak self] in
             guard let self, ObjectIdentifier(self.utterance) == finishedUtterance, !finished else { return }
-            finishUtterance()
+            finished = true
+            receiveBuffer = nil
+            continuation?.resume(returning: true)
+            continuation = nil
         }
     }
 }

@@ -712,4 +712,7 @@
     <string name="feed_verification_failed_title">无法检查网站</string>
     <string name="feed_verification_skipped_add">验证已跳过。该订阅源未添加。</string>
     <string name="feed_verification_skipped_edit">验证已跳过。您的更改未保存。</string>
+    <string name="support_paywall_description">FeedFlow 是独立开发的。您的捐赠将用于支持持续开发、精心优化和错误修复。</string>
+    <string name="support_purchase_pending">您的捐赠正在等待批准。您可以关闭此页面。</string>
+    <string name="support_purchase_failed">FeedFlow 无法确认您的捐赠。请先检查您的 App Store 购买记录，然后重试。</string>
 </resources>

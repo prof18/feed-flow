@@ -21,14 +21,14 @@ internal abstract class OpmlCrossPlatformTestBase(
     abstract suspend fun export(write: suspend (OpmlOutput) -> Unit): String
 
     @Test
-    fun `the export matches the fixture the other platforms import`() = runTest(TestDispatcherProvider.testDispatcher) {
+    fun `the export matches its fixture`() = runTest(TestDispatcherProvider.testDispatcher) {
         val exported = export { handler.exportFeed(it, FEEDS_BY_CATEGORY) }
 
         assertEquals(loadFixture("opml/$ownFixture"), exported)
     }
 
     @Test
-    fun `exports from every platform import with the same feeds and categories`() = runTest(TestDispatcherProvider.testDispatcher) {
+    fun `every platform export imports with the same feeds`() = runTest(TestDispatcherProvider.testDispatcher) {
         val expected = FEEDS.map { Triple(it.title, it.url, it.category?.title) }
 
         for (fixture in listOf(ANDROID_FIXTURE, IOS_FIXTURE, DESKTOP_FIXTURE)) {

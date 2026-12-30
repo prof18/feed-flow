@@ -9,7 +9,7 @@ let package = Package(
     ],
     dependencies: [
         // Keep the version equal to the one in iosApp/project.yml.
-        .package(url: "https://github.com/RevenueCat/purchases-ios-spm.git", exact: "5.114.0"),
+        .package(url: "https://github.com/RevenueCat/purchases-ios-spm.git", exact: "5.116.0"),
     ],
     targets: [
         .target(

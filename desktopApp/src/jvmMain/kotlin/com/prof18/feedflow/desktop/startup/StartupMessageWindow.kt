@@ -20,6 +20,7 @@ import androidx.compose.ui.window.rememberWindowState
 import com.prof18.feedflow.desktop.resources.Res
 import com.prof18.feedflow.desktop.resources.icon
 import com.prof18.feedflow.desktop.ui.DesktopUiEnvironment
+import com.prof18.feedflow.desktop.ui.WindowsTitleBarBuffering
 import com.prof18.feedflow.desktop.ui.components.DesktopDesignTokens
 import com.prof18.feedflow.desktop.ui.rememberDesktopDarkTheme
 import kotlinx.coroutines.flow.Flow
@@ -49,6 +50,7 @@ internal fun StartupMessageWindow(
         icon = painterResource(Res.drawable.icon),
         resizable = false,
     ) {
+        WindowsTitleBarBuffering(window)
         LaunchedEffect(window, activationRequests) {
             activationRequests.collect { window.bringToFront(windowState) }
         }

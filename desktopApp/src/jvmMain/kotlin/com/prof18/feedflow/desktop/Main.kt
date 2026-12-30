@@ -65,6 +65,7 @@ import com.prof18.feedflow.desktop.startup.handleStartupCrash
 import com.prof18.feedflow.desktop.telemetry.TelemetryDeckClient
 import com.prof18.feedflow.desktop.testing.DesktopE2eHooks
 import com.prof18.feedflow.desktop.ui.DesktopWindowBackground
+import com.prof18.feedflow.desktop.ui.WindowsTitleBarBuffering
 import com.prof18.feedflow.desktop.ui.components.isMainWindowCloseShortcut
 import com.prof18.feedflow.desktop.ui.desktopMainWindowTitle
 import com.prof18.feedflow.desktop.ui.desktopWindowBackgroundColor
@@ -374,6 +375,7 @@ private fun ApplicationScope.MainAppWindow(
     ) {
         WinKeepEffect(winKeepState)
         DesktopWindowBackground(window, desktopWindowBackgroundColor(isDarkTheme, themeMode == ThemeMode.OLED))
+        WindowsTitleBarBuffering(window)
 
         LaunchedEffect(window) { window.followActivationRequests(windowState, mainWindowVisibility) }
 

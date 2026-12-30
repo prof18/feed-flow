@@ -1,0 +1,15 @@
+<?xml version='1.0' encoding='UTF-8' standalone='yes' ?>
+<opml version="1.0">
+  <head>
+    <title>Subscriptions from FeedFlow</title>
+  </head>
+  <body>
+    <outline text="Più &amp; &#128640;" title="Più &amp; &#128640;">
+      <outline type="rss" text="Juhani Lehtimäki" title="Juhani Lehtimäki" xmlUrl="https://example.com/accents" />
+      <outline type="rss" text="Sebastiano’s AI Dispatches" title="Sebastiano’s AI Dispatches" xmlUrl="https://example.com/feed?a=1&amp;b=2" />
+      <outline type="rss" text='My "News" &lt;1&gt; &amp; more' title='My "News" &lt;1&gt; &amp; more' xmlUrl="https://example.com/markup" />
+    </outline>
+    <outline type="rss" text="Emoji &#128640;" title="Emoji &#128640;" xmlUrl="https://example.com/emoji" />
+    <outline type="rss" text="日本語" title="日本語" xmlUrl="https://example.com/japanese" />
+  </body>
+</opml>

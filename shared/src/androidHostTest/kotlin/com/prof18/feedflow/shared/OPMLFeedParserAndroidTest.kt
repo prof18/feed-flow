@@ -86,4 +86,26 @@ class OPMLFeedParserAndroidTest {
             parser.generateFeedSources(opmlInput)
         }
     }
+
+    @Test
+    fun `a feed belongs only to the category that encloses it`() = runTest(TestDispatcherProvider.testDispatcher) {
+        val content = """
+            <opml version="1.0"><body>
+              <outline text="Outer">
+                <outline text="Inner">
+                  <outline text="A" xmlUrl="https://example.com/a" />
+                </outline>
+                <outline text="B" xmlUrl="https://example.com/b" />
+              </outline>
+              <outline text="C" xmlUrl="https://example.com/c" />
+            </body></opml>
+        """.trimIndent()
+
+        val feedSources = parser.generateFeedSources(OpmlInput { content.byteInputStream() })
+
+        assertEquals(
+            listOf("A" to "Inner", "B" to "Outer", "C" to null),
+            feedSources.map { it.title to it.category?.title },
+        )
+    }
 }

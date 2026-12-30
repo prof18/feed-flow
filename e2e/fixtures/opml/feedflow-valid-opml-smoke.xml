@@ -12,5 +12,11 @@
                 xmlUrl="https://e2e.feedflow.local/import/feed.xml"
                 htmlUrl="https://e2e.feedflow.local/import"/>
         </outline>
+        <outline
+            type="rss"
+            text="E2E Imported Uncategorized Feed"
+            title="E2E Imported Uncategorized Feed"
+            xmlUrl="https://e2e.feedflow.local/import/uncategorized.xml"
+            htmlUrl="https://e2e.feedflow.local/import/uncategorized"/>
     </body>
 </opml>

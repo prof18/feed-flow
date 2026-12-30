@@ -58,3 +58,6 @@ appId: com.prof18.feedflow.debug
 - back
 - back
 - assertVisible: "E2E Import Category"
+# The file lists this feed after the category closes, so it must not end up inside it.
+- assertVisible:
+    id: drawer_category_uncategorized

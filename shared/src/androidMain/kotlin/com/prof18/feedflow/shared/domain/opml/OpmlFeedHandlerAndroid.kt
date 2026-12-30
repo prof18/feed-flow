@@ -38,7 +38,8 @@ internal class OpmlFeedHandlerAndroid(
                 xmlPullParser.setInput(reader)
 
                 var eventType = xmlPullParser.eventType
-                var categoryName: String? = null
+                // One entry per open outline: the category its children belong to.
+                val openCategories = ArrayDeque<String?>()
 
                 while (eventType != XmlPullParser.END_DOCUMENT) {
                     when (eventType) {
@@ -46,6 +47,7 @@ internal class OpmlFeedHandlerAndroid(
                             xmlPullParser.contains(OpmlConstants.OUTLINE) -> {
                                 val xmlUrl = xmlPullParser.attributeValue(OpmlConstants.XML_URL)
                                 if (xmlUrl != null) {
+                                    val categoryName = openCategories.lastOrNull()
                                     val builder = ParsedFeedSource.Builder().apply {
                                         title(xmlPullParser.attributeValue(OpmlConstants.TITLE))
                                         titleIfNull(xmlPullParser.attributeValue(OpmlConstants.TEXT))
@@ -55,13 +57,18 @@ internal class OpmlFeedHandlerAndroid(
                                     builder.build()?.let {
                                         feedSources.add(it)
                                     }
+                                    openCategories.addLast(categoryName)
                                 } else {
-                                    categoryName = xmlPullParser.attributeValue(OpmlConstants.TITLE)
-                                    if (categoryName == null) {
-                                        categoryName = xmlPullParser.attributeValue(OpmlConstants.TEXT)
-                                    }
+                                    openCategories.addLast(
+                                        xmlPullParser.attributeValue(OpmlConstants.TITLE)
+                                            ?: xmlPullParser.attributeValue(OpmlConstants.TEXT),
+                                    )
                                 }
                             }
+                        }
+
+                        XmlPullParser.END_TAG -> if (xmlPullParser.contains(OpmlConstants.OUTLINE)) {
+                            openCategories.removeLastOrNull()
                         }
                     }
                     eventType = xmlPullParser.next()

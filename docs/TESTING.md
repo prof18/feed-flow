@@ -16,7 +16,7 @@ shared/src/
 ├── commonTest/kotlin/...                  # Common test code (base classes, fixtures, generators)
 ├── commonJvmAndroidTest/kotlin/...        # Shared JVM/Android test code
 ├── jvmTest/kotlin/...                     # JVM-specific tests
-├── androidUnitTest/kotlin/...             # Android-specific tests
+├── androidHostTest/kotlin/...             # Android-specific tests
 └── iosTest/kotlin/...                     # iOS-specific tests
 
 feedSync/test-utils/src/
@@ -201,6 +201,10 @@ fixtures/
 val jsonResponse = loadFixture("feedbin/subscriptions.json")
 ```
 
+### OPML Fixtures
+
+`fixtures/opml/` holds the same feeds as exported by the Android, iOS and desktop apps. `OpmlCrossPlatformTestBase` runs on all three: each platform must still write its own fixture, and must import all of them with the same feeds and categories. When you change an exporter on purpose, replace that platform's fixture with its new output, never by hand.
+
 ## Writing ViewModel Tests
 
 ### Basic Pattern
@@ -304,7 +308,7 @@ fun buildFeedItemsForSource(source: FeedSource, count: Int): List<FeedItem>
 ./gradlew :shared:jvmTest --quiet --console=plain
 
 # Run only Android unit tests
-./gradlew :shared:testDebugUnitTest --quiet --console=plain
+./gradlew :shared:testAndroidHostTest --quiet --console=plain
 
 # Run only iOS tests
 ./gradlew :shared:iosSimulatorArm64Test --quiet --console=plain

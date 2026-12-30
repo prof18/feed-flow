@@ -1,0 +1,2 @@
+# Byte-exact exports: the Android one has CRLF line endings.
+feedSync/test-utils/src/commonMain/resources/fixtures/opml/*.opml -text

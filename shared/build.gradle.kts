@@ -253,6 +253,8 @@ tasks.withType<Test>().configureEach {
 }
 
 tasks.withType<org.jetbrains.kotlin.gradle.targets.native.tasks.KotlinNativeTest>().configureEach {
+    // The tests read the fixtures from disk, so Gradle can't see that a changed fixture needs a new run.
+    inputs.dir(testResourcesDir).withPathSensitivity(PathSensitivity.RELATIVE)
     environment("TEST_RESOURCES_ROOT", testResourcesDir)
     environment("SIMCTL_CHILD_TEST_RESOURCES_ROOT", testResourcesDir)
 }

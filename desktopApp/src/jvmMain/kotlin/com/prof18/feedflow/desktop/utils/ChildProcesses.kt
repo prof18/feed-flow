@@ -6,12 +6,17 @@ import java.io.File
 import kotlin.jvm.optionals.getOrNull
 
 /**
- * On Linux, jSystemThemeDetector follows the system theme with a `gsettings monitor` process that it never stops.
- * It outlives the app, and a Flatpak keeps running until its last process ends.
+ * On Linux, the system theme is followed with `gsettings monitor` (jSystemThemeDetector) and `gdbus monitor`.
+ * Both can outlive the app, and a Flatpak keeps running until its last process ends.
  */
 internal fun stopThemeMonitorOnExit() {
     if (!getDesktopOS().isLinux()) return
-    Runtime.getRuntime().addShutdownHook(Thread { stopChildProcesses(command = "gsettings") })
+    Runtime.getRuntime().addShutdownHook(
+        Thread {
+            stopChildProcesses(command = "gsettings")
+            stopChildProcesses(command = "gdbus")
+        },
+    )
 }
 
 internal fun stopChildProcesses(command: String) {

@@ -40,6 +40,7 @@ import com.prof18.feedflow.core.utils.getDesktopOS
 import com.prof18.feedflow.core.utils.isMacOs
 import com.prof18.feedflow.desktop.ui.DesktopWindowBackground
 import com.prof18.feedflow.desktop.ui.LocalFeedFlowStrings
+import com.prof18.feedflow.desktop.ui.WindowsTitleBarBuffering
 import org.jetbrains.jewel.foundation.theme.JewelTheme
 import org.jetbrains.jewel.ui.component.Text
 import java.awt.Dialog
@@ -116,6 +117,7 @@ internal fun DesktopDialogWindow(
         },
     ) {
         DesktopWindowBackground(window, java.awt.Color(JewelTheme.globalColors.panelBackground.toArgb()))
+        WindowsTitleBarBuffering(window)
         SideEffect(window, activationRequest) {
             if (activationRequest > 0) {
                 SwingUtilities.invokeLater {

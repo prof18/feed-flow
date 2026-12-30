@@ -78,7 +78,8 @@ fun ImportExportScreen(
     }
 
     val createOpmlFileAction = rememberLauncherForActivityResult(
-        ActivityResultContracts.CreateDocument("text/x-opml"),
+        // iOS doesn't know the OPML type: with it, other apps there refuse the exported file.
+        ActivityResultContracts.CreateDocument("text/xml"),
     ) { uri ->
         uri?.let {
             viewModel.exportFeed(OpmlOutput { context.contentResolver.openOutputStream(it) })

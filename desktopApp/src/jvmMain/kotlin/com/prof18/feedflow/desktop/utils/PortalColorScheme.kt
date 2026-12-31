@@ -8,14 +8,22 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.stateIn
+import java.io.InputStream
 
 private const val PORTAL_NAME = "org.freedesktop.portal.Desktop"
 private const val PORTAL_PATH = "/org/freedesktop/portal/desktop"
 private val colorSchemePattern = Regex("""uint32 (\d+)""")
+private val readColorSchemeArguments = listOf(
+    // ReadOne replaces Read, but older portals don't have it.
+    "--method",
+    "org.freedesktop.portal.Settings.Read",
+    "org.freedesktop.appearance",
+    "color-scheme",
+)
 
-/** The latest answer from the portal. It's shared so that every window uses the
-same `gdbus monitor` process. */
+/** The latest answer from the portal, shared so that every window uses the same `gdbus monitor` process. */
 internal val portalDarkMode: StateFlow<Boolean?> by lazy {
     watchPortalDarkMode()
         .catch { Logger.d("Can't read the color scheme from the desktop portal", it) }
@@ -38,30 +46,29 @@ internal fun parsePortalDarkMode(reply: String): Boolean? =
         else -> null
     }
 
-internal fun isColorSchemeChange(line: String): Boolean =
-    "Settings.SettingChanged" in line && "'color-scheme'" in line
+/**
+ * `gdbus monitor` also reports when the portal gets an owner: once at the start if it is running, and again when it
+ * starts late or restarts. Reading then covers the initial value and a portal that isn't ready when the app opens.
+ */
+private fun shouldReadColorScheme(line: String): Boolean =
+    "$PORTAL_NAME is owned by" in line || ("Settings.SettingChanged" in line && "'color-scheme'" in line)
 
-private fun watchPortalDarkMode(): Flow<Boolean?> = flow {
-    val monitor = startGdbus("monitor")
-    emit(readPortalDarkMode())
-    monitor.inputStream.bufferedReader().useLines { lines ->
-        lines.filter(::isColorSchemeChange).forEach { _ -> emit(readPortalDarkMode()) }
+internal fun watchPortalDarkMode(
+    runGdbus: (command: String, arguments: List<String>) -> InputStream = ::startGdbus,
+): Flow<Boolean?> = flow {
+    runGdbus("monitor", emptyList()).bufferedReader().useLines { lines ->
+        lines.filter(::shouldReadColorScheme).forEach { _ ->
+            val reply = runGdbus("call", readColorSchemeArguments).bufferedReader().use { it.readText() }
+            // A failed read prints nothing: keep the last answer.
+            if (reply.isNotBlank()) emit(parsePortalDarkMode(reply))
+        }
     }
-}
+}.flowOn(Dispatchers.IO)
 
-private fun readPortalDarkMode(): Boolean? {
-    val process = startGdbus(
-        "call",
-        // ReadOne replaces Read, but older portals don't have it.
-        "--method",
-        "org.freedesktop.portal.Settings.Read",
-        "org.freedesktop.appearance",
-        "color-scheme",
-    )
-    return parsePortalDarkMode(process.inputStream.bufferedReader().use { it.readText() })
-}
-
-private fun startGdbus(command: String, vararg arguments: String): Process =
-    ProcessBuilder("gdbus", command, "--session", "--dest", PORTAL_NAME, "--object-path", PORTAL_PATH, *arguments)
+private fun startGdbus(command: String, arguments: List<String>): InputStream {
+    val portal = listOf("--session", "--dest", PORTAL_NAME, "--object-path", PORTAL_PATH)
+    return ProcessBuilder(listOf("gdbus", command) + portal + arguments)
         .redirectError(ProcessBuilder.Redirect.DISCARD)
         .start()
+        .inputStream
+}

@@ -26,6 +26,7 @@ import com.prof18.feedflow.shared.data.FeedAppearanceSettingsRepository
 import com.prof18.feedflow.shared.data.ReviewRepository
 import com.prof18.feedflow.shared.data.SettingsRepository
 import com.prof18.feedflow.shared.domain.DateFormatterImpl
+import com.prof18.feedflow.shared.domain.FeedDateFormatter
 import com.prof18.feedflow.shared.domain.HtmlRetriever
 import com.prof18.feedflow.shared.domain.KsoupHtmlParser
 import com.prof18.feedflow.shared.domain.articlereport.ArticleReporter
@@ -732,7 +733,7 @@ private fun getCoreModule(appConfig: AppConfig) = module {
             databaseHelper = get(),
             settingsRepository = get(),
             feedAppearanceSettingsRepository = get(),
-            dateFormatter = get(),
+            dateFormatter = FeedDateFormatter(get()),
             logger = getWith("FeedStateRepository"),
         )
     }

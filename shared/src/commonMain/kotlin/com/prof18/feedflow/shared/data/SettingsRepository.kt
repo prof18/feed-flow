@@ -175,7 +175,7 @@ class SettingsRepository(
         settings.getBoolean(SettingsFields.HIDE_READ_ITEMS.name, false)
 
     internal fun getEffectiveHideReadItems(): Boolean =
-        getHideReadItems() && !getMarkFeedAsReadWhenScrolling() && !getShowReadArticlesTimeline()
+        hideReadItemsFlow.value && !markFeedAsReadWhenScrollingFlow.value && !showReadArticlesTimelineFlow.value
 
     internal fun getReadArticlesVisibility(): ReadArticlesVisibility = when {
         getShowReadArticlesTimeline() -> ReadArticlesVisibility.KEEP_IN_LIST

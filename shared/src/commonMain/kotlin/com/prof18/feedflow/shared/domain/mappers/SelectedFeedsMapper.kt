@@ -13,6 +13,13 @@ import com.prof18.feedflow.shared.utils.sanitizeUrl
 internal fun SelectFeeds.toFeedItem(
     dateFormatter: DateFormatter,
     settings: FeedItemMappingSettings,
+): FeedItem = toFeedItem(settings) { millis ->
+    dateFormatter.formatDateForFeed(millis, settings.dateFormat, settings.timeFormat)
+}
+
+internal fun SelectFeeds.toFeedItem(
+    settings: FeedItemMappingSettings,
+    formatDate: (Long) -> String,
 ): FeedItem {
     val resolvedTitle = title?.takeIf { it.isNotBlank() }
     val resolvedSubtitle = settings.resolveSubtitle(title = resolvedTitle, subtitle = subtitle)
@@ -50,15 +57,7 @@ internal fun SelectFeeds.toFeedItem(
             fetchFailed = feed_source_fetch_failed,
         ),
         pubDateMillis = pub_date,
-        dateString = if (pub_date != null && !settings.hideDate) {
-            dateFormatter.formatDateForFeed(
-                millis = requireNotNull(pub_date),
-                dateFormat = settings.dateFormat,
-                timeFormat = settings.timeFormat,
-            )
-        } else {
-            null
-        },
+        dateString = if (settings.hideDate) null else pub_date?.let(formatDate),
         isRead = is_read,
         commentsUrl = comments_url?.let { sanitizeUrl(it) },
         isBookmarked = is_bookmarked,

@@ -5,7 +5,6 @@ import androidx.lifecycle.viewModelScope
 import com.prof18.feedflow.core.model.CategoryId
 import com.prof18.feedflow.core.model.CategoryName
 import com.prof18.feedflow.core.model.CategoryNameValidationResult
-import com.prof18.feedflow.core.model.CategoryWithUnreadCount
 import com.prof18.feedflow.core.model.DrawerItem
 import com.prof18.feedflow.core.model.DrawerItem.DrawerCategory
 import com.prof18.feedflow.core.model.DrawerItem.DrawerFeedSource
@@ -18,7 +17,6 @@ import com.prof18.feedflow.core.model.FeedLayout
 import com.prof18.feedflow.core.model.FeedOperation
 import com.prof18.feedflow.core.model.FeedSource
 import com.prof18.feedflow.core.model.FeedSourceCategory
-import com.prof18.feedflow.core.model.FeedSourceWithUnreadCount
 import com.prof18.feedflow.core.model.FeedUpdateStatus
 import com.prof18.feedflow.core.model.NavDrawerState
 import com.prof18.feedflow.core.model.SwipeActions
@@ -192,25 +190,15 @@ class HomeViewModel internal constructor(
 
     private suspend fun initDrawerData() {
         combine(
-            combine(
-                feedSourcesRepository.observeFeedSourcesByCategoryWithUnreadCount(),
-                feedCategoryRepository.observeCategoriesWithUnreadCount(),
-                feedStateRepository.getUnreadTimelineCountFlow(),
-                feedAppearanceSettingsRepository.hideUnreadCount,
-            ) { feedSourceByCategoryWithCount, categoriesWithCount, timelineCount, hideUnreadCount ->
-                DrawerDataSnapshot(
-                    feedSourceByCategoryWithCount = feedSourceByCategoryWithCount,
-                    categoriesWithCount = categoriesWithCount,
-                    timelineCount = timelineCount,
-                    hideUnreadCount = hideUnreadCount,
-                )
-            },
+            feedSourcesRepository.observeFeedSourcesByCategoryWithUnreadCount(),
+            feedCategoryRepository.observeCategories(),
+            feedAppearanceSettingsRepository.hideUnreadCount,
             settingsRepository.uncategorizedPositionFlow,
-        ) { snapshot, uncategorizedPosition ->
-            val feedSourceByCategoryWithCount = snapshot.feedSourceByCategoryWithCount
-            val categoriesWithCount = snapshot.categoriesWithCount
-            val timelineCount = snapshot.timelineCount
-            val hideUnreadCount = snapshot.hideUnreadCount
+        ) { feedSourceByCategoryWithCount, categories, hideUnreadCount, uncategorizedPosition ->
+            // Publish all counts from one snapshot. Hidden feeds still count in their category.
+            val timelineCount = feedSourceByCategoryWithCount.values.sumOf { sources ->
+                sources.sumOf { if (it.feedSource.isHiddenFromTimeline) 0L else it.unreadCount }
+            }
             val containsOnlyNullKey = feedSourceByCategoryWithCount.keys.all { it == null }
 
             val pinnedFeedSources = feedSourceByCategoryWithCount.values
@@ -237,10 +225,11 @@ class HomeViewModel internal constructor(
                 timeline = persistentListOf(DrawerItem.Timeline(unreadCount = displayCount(timelineCount))),
                 read = persistentListOf(DrawerItem.Read),
                 bookmarks = persistentListOf(DrawerItem.Bookmarks),
-                categories = categoriesWithCount.map { categoryWithCount ->
+                categories = categories.map { category ->
+                    val unreadCount = feedSourceByCategoryWithCount[category].orEmpty().sumOf { it.unreadCount }
                     DrawerCategory(
-                        category = categoryWithCount.category,
-                        unreadCount = displayCount(categoryWithCount.unreadCount),
+                        category = category,
+                        unreadCount = displayCount(unreadCount),
                     )
                 }.toImmutableList(),
                 pinnedFeedSources = pinnedFeedSources.map { feedSourceWithCount ->
@@ -275,13 +264,6 @@ class HomeViewModel internal constructor(
             drawerMutableState.update { navDrawerState }
         }
     }
-
-    private data class DrawerDataSnapshot(
-        val feedSourceByCategoryWithCount: Map<FeedSourceCategory?, List<FeedSourceWithUnreadCount>>,
-        val categoriesWithCount: List<CategoryWithUnreadCount>,
-        val timelineCount: Long,
-        val hideUnreadCount: Boolean,
-    )
 
     private fun observeErrorState() {
         viewModelScope.launch {

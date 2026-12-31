@@ -123,16 +123,37 @@ class HomeViewModelTest : KoinTestBase() {
     }
 
     @Test
-    fun `drawer state groups sources by category when categories exist`() = runTest(testDispatcher) {
+    fun `drawer groups sources by category and counts hidden feeds only in their category`() = runTest(testDispatcher) {
         val category = FeedSourceCategory(id = "category-1", title = "Tech")
-        databaseHelper.insertCategories(listOf(category))
+        val emptyCategory = FeedSourceCategory(id = "category-2", title = "Empty")
 
-        val feedSource = createFeedSource(
+        val visibleSource = createFeedSource(
             id = "source-1",
-            title = "Source 1",
+            title = "Visible feed",
             category = category,
         )
-        insertFeedSources(feedSource)
+        val hiddenSource = createFeedSource(
+            id = "source-2",
+            title = "Hidden feed",
+            category = category,
+        )
+        insertFeedSources(visibleSource, hiddenSource)
+        databaseHelper.insertCategories(listOf(emptyCategory))
+        databaseHelper.insertFeedSourcePreference(
+            feedSourceId = hiddenSource.id,
+            articleOpenMode = ArticleOpenMode.DEFAULT,
+            isHidden = true,
+            isPinned = false,
+            isNotificationEnabled = false,
+            isHideImagesEnabled = false,
+        )
+        databaseHelper.insertFeedItems(
+            listOf(
+                buildFeedItem(id = "item-1", title = "Visible unread", pubDateMillis = 1000, source = visibleSource),
+                buildFeedItem(id = "item-2", title = "Hidden unread", pubDateMillis = 2000, source = hiddenSource),
+            ),
+            lastSyncTimestamp = 0,
+        )
 
         val viewModel = getViewModel()
         advanceUntilIdle()
@@ -140,7 +161,20 @@ class HomeViewModelTest : KoinTestBase() {
         val state = viewModel.navDrawerState.value
         assertTrue(state.feedSourcesWithoutCategory.isEmpty())
         assertEquals(1, state.feedSourcesByCategory.size)
-        assertEquals(1, state.categories.size)
+        assertEquals(2, state.categories.size)
+        assertEquals(
+            1L,
+            (state.timeline.single() as DrawerItem.Timeline).unreadCount,
+            "Timeline unread count excludes feeds hidden from Timeline",
+        )
+        val unreadCountsByCategory = state.categories.filterIsInstance<DrawerItem.DrawerCategory>()
+            .associate { it.category.id to it.unreadCount }
+        assertEquals(
+            2L,
+            unreadCountsByCategory[category.id],
+            "Category unread count includes feeds hidden from Timeline",
+        )
+        assertEquals(0L, unreadCountsByCategory[emptyCategory.id], "Empty category has zero unread articles")
     }
 
     @Test

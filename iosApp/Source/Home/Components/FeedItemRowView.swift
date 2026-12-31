@@ -49,7 +49,6 @@ struct FeedItemRowView: View {
         .buttonStyle(.plain)
         .accessibilityIdentifier(FeedItemAccessibilityIdentifiers.row(feedItem.id))
         .accessibilityValue(feedItem.accessibilityState(strings: feedFlowStrings) ?? "")
-        .id(feedItem.id)
         .listRowInsets(EdgeInsets())
         .hoverEffect()
         .modifier(

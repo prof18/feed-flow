@@ -8,7 +8,6 @@ import kotlinx.datetime.TimeZone
 import kotlinx.datetime.format.DateTimeFormatBuilder
 import kotlinx.datetime.format.Padding
 import kotlinx.datetime.format.char
-import kotlinx.datetime.number
 import kotlinx.datetime.toLocalDateTime
 import kotlinx.datetime.todayIn
 import kotlin.time.Clock
@@ -21,20 +20,27 @@ import kotlin.time.Instant
 class FeedDateFormatter(
     private val clock: Clock,
 ) {
-    fun format(millis: Long, dateFormat: DateFormat, timeFormat: TimeFormat): String {
-        val instant = Instant.fromEpochMilliseconds(millis)
-        val dateTime = instant.toLocalDateTime(TimeZone.currentSystemDefault())
+    fun format(millis: Long, dateFormat: DateFormat, timeFormat: TimeFormat): String =
+        forPage(dateFormat, timeFormat)(millis)
 
-        val today: LocalDate = clock.todayIn(TimeZone.currentSystemDefault())
+    // Resolving the device zone reads time zone rules on iOS. Refresh it for each new page.
+    internal fun forPage(dateFormat: DateFormat, timeFormat: TimeFormat): (Long) -> String {
+        val zone = TimeZone.currentSystemDefault()
+        val today = clock.todayIn(zone)
+        return { millis ->
+            val dateTime = Instant.fromEpochMilliseconds(millis).toLocalDateTime(zone)
+            format(dateTime, today, dateFormat, timeFormat)
+        }
+    }
 
-        val localDate = LocalDate(
-            year = dateTime.year,
-            month = dateTime.month.number,
-            day = dateTime.day,
-        )
-
-        val isToday = today == localDate
-        val isThisYear = today.year == localDate.year
+    private fun format(
+        dateTime: LocalDateTime,
+        today: LocalDate,
+        dateFormat: DateFormat,
+        timeFormat: TimeFormat,
+    ): String {
+        val isToday = today == dateTime.date
+        val isThisYear = today.year == dateTime.year
 
         val dateFormatBuilder = when {
             isToday -> {

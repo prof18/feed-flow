@@ -63,7 +63,7 @@ struct FeedListView: View {
     private let coordinateSpaceName = "FeedListViewCoordinateSpace"
     private let viewportVerticalInset: CGFloat = 8
     private let minimumVisibleRowHeight: CGFloat = 24
-    private let maxContentWidth: CGFloat = 720
+    private static let maxContentWidth: CGFloat = 720
     private let layoutWidthBucketSize: CGFloat = 8
     private let layoutWidthSettleDelay: Duration = .milliseconds(220)
 
@@ -107,20 +107,17 @@ struct FeedListView: View {
             let feedItems = Array(feedState.enumerated())
             Group {
                 GeometryReader { listProxy in
-                    let itemFeedLayout = normalizedLayout
+                    let itemFeedLayout = feedLayout.normalized
                     let currentWidth = listProxy.size.width
-                    let centeringMargin = max((currentWidth - maxContentWidth) / 2, 0)
+                    let centeringMargin = max((currentWidth - Self.maxContentWidth) / 2, 0)
                     let layoutDecisionWidth = stableLayoutWidth > 0 ? stableLayoutWidth : currentWidth
-                    let isGridArrangement = isGridLayoutEnabled &&
-                        itemFeedLayout.supportsGridArrangement &&
-                        layoutDecisionWidth >= itemFeedLayout.gridMinContentWidth(maxContentWidth: maxContentWidth)
                     Group {
-                        if isGridArrangement {
+                        if isGridLayoutEnabled,
+                           let columns = Self.gridColumnCount(layout: feedLayout, width: layoutDecisionWidth) {
                             gridFeedContent(
                                 feedItems: feedItems,
                                 feedLayout: itemFeedLayout,
-                                availableWidth: layoutDecisionWidth,
-                                maxContentWidth: maxContentWidth
+                                columnCount: columns
                             )
                             .onPreferenceChange(FeedItemVisibilityPreferenceKey.self) { items in
                                 visibleItemsChanged(items: items, viewportHeight: listProxy.size.height)
@@ -220,8 +217,13 @@ struct FeedListView: View {
         return .handled
     }
 
-    private var normalizedLayout: FeedLayout {
-        feedLayout == .grid ? .bigImage : feedLayout
+    static func gridColumnCount(layout: FeedLayout, width: CGFloat) -> Int? {
+        let normalized = layout.normalized
+        guard width.isFinite, normalized.supportsGridArrangement,
+              width >= normalized.gridMinContentWidth(maxContentWidth: maxContentWidth) else { return nil }
+        let contentWidth = max(width - Spacing.regular * 2, 0)
+        let minCellWidth = normalized.gridMinCellWidth(maxContentWidth: maxContentWidth)
+        return max(Int((contentWidth + Spacing.regular) / (minCellWidth + Spacing.regular)), 1)
     }
 }
 
@@ -229,15 +231,9 @@ extension FeedListView {
     private func gridFeedContent(
         feedItems: [(offset: Int, element: FeedItem)],
         feedLayout: FeedLayout,
-        availableWidth: CGFloat,
-        maxContentWidth: CGFloat
+        columnCount: Int
     ) -> some View {
         ScrollView {
-            let columnCount = gridColumnCount(
-                availableWidth: availableWidth,
-                feedLayout: feedLayout,
-                maxContentWidth: maxContentWidth
-            )
             VStack(spacing: Spacing.regular) {
                 HStack(alignment: .top, spacing: Spacing.regular) {
                     ForEach(0 ..< columnCount, id: \.self) { column in
@@ -280,16 +276,6 @@ extension FeedListView {
         feedItems.enumerated().compactMap { visualIndex, feedItem in
             visualIndex % columnCount == column ? feedItem : nil
         }
-    }
-
-    private func gridColumnCount(
-        availableWidth: CGFloat,
-        feedLayout: FeedLayout,
-        maxContentWidth: CGFloat
-    ) -> Int {
-        let contentWidth = max(availableWidth - Spacing.regular * 2, 0)
-        let minCellWidth = feedLayout.gridMinCellWidth(maxContentWidth: maxContentWidth)
-        return max(Int((contentWidth + Spacing.regular) / (minCellWidth + Spacing.regular)), 1)
     }
 
     private func layoutWidthBucket(for width: CGFloat) -> Int {
@@ -408,6 +394,10 @@ private extension View {
 }
 
 private extension FeedLayout {
+    var normalized: FeedLayout {
+        self == .grid ? .bigImage : self
+    }
+
     var supportsGridArrangement: Bool {
         self == .card || self == .bigImage
     }

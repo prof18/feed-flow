@@ -40,21 +40,17 @@ struct FeedItemView: View {
             imageCardView
         } else {
             VStack(alignment: .leading) {
-                let showUnreadDot = !feedItem.isRead && !feedItemDisplaySettings.isHideUnreadDotEnabled
-                let showFeedSource = !feedItemDisplaySettings.isHideFeedSourceEnabled
-                let showBookmark = feedItem.isBookmarked
-                let showAudio = feedItem.audioUrl != nil
-
-                if showUnreadDot || showFeedSource || showBookmark || showAudio {
+                if hasSourceRow {
                     HStack {
-                        if showUnreadDot {
+                        if reservesUnreadDot {
                             Circle()
                                 .fill(Color.accentColor)
                                 .frame(width: 10, height: 10)
+                                .opacity(feedItem.isRead ? 0 : 1)
                                 .padding(.top, Spacing.small)
                         }
 
-                        if showFeedSource {
+                        if !feedItemDisplaySettings.isHideFeedSourceEnabled {
                             Text(feedItem.feedSource.title)
                                 .font(.system(size: CGFloat(feedFontSizes.feedMetaFontSize)))
                                 .padding(.top, Spacing.small)
@@ -63,11 +59,11 @@ struct FeedItemView: View {
 
                         Spacer()
 
-                        if showAudio {
+                        if feedItem.audioUrl != nil {
                             FeedItemAudioBadge(feedItemId: feedItem.id)
                         }
 
-                        if showBookmark {
+                        if feedItem.isBookmarked {
                             Image(systemName: "bookmark.fill")
                                 .font(.system(size: 12))
                                 .foregroundColor(Color.accentColor)
@@ -128,7 +124,7 @@ struct FeedItemView: View {
                         .bold()
                         .foregroundStyle(.primary)
                         .opacity(readTextOpacity)
-                        .padding(.top, hasImageCardSourceRow ? Spacing.small : 0)
+                        .padding(.top, hasSourceRow ? Spacing.small : 0)
                 }
 
                 if feedItem.title != nil, let subtitle = feedItem.subtitle {
@@ -172,10 +168,14 @@ struct FeedItemView: View {
         Color.black.opacity(0.08)
     }
 
-    private var hasImageCardSourceRow: Bool {
-        let showUnreadDot = !feedItem.isRead && !feedItemDisplaySettings.isHideUnreadDotEnabled
-        let showFeedSource = !feedItemDisplaySettings.isHideFeedSourceEnabled
-        return showUnreadDot || showFeedSource || feedItem.isBookmarked || feedItem.audioUrl != nil
+    /// Removing the dot can rewrap the source name or collapse the entire row while scrolling.
+    private var reservesUnreadDot: Bool {
+        !feedItemDisplaySettings.isHideUnreadDotEnabled && !(currentFeedFilter is FeedFilter.Read)
+    }
+
+    private var hasSourceRow: Bool {
+        reservesUnreadDot || !feedItemDisplaySettings.isHideFeedSourceEnabled ||
+            feedItem.isBookmarked || feedItem.audioUrl != nil
     }
 
     @ViewBuilder private var heroImage: some View {
@@ -207,14 +207,9 @@ struct FeedItemView: View {
     }
 
     @ViewBuilder private var imageCardSourceRow: some View {
-        let showUnreadDot = !feedItem.isRead && !feedItemDisplaySettings.isHideUnreadDotEnabled
-        let showFeedSource = !feedItemDisplaySettings.isHideFeedSourceEnabled
-        let showBookmark = feedItem.isBookmarked
-        let showAudio = feedItem.audioUrl != nil
-
-        if showUnreadDot || showFeedSource || showBookmark || showAudio {
+        if hasSourceRow {
             HStack(spacing: Spacing.small) {
-                if showFeedSource {
+                if !feedItemDisplaySettings.isHideFeedSourceEnabled {
                     feedSourceLogo
 
                     Text(feedItem.feedSource.title)
@@ -226,21 +221,22 @@ struct FeedItemView: View {
 
                 Spacer()
 
-                if showAudio {
+                if feedItem.audioUrl != nil {
                     FeedItemAudioBadge(feedItemId: feedItem.id)
                 }
 
-                if showBookmark {
+                if feedItem.isBookmarked {
                     Image(systemName: "bookmark.fill")
                         .font(.system(size: 14))
                         .foregroundStyle(Color.accentColor)
                         .accessibilityHidden(true)
                 }
 
-                if showUnreadDot {
+                if reservesUnreadDot {
                     Circle()
                         .fill(Color.accentColor)
                         .frame(width: 9, height: 9)
+                        .opacity(feedItem.isRead ? 0 : 1)
                 }
             }
         }

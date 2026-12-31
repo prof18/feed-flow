@@ -14,62 +14,36 @@ struct ScrollToTopView: View {
     var body: some View {
         if isVisible {
             if #available(iOS 26.0, *) {
-                IOS26ScrollToTopView(onScrollToTop: onScrollToTop)
-            } else {
-                LegacyScrollToTopView(onScrollToTop: onScrollToTop)
-            }
-        }
-    }
-}
-
-@available(iOS 26.0, *)
-private struct IOS26ScrollToTopView: View {
-    @Namespace private var namespace
-    let onScrollToTop: () -> Void
-
-    var body: some View {
-        GlassEffectContainer(spacing: Spacing.regular) {
-            VStack(alignment: .center, spacing: Spacing.regular) {
-                Button {
-                    onScrollToTop()
-                } label: {
-                    Label(
-                        feedFlowStrings.scrollToTopButtonContentDescription,
-                        systemImage: "arrow.up.circle.fill"
-                    )
-                    .foregroundStyle(.primary)
-                    .labelStyle(.iconOnly)
-                    .fontWeight(.medium)
-                    .imageScale(.large)
+                Button(action: onScrollToTop) {
+                    icon
+                        .frame(width: 50, height: 44)
+                        .background(Color(.secondarySystemGroupedBackground), in: Capsule())
+                        .contentShape(Capsule())
                 }
-                .buttonStyle(.glass)
-                .glassEffectID("scrolltotop", in: namespace)
+                .buttonStyle(.plain)
+                .shadow(color: .black.opacity(0.15), radius: 3, y: 1)
+                .frame(width: 74)
+            } else {
+                Button(action: onScrollToTop) {
+                    icon
+                }
+                .frame(width: 50, height: 50)
+                .background(.regularMaterial)
+                .clipShape(Circle())
+                .shadow(radius: 5)
             }
-            .frame(width: 74)
         }
     }
-}
 
-private struct LegacyScrollToTopView: View {
-    let onScrollToTop: () -> Void
-
-    var body: some View {
-        Button {
-            onScrollToTop()
-        } label: {
-            Label(
-                feedFlowStrings.scrollToTopButtonContentDescription,
-                systemImage: "arrow.up.circle.fill"
-            )
-            .foregroundStyle(.primary)
-            .labelStyle(.iconOnly)
-            .fontWeight(.medium)
-            .imageScale(.large)
-        }
-        .frame(width: 50, height: 50)
-        .background(.regularMaterial)
-        .clipShape(Circle())
-        .shadow(radius: 5)
+    private var icon: some View {
+        Label(
+            feedFlowStrings.scrollToTopButtonContentDescription,
+            systemImage: "arrow.up.circle.fill"
+        )
+        .foregroundStyle(.primary)
+        .labelStyle(.iconOnly)
+        .fontWeight(.medium)
+        .imageScale(.large)
     }
 }
 

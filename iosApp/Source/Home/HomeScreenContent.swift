@@ -128,18 +128,6 @@ struct HomeContent: View {
         .onChange(of: switchId) {
             indexHolder.clear()
         }
-        // Removing the loading header while scrolled away would shift the whole list,
-        // so keep its space until the user is back at the top.
-        .onChange(of: showsLoadingHeader && indexHolder.isAwayFromTop) { _, isLoadingAwayFromTop in
-            if isLoadingAwayFromTop {
-                keepsLoadingHeaderSpace = true
-            }
-        }
-        .onChange(of: indexHolder.isAwayFromTop) { _, isAwayFromTop in
-            if !isAwayFromTop {
-                keepsLoadingHeaderSpace = false
-            }
-        }
         .modifier(BulkActionDialogs(
             feedFilter: currentFeedFilter,
             showMarkAllRead: $showMarkAllReadDialog,
@@ -265,6 +253,19 @@ private extension HomeContent {
             }
     }
 
+    private func scrollToFirstArticle(proxy: ScrollViewProxy) {
+        guard let id = feedState.first?.id else { return }
+        proxy.scrollTo(id)
+    }
+
+    private func articleAnchor(at index: Int) -> UnitPoint {
+        guard isGridLayoutEnabled,
+              let columns = FeedListView.gridColumnCount(layout: feedLayout, width: windowWidth),
+              columns > 1 else { return .top }
+        // Centering a single card with .top shifts the whole grid sideways. Align it with its column.
+        return UnitPoint(x: CGFloat(index % columns) / CGFloat(columns - 1), y: 0)
+    }
+
     func feedListView(proxy: ScrollViewProxy) -> some View {
         feedListWithToolbar(proxy: proxy)
             // The loading view is narrower than the window, so fill it before measuring.
@@ -275,7 +276,7 @@ private extension HomeContent {
                 windowWidth = width
             }
             .onChange(of: toggleListScroll) {
-                proxy.scrollTo(feedState.first?.id)
+                scrollToFirstArticle(proxy: proxy)
                 indexHolder.clear()
             }
             .onAppear { isOnScreen = true }
@@ -284,10 +285,10 @@ private extension HomeContent {
             // request may arrive before that page does, so a missing article waits for the next list.
             .onChange(of: articleRevealKey, initial: true) {
                 guard isOnScreen, let request = articleReveal, request.source == .timeline,
-                      feedState.contains(where: { $0.id == request.articleId }) else { return }
+                      let index = feedState.firstIndex(where: { $0.id == request.articleId }) else { return }
                 if !indexHolder.isVisible(id: request.articleId) {
                     withAnimation {
-                        proxy.scrollTo(request.articleId, anchor: .top)
+                        proxy.scrollTo(request.articleId, anchor: articleAnchor(at: index))
                     }
                 }
                 onArticleRevealed(request)
@@ -301,10 +302,13 @@ private extension HomeContent {
             .navigationBarTitleDisplayMode(.inline)
             .navigationBarBackButtonHidden(isCompactPhone)
             .toolbar(removing: isCompactPhone ? .sidebarToggle : nil)
-            // The last scroll position survives the empty view, so an empty list never shows the button.
-            .showsScrollToTop(isVisible: indexHolder.isAwayFromTop && !feedState.isEmpty, onScrollToTop: {
+            .modifier(FeedScrollToTop(
+                hasArticles: !feedState.isEmpty,
+                showsLoadingHeader: showsLoadingHeader,
+                keepsLoadingHeaderSpace: $keepsLoadingHeaderSpace
+            ) {
                 withAnimation {
-                    proxy.scrollTo(feedState.first?.id)
+                    scrollToFirstArticle(proxy: proxy)
                 }
             })
             .overlay(alignment: .top) {
@@ -318,7 +322,7 @@ private extension HomeContent {
         if showNewArticlesPill {
             NewArticlesPillView(count: pendingNewArticlesCount) {
                 withAnimation(.default, completionCriteria: .logicallyComplete) {
-                    proxy.scrollTo(feedState.first?.id)
+                    scrollToFirstArticle(proxy: proxy)
                     indexHolder.clear()
                 } completion: {
                     onShowNewArticlesClick()

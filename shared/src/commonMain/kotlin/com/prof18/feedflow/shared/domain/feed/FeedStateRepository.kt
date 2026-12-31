@@ -1,7 +1,6 @@
 package com.prof18.feedflow.shared.domain.feed
 
 import co.touchlab.kermit.Logger
-import com.prof18.feedflow.core.domain.DateFormatter
 import com.prof18.feedflow.core.model.DownloadingOlderArticlesStatus
 import com.prof18.feedflow.core.model.FeedFilter
 import com.prof18.feedflow.core.model.FeedItem
@@ -15,6 +14,7 @@ import com.prof18.feedflow.database.DatabaseHelper
 import com.prof18.feedflow.db.SelectFeeds
 import com.prof18.feedflow.shared.data.FeedAppearanceSettingsRepository
 import com.prof18.feedflow.shared.data.SettingsRepository
+import com.prof18.feedflow.shared.domain.FeedDateFormatter
 import com.prof18.feedflow.shared.domain.mappers.toFeedItem
 import com.prof18.feedflow.shared.presentation.model.DatabaseError
 import com.prof18.feedflow.shared.presentation.model.ErrorState
@@ -24,6 +24,7 @@ import com.prof18.feedflow.shared.utils.executeWithRetry
 import com.prof18.feedflow.shared.utils.mapState
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.toImmutableList
+import kotlinx.collections.immutable.toPersistentList
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -45,7 +46,7 @@ internal class FeedStateRepository(
     private val logger: Logger,
     private val settingsRepository: SettingsRepository,
     private val feedAppearanceSettingsRepository: FeedAppearanceSettingsRepository,
-    private val dateFormatter: DateFormatter,
+    private val dateFormatter: FeedDateFormatter,
 ) {
     private val errorMutableState: MutableSharedFlow<ErrorState> = MutableSharedFlow()
     val errorState = errorMutableState.asSharedFlow()
@@ -93,13 +94,13 @@ internal class FeedStateRepository(
             feedListState.value
         }
         return try {
-            val feedOrder = feedAppearanceSettingsRepository.getFeedOrder()
+            val feedOrder = feedAppearanceSettingsRepository.feedOrder.value
 
             val feeds = executeWithRetry {
                 databaseHelper.getFeedItems(
                     feedFilter = listAtStart.feedFilter,
                     pageSize = FEED_DB_PAGE_SIZE,
-                    showReadItems = settingsRepository.getShowReadArticlesTimeline(),
+                    showReadItems = settingsRepository.showReadArticlesTimelineFlow.value,
                     sortOrder = feedOrder,
                 )
             }
@@ -147,7 +148,10 @@ internal class FeedStateRepository(
 
     private fun List<SelectFeeds>.toFeedItems(): ImmutableList<FeedItem> {
         val settings = feedAppearanceSettingsRepository.getFeedItemMappingSettings()
-        return map { it.toFeedItem(dateFormatter = dateFormatter, settings = settings) }.toImmutableList()
+        val formatDate by lazy(LazyThreadSafetyMode.NONE) {
+            dateFormatter.forPage(settings.dateFormat, settings.timeFormat)
+        }
+        return map { item -> item.toFeedItem(settings) { formatDate(it) } }.toImmutableList()
     }
 
     // Ends the launch loading state when no fetch runs on launch; a fetch that already moved it on is left alone.
@@ -215,7 +219,7 @@ internal class FeedStateRepository(
         databaseHelper.getFeedItems(
             feedFilter = feedFilter,
             pageSize = FEED_DB_PAGE_SIZE,
-            showReadItems = settingsRepository.getShowReadArticlesTimeline(),
+            showReadItems = settingsRepository.showReadArticlesTimelineFlow.value,
             sortOrder = FeedOrder.NEWEST_FIRST,
         )
     }
@@ -232,12 +236,12 @@ internal class FeedStateRepository(
             cursorUrlHash = lastFetchedUrlHash
         }
         try {
-            val feedOrder = feedAppearanceSettingsRepository.getFeedOrder()
+            val feedOrder = feedAppearanceSettingsRepository.feedOrder.value
             val feeds = executeWithRetry {
                 databaseHelper.getFeedItems(
                     feedFilter = listAtStart.feedFilter,
                     pageSize = FEED_DB_PAGE_SIZE,
-                    showReadItems = settingsRepository.getShowReadArticlesTimeline(),
+                    showReadItems = settingsRepository.showReadArticlesTimelineFlow.value,
                     sortOrder = feedOrder,
                     lastPubDate = cursorPubDate,
                     lastUrlHash = cursorUrlHash,
@@ -334,11 +338,6 @@ internal class FeedStateRepository(
             ).map { UnreadCount(switchId = state.switchId, count = it) }
         }
 
-    fun getUnreadTimelineCountFlow(): Flow<Long> =
-        databaseHelper.getUnreadFeedCountFlow(
-            feedFilter = FeedFilter.Timeline,
-        )
-
     fun updateCurrentFilterName(newName: String) {
         feedListMutableState.update { state ->
             val currentFilter = state.feedFilter
@@ -351,22 +350,25 @@ internal class FeedStateRepository(
     }
 
     fun markAsRead(itemsToUpdates: HashSet<FeedItemId>) {
+        if (itemsToUpdates.isEmpty()) return
+        val ids = itemsToUpdates.mapTo(hashSetOf()) { it.id }
         val hideReadItems = settingsRepository.getEffectiveHideReadItems()
         val currentFilter = currentFeedFilter.value
         val shouldRemoveReadItems = hideReadItems && currentFilter != FeedFilter.Read
         updateFeedState(incrementListVersion = shouldRemoveReadItems) { currentItems ->
-            currentItems.mapNotNull { feedItem ->
-                if (FeedItemId(feedItem.id) in itemsToUpdates) {
-                    val updatedItem = feedItem.copy(isRead = true)
-                    if (shouldRemoveReadItems) {
-                        null
-                    } else {
-                        updatedItem
-                    }
-                } else {
-                    feedItem
+            if (shouldRemoveReadItems) {
+                return@updateFeedState currentItems.filterNot { it.id in ids }.toImmutableList()
+            }
+
+            // The delayed write can revisit rows already marked by scrolling.
+            val updated = currentItems.toPersistentList().builder()
+            for (index in currentItems.indices) {
+                val item = currentItems[index]
+                if (!item.isRead && item.id in ids) {
+                    updated[index] = item.copy(isRead = true)
                 }
-            }.toImmutableList()
+            }
+            updated.build()
         }
     }
 
@@ -546,7 +548,10 @@ internal class FeedStateRepository(
         incrementListVersion: Boolean = true,
         transform: (ImmutableList<FeedItem>) -> ImmutableList<FeedItem>,
     ) {
-        feedListMutableState.update { it.copy(items = transform(it.items)) }
+        feedListMutableState.update { state ->
+            val items = transform(state.items)
+            if (items === state.items) state else state.copy(items = items)
+        }
         if (incrementListVersion) {
             mutableFeedListVersion.update { it + 1 }
         }

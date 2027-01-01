@@ -321,4 +321,40 @@ class KsoupHtmlParserTest {
         assertNotNull(text)
         assertEquals(2_000_000, text.length)
     }
+
+    @Test
+    fun `getTextFromHTML strips double-escaped HTML tags and entities`() {
+        val html = "Un &lt;b&gt;muro alto&lt;/b&gt;.&amp;nbsp;&lt;br&gt;&lt;br&gt;" +
+            "Secondo &lt;a href=&quot;https://example.com/study&quot;&gt;uno studio&lt;/a&gt;."
+
+        val text = parser.getTextFromHTML(html)
+
+        assertEquals("Un muro alto. Secondo uno studio.", text)
+    }
+
+    @Test
+    fun `parseFeedContent strips double-escaped HTML`() {
+        val html = "Vedi &lt;a href=&quot;https://example.com/page&quot;&gt;https://example.com/page&lt;/a&gt; " +
+            "e &lt;a href=&quot;https://example.com/info&quot;&gt;questo articolo&lt;/a&gt;.&amp;nbsp;" +
+            "&lt;br&gt;&lt;b&gt;Fine&lt;/b&gt;"
+
+        val parsed = parser.parseFeedContent(html, baseUrl = null)
+
+        assertEquals("Vedi https://example.com/page e questo articolo. Fine", parsed.text)
+    }
+
+    @Test
+    fun `getTextFromHTML keeps escaped generics and comparisons intact`() {
+        assertEquals("Use <T> in Kotlin", parser.getTextFromHTML("Use &lt;T&gt; in Kotlin"))
+        assertEquals("2 < 3 && 5 > 4", parser.getTextFromHTML("2 &lt; 3 &amp;&amp; 5 &gt; 4"))
+        assertEquals("Using <img> with srcset", parser.getTextFromHTML("Using &lt;img&gt; with srcset"))
+        assertEquals("The <p> and <div> tags", parser.getTextFromHTML("The &lt;p&gt; and &lt;div&gt; tags"))
+    }
+
+    @Test
+    fun `getTextFromHTML keeps escaped tag names written as text inside real markup`() {
+        val html = "<p>Wrap the snippet in &lt;code&gt; tags &amp; keep &lt;b&gt;bold&lt;/b&gt; out.</p>"
+
+        assertEquals("Wrap the snippet in <code> tags & keep <b>bold</b> out.", parser.getTextFromHTML(html))
+    }
 }

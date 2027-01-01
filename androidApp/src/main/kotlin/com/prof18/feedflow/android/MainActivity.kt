@@ -84,6 +84,7 @@ import com.prof18.feedflow.core.model.ArticleOpenMode
 import com.prof18.feedflow.core.model.FeedItemId
 import com.prof18.feedflow.core.model.FeedItemUrlInfo
 import com.prof18.feedflow.core.model.FeedSource
+import com.prof18.feedflow.core.model.SyncAccounts
 import com.prof18.feedflow.core.model.SyncResult
 import com.prof18.feedflow.core.model.isReaderMode
 import com.prof18.feedflow.core.model.resolveArticleOpenMode
@@ -204,7 +205,7 @@ class MainActivity : BaseThemeActivity() {
 
         LaunchedEffect(Unit) {
             // The queue has no buffer: a message waiting for its button must not hold up the next ones.
-            fun showLostAccess(message: String, accountActivity: Class<out Activity>) = launch {
+            fun showAccountMessage(message: String, accountActivity: Class<out Activity>) = launch {
                 val result = snackbarHostState.showSnackbar(
                     message = message,
                     actionLabel = flowStrings.accountsManageButton,
@@ -216,9 +217,16 @@ class MainActivity : BaseThemeActivity() {
             }
             messageQueue.userMessages.collect { message ->
                 if (message is SyncResult.GoogleDriveNeedReAuth) {
-                    showLostAccess(flowStrings.googleDriveAuthRetry, GoogleDriveSyncActivity::class.java)
+                    showAccountMessage(flowStrings.googleDriveAuthRetry, GoogleDriveSyncActivity::class.java)
                 } else if (message is SyncResult.DropboxNeedReAuth) {
-                    showLostAccess(flowStrings.dropboxAuthRetry, DropboxSyncActivity::class.java)
+                    showAccountMessage(flowStrings.dropboxAuthRetry, DropboxSyncActivity::class.java)
+                } else if (message is SyncResult.BackupDamaged) {
+                    val accountActivity = if (message.account == SyncAccounts.GOOGLE_DRIVE) {
+                        GoogleDriveSyncActivity::class.java
+                    } else {
+                        DropboxSyncActivity::class.java
+                    }
+                    showAccountMessage(flowStrings.cloudBackupDamaged, accountActivity)
                 } else if (message is SyncResult.Error) {
                     snackbarHostState.showSnackbar(
                         message = flowStrings.errorAccountSync(message.errorCode.code),

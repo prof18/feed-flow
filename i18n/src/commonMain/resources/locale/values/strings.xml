@@ -681,6 +681,7 @@
     <string name="dropbox_auth_code_expired">This authorization code is wrong or has expired. Start again to get a new one.</string>
     <string name="google_drive_auth_retry">Google Drive needs you to sign in again to keep syncing. In Accounts, disconnect it if it\'s still connected, then connect it again.</string>
     <string name="dropbox_auth_retry">Dropbox no longer accepts FeedFlow\'s access. To keep syncing, disconnect Dropbox in Accounts and connect it again.</string>
+    <string name="cloud_backup_damaged">Your cloud backup is damaged, so sync has stopped. On the device with your most up-to-date feeds, open the account page and tap Back up now.</string>
     <string name="notification_category_body">You have new articles in "%s"</string>
     <string name="notification_grouped_body">You have new articles in your feeds</string>
     <string name="settings_notification_mode">Notification style</string>

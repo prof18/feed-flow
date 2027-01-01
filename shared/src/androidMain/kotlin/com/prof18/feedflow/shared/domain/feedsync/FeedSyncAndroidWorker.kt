@@ -201,7 +201,8 @@ internal class FeedSyncAndroidWorker(
             SyncResult.BackupNotFound(syncDownloadErrorForAccount(accountsRepository.getCurrentSyncAccount()))
         } catch (e: DamagedSyncDatabaseException) {
             logger.e("Download failed", e)
-            SyncResult.BackupDamaged(syncDownloadErrorForAccount(accountsRepository.getCurrentSyncAccount()))
+            val account = accountsRepository.getCurrentSyncAccount()
+            SyncResult.BackupDamaged(syncDownloadErrorForAccount(account), account)
         } catch (e: GoogleDriveNeedsReAuthException) {
             logger.e("Google Drive needs re-authorization", e)
             SyncResult.GoogleDriveNeedReAuth()

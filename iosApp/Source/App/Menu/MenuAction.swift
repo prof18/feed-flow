@@ -1,4 +1,6 @@
-enum MenuAction {
+import FeedFlowKit
+
+enum MenuAction: Equatable {
     case refresh
     case markAllRead
     case deleteOldArticles
@@ -7,6 +9,7 @@ enum MenuAction {
     case addFeed
     case feedSettings
     case importExport
+    case backupAccount(SyncAccounts)
 
     case previousArticle
     case nextArticle
@@ -18,7 +21,8 @@ enum MenuAction {
     /// The action shows something of its own, so the open sheets have to close first.
     var opensScreen: Bool {
         switch self {
-        case .markAllRead, .deleteOldArticles, .settings, .search, .addFeed, .feedSettings, .importExport:
+        case .markAllRead, .deleteOldArticles, .settings, .search, .addFeed, .feedSettings, .importExport,
+             .backupAccount:
             true
         case .refresh, .previousArticle, .nextArticle, .toggleBookmark, .toggleRead, .openInBrowser, .copyLink:
             false

@@ -31,7 +31,7 @@ internal fun ICloudSyncScreen(
         uiState = viewModel.iCloudConnectionUiState,
         messages = viewModel.syncMessageQueue,
     ) { event ->
-        if (event is SyncResult.Error) {
+        if (event is SyncResult.Error && event !is SyncResult.BackupDamaged) {
             draft.connectionErrorRevision++
             draft.connectionError = strings.errorAccountSync(event.errorCode.code)
             draft.syncError = strings.errorAccountSync(event.errorCode.code)

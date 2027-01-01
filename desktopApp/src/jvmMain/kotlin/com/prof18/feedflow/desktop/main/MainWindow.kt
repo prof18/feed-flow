@@ -219,7 +219,7 @@ private fun MainWindowEffects(
 
     LaunchedEffect(messageQueue) {
         // The queue has no buffer: a message waiting for its button must not hold up the next ones.
-        fun showLostAccess(message: String, account: SyncAccounts) = launch {
+        fun showAccountMessage(message: String, account: SyncAccounts) = launch {
             val result = snackbarHostState.showFeedback(
                 message = message,
                 actionLabel = flowStrings.accountsManageButton,
@@ -229,9 +229,11 @@ private fun MainWindowEffects(
         }
         messageQueue.userMessages.collect { message ->
             if (message is SyncResult.GoogleDriveNeedReAuth) {
-                showLostAccess(flowStrings.googleDriveAuthRetry, SyncAccounts.GOOGLE_DRIVE)
+                showAccountMessage(flowStrings.googleDriveAuthRetry, SyncAccounts.GOOGLE_DRIVE)
             } else if (message is SyncResult.DropboxNeedReAuth) {
-                showLostAccess(flowStrings.dropboxAuthRetry, SyncAccounts.DROPBOX)
+                showAccountMessage(flowStrings.dropboxAuthRetry, SyncAccounts.DROPBOX)
+            } else if (message is SyncResult.BackupDamaged) {
+                showAccountMessage(flowStrings.cloudBackupDamaged, message.account)
             } else if (message is SyncResult.Error) {
                 snackbarHostState.showFeedback(
                     message = flowStrings.errorAccountSync(message.errorCode.code),

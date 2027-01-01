@@ -15,15 +15,25 @@ class FeedSyncMessageQueue {
 
     val userMessages: Flow<SyncResult> = flow {
         var reauthAlreadyReported = false
+        var damagedBackupAlreadyReported = false
 
         messageQueue.collect { result ->
             when (result) {
-                SyncResult.Success -> reauthAlreadyReported = false
+                SyncResult.Success -> {
+                    reauthAlreadyReported = false
+                    damagedBackupAlreadyReported = false
+                }
                 is SyncResult.GoogleDriveNeedReAuth,
                 is SyncResult.DropboxNeedReAuth,
                 -> {
                     if (!reauthAlreadyReported) {
                         reauthAlreadyReported = true
+                        emit(result)
+                    }
+                }
+                is SyncResult.BackupDamaged -> {
+                    if (!damagedBackupAlreadyReported) {
+                        damagedBackupAlreadyReported = true
                         emit(result)
                     }
                 }
@@ -35,7 +45,6 @@ class FeedSyncMessageQueue {
                 }
                 is SyncResult.General,
                 is SyncResult.BackupNotFound,
-                is SyncResult.BackupDamaged,
                 -> Unit
             }
         }

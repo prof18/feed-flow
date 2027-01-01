@@ -190,7 +190,8 @@ internal class FeedSyncIosWorker(
             if (!isFirstSync) {
                 logger.e("Download failed", e)
             }
-            SyncResult.BackupDamaged(syncDownloadErrorForAccount(accountsRepository.getCurrentSyncAccount()))
+            val account = accountsRepository.getCurrentSyncAccount()
+            SyncResult.BackupDamaged(syncDownloadErrorForAccount(account), account)
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {

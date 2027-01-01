@@ -49,7 +49,7 @@ struct DropboxSyncScreen: View {
         }
         .task {
             for await state in vmStoreOwner.instance.syncMessageQueue where state.isError() {
-                if let errorState = state as? any SyncResultError {
+                if let errorState = state as? any SyncResultError, !(state is SyncResultBackupDamaged) {
                     self.appState.snackbarQueue.append(
                         SnackbarData(
                             title: feedFlowStrings.errorAccountSync(errorState.errorCode.code),

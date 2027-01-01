@@ -1,68 +1,95 @@
-screenshot_copy_android_phone_01_headline: ""
-screenshot_copy_android_phone_01_subheadline: ""
-screenshot_copy_android_phone_02_headline: ""
-screenshot_copy_android_phone_02_subheadline: ""
-screenshot_copy_android_phone_03_headline: ""
-screenshot_copy_android_phone_03_subheadline: ""
-screenshot_copy_android_phone_04_headline: ""
-screenshot_copy_android_phone_04_subheadline: ""
-screenshot_copy_android_phone_05_headline: ""
-screenshot_copy_android_phone_05_subheadline: ""
-screenshot_copy_android_phone_05_compact_label: ""
-screenshot_copy_android_phone_05_rich_cards_label: ""
-screenshot_copy_android_phone_feature_graphic_headline: |
+screenshot_copy_android_phone_01_headline: "Само списък."
+screenshot_copy_android_phone_01_subheadline: "Изчистен RSS четец за съсредоточено
+  четене."
+screenshot_copy_android_phone_02_headline: "Четете по свой начин"
+screenshot_copy_android_phone_02_subheadline: "Използвайте режима за четене за по-изчистено
+  четене без разсейване."
+screenshot_copy_android_phone_03_headline: "Всичко подредено"
+screenshot_copy_android_phone_03_subheadline: "Броят на непрочетените статии, отметките
+  и категориите ви помагат да намирате всичко лесно."
+screenshot_copy_android_phone_04_headline: "Синхронизирайте по свой начин"
+screenshot_copy_android_phone_04_subheadline: "Синхронизирайте с Dropbox, Drive, FreshRSS,
+  Feedbin и други услуги."
+screenshot_copy_android_phone_05_headline: "Направете списъка свой"
+screenshot_copy_android_phone_05_subheadline: "Сменяйте изгледа и скривайте ненужните
+  подробности."
+screenshot_copy_android_phone_05_compact_label: "Компактен списък"
+screenshot_copy_android_phone_05_rich_cards_label: "Карти с повече подробности"
+screenshot_copy_android_phone_feature_graphic_headline: |-
+  Четете
+  емисиите,
+  а не
+  излишното
 
-screenshot_copy_android_tablet_01_headline: ""
-screenshot_copy_android_tablet_01_subheadline: ""
-screenshot_copy_android_tablet_02_headline: ""
-screenshot_copy_android_tablet_02_subheadline: ""
-screenshot_copy_android_tablet_03_headline: ""
-screenshot_copy_android_tablet_03_subheadline: ""
-screenshot_copy_android_tablet_04_headline: ""
-screenshot_copy_android_tablet_04_subheadline: ""
-screenshot_copy_android_tablet_05_headline: ""
-screenshot_copy_android_tablet_05_subheadline: ""
-screenshot_copy_android_tablet_05_compact_label: ""
-screenshot_copy_android_tablet_05_rich_cards_label: ""
+screenshot_copy_android_tablet_01_headline: "Само списък."
+screenshot_copy_android_tablet_01_subheadline: "Изчистен RSS четец за съсредоточено
+  четене."
+screenshot_copy_android_tablet_02_headline: "Четете по свой начин"
+screenshot_copy_android_tablet_02_subheadline: "Използвайте режима за четене за по-изчистено
+  четене без разсейване."
+screenshot_copy_android_tablet_03_headline: "Всичко подредено"
+screenshot_copy_android_tablet_03_subheadline: "Броят на непрочетените статии, отметките
+  и категориите ви помагат да намирате всичко лесно."
+screenshot_copy_android_tablet_04_headline: "Синхронизирайте по свой начин"
+screenshot_copy_android_tablet_04_subheadline: "Синхронизирайте с Dropbox, Drive,
+  FreshRSS, Feedbin и други услуги."
+screenshot_copy_android_tablet_05_headline: "Направете списъка свой"
+screenshot_copy_android_tablet_05_subheadline: "Сменяйте изгледа и скривайте ненужните
+  подробности."
+screenshot_copy_android_tablet_05_compact_label: "Компактен списък"
+screenshot_copy_android_tablet_05_rich_cards_label: "Карти с повече подробности"
 
-screenshot_copy_iphone_01_headline: ""
-screenshot_copy_iphone_01_subheadline: ""
-screenshot_copy_iphone_02_headline: ""
-screenshot_copy_iphone_02_subheadline: ""
-screenshot_copy_iphone_03_headline: ""
-screenshot_copy_iphone_03_subheadline: ""
-screenshot_copy_iphone_04_headline: ""
-screenshot_copy_iphone_04_subheadline: ""
-screenshot_copy_iphone_05_headline: ""
-screenshot_copy_iphone_05_subheadline: ""
-screenshot_copy_iphone_05_compact_label: ""
-screenshot_copy_iphone_05_rich_cards_label: ""
+screenshot_copy_iphone_01_headline: "Само списък."
+screenshot_copy_iphone_01_subheadline: "Изчистен RSS четец за съсредоточено четене."
+screenshot_copy_iphone_02_headline: "Четете по свой начин"
+screenshot_copy_iphone_02_subheadline: "Използвайте режима за четене за по-изчистено
+  четене без разсейване."
+screenshot_copy_iphone_03_headline: "Всичко подредено"
+screenshot_copy_iphone_03_subheadline: "Броят на непрочетените статии, отметките и
+  категориите ви помагат да намирате всичко лесно."
+screenshot_copy_iphone_04_headline: "Синхронизирайте по свой начин"
+screenshot_copy_iphone_04_subheadline: "Синхронизирайте с iCloud, Dropbox, Drive,
+  FreshRSS, Feedbin и други услуги."
+screenshot_copy_iphone_05_headline: "Направете списъка свой"
+screenshot_copy_iphone_05_subheadline: "Сменяйте изгледа и скривайте ненужните подробности."
+screenshot_copy_iphone_05_compact_label: "Компактен списък"
+screenshot_copy_iphone_05_rich_cards_label: "Карти с повече подробности"
 
-screenshot_copy_ipad_01_headline: ""
-screenshot_copy_ipad_01_subheadline: ""
-screenshot_copy_ipad_02_headline: ""
-screenshot_copy_ipad_02_subheadline: ""
-screenshot_copy_ipad_03_headline: ""
-screenshot_copy_ipad_03_subheadline: ""
-screenshot_copy_ipad_04_headline: ""
-screenshot_copy_ipad_04_subheadline: ""
-screenshot_copy_ipad_05_headline: ""
-screenshot_copy_ipad_05_subheadline: ""
-screenshot_copy_ipad_05_compact_label: ""
-screenshot_copy_ipad_05_rich_cards_label: ""
+screenshot_copy_ipad_01_headline: "Само списък."
+screenshot_copy_ipad_01_subheadline: "Изчистен RSS четец за съсредоточено четене."
+screenshot_copy_ipad_02_headline: "Четете по свой начин"
+screenshot_copy_ipad_02_subheadline: "Използвайте режима за четене за по-изчистено
+  четене без разсейване."
+screenshot_copy_ipad_03_headline: "Всичко подредено"
+screenshot_copy_ipad_03_subheadline: "Броят на непрочетените статии, отметките и папките
+  ви помагат да намирате всичко лесно."
+screenshot_copy_ipad_04_headline: "Синхронизирайте по свой начин"
+screenshot_copy_ipad_04_subheadline: "Синхронизирайте с iCloud, Dropbox, Drive, FreshRSS,
+  Feedbin и други услуги."
+screenshot_copy_ipad_05_headline: "Направете списъка свой"
+screenshot_copy_ipad_05_subheadline: "Сменяйте изгледа и скривайте ненужните подробности."
+screenshot_copy_ipad_05_compact_label: "Компактен списък"
+screenshot_copy_ipad_05_rich_cards_label: "Карти с повече подробности"
 
-screenshot_copy_macos_01_headline: ""
-screenshot_copy_macos_01_subheadline: ""
-screenshot_copy_macos_02_headline: ""
-screenshot_copy_macos_02_subheadline: ""
-screenshot_copy_macos_03_headline: ""
-screenshot_copy_macos_03_subheadline: ""
-screenshot_copy_macos_04_headline: ""
-screenshot_copy_macos_04_subheadline: ""
-screenshot_copy_macos_04_compact_label: ""
-screenshot_copy_macos_04_rich_cards_label: ""
+screenshot_copy_macos_01_headline: "Три панела"
+screenshot_copy_macos_01_subheadline: "Преглеждайте, избирайте и четете бързо на голям
+  екран."
+screenshot_copy_macos_02_headline: "Четете по свой начин"
+screenshot_copy_macos_02_subheadline: "Режимът за четене в основния панел осигурява
+  изчистен изглед дори при дълги статии."
+screenshot_copy_macos_03_headline: "Синхронизирайте по свой начин"
+screenshot_copy_macos_03_subheadline: "Съхранявайте всичко локално или синхронизирайте
+  с услуги за съхранение и четене."
+screenshot_copy_macos_04_headline: "Направете списъка свой"
+screenshot_copy_macos_04_subheadline: "Настройвайте гъстотата, изгледа и видимите
+  подробности."
+screenshot_copy_macos_04_compact_label: "Компактен списък"
+screenshot_copy_macos_04_rich_cards_label: "Карти с повече подробности"
 
-screenshot_copy_windows_01_caption: ""
-screenshot_copy_windows_02_caption: ""
-screenshot_copy_windows_03_caption: ""
-screenshot_copy_windows_04_caption: ""
+screenshot_copy_windows_01_caption: "Преглеждайте, избирайте и четете бързо в изглед
+  с три панела."
+screenshot_copy_windows_02_caption: "Режим за четене без излишни елементи, с подобрено
+  разстояние между елементите и по-удобна навигация."
+screenshot_copy_windows_03_caption: "Изберете съхранение само на устройството или
+  синхронизиране чрез подходящи за работата ви услуги."
+screenshot_copy_windows_04_caption: "Настройвайте изгледа, гъстотата и видимите подробности."

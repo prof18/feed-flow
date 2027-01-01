@@ -712,7 +712,7 @@
     <string name="feed_verification_failed_title">Уебсайтът не можа да бъде проверен</string>
     <string name="feed_verification_skipped_add">Проверката е пропусната. Емисията не беше добавена.</string>
     <string name="feed_verification_skipped_edit">Проверката е пропусната. Промените не бяха запазени.</string>
-    <string name="support_paywall_description">FeedFlow се разработва независимо. Вашето дарение подпомага по-нататъшната разработка, внимателно обмислените подобрения и поправките на грешки.</string>
+    <string name="support_paywall_description">FeedFlow се разработва независимо. Вашето дарение подпомага текущата разработка, добре обмислените подобрения и поправките на грешки.</string>
     <string name="support_purchase_pending">Дарението ви очаква одобрение. Можете да затворите тази страница.</string>
     <string name="support_purchase_failed">FeedFlow не можа да потвърди дарението ви. Проверете историята на покупките си в App Store, преди да опитате отново.</string>
 </resources>

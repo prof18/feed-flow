@@ -10,7 +10,7 @@ import FeedFlowKit
 import SwiftUI
 
 struct BazquxSyncScreen: View {
-    @Environment(AppState.self)
+    @Environment(\.appState)
     private var appState
     @StateObject private var vmStoreOwner = VMStoreOwner<BazquxSyncViewModel>(
         Deps.shared.getBazquxSyncViewModel()

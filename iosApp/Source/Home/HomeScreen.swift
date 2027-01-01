@@ -10,10 +10,8 @@ import FeedFlowKit
 import SwiftUI
 
 struct HomeScreen: View {
-    @Environment(AppState.self)
+    @Environment(\.appState)
     private var appState
-    @Environment(HomeListIndexHolder.self)
-    private var indexHolder
     @Environment(\.scenePhase)
     private var scenePhase
 
@@ -69,6 +67,7 @@ struct HomeScreen: View {
 
     @Binding var columnVisibility: NavigationSplitViewVisibility
 
+    let indexHolder: HomeListIndexHolder
     let homeViewModel: HomeViewModel
     let readerModeViewModel: ReaderModeViewModel
     let onReaderModeNavigate: (() -> Void)?
@@ -78,6 +77,7 @@ struct HomeScreen: View {
 
     var body: some View {
         HomeContent(
+            indexHolder: indexHolder,
             loadingState: loadingState,
             feedState: feedState,
             isSwitchingFeed: feedListState.isSwitchingFeed,

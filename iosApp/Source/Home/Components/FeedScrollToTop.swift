@@ -2,9 +2,7 @@ import SwiftUI
 
 /// Observe the scroll threshold here so showing the button doesn't invalidate the feed list.
 struct FeedScrollToTop: ViewModifier {
-    @Environment(HomeListIndexHolder.self)
-    private var indexHolder
-
+    let indexHolder: HomeListIndexHolder
     let hasArticles: Bool
     let showsLoadingHeader: Bool
     @Binding var keepsLoadingHeaderSpace: Bool

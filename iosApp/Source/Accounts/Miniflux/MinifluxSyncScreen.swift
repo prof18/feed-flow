@@ -10,7 +10,7 @@ import FeedFlowKit
 import SwiftUI
 
 struct MinifluxSyncScreen: View {
-    @Environment(AppState.self)
+    @Environment(\.appState)
     private var appState
     @StateObject private var vmStoreOwner = VMStoreOwner<MinifluxSyncViewModel>(
         Deps.shared.getMinifluxSyncViewModel()

@@ -11,7 +11,7 @@ import Foundation
 import SwiftUI
 
 struct ICloudSyncScreen: View {
-    @Environment(AppState.self)
+    @Environment(\.appState)
     private var appState
     @StateObject private var vmStoreOwner = VMStoreOwner<ICloudSyncViewModel>(Deps.shared.getICloudSyncViewModel())
 

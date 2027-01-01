@@ -11,9 +11,9 @@ import SwiftUI
 
 @MainActor
 struct FeedSourceListScreenContent: View {
-    @Environment(AppState.self)
+    @Environment(\.appState)
     private var appState
-    @Environment(BrowserSelector.self)
+    @Environment(\.browserSelector)
     private var browserSelector
 
     @State private var showDeleteAllFeedsDialog = false

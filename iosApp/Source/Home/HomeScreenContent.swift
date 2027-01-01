@@ -10,11 +10,9 @@ import FeedFlowKit
 import SwiftUI
 
 struct HomeContent: View {
-    @Environment(HomeListIndexHolder.self)
-    var indexHolder
-    @Environment(AppState.self)
+    @Environment(\.appState)
     var appState
-    @Environment(BrowserSelector.self)
+    @Environment(\.browserSelector)
     private var browserSelector
     @Environment(\.horizontalSizeClass)
     private var horizontalSizeClass
@@ -28,6 +26,7 @@ struct HomeContent: View {
     @Environment(\.openURL)
     private var openURL
 
+    let indexHolder: HomeListIndexHolder
     let loadingState: FeedUpdateStatus?
     let feedState: [FeedItem]
     let isSwitchingFeed: Bool
@@ -173,6 +172,7 @@ struct HomeContent: View {
 private extension HomeContent {
     var feedListBaseView: some View {
         FeedListView(
+            indexHolder: indexHolder,
             loadingState: loadingState,
             feedState: feedState,
             isSwitchingFeed: isSwitchingFeed,
@@ -303,6 +303,7 @@ private extension HomeContent {
             .navigationBarBackButtonHidden(isCompactPhone)
             .toolbar(removing: isCompactPhone ? .sidebarToggle : nil)
             .modifier(FeedScrollToTop(
+                indexHolder: indexHolder,
                 hasArticles: !feedState.isEmpty,
                 showsLoadingHeader: showsLoadingHeader,
                 keepsLoadingHeaderSpace: $keepsLoadingHeaderSpace

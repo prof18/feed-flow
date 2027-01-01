@@ -10,7 +10,7 @@ import FeedFlowKit
 import SwiftUI
 
 struct DropboxSyncScreenContent: View {
-    @Environment(AppState.self)
+    @Environment(\.appState)
     private var appState
 
     var connectionState: AccountConnectionUiState

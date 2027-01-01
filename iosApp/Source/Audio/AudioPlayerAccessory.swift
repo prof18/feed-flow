@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct AudioPlayerAccessory: View {
-    @Environment(AudioPlaybackController.self)
+    @Environment(\.audioPlaybackController)
     private var playback
     @State private var expanded = false
     @State private var scrubPosition = 0.0

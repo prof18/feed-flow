@@ -6,7 +6,7 @@ import SwiftUI
 #endif
 
 struct AboutAndSupportScreen: View {
-    @Environment(AppState.self)
+    @Environment(\.appState)
     private var appState
 
     @Environment(\.openURL)

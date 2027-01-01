@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct NowPlayingAccessoryModifier: ViewModifier {
-    @Environment(AudioPlaybackController.self)
+    @Environment(\.audioPlaybackController)
     private var playback
 
     var route: CommonViewRoute?

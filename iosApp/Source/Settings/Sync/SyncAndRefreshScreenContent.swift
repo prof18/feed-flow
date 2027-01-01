@@ -2,7 +2,7 @@ import FeedFlowKit
 import SwiftUI
 
 struct SyncAndRefreshScreenContent: View {
-    @Environment(AppState.self)
+    @Environment(\.appState)
     private var appState
 
     @Binding var refreshFeedsOnLaunch: Bool

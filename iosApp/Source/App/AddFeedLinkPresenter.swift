@@ -3,7 +3,7 @@ import SwiftUI
 /// Opens the Add feed sheet for an incoming add-feed link. SwiftUI cannot present a sheet over another one, so
 /// it first closes the open sheets, waits for them to finish dismissing, then presents Add feed pre-filled.
 struct AddFeedLinkPresenter: ViewModifier {
-    @Environment(AppState.self)
+    @Environment(\.appState)
     private var appState
 
     @Binding var addFeedSheet: AddFeedSheetRequest?

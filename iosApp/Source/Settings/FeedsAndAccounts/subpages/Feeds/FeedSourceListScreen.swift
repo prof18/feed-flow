@@ -18,7 +18,7 @@ struct FeedSourceListScreen: View {
         Deps.shared.getChangeFeedCategoryViewModel()
     )
 
-    @Environment(AppState.self)
+    @Environment(\.appState)
     private var appState
 
     @State private var feedState: FeedSourceListState = .init(

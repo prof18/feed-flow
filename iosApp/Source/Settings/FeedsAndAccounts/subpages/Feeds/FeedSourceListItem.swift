@@ -5,9 +5,9 @@ import SwiftUI
 
 @MainActor
 struct FeedSourceListItem: View {
-    @Environment(AppState.self)
+    @Environment(\.appState)
     private var appState
-    @Environment(BrowserSelector.self)
+    @Environment(\.browserSelector)
     private var browserSelector
     @Environment(\.openURL)
     private var openURL

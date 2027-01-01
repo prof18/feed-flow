@@ -12,7 +12,7 @@ import SwiftUI
 struct NoFeedsBottomSheet: View {
     @Environment(\.dismiss)
     private var dismiss
-    @Environment(AppState.self)
+    @Environment(\.appState)
     private var appState
 
     /// Just tall enough for the three rows; scales with the text size so larger text still fits.

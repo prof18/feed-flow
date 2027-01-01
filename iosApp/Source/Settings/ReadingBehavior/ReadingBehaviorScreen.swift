@@ -2,7 +2,7 @@ import FeedFlowKit
 import SwiftUI
 
 struct ReadingBehaviorScreen: View {
-    @Environment(AppState.self)
+    @Environment(\.appState)
     private var appState
 
     @StateObject private var vmStoreOwner = VMStoreOwner<ReadingBehaviorSettingsViewModel>(

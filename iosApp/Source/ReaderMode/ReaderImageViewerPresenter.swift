@@ -2,7 +2,7 @@ import SwiftUI
 
 /// Shows the tapped article image full screen and closes it when another screen is about to open.
 struct ReaderImageViewerPresenter: ViewModifier {
-    @Environment(AppState.self)
+    @Environment(\.appState)
     private var appState
 
     @Binding var imageUrl: URL?

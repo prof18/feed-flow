@@ -7,16 +7,16 @@ import UIKit
 struct ReaderModeScreen: View {
     @Environment(\.scenePhase)
     private var scenePhase
-    @Environment(BrowserSelector.self)
+    @Environment(\.browserSelector)
     private var browserSelector
 
     @Environment(\.openURL)
     private var openURL
 
-    @Environment(AppState.self)
+    @Environment(\.appState)
     private var appState
 
-    @Environment(AudioPlaybackController.self)
+    @Environment(\.audioPlaybackController)
     private var audioPlayback
 
     @Environment(\.colorScheme)

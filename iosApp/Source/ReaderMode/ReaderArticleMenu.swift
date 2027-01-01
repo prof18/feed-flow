@@ -4,7 +4,7 @@ import UIKit
 
 /// Publishes the reader's article to the Article menu and runs the commands chosen there.
 struct ReaderArticleMenu: ViewModifier {
-    @Environment(AppState.self)
+    @Environment(\.appState)
     private var appState
 
     @State private var ownerId = UUID()

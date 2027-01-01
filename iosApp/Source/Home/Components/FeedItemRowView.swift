@@ -5,9 +5,9 @@ import SwiftUI
 struct FeedItemRowView: View {
     @Environment(\.openURL)
     private var openURL
-    @Environment(BrowserSelector.self)
+    @Environment(\.browserSelector)
     private var browserSelector
-    @Environment(AppState.self)
+    @Environment(\.appState)
     private var appState
 
     let feedItem: FeedItem

@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct SnackbarOverlay: View {
-    @Environment(AppState.self)
+    @Environment(\.appState)
     private var appState
 
     let surface: UUID?

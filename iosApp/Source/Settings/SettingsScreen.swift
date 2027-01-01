@@ -2,11 +2,11 @@ import FeedFlowKit
 import SwiftUI
 
 struct SettingsScreen: View {
-    @Environment(AppState.self)
+    @Environment(\.appState)
     private var appState
     @Environment(\.dismiss)
     private var dismiss
-    @Environment(BrowserSelector.self)
+    @Environment(\.browserSelector)
     private var browserSelector
     private let feedFlowStrings = Deps.shared.getStrings()
 

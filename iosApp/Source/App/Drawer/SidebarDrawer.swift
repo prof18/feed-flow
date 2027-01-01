@@ -12,10 +12,10 @@ import SwiftUI
 
 @MainActor
 struct SidebarDrawer: View {
-    @Environment(AppState.self)
+    @Environment(\.appState)
     var appState
 
-    @Environment(BrowserSelector.self)
+    @Environment(\.browserSelector)
     var browserSelector: BrowserSelector
 
     @Environment(\.openURL)

@@ -4,7 +4,7 @@ import SwiftUI
 /// player body, every one-second `position` tick re-evaluated the `Menu` and SwiftUI rebuilt the
 /// visible context menu, cancelling a tap that landed on an item during the rebuild.
 struct AudioPlaybackSpeedMenu: View {
-    @Environment(AudioPlaybackController.self)
+    @Environment(\.audioPlaybackController)
     private var playback
 
     var body: some View {

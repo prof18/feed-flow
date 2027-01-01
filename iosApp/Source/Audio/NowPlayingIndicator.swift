@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct NowPlayingIndicator: View {
-    @Environment(AudioPlaybackController.self)
+    @Environment(\.audioPlaybackController)
     private var playback
 
     let onOpenEpisode: (AudioEpisode) -> Void

@@ -10,7 +10,7 @@ import FeedFlowKit
 import SwiftUI
 
 struct EditFeedScreenContent: View {
-    @Environment(AppState.self)
+    @Environment(\.appState)
     private var appState
 
     @State private var showCategorySheet = false

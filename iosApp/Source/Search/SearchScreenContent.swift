@@ -5,9 +5,9 @@ import SwiftUI
 struct SearchScreenContent: View {
     @Environment(\.openURL)
     private var openURL
-    @Environment(BrowserSelector.self)
+    @Environment(\.browserSelector)
     private var browserSelector
-    @Environment(AppState.self)
+    @Environment(\.appState)
     private var appState
     @Environment(\.dismiss)
     private var dismiss

@@ -16,13 +16,12 @@ import SwiftUI
 struct FeedListView: View {
     @Environment(\.openURL)
     private var openURL
-    @Environment(HomeListIndexHolder.self)
-    private var indexHolder
-    @Environment(BrowserSelector.self)
+    @Environment(\.browserSelector)
     private var browserSelector
-    @Environment(AppState.self)
+    @Environment(\.appState)
     private var appState
 
+    let indexHolder: HomeListIndexHolder
     var loadingState: FeedUpdateStatus?
     var feedState: [FeedItem]
     let isSwitchingFeed: Bool

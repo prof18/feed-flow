@@ -29,16 +29,9 @@ struct FeedFlowApp: App {
         startKoin(notifier: IOSNotifier(strings: { feedFlowStrings }), websiteRecovery: true)
         RevenueCatSupport.configure()
         setupTelemetry()
-        _browserSelector = State(initialValue: BrowserSelector())
+        _browserSelector = State(initialValue: .shared)
         _appearance = State(initialValue: AppAppearance())
-        _audioPlayback = State(initialValue: AudioPlaybackController(
-            positionStore: RepositoryAudioPlaybackPositionStore(
-                repository: Deps.shared.getAudioPlaybackPositionRepository()
-            ),
-            speechText: { title, content in
-                try await Deps.shared.getReaderSpeechText().segments(title: title, content: content)
-            }
-        ))
+        _audioPlayback = State(initialValue: .shared)
 
         if let path = Bundle.main.path(forResource: "Info", ofType: "plist") {
             if let keys = NSDictionary(contentsOfFile: path) {

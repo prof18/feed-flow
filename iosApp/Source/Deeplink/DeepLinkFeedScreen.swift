@@ -4,11 +4,11 @@ import SwiftUI
 struct DeepLinkFeedScreen: View {
     @Environment(\.openURL)
     private var openURL
-    @Environment(BrowserSelector.self)
+    @Environment(\.browserSelector)
     private var browserSelector
     @Environment(\.dismiss)
     private var dismiss
-    @Environment(AppState.self)
+    @Environment(\.appState)
     private var appState
 
     @StateObject private var vmStoreOwner = VMStoreOwner<DeeplinkFeedViewModel>(

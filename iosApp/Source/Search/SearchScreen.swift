@@ -2,7 +2,7 @@ import FeedFlowKit
 import SwiftUI
 
 struct SearchScreen: View {
-    @Environment(AppState.self)
+    @Environment(\.appState)
     private var appState
 
     @StateObject private var vmStoreOwner = VMStoreOwner<SearchViewModel>(Deps.shared.getSearchViewModel())

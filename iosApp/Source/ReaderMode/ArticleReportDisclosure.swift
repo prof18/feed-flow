@@ -2,7 +2,7 @@ import FeedFlowKit
 import SwiftUI
 
 struct ArticleReportDisclosure: ViewModifier {
-    @Environment(AppState.self)
+    @Environment(\.appState)
     private var appState
 
     let state: ArticleReportUiState?

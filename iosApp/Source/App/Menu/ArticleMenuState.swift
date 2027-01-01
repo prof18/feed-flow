@@ -15,7 +15,7 @@ struct ArticleMenuState: Equatable {
 
 /// Publishes the open article to the Article menu while its reader is on screen, and hands it the chosen commands.
 struct ArticleMenuModifier: ViewModifier {
-    @Environment(AppState.self)
+    @Environment(\.appState)
     private var appState
     @State private var isOnScreen = false
 

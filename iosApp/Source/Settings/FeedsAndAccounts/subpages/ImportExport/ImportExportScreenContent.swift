@@ -10,7 +10,7 @@ import FeedFlowKit
 import SwiftUI
 
 struct ImportExportContent: View {
-    @Environment(AppState.self)
+    @Environment(\.appState)
     private var appState
     @Environment(\.dismiss)
     private var dismiss

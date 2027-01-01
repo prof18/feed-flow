@@ -23,7 +23,7 @@ struct FeedSuggestionsContent: View {
     @State private var isLoading: Bool = true
     @State private var undoSnackbarId: UUID?
 
-    @Environment(AppState.self)
+    @Environment(\.appState)
     private var appState
 
     private var selectedCategory: SuggestedFeedCategory? {

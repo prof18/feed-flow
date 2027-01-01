@@ -7,7 +7,7 @@ import FeedFlowKit
 import SwiftUI
 
 struct AccountRow: View {
-    @Environment(AppState.self)
+    @Environment(\.appState)
     private var appState
 
     let account: SyncAccounts

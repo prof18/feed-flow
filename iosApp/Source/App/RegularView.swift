@@ -12,11 +12,11 @@ import Reader
 import SwiftUI
 
 struct RegularView: View {
-    @Environment(AppState.self)
+    @Environment(\.appState)
     private var appState
-    @Environment(BrowserSelector.self)
+    @Environment(\.browserSelector)
     private var browserSelector
-    @Environment(AudioPlaybackController.self)
+    @Environment(\.audioPlaybackController)
     private var audioPlayback
     @Environment(\.openURL)
     private var openURL
@@ -163,6 +163,7 @@ struct RegularView: View {
                     toggleListScroll: $scrollUpTrigger,
                     showSettings: $showSettings,
                     columnVisibility: $columnVisibility,
+                    indexHolder: indexHolder,
                     homeViewModel: homeViewModel,
                     readerModeViewModel: readerModeViewModel,
                     onReaderModeNavigate: nil,
@@ -175,7 +176,6 @@ struct RegularView: View {
                     }
                 )
                 .modifier(NowPlayingAccessoryModifier(onOpenEpisode: onOpenAudioEpisode))
-                .environment(indexHolder)
                 .environment(appState)
                 .environment(browserSelector)
                 .environment(audioPlayback)

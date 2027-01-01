@@ -10,7 +10,7 @@ import FeedFlowKit
 import SwiftUI
 
 struct AddFeedScreen: View {
-    @Environment(AppState.self)
+    @Environment(\.appState)
     private var appState
 
     @StateObject private var vmStoreOwner = VMStoreOwner<AddFeedViewModel>(Deps.shared.getAddFeedViewModel())

@@ -563,6 +563,7 @@ targets:
       - path: Source/Accounts/ServerLoginFormField.swift
       - path: Source/App/AppAppearance.swift
       - path: Source/App/AppState.swift
+      - path: Source/App/AppState+Environment.swift
       - path: Source/App/BackgroundRefreshScheduler.swift
       - path: Source/App/BackgroundTaskCompletion.swift
       - path: Source/App/Menu

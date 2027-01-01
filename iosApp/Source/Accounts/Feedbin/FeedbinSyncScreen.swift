@@ -10,7 +10,7 @@ import FeedFlowKit
 import SwiftUI
 
 struct FeedbinSyncScreen: View {
-    @Environment(AppState.self)
+    @Environment(\.appState)
     private var appState
     @StateObject private var vmStoreOwner = VMStoreOwner<FeedbinSyncViewModel>(
         Deps.shared.getFeedbinSyncViewModel()

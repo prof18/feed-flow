@@ -159,7 +159,7 @@ struct ReaderModeScreen: View {
                 linkOpener.openArticle(url)
             },
             isBottomAccessoryVisible: audioPlayback.episode != nil,
-            textSettingsModifier: SnackbarPresentationSurfaceModifier(),
+            textSettingsModifier: SnackbarPresentationSurfaceModifier(appState: appState),
             bottomAccessory: {
                 AudioPlayerAccessory(
                     openExternal: openAudioExternally,

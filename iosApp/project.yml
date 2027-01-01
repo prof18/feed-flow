@@ -561,13 +561,28 @@ targets:
       - path: Tests/AppLogic
       - path: Source/Accounts/ServerLoginDraft.swift
       - path: Source/Accounts/ServerLoginFormField.swift
+      - path: Source/App/AppAppearance.swift
+      - path: Source/App/AppState.swift
       - path: Source/App/BackgroundRefreshScheduler.swift
       - path: Source/App/BackgroundTaskCompletion.swift
+      - path: Source/App/Menu
+        excludes:
+          - FeedFlowCommands.swift
+      - path: Source/App/Model/SnackbarAction.swift
+      - path: Source/App/Model/SnackbarData.swift
       - path: Source/App/Model/SnackbarPresentation.swift
       - path: Source/Home/HomeListIndexHolder.swift
       - path: Source/Home/VisibleFeedItemSnapshot.swift
+      - path: Source/Notifications/NotificationDeepLinkStore.swift
       - path: Source/Settings/Components/BrowserURLBuilder.swift
+      - path: Source/UI/Components/Snackbar.swift
+      - path: Source/UI/Components/SnackbarAccessibilityIdentifiers.swift
+      - path: Source/UI/Components/SnackbarBackground.swift
+      - path: Source/UI/Components/SnackbarModifier.swift
+      - path: Source/UI/Components/SnackbarOverlay.swift
+      - path: Source/UI/Style/Spacing.swift
       - path: Source/Utils/AttributedString+BoldValue.swift
+      - path: Source/Utils/CustomNotification.swift
       - path: Source/Utils/FeedConditionalGetURLProtocol.swift
       - path: Source/Utils/ShareableURL.swift
       - path: Source/Utils/SizeClassUtils.swift
@@ -586,6 +601,7 @@ targets:
         link: false
       - package: Firebase
         product: FirebaseCrashlytics
+      - package: Collections
       - package: Nuke
       - package: Reader
       - package: SwiftDraw

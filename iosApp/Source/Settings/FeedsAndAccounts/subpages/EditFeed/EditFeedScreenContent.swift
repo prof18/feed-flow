@@ -10,6 +10,9 @@ import FeedFlowKit
 import SwiftUI
 
 struct EditFeedScreenContent: View {
+    @Environment(AppState.self)
+    private var appState
+
     @State private var showCategorySheet = false
     @State private var showDeleteFeedDialog = false
     @State private var showDiscardDialog = false
@@ -230,7 +233,7 @@ struct EditFeedScreenContent: View {
                 categorySelectorObserver: categorySelectorObserver,
                 onSave: {}
             )
-            .snackbarPresentationSurface()
+            .snackbarPresentationSurface(in: appState)
         }
         .alert(feedFlowStrings.deleteNamedTitle(savedFeedName), isPresented: $showDeleteFeedDialog) {
             Button(feedFlowStrings.cancelButton, role: .cancel) {}

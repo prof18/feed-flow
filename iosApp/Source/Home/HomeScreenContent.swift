@@ -149,7 +149,7 @@ struct HomeContent: View {
         .sheet(item: $sheetToShow) { item in
             sheetContent(item)
                 .showsMenuScreen(item.menuAction, in: appState)
-                .snackbarPresentationSurface()
+                .snackbarPresentationSurface(in: appState)
         }
         .sheet(isPresented: $showViewOptionsSheet) {
             HomeViewOptionsSheet(
@@ -157,7 +157,7 @@ struct HomeContent: View {
                 onFeedOrderChange: onFeedOrderChange,
                 onShowReadArticlesTimelineChange: onShowReadArticlesTimelineChange
             )
-            .snackbarPresentationSurface()
+            .snackbarPresentationSurface(in: appState)
         }
         .onReceive(NotificationCenter.default.publisher(
             for: .didReceiveNotificationDeepLink,

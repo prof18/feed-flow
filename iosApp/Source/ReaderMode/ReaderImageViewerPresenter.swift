@@ -33,7 +33,7 @@ struct ReaderImageViewerPresenter: ViewModifier {
                         )
                     }
                 }
-                .snackbarPresentationSurface()
+                .snackbarPresentationSurface(in: appState)
             }
     }
 }

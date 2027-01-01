@@ -10,6 +10,8 @@ import FeedFlowKit
 import SwiftUI
 
 struct AddFeedScreenContent: View {
+    @Environment(AppState.self)
+    private var appState
     @Environment(\.dismiss)
     private var dismiss
 
@@ -191,7 +193,7 @@ struct AddFeedScreenContent: View {
                 categorySelectorObserver: categorySelectorObserver,
                 onSave: {}
             )
-            .snackbarPresentationSurface()
+            .snackbarPresentationSurface(in: appState)
         }
         .toolbar {
             ToolbarItemGroup(placement: .navigationBarLeading) {

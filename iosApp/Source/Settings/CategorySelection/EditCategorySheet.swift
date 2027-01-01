@@ -10,6 +10,8 @@ import FeedFlowKit
 import SwiftUI
 
 struct EditCategorySheet: View {
+    @Environment(AppState.self)
+    private var appState
     @Environment(\.dismiss)
     private var dismiss
 
@@ -147,7 +149,7 @@ struct EditCategorySheet: View {
                         onAddCategory(CategoryName(name: categoryName))
                     }
                 )
-                .snackbarPresentationSurface()
+                .snackbarPresentationSurface(in: appState)
             }
         )
         .confirmationDialog(
@@ -197,7 +199,7 @@ struct EditCategorySheet: View {
                     )
                 }
             }
-            .snackbarPresentationSurface()
+            .snackbarPresentationSurface(in: appState)
         }
     }
 }

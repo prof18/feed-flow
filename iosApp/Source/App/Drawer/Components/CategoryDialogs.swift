@@ -28,6 +28,9 @@ struct DeleteCategoryDialog: View {
 }
 
 struct EditCategoryDialog: View {
+    @Environment(AppState.self)
+    private var appState
+
     @Binding var categoryToEdit: EditCategoryRequest?
     @Binding var editedCategoryName: String
     let validateCategoryName: (String, CategoryName) -> CategoryNameValidationResult
@@ -50,7 +53,7 @@ struct EditCategoryDialog: View {
                             categoryToEdit = nil
                         }
                     )
-                    .snackbarPresentationSurface()
+                    .snackbarPresentationSurface(in: appState)
                 }
             )
     }

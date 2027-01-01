@@ -418,7 +418,8 @@ private extension RegularView {
         )
     }
 
-    func closeSheets() {
+    func closeSheets(before action: MenuAction) {
+        guard action.opensScreen else { return }
         showSidebarSettingsSheet = false
         showImportExportSheet = false
         addFeedSheet = nil
@@ -426,9 +427,7 @@ private extension RegularView {
     }
 
     func perform(_ action: MenuAction) {
-        if action.opensScreen {
-            closeSheets()
-        }
+        closeSheets(before: action)
 
         switch action {
         case .refresh:

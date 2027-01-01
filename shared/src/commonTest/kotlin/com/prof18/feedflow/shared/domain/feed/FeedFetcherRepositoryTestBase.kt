@@ -41,6 +41,7 @@ abstract class FeedFetcherRepositoryTestBase : KoinTestBase() {
                     backgroundDispatcher = testDispatcher,
                     logger = getWith("DatabaseHelper"),
                     liveQueryGate = get(),
+                    expiringSuspensionGuard = { _, block -> block { false } },
                 )
             }
             single { SyncedDatabaseHelper(backgroundDispatcher = testDispatcher) }

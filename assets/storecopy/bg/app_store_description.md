@@ -1,34 +1,37 @@
-FeedFlow is a minimal RSS reader designed for one thing: keeping up with the
-open web without noise.
+FeedFlow е изчистен RSS четец с една основна цел: да ви помага да следите
+съдържанието в отворената мрежа без излишен шум.
 
-Follow your favorite blogs and news sites in a clean, chronological timeline. No
-algorithms decide what you see — just your feeds, in the order they were
-published.
+Следете любимите си блогове и новинарски сайтове в изчистен списък, подреден
+хронологично. Никакви алгоритми не решават какво да виждате — само вашите емисии
+в реда, в който са публикувани.
 
-Read Your Way
-- Open articles in your browser, or use Reader Mode for a clutter-free view.
-- Adjust text size and spacing for comfortable reading.
-- Cache full articles for offline reading — perfect for commutes, flights, or
-  anywhere without a connection.
+Четете по свой начин
+- Отваряйте статиите в браузъра си или използвайте режима за четене за изчистен
+  изглед без разсейване.
+- Настройвайте размера на текста и разстоянието между редовете за по-удобно
+  четене.
+- Запазвайте цели статии за четене без интернет — идеално за пътуване, полети
+  или места без връзка с мрежата.
 
-Sync That Fits Your Setup
-- iCloud sync keeps your feeds, read status, and bookmarks in sync across
-  iPhone, iPad, and Mac — effortlessly.
-- Or choose another backend: Dropbox, Google Drive, or self-hosted services like
-  FreshRSS, Miniflux, Feedbin, and BazQux.
-- Your reading progress follows you everywhere.
+Синхронизиране според вашите нужди
+- Синхронизирането чрез iCloud поддържа емисиите, състоянието на прочитане и
+  отметките ви еднакви на iPhone, iPad и Mac — без излишни усилия.
+- Или изберете друга услуга: Dropbox, Google Drive или собствен сървър с
+  FreshRSS, Miniflux, Feedbin и BazQux.
+- Напредъкът ви при четене е винаги с вас.
 
-Stay Organized
-- Import and export feeds with OPML.
-- Block keywords to silence noisy topics.
-- Categories, bookmarks, and search keep everything at your fingertips.
+Поддържайте всичко подредено
+- Внасяйте и изнасяйте емисии чрез OPML.
+- Блокирайте ключови думи, за да скриете нежеланите теми.
+- Категориите, отметките и търсенето ви осигуряват бърз достъп до всичко
+  необходимо.
 
-Make It Yours
-- Dark and light themes.
-- Background refresh so your feeds are always fresh.
-- Supports RSS and Atom feed formats.
+Направете го по свой вкус
+- Тъмна и светла тема.
+- Обновяване във фонов режим, за да са емисиите ви винаги актуални.
+- Поддръжка на форматите RSS и Atom.
 
-Open source and available on all your devices. Translated into 25+ languages by
-a worldwide community.
+Приложението е с отворен код и е достъпно на всичките ви устройства. Преведено е
+на повече от 25 езика от общност по целия свят.
 
-Take back control of your reading — try FeedFlow today.
+Върнете си контрола върху четенето — опитайте FeedFlow още днес.

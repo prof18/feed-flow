@@ -195,7 +195,7 @@ For Miniflux/GReader sync failures, compare FeedFlow's exact requests and header
 ### iOS Development
 - Build iOS with `xcodebuild … -quiet` (the handoff command); rerun without `-quiet` only when you need the full diagnostics.
 - The app requires Xcode 27.1 or newer and builds against the iOS 27.1 SDK, with a minimum deployment target of iOS 17 (`iosApp/project.yml`). Gate newer APIs with `#available` checks; do not add `#if compiler(...)` guards for older Xcode versions.
-- Keep app-group database work that may outlive an iOS foreground interval inside `withSuspensionGuard`; it uses `NSProcessInfo` and also works in the widget and share extensions.
+- Keep app-group database work that may outlive an iOS foreground interval inside `withSuspensionGuard`; it uses `NSProcessInfo` and also works in the widget and share extensions. The guard can expire before long work ends: split work that grows with the number of articles into short transactions inside `withExpiringSuspensionGuard`, and stop when `isExpired()` is true.
 - Every live query in `DatabaseHelper` (`asFlow()` + `mapToList`/`mapToOne…`) must end its SQLDelight chain with `.pausedInBackground()`. iOS pauses the `LiveQueryGate` when the app goes to the background: the re-runs a write triggers happen after its suspension guard is released, and a read still open at suspension gets the app killed (0xdead10cc).
 - Break different types up into different Swift files rather than placing multiple structs, classes, or enums into a single file.
 - Keep accessibility identifier enums in separate `*AccessibilityIdentifiers.swift` files, not appended to view files.

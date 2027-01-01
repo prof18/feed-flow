@@ -5,9 +5,11 @@ CREATE TABLE deleted_feed_items (
 
 CREATE INDEX idx_deleted_feed_items_deleted_at ON deleted_feed_items(deleted_at);
 
-insertDeletedFeedItem:
+insertDeletedFeedItems:
 INSERT OR REPLACE INTO deleted_feed_items(url_hash, deleted_at)
-VALUES (?, ?);
+SELECT url_hash, :deletedAt FROM feed_item
+WHERE url_hash IN :urlHashes
+AND is_bookmarked = 0;
 
 isItemDeleted:
 SELECT EXISTS(SELECT 1 FROM deleted_feed_items WHERE url_hash = ?);

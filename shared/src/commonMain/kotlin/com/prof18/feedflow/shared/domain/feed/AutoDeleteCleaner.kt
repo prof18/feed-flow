@@ -29,9 +29,8 @@ internal class AutoDeleteCleaner(
         val threshold = thresholdMillis() ?: return
 
         val currentFilter = feedStateRepository.currentFeedFilter.value
-        val oldFeedIds = databaseHelper.getOldFeedItem(timeThreshold = threshold, feedFilter = currentFilter)
-        databaseHelper.deleteOldFeedItems(timeThreshold = threshold, feedFilter = currentFilter)
-        feedSyncRepository.deleteFeedItems(oldFeedIds)
+        val deletedIds = databaseHelper.deleteOldFeedItems(timeThreshold = threshold, feedFilter = currentFilter)
+        feedSyncRepository.deleteFeedItems(deletedIds)
         databaseHelper.cleanupOldDeletedItems()
         if (publishToFeedList) {
             feedStateRepository.publishFetchedFeeds()

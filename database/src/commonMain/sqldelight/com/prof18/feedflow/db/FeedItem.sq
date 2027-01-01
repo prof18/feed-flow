@@ -224,40 +224,31 @@ WHERE feed_source_id IN (
 AND is_read = 0;
 
 
-clearOldItems:
-DELETE FROM feed_item
-WHERE url_hash IN (
-  SELECT feed_item.url_hash FROM feed_item
-  INNER JOIN feed_source
-  ON feed_item.feed_source_id == feed_source.url_hash
-  LEFT JOIN feed_source_category
-  ON feed_source.category_id == feed_source_category.id
-  LEFT JOIN feed_source_preferences
-  ON feed_source.url_hash = feed_source_preferences.feed_source_id
-  WHERE pub_date < :threshold
-  AND is_bookmarked = 0
-  AND (:feedSourceId IS NULL OR :feedSourceCategoryId IS NULL OR :isUncategorized IS NULL)
-  AND (:feedSourceId IS NULL OR feed_item.feed_source_id = :feedSourceId)
-  AND (:feedSourceCategoryId IS NULL OR feed_source_category.id = :feedSourceCategoryId)
-  AND (:isUncategorized IS NULL OR (:isUncategorized = 1 AND feed_source.category_id IS NULL))
-  AND (:isHidden IS NULL OR COALESCE(feed_source_preferences.is_hidden, 0) = :isHidden)
-);
-
-selectOldItems:
-SELECT feed_item.url_hash, feed_item.feed_source_id FROM feed_item
+-- Keyset page, newest first: pass the last row of a page as the next cursor. The first page takes the
+-- age threshold with an empty beforeUrlHash, which keeps only the items strictly older than it.
+selectOldItemsPage:
+SELECT feed_item.url_hash, feed_item.pub_date FROM feed_item
 INNER JOIN feed_source
 ON feed_item.feed_source_id == feed_source.url_hash
 LEFT JOIN feed_source_category
 ON feed_source.category_id == feed_source_category.id
 LEFT JOIN feed_source_preferences
 ON feed_source.url_hash = feed_source_preferences.feed_source_id
-WHERE pub_date < :threshold
+WHERE pub_date <= :cursorPubDate
+AND (pub_date < :cursorPubDate OR feed_item.url_hash < :beforeUrlHash)
 AND is_bookmarked = 0
 AND (:feedSourceId IS NULL OR :feedSourceCategoryId IS NULL OR :isUncategorized IS NULL)
 AND (:feedSourceId IS NULL OR feed_item.feed_source_id = :feedSourceId)
 AND (:feedSourceCategoryId IS NULL OR feed_source_category.id = :feedSourceCategoryId)
 AND (:isUncategorized IS NULL OR (:isUncategorized = 1 AND feed_source.category_id IS NULL))
-AND (:isHidden IS NULL OR COALESCE(feed_source_preferences.is_hidden, 0) = :isHidden);
+AND (:isHidden IS NULL OR COALESCE(feed_source_preferences.is_hidden, 0) = :isHidden)
+ORDER BY pub_date DESC, feed_item.url_hash DESC
+LIMIT :pageSize;
+
+selectNotBookmarked:
+SELECT url_hash FROM feed_item
+WHERE url_hash IN :urlHashes
+AND is_bookmarked = 0;
 
 deleteAll:
 DELETE FROM feed_item;

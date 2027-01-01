@@ -40,7 +40,9 @@ import com.prof18.feedflow.core.model.RecoveredFeedOperation
 import com.prof18.feedflow.core.model.SyncedFeedItem
 import com.prof18.feedflow.core.model.WidgetContentFilter
 import com.prof18.feedflow.core.model.applyCloudFeedAndCategoryChanges
+import com.prof18.feedflow.core.utils.ExpiringSuspensionGuard
 import com.prof18.feedflow.core.utils.LiveQueryGate
+import com.prof18.feedflow.core.utils.withExpiringSuspensionGuard
 import com.prof18.feedflow.core.utils.withSuspensionGuard
 import com.prof18.feedflow.db.Cloud_pending_article_flag
 import com.prof18.feedflow.db.Cloud_pending_feed_or_category_change
@@ -76,6 +78,8 @@ class DatabaseHelper(
     private val backgroundDispatcher: CoroutineDispatcher,
     private val logger: Logger,
     private val liveQueryGate: LiveQueryGate,
+    private val expiringSuspensionGuard: ExpiringSuspensionGuard =
+        ExpiringSuspensionGuard(::withExpiringSuspensionGuard),
 ) {
     private val dbRef: FeedFlowDB = FeedFlowDB(
         sqlDriver,
@@ -785,41 +789,56 @@ class DatabaseHelper(
         recordCloudPendingArticleFlags(cloudSessionId, affectedItemIds, CloudArticleFlag.READ, true)
     }
 
-    suspend fun deleteOldFeedItems(timeThreshold: Long, feedFilter: FeedFilter) =
+    /**
+     * Returns the items it deleted. On iOS it stops early when the background time runs out, or the app
+     * would be killed for holding the database lock while suspended; the next call deletes the rest.
+     */
+    suspend fun deleteOldFeedItems(timeThreshold: Long, feedFilter: FeedFilter): List<FeedItemId> {
+        val deletedItems = mutableListOf<FeedItemId>()
         try {
-            dbRef.transactionWithContext(backgroundDispatcher, suspensionGuardReason = "Clearing old articles") {
-                val oldItems = dbRef.feedItemQueries.selectOldItems(
-                    threshold = timeThreshold,
-                    feedSourceId = feedFilter.getFeedSourceId(),
-                    feedSourceCategoryId = feedFilter.getCategoryId(),
-                    isHidden = feedFilter.getIsHiddenFromTimelineFlag(),
-                    isUncategorized = feedFilter.getIsUncategorized(),
-                ).executeAsList()
+            expiringSuspensionGuard.run(CLEARING_OLD_ARTICLES) { isExpired ->
+                suspend fun selectPage(cursorPubDate: Long, beforeUrlHash: String) =
+                    withContext(backgroundDispatcher) {
+                        if (isExpired()) return@withContext emptyList()
+                        dbRef.feedItemQueries.selectOldItemsPage(
+                            cursorPubDate = cursorPubDate,
+                            beforeUrlHash = beforeUrlHash,
+                            feedSourceId = feedFilter.getFeedSourceId(),
+                            feedSourceCategoryId = feedFilter.getCategoryId(),
+                            isUncategorized = feedFilter.getIsUncategorized(),
+                            isHidden = feedFilter.getIsHiddenFromTimelineFlag(),
+                            pageSize = OLD_ITEMS_PAGE_SIZE,
+                        ).executeAsList()
+                    }
 
-                val currentTimestamp = Clock.System.now().toEpochMilliseconds()
-
-                oldItems.forEach { item ->
-                    dbRef.deletedFeedItemsQueries.insertDeletedFeedItem(
-                        url_hash = item.url_hash,
-                        deleted_at = currentTimestamp,
-                    )
+                var page = selectPage(cursorPubDate = timeThreshold, beforeUrlHash = "")
+                while (page.isNotEmpty()) {
+                    // Checked on the database worker: the write can wait there behind other work.
+                    deletedItems += withContext(backgroundDispatcher) {
+                        if (isExpired()) emptyList() else deleteUnlessBookmarked(page.map { it.url_hash })
+                    }
+                    val lastItem = page.last()
+                    page = selectPage(requireNotNull(lastItem.pub_date), lastItem.url_hash)
                 }
-                oldItems.chunked(SQL_BATCH_SIZE).forEach { batch ->
-                    dbRef.readStatusPendingActionQueries.deleteReadStatusPendingActionsForFeedItems(
-                        batch.map { it.url_hash },
-                    )
-                }
-
-                dbRef.feedItemQueries.clearOldItems(
-                    threshold = timeThreshold,
-                    feedSourceId = feedFilter.getFeedSourceId(),
-                    feedSourceCategoryId = feedFilter.getCategoryId(),
-                    isUncategorized = feedFilter.getIsUncategorized(),
-                    isHidden = feedFilter.getIsHiddenFromTimelineFlag(),
-                )
             }
         } catch (_: Exception) {
             logger.d { "Error while deleting old feed items" }
+        }
+        return deletedItems
+    }
+
+    // Writes before it reads: a transaction that starts with a read fails with SQLITE_BUSY_SNAPSHOT
+    // if the widget or share extension writes in between.
+    private suspend fun deleteUnlessBookmarked(urlHashes: List<String>): List<FeedItemId> =
+        dbRef.transactionWithContext(backgroundDispatcher, label = CLEARING_OLD_ARTICLES) {
+            dbRef.deletedFeedItemsQueries.insertDeletedFeedItems(
+                deletedAt = Clock.System.now().toEpochMilliseconds(),
+                urlHashes = urlHashes,
+            )
+            val toDelete = dbRef.feedItemQueries.selectNotBookmarked(urlHashes).executeAsList()
+            dbRef.readStatusPendingActionQueries.deleteReadStatusPendingActionsForFeedItems(toDelete)
+            dbRef.feedItemQueries.deleteByUrlHashes(toDelete)
+            toDelete.map(::FeedItemId)
         }
 
     // No tombstones: unlike old items, removed Shorts must come back if the feed returns to the full channel
@@ -832,16 +851,6 @@ class DatabaseHelper(
             }
             shorts.map(::FeedItemId)
         }
-
-    suspend fun getOldFeedItem(timeThreshold: Long, feedFilter: FeedFilter) = withContext(backgroundDispatcher) {
-        dbRef.feedItemQueries.selectOldItems(
-            threshold = timeThreshold,
-            feedSourceId = feedFilter.getFeedSourceId(),
-            feedSourceCategoryId = feedFilter.getCategoryId(),
-            isUncategorized = feedFilter.getIsUncategorized(),
-            isHidden = feedFilter.getIsHiddenFromTimelineFlag(),
-        ).executeAsList().map { FeedItemId(it.url_hash) }
-    }
 
     suspend fun cleanupOldDeletedItems(monthsToKeep: Int = 6) =
         try {
@@ -1717,10 +1726,10 @@ class DatabaseHelper(
         coroutineContext: CoroutineContext,
         noEnclosing: Boolean = false,
         suspensionGuardReason: String? = null,
+        label: String = suspensionGuardReason ?: "unnamed",
         body: TransactionWithReturn<T>.() -> T,
     ): T =
         withContext(coroutineContext) {
-            val label = suspensionGuardReason ?: "unnamed"
             val start = TimeSource.Monotonic.markNow()
             val result = try {
                 if (suspensionGuardReason == null) {
@@ -2473,5 +2482,7 @@ class DatabaseHelper(
         private const val KNOWN_IDS_CHUNK_SIZE = 300
         private val SLOW_TRANSACTION = 5.seconds
         private const val SQL_BATCH_SIZE = 500
+        private const val OLD_ITEMS_PAGE_SIZE = 200L
+        private const val CLEARING_OLD_ARTICLES = "Clearing old articles"
     }
 }

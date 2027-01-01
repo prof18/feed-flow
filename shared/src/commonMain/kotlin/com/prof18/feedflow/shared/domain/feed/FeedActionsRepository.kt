@@ -296,9 +296,8 @@ internal class FeedActionsRepository(
     suspend fun deleteOldFeeds(feedFilter: FeedFilter) {
         // One week
         val threshold = Clock.System.now().minus(7.days).toEpochMilliseconds()
-        val oldFeedIds = databaseHelper.getOldFeedItem(threshold, feedFilter)
-        databaseHelper.deleteOldFeedItems(threshold, feedFilter)
-        feedSyncRepository.deleteFeedItems(oldFeedIds)
+        val deletedIds = databaseHelper.deleteOldFeedItems(threshold, feedFilter)
+        feedSyncRepository.deleteFeedItems(deletedIds)
         feedStateRepository.getFeeds()
     }
 

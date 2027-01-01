@@ -20,6 +20,7 @@ struct SettingsScreen: View {
                 Section {
                     NavigationLink {
                         FeedSourceListScreen()
+                            .environment(appState)
                             .environment(browserSelector)
                     } label: {
                         Label(feedFlowStrings.feedsTitle, systemImage: "dot.radiowaves.up.forward")
@@ -28,12 +29,13 @@ struct SettingsScreen: View {
 
                     NavigationLink {
                         AddFeedScreen()
+                            .environment(appState)
                             .environment(browserSelector)
                     } label: {
                         Label(feedFlowStrings.addFeed, systemImage: "plus.circle")
                     }
 
-                    NavigationLink(destination: ImportExportScreen(fetchFeeds: fetchFeeds)) {
+                    NavigationLink(destination: ImportExportScreen(fetchFeeds: fetchFeeds).environment(appState)) {
                         Label(feedFlowStrings.importExportLabel, systemImage: "arrow.up.arrow.down")
                     }
                     .accessibilityIdentifier(SettingsAccessibilityIdentifiers.importExportRow)
@@ -47,7 +49,7 @@ struct SettingsScreen: View {
                 }
 
                 Section {
-                    NavigationLink(destination: SyncAndRefreshScreen()) {
+                    NavigationLink(destination: SyncAndRefreshScreen().environment(appState)) {
                         Label(feedFlowStrings.settingsSyncAndRefresh, systemImage: "arrow.triangle.2.circlepath")
                     }
                     .accessibilityIdentifier(SettingsAccessibilityIdentifiers.syncRow)
@@ -66,17 +68,17 @@ struct SettingsScreen: View {
                 }
 
                 Section {
-                    NavigationLink(destination: AppearanceScreen()) {
+                    NavigationLink(destination: AppearanceScreen().environment(appState)) {
                         Label(feedFlowStrings.settingsAppearance, systemImage: "paintbrush")
                     }
                     .accessibilityIdentifier(SettingsAccessibilityIdentifiers.appearanceRow)
 
-                    NavigationLink(destination: FeedListSettingsScreen()) {
+                    NavigationLink(destination: FeedListSettingsScreen().environment(appState)) {
                         Label(feedFlowStrings.settingsFeedListTitle, systemImage: "list.bullet.rectangle.portrait")
                     }
                     .accessibilityIdentifier(SettingsAccessibilityIdentifiers.feedListRow)
 
-                    NavigationLink(destination: ReadingBehaviorScreen()) {
+                    NavigationLink(destination: ReadingBehaviorScreen().environment(appState)) {
                         Label(feedFlowStrings.settingsReadingBehavior, systemImage: "book")
                     }
                     .accessibilityIdentifier(SettingsAccessibilityIdentifiers.readingBehaviorRow)
@@ -94,7 +96,7 @@ struct SettingsScreen: View {
                         .accessibilityIdentifier(SettingsAccessibilityIdentifiers.supportProjectRow)
                     }
 
-                    NavigationLink(destination: AboutAndSupportScreen()) {
+                    NavigationLink(destination: AboutAndSupportScreen().environment(appState)) {
                         Label(feedFlowStrings.settingsAboutAndHelp, systemImage: "info.circle")
                     }
                 } header: {

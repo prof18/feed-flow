@@ -89,7 +89,7 @@ struct FeedSourceListScreen: View {
                     categoryVMStoreOwner.instance.saveCategory()
                 }
             )
-            .snackbarPresentationSurface()
+            .snackbarPresentationSurface(in: appState)
         }
         .task {
             for await _ in categoryVMStoreOwner.instance.categoryChangedState {

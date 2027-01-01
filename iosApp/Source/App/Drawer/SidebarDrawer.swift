@@ -202,7 +202,7 @@ struct SidebarDrawer: View {
             )
             .sheet(isPresented: $showFeedSuggestionsSheet) {
                 FeedSuggestionsScreen()
-                    .snackbarPresentationSurface()
+                    .snackbarPresentationSurface(in: appState)
             }
             .onChange(of: appState.addFeedLinkRevision) {
                 closeSheets()
@@ -217,7 +217,7 @@ struct SidebarDrawer: View {
                         categoryVMStoreOwner.instance.saveCategory()
                     }
                 )
-                .snackbarPresentationSurface()
+                .snackbarPresentationSurface(in: appState)
             }
             .task {
                 for await _ in categoryVMStoreOwner.instance.categoryChangedState {

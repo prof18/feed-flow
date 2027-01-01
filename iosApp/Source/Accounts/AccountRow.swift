@@ -7,6 +7,9 @@ import FeedFlowKit
 import SwiftUI
 
 struct AccountRow: View {
+    @Environment(AppState.self)
+    private var appState
+
     let account: SyncAccounts
     let connectedAccount: SyncAccounts
 
@@ -58,7 +61,7 @@ struct AccountRow: View {
         destination: some View,
         @ViewBuilder icon: () -> some View
     ) -> some View {
-        NavigationLink(destination: destination) {
+        NavigationLink(destination: destination.environment(appState)) {
             HStack {
                 Label {
                     Text(name)

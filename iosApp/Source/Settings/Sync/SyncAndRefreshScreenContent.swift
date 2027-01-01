@@ -2,6 +2,9 @@ import FeedFlowKit
 import SwiftUI
 
 struct SyncAndRefreshScreenContent: View {
+    @Environment(AppState.self)
+    private var appState
+
     @Binding var refreshFeedsOnLaunch: Bool
 
     private let feedFlowStrings = Deps.shared.getStrings()
@@ -9,7 +12,7 @@ struct SyncAndRefreshScreenContent: View {
     var body: some View {
         Form {
             Section {
-                NavigationLink(destination: AccountsScreen()) {
+                NavigationLink(destination: AccountsScreen().environment(appState)) {
                     Label(feedFlowStrings.settingsAccounts, systemImage: "person.crop.circle")
                 }
                 .accessibilityIdentifier(SettingsAccessibilityIdentifiers.accountsRow)

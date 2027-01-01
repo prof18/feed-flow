@@ -231,7 +231,7 @@ struct RegularView: View {
                 .environment(browserSelector)
                 .toggleStyle(BlueToggleStyle())
                 .showsMenuScreen(.addFeed, in: appState)
-                .snackbarPresentationSurface()
+                .snackbarPresentationSurface(in: appState)
             }
             .modifier(AddFeedLinkPresenter(addFeedSheet: $addFeedSheet, closeOtherSheets: closeSheetsForAddFeedLink))
             .sheet(isPresented: $showSidebarSettingsSheet) {
@@ -242,7 +242,7 @@ struct RegularView: View {
                 .environment(browserSelector)
                 .preferredColorScheme(appState.colorScheme)
                 .showsMenuScreen(.settings, in: appState)
-                .snackbarPresentationSurface()
+                .snackbarPresentationSurface(in: appState)
             }
             .sheet(isPresented: $showImportExportSheet) {
                 NavigationStack {
@@ -253,7 +253,7 @@ struct RegularView: View {
                 }
                 .environment(appState)
                 .showsMenuScreen(.importExport, in: appState)
-                .snackbarPresentationSurface()
+                .snackbarPresentationSurface(in: appState)
             }
             .sheet(item: $feedSourceToEdit) { item in
                 NavigationStack {
@@ -263,7 +263,7 @@ struct RegularView: View {
                 .environment(browserSelector)
                 .toggleStyle(BlueToggleStyle())
                 .showsMenuScreen(.feedSettings, in: appState)
-                .snackbarPresentationSurface()
+                .snackbarPresentationSurface(in: appState)
             }
             .modifier(bulkActionDialogs)
             .onChange(of: appState.menuRequest) { _, request in

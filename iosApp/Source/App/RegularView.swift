@@ -339,6 +339,18 @@ private extension RegularView {
             case .accounts:
                 AccountsScreen()
 
+            case let .backupAccount(account):
+                switch account {
+                case .dropbox:
+                    DropboxSyncScreen()
+                case .googleDrive:
+                    GoogleDriveSyncScreen()
+                case .icloud:
+                    ICloudSyncScreen()
+                default:
+                    AccountsScreen()
+                }
+
             case let .deepLinkFeed(feedId):
                 DeepLinkFeedScreen(feedId: feedId, readerModeViewModel: readerModeViewModel)
 
@@ -438,6 +450,8 @@ private extension RegularView {
             preferredCompactColumn = .detail
         case .importExport:
             showImportExportSheet = true
+        case let .backupAccount(account):
+            appState.navigate(route: CommonViewRoute.backupAccount(account))
         case .previousArticle, .nextArticle, .toggleBookmark, .toggleRead, .openInBrowser, .copyLink:
             break // The reader handles them.
         }

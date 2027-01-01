@@ -30,6 +30,7 @@ struct ContentView: View {
     @State private var openingAudioEpisode = false
     @State private var isAppForeground = false
     @State private var isRecoveringFeed = false
+    @State private var damagedBackupAccount: SyncAccounts?
     @State private var visibleWebsiteVerificationRequest: WebsiteVerificationRequest?
     @State private var pendingForegroundVerification: PendingFeedVerification?
     @State private var foregroundVerificationExplanationURL: String?
@@ -140,6 +141,20 @@ struct ContentView: View {
             }
         }
         .task {
+            for await message in Deps.shared.getFeedSyncMessageQueue().userMessages {
+                guard let damaged = message as? SyncResultBackupDamaged else { continue }
+                damagedBackupAccount = damaged.account
+            }
+        }
+        .task {
+            for await result in Deps.shared.getFeedSyncMessageQueue().messageQueue where result.isSuccess() {
+                damagedBackupAccount = nil
+            }
+        }
+        .onChange(of: isAppForeground && damagedBackupAccount != nil) {
+            showDamagedBackupMessage()
+        }
+        .task {
             for await pending in refreshVerificationVmStoreOwner.instance.pending {
                 pendingForegroundVerification = pending.first
                 updateForegroundVerificationExplanation()
@@ -233,6 +248,25 @@ private extension ContentView {
               presentation.completeDismissal(id)
         else { return }
         appState.snackbarQueue.removeFirst()
+    }
+
+    private func showDamagedBackupMessage() {
+        guard isAppForeground, let account = damagedBackupAccount else { return }
+        damagedBackupAccount = nil
+        appState.snackbarQueue.append(
+            SnackbarData(
+                title: feedFlowStrings.cloudBackupDamaged,
+                subtitle: nil,
+                showBanner: true,
+                action: SnackbarAction(
+                    label: feedFlowStrings.accountsManageButton,
+                    isOnNewLine: true
+                ) { [appState] in
+                    appState.perform(.backupAccount(account))
+                },
+                duration: .seconds(10)
+            )
+        )
     }
 
     private func updateForegroundVerificationExplanation() {

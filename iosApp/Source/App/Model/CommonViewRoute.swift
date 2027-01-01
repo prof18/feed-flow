@@ -13,6 +13,7 @@ enum CommonViewRoute: Hashable {
     case readerMode
     case search
     case accounts
+    case backupAccount(SyncAccounts)
     case deepLinkFeed(String)
     case inAppBrowser(url: URL)
 }

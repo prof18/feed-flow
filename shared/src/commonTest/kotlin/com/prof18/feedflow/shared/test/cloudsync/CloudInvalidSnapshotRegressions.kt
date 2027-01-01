@@ -1,5 +1,6 @@
 package com.prof18.feedflow.shared.test.cloudsync
 
+import com.prof18.feedflow.core.model.SyncAccounts
 import com.prof18.feedflow.core.model.SyncResult
 import com.prof18.feedflow.core.utils.FeedSyncMessageQueue
 import com.prof18.feedflow.shared.test.insertFeedSourceWithCategory
@@ -60,11 +61,15 @@ internal suspend fun runCloudInvalidSnapshotRegressions(provider: CloudProvider)
     }
 }
 
-internal suspend fun runCloudDamagedBackupRegression(provider: CloudProvider) {
+internal suspend fun runCloudDamagedBackupRegression(provider: CloudProvider) = coroutineScope {
     val store = CloudStore()
     val device1 = createCloudDevice(provider, store, "damaged-device1")
     val device2 = createCloudDevice(provider, store, "damaged-device2")
     val emptyDevice = createCloudDevice(provider, store, "damaged-empty-device")
+    val userMessages = mutableListOf<SyncResult>()
+    val collector = launch(start = CoroutineStart.UNDISPATCHED) {
+        device2.application.koin.get<FeedSyncMessageQueue>().userMessages.collect { userMessages.add(it) }
+    }
     try {
         device1.seed()
         device1.read("article-one", true)
@@ -75,6 +80,14 @@ internal suspend fun runCloudDamagedBackupRegression(provider: CloudProvider) {
         // Only in the app database: neither the last downloaded snapshot nor the pending changes have it.
         device1.database.insertFeedSourceWithCategory(appOnlySource)
         val damagedBackup = store.damageBackup()
+        device2.refresh()
+        device2.refresh()
+        assertEquals(
+            listOf(SyncAccounts.valueOf(provider.name)),
+            userMessages.map { (it as? SyncResult.BackupDamaged)?.account },
+            "The damaged backup must be reported once: $userMessages",
+        )
+
         device1.bookmark("article-two", true)
         device1.refresh()
         device1.repository.performBackup()
@@ -95,7 +108,13 @@ internal suspend fun runCloudDamagedBackupRegression(provider: CloudProvider) {
             setOf(CloudDevice.source.id, appOnlySource.id),
             device2.database.getFeedSources().map { it.id }.toSet(),
         )
+        assertEquals(1, userMessages.size, "The repaired backup was reported: $userMessages")
+
+        store.damageBackup()
+        device2.refresh()
+        assertEquals(2, userMessages.size, "A backup damaged again must be reported again: $userMessages")
     } finally {
+        collector.cancel()
         try {
             device1.close()
         } finally {

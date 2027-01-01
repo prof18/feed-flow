@@ -250,7 +250,8 @@ internal class FeedSyncJvmWorker(
             SyncResult.BackupNotFound(syncDownloadErrorForAccount(accountsRepository.getCurrentSyncAccount()))
         } catch (e: DamagedSyncDatabaseException) {
             logger.d(e) { "The cloud backup is damaged" }
-            SyncResult.BackupDamaged(syncDownloadErrorForAccount(accountsRepository.getCurrentSyncAccount()))
+            val account = accountsRepository.getCurrentSyncAccount()
+            SyncResult.BackupDamaged(syncDownloadErrorForAccount(account), account)
         } catch (e: GoogleDriveNeedsReAuthException) {
             logger.d("Google Drive needs re-authorization", e)
             SyncResult.GoogleDriveNeedReAuth()

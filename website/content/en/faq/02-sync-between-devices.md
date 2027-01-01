@@ -11,7 +11,7 @@ Go to **Settings → Sync & refresh → Accounts** and connect the same account 
 
 You can connect one account at a time. Sync runs when feeds are refreshed and when you close the app; on iPhone and iPad, changes are also uploaded every couple of minutes while FeedFlow is open. **Back up now** sends your latest changes right away. Your other devices pick up the changes the next time they refresh, so on iPhone and iPad, where background refresh is up to iOS, open the app to see them.
 
-If **Last download** on the account page of a backup service stays old while you're online, the backup file may be damaged. On the device with the most up-to-date feeds, select **Back up now** on that page: a damaged backup is replaced with the feeds, read articles and bookmarks of that device.
+If the file of a backup service gets damaged, sync stops and FeedFlow shows a message with a button to the account page. On the device with the most up-to-date feeds, select **Back up now** on that page: the damaged backup is replaced with the feeds, read articles and bookmarks of that device. Your other devices sync again the next time they refresh.
 
 Not every account is available in every version:
 

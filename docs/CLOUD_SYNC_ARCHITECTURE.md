@@ -326,8 +326,8 @@ A completed metadata query describes the iCloud view available to that device. I
 | Event | Engine behavior | User-facing behavior |
 | --- | --- | --- |
 | Confirmed missing backup | Build initial snapshot and attempt creation | No error snackbar for normal bootstrap |
-| Download unavailable, authentication/transport failure, corrupt or future snapshot | Stop this cloud attempt before installing invalid data or uploading over it; retain pending work | Recoverable cloud failures remain quiet; authentication can require action |
-| Backup fails its SQLite integrity check | Same as above for automatic sync; an explicit **Back up now** on the account screen replaces it with this device's data | Quiet |
+| Download unavailable, authentication/transport failure, file that is not a readable SQLite database, snapshot from a newer version | Stop this cloud attempt before installing invalid data or uploading over it; retain pending work | Recoverable cloud failures remain quiet; authentication can require action |
+| Backup fails its SQLite integrity check | Same as above for automatic sync; an explicit **Back up now** on the account screen replaces it with this device's data | A message on every platform says that the backup is damaged and how to repair it; its **Manage account** button opens the page of the connected account. Shown once per running app, until a sync succeeds |
 | Collection merge fails, including duplicate category titles | Roll back failed app merge / stop upload preparation; keep pending intent | No reconciliation dialog; repeated attempts may continue failing until data changes |
 | Upload fails or outcome is unknown | Do not acknowledge pending batch; later backup can try again | Quiet engine failure |
 | Dropbox revision conflict | Fresh download and replay, up to three upload attempts | Internal retry, no conflict-choice UI |
@@ -335,7 +335,7 @@ A completed metadata query describes the iCloud view available to that device. I
 | Local edit arrives during upload | Acknowledge matching captured revisions only; retain newer work | New local edit remains visible |
 | Cancellation | Rethrow cancellation and clean up temporary files | No success acknowledgment from cancellation |
 
-The queue's `messageQueue` is an in-memory result stream for active diagnostics/tests, not a durable error archive. UI consumers use `userMessages`, which filters general transfer and missing-backup results. Google Drive reauthorization feedback is suppressed after the first prompt per active collector until success resets suppression. Explicit iOS iCloud setup can report service unavailability. Provider login screens can still give authentication feedback.
+The queue's `messageQueue` is an in-memory result stream for active diagnostics/tests, not a durable error archive. UI consumers use `userMessages`, which filters general transfer and missing-backup results. Google Drive reauthorization feedback is suppressed after the first prompt per active collector until success resets suppression. A damaged backup (`SyncResult.BackupDamaged`, which carries the connected account) follows the same rule with its own flag, so neither message hides the other. Explicit iOS iCloud setup can report service unavailability. Provider login screens can still give authentication feedback.
 
 Transfer timestamps are updated at successful provider/download-install stages. They are evidence of that stage, not proof that another device has imported the data. There is no dedicated global retry scheduler in the merge layer: apart from bounded Dropbox conflict retries, future attempts depend on existing backup/refresh opportunities and platform scheduling.
 

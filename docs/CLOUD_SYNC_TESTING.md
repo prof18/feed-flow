@@ -71,10 +71,15 @@ they do not contact the user's iCloud account.
 
 `FeedSyncMessageQueue.messageQueue` emits engine results to active diagnostic and
 harness collectors; it does not persist or replay them. UI consumers use
-`userMessages`: transfer, discovery, snapshot and reconciliation failures stay
-quiet, including when refresh or Backup triggers the
+`userMessages`: apart from a damaged backup, transfer, discovery, snapshot and
+reconciliation failures stay quiet, including when refresh or Backup triggers the
 attempt. Pending changes remain available for the next sync opportunity, and the
 last successful sync timestamps do not advance on failure.
+
+A backup that fails its integrity check is the one snapshot failure that is not
+quiet: `SyncResult.BackupDamaged` is emitted once per active UI collector until a
+successful sync result resets it, apart from the reauthorization prompts.
+`runCloudDamagedBackupRegression` asserts this on every platform and provider.
 
 Google Drive reauthorization prompts are emitted once per active UI collector until
 a successful sync result resets suppression. Explicit iCloud connection attempts

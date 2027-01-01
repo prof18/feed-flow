@@ -1,6 +1,7 @@
 package com.prof18.feedflow.shared.domain.feedsync
 
 import app.cash.turbine.test
+import com.prof18.feedflow.core.model.SyncAccounts
 import com.prof18.feedflow.core.model.SyncDownloadError
 import com.prof18.feedflow.core.model.SyncFeedError
 import com.prof18.feedflow.core.model.SyncICloudError
@@ -85,6 +86,20 @@ class FeedSyncMessageQueueTest : KoinTestBase() {
             assertEquals(reauth, awaitItem())
         }
     }
+
+    @Test
+    fun `damaged backup is reported after a lost access message without a success in between`() =
+        runTest(testDispatcher) {
+            messageQueue.userMessages.test {
+                val reauth = SyncResult.DropboxNeedReAuth()
+                messageQueue.emitResult(reauth)
+                assertEquals(reauth, awaitItem())
+
+                val damaged = SyncResult.BackupDamaged(SyncDownloadError.DropboxDownloadFailed, SyncAccounts.DROPBOX)
+                messageQueue.emitResult(damaged)
+                assertEquals(damaged, awaitItem())
+            }
+        }
 
     @Test
     fun `iCloud setup unavailable is reported for every attempt but URL unavailable is quiet`() =

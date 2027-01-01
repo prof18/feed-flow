@@ -11,6 +11,7 @@ import com.prof18.feedflow.core.utils.AppEnvironment
 import com.prof18.feedflow.core.utils.FEEDFLOW_BROWSER_FALLBACK_HEADERS
 import com.prof18.feedflow.core.utils.FEEDFLOW_FALLBACK_USER_AGENT
 import com.prof18.feedflow.core.utils.FEEDFLOW_USER_AGENT
+import com.prof18.feedflow.core.utils.FeedSyncMessageQueue
 import com.prof18.feedflow.core.utils.LiveQueryGate
 import com.prof18.feedflow.database.createDatabaseDriver
 import com.prof18.feedflow.feedsync.dropbox.DropboxDataSource
@@ -360,6 +361,7 @@ object Deps : KoinComponent {
     fun getHomeViewModel() = getKoin().get<HomeViewModel>()
     fun getFeedSourceListViewModel() = getKoin().get<FeedSourceListViewModel>()
     fun getAddFeedViewModel() = getKoin().get<AddFeedViewModel>()
+    fun getFeedSyncMessageQueue() = getKoin().get<FeedSyncMessageQueue>()
     fun getFeedRecoveryCoordinator() = getKoin().get<FeedRecoveryCoordinator>()
     fun getFeedRecoveryRepository() = getKoin().get<FeedRecoveryRepository>()
     fun getFeedRefreshVerificationViewModel() = getKoin().get<FeedRefreshVerificationViewModel>()

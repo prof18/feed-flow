@@ -17,37 +17,31 @@ struct Snackbar: View {
     @State private var snackbarSize = CGSize.zero
 
     var body: some View {
-        HStack(spacing: Spacing.medium) {
-            VStack(alignment: .leading, spacing: Spacing.xsmall) {
-                Text(message.title)
-                    .font(.system(.body, design: .rounded, weight: .semibold))
-                    .foregroundStyle(.primary)
-                    .fixedSize(horizontal: false, vertical: true)
-
-                if let subtitle = message.subtitle {
-                    Text(subtitle)
-                        .font(.system(.footnote, design: .rounded))
-                        .foregroundStyle(.secondary)
+        VStack(alignment: .trailing, spacing: 0) {
+            HStack(spacing: Spacing.medium) {
+                VStack(alignment: .leading, spacing: Spacing.xsmall) {
+                    Text(message.title)
+                        .font(.system(.body, design: .rounded, weight: .semibold))
+                        .foregroundStyle(.primary)
                         .fixedSize(horizontal: false, vertical: true)
+
+                    if let subtitle = message.subtitle {
+                        Text(subtitle)
+                            .font(.system(.footnote, design: .rounded))
+                            .foregroundStyle(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+
+                Spacer(minLength: Spacing.small)
+
+                if let action = message.action, !action.isOnNewLine {
+                    actionButton(action)
                 }
             }
 
-            Spacer(minLength: Spacing.small)
-
-            if let action = message.action {
-                Button {
-                    action.handler()
-                    onDismiss()
-                } label: {
-                    Text(action.label)
-                        .font(.system(.body, design: .rounded, weight: .semibold))
-                        .foregroundStyle(Color.accentColor)
-                        .padding(.horizontal, Spacing.small)
-                        .frame(minHeight: 44)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityIdentifier(action.accessibilityIdentifier ?? SnackbarAccessibilityIdentifiers.action)
+            if let action = message.action, action.isOnNewLine {
+                actionButton(action)
             }
         }
         .padding(.vertical, message.action == nil ? Spacing.medium : Spacing.small)
@@ -87,6 +81,22 @@ struct Snackbar: View {
         .accessibilityIdentifier(SnackbarAccessibilityIdentifiers.banner)
         .offset(isExiting ? hiddenOffset : .zero)
         .padding(.horizontal, Spacing.medium)
+    }
+
+    private func actionButton(_ action: SnackbarAction) -> some View {
+        Button {
+            action.handler()
+            onDismiss()
+        } label: {
+            Text(action.label)
+                .font(.system(.body, design: .rounded, weight: .semibold))
+                .foregroundStyle(Color.accentColor)
+                .padding(.horizontal, Spacing.small)
+                .frame(minHeight: 44)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier(action.accessibilityIdentifier ?? SnackbarAccessibilityIdentifiers.action)
     }
 
     private var hiddenOffset: CGSize {

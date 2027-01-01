@@ -81,7 +81,7 @@ The app reads these properties only in debug builds. A passing test deletes its 
 - REG-120: the CSV rows reference the feed by an id derived from the original OPML URL, so this flow imports the committed OPML unchanged; its e2e.feedflow.local host is an mDNS name that fails locally after Done.
 - REG-118: the button on the lost Dropbox or Google Drive access message is not covered: with a seeded account only a refresh of live feeds shows the message. DesktopAccountNavigationTest covers opening the account page.
 - REG-133: the home pending-upload action lives only in the native File menu; the flow checks the Back up now button on the linked Dropbox account instead, without running it.
-- Back up now replacing a damaged cloud backup is not covered: the seeds cannot supply a remote snapshot. `runCloudDamagedBackupRegression` in the cloud sync harness covers it.
+- The damaged-backup message and Back up now replacing a damaged cloud backup are not covered: the seeds cannot supply a remote snapshot. `runCloudDamagedBackupRegression` in the cloud sync harness covers the replacement and when the message is sent.
 - The toolbar double-click does nothing beyond two scroll-to-top taps; DesktopWorkspaceActionsTest covers it, because a refresh that finds no new articles leaves nothing a Spectre flow can observe.
 - Menu bar labels, order, enabled state and shortcuts are covered by DesktopMenuBarStructureTest and DesktopWorkspaceMenuTest, because Spectre cannot reach the native menu bar.
 - REG-134, REG-162, REG-167: the article list scrolls with Spectre's scroll wheel; rows are tall, so a flow scrolls in steps of 30 notches.

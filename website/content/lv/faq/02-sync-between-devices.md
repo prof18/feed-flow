@@ -21,6 +21,12 @@ changes right away. Your other devices pick up the changes the next time they
 refresh, so on iPhone and iPad, where background refresh is up to iOS, open the
 app to see them.
 
+If the file of a backup service gets damaged, sync stops and FeedFlow shows a
+message with a button to the account page. On the device with the most
+up-to-date feeds, select **Back up now** on that page: the damaged backup is
+replaced with the feeds, read articles and bookmarks of that device. Your other
+devices sync again the next time they refresh.
+
 Dublēšanas un sinhronizācijas iespējas atkarīgas no tā, kur ieguvāt FeedFlow:
 
 | Versija                                                   | iCloud | Dropbox | Google disks | Reader services |

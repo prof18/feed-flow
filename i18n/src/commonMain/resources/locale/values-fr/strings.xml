@@ -715,4 +715,5 @@
     <string name="support_paywall_description">FeedFlow est développé de manière indépendante. Votre pourboire soutient le développement continu, les améliorations réfléchies et les corrections de bugs.</string>
     <string name="support_purchase_pending">Votre astuce est en attente d’approbation. Vous pouvez fermer cette page.</string>
     <string name="support_purchase_failed">FeedFlow n’a pas pu confirmer votre pourboire. Vérifiez l’historique de vos achats dans l’App Store avant de réessayer.</string>
+    <string name="cloud_backup_damaged">Votre sauvegarde cloud est endommagée, donc la synchronisation s’est arrêtée. Sur l’appareil qui contient vos flux les plus à jour, ouvrez la page du compte et appuyez sur « Sauvegarder maintenant ».</string>
 </resources>

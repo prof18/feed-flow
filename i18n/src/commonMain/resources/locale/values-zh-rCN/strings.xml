@@ -715,4 +715,5 @@
     <string name="support_paywall_description">FeedFlow 是独立开发的。您的捐赠将用于支持持续开发、精心优化和错误修复。</string>
     <string name="support_purchase_pending">您的捐赠正在等待批准。您可以关闭此页面。</string>
     <string name="support_purchase_failed">FeedFlow 无法确认您的捐赠。请先检查您的 App Store 购买记录，然后重试。</string>
+    <string name="cloud_backup_damaged">您的云备份已损坏，因此同步已停止。请在拥有最新订阅源的设备上打开账号页面，然后点击立即备份。</string>
 </resources>
